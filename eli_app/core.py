@@ -2005,6 +2005,9 @@ def init_db():
             conn.execute("ALTER TABLE student_accounts ADD COLUMN email_verification_token TEXT NOT NULL DEFAULT ''")
         if "email_verification_sent_at" not in student_columns:
             conn.execute("ALTER TABLE student_accounts ADD COLUMN email_verification_sent_at TEXT NOT NULL DEFAULT ''")
+        if "contact_email" not in student_columns:
+            conn.execute("ALTER TABLE student_accounts ADD COLUMN contact_email TEXT NOT NULL DEFAULT ''")
+            student_columns.add("contact_email")
         # Email confirmation is disabled: activate any accounts left pending by the previous flow.
         conn.execute("UPDATE student_accounts SET email_verified=1, email_verification_token='', email_verification_sent_at=''")
         conn.execute("""
