@@ -1,0 +1,13 @@
+__pycache__/
+*.py[cod]
+.pytest_cache/
+*.db
+*.sqlite*
+.env
+.eli_secret_key
+*.zip
+*.tar.gz
+*.mp4
+*.wav
+*.mp3
+static/uploads/

@@ -1,0 +1,7584 @@
+"""Shared HTML templates used by public and admin pages."""
+
+BASE = r"""
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{ title }} | Eli Institute</title>
+<style>
+:root {
+  --purple: #4d2a87;
+  --purple-dark: #28104f;
+  --purple-light: #eee7fa;
+  --yellow: #ffde00;
+  --pink: #f20b59;
+  --white: #ffffff;
+  --ink: #241a34;
+  --muted: #776d86;
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  font-family: "Segoe UI", Arial, sans-serif;
+  color: var(--ink);
+  background: #f7f5fb;
+}
+a { color: inherit; }
+.topbar {
+  position: sticky;
+  top: 0;
+  z-index: 1000;
+  background: rgba(40, 16, 79, 0.96);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  color: white;
+  padding: 14px 5%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 15px;
+  border-bottom: 4px solid var(--yellow);
+  box-shadow: 0 10px 30px rgba(24, 8, 48, 0.22);
+  transition: padding 0.25s ease, background 0.25s ease, box-shadow 0.25s ease;
+}
+.topbar.is-scrolled {
+  padding: 10px 5%;
+  background: rgba(40, 16, 79, 0.98);
+  box-shadow: 0 14px 34px rgba(20, 6, 42, 0.32);
+}
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-weight: 800;
+  letter-spacing: 1px;
+}
+.brand img {
+  width: 72px;
+  height: 72px;
+  object-fit: contain;
+  background: white;
+  border-radius: 12px;
+  padding: 3px;
+}
+.brand-name { font-size: 25px; line-height: 1.15; }
+.brand-sub { color: #e7dafa; font-size: 14px; margin-top: 6px; letter-spacing: 2px; }
+.top-nav { display:flex; align-items:center; justify-content:flex-end; gap:16px; flex-wrap:nowrap; }
+.top-link { color: white; text-decoration: none; font-size: 16.5px; font-weight:700; opacity:.96; white-space:nowrap; transition: color .2s, opacity .2s; }
+.top-link:hover, .top-link.active { color: var(--yellow); opacity:1; }
+.info-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:16px; }
+.info-card { background:white; border:1px solid #eee8f7; border-radius:18px; padding:22px; box-shadow:0 8px 24px #30105b0b; transition:transform .22s, box-shadow .22s; }
+.info-card:hover { transform:translateY(-5px); box-shadow:0 14px 30px #30105b16; }
+.info-icon { width:48px; height:48px; display:grid; place-items:center; border-radius:15px; background:var(--purple-light); font-size:24px; margin-bottom:14px; }
+.info-card h3 { margin:0 0 8px; color:var(--purple); }
+.info-card p { margin:0; color:var(--muted); font-size:15px; line-height:1.7; }
+.page-intro { text-align:center; padding:34px 25px; }
+.page-intro p { margin-left:auto; margin-right:auto; }
+.contact-link { color:var(--purple); font-weight:700; text-decoration:none; }
+@media(max-width:760px) { .topbar { align-items:flex-start; flex-direction:column; } .top-nav { width:100%; justify-content:flex-start; gap:8px 14px; } .top-link { font-size:13px; } .info-grid { grid-template-columns:1fr; } }
+main { width: min(1600px, 94%); margin: 38px auto 60px; }
+.hero {
+  position: relative;
+  overflow: hidden;
+  background: linear-gradient(135deg, var(--purple-dark), var(--purple));
+  color: white;
+  border-radius: 25px;
+  padding: clamp(34px, 4.5vw, 76px);
+  box-shadow: 0 15px 40px #30105b25;
+}
+.hero:after {
+  content: "";
+  position: absolute;
+  width: 230px; height: 230px;
+  right: -70px; top: -100px;
+  border: 24px solid rgba(255, 255, 255, 0.08);
+  border-radius: 50%;
+  animation: float 7s ease-in-out infinite;
+}
+.hero h1 { margin: 0 0 18px; font-size: clamp(36px, 5.2vw, 76px); line-height: 1.08; letter-spacing: -1.5px; }
+.hero-home { display:grid; grid-template-columns: minmax(0, 0.95fr) minmax(0, 1.6fr); align-items:center; gap:clamp(28px, 4vw, 64px); min-height:520px; background:linear-gradient(110deg, #28104ff2 0%, #4d2a87e8 58%, #4d2a87a8 100%), url("{{ url_for('static', filename='big-ben.jpg') }}") center/cover; }
+.hero-home .hero-copy { position:relative; z-index:1; }
+.hero-home .hero-visual { position:relative; z-index:1; display:flex; justify-content:center; align-items:center; min-width:0; }
+.hero-home .hero-visual img { display:block; width:100%; max-width:780px; height:clamp(360px, 38vw, 620px); object-fit:cover; object-position:center; border-radius:30px; filter:drop-shadow(0 12px 24px #15072655); }
+.feature-image { display:block; width:100%; max-height:380px; object-fit:contain; border-radius:16px; }
+.image-panel { display:grid; grid-template-columns:minmax(0, .9fr) minmax(0, 1.1fr); align-items:center; gap:24px; }
+.image-panel p { font-size:17px; line-height:1.8; color:var(--muted); }
+.poster-image { display:block; width:100%; max-height:700px; object-fit:contain; border-radius:10px; }
+@media(max-width:650px) { .hero-home { grid-template-columns:1fr; gap:18px; min-height:0; } .hero-home .hero-visual img { width:100%; height:auto; max-height:360px; max-width:100%; object-fit:contain; } .image-panel { grid-template-columns:1fr; } .feature-image { max-height:400px; } }
+.hero p { max-width: 700px; font-size: clamp(17px, 1.35vw, 23px); line-height: 1.75; color: #f1eafa; }
+.kicker {
+  color: var(--yellow); font-size: clamp(13px, 1.05vw, 16px); font-weight: 800;
+  letter-spacing: 2px; text-transform: uppercase;
+}
+.card {
+  background: white; border-radius: 20px; padding: 27px;
+  margin-top: 22px; box-shadow: 0 8px 28px #30105b0d;
+  border: 1px solid #eee8f7;
+}
+h2 { margin-top: 0; color: var(--purple); }
+label { display: block; font-weight: 700; font-size: 14px; margin-bottom: 8px; }
+.field { margin-bottom: 20px; }
+input[type=text], input[type=tel], input[type=password], select {
+  width: 100%; padding: 14px 15px; border: 1px solid #ddd4eb;
+  border-radius: 12px; background: white; color: var(--ink);
+  font: inherit; outline: none; transition: border .2s, box-shadow .2s;
+}
+input:focus, select:focus {
+  border-color: var(--purple); box-shadow: 0 0 0 3px #4d2a871a;
+}
+.grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 15px; }
+.category {
+  display: block; cursor: pointer; border: 2px solid #e9e2f3;
+  padding: 18px 12px; text-align: center; border-radius: 17px;
+  transition: transform .2s, border .2s, background .2s;
+}
+.category:hover { transform: translateY(-4px); border-color: var(--purple); }
+.category input { accent-color: var(--purple); }
+.category .emoji { display: block; font-size: 28px; margin-bottom: 8px; }
+.category strong { display: block; color: var(--purple); margin-bottom: 5px; }
+.category small { color: var(--muted); }
+.btn {
+  display: inline-block; border: 0; border-radius: 13px; cursor: pointer;
+  padding: 14px 23px; background: var(--pink); color: white;
+  text-decoration: none; font-weight: 800; font-size: 15px;
+  box-shadow: 0 7px 18px #f20b5925; transition: transform .2s, filter .2s;
+}
+.btn:hover { transform: translateY(-2px); filter: brightness(1.05); }
+.btn-yellow { background: var(--yellow); color: var(--purple-dark); }
+.btn-purple { background: var(--purple); }
+.full { width: 100%; }
+.muted { color: var(--muted); font-size: 13px; line-height: 1.6; }
+.pill {
+  display: inline-block; border-radius: 100px; padding: 7px 12px;
+  background: var(--purple-light); color: var(--purple); font-size: 12px;
+  font-weight: 800;
+}
+.progress-wrap { height: 9px; border-radius: 20px; background: #e9e2f3; overflow: hidden; }
+.progress-bar { height: 100%; background: var(--yellow); transition: width .4s; }
+.quiz-heading { display:flex; align-items:center; gap:12px; margin-bottom:8px; }
+.quiz-heading h2 { margin:0; }
+.quiz-intro { margin:8px 0 22px; line-height:1.7; }
+.quiz-meta { display:flex; gap:10px; flex-wrap:wrap; align-items:center; }
+.quiz-card { background:linear-gradient(145deg,#fff 0%,#fcfaff 100%); border:1px solid #e9e0f5; border-radius:20px; padding:22px; margin:18px 0; box-shadow:0 7px 20px #30105b08; transition:border-color .2s,box-shadow .2s,transform .2s; }
+.quiz-card:focus-within { border-color:#b9a0e2; box-shadow:0 10px 26px #4d2a8714; }
+.question-title { display:flex; align-items:flex-start; gap:13px; margin:0 0 17px; }
+.question-number { flex:0 0 38px; width:38px; height:38px; display:grid; place-items:center; border-radius:13px; background:var(--purple); color:#fff; font-size:15px; font-weight:900; box-shadow:0 5px 12px #4d2a8725; }
+.question h3 { font-size:18px; line-height:1.55; margin:3px 0 0; color:var(--purple-dark); }
+.options-list { display:grid; gap:10px; }
+.option { display:flex; gap:12px; align-items:center; padding:14px 15px; margin:0; border:1px solid #e9e2f3; border-radius:14px; background:#fff; cursor:pointer; transition:background .18s,border-color .18s,transform .18s; font-weight:500; line-height:1.5; }
+.option:hover { background:#f7f2ff; border-color:#b9a0e2; transform:translateY(-1px); }
+.option:has(input:checked) { background:#f0e8ff; border-color:var(--purple); box-shadow:inset 0 0 0 1px var(--purple); }
+.option input { flex:0 0 auto; width:18px; height:18px; accent-color:var(--purple); }
+.quiz-submit { margin-top:12px; padding:17px 24px; font-size:16px; }
+@media(max-width:650px) { .quiz-card { padding:16px; border-radius:16px; } .question-title { gap:10px; } .question h3 { font-size:16px; } .option { padding:12px; } }
+.result-mark {
+  width: 76px; height: 76px; border-radius: 24px; margin: 0 auto 18px;
+  display: grid; place-items: center; background: var(--yellow);
+  color: var(--purple-dark); font-size: 31px; font-weight: 900;
+}
+.result-level {
+  font-size: 44px; font-weight: 900; color: var(--purple);
+  margin: 8px 0;
+}
+.score-track { height: 12px; background: #eee8f7; border-radius: 20px; overflow: hidden; }
+.score-fill { height: 100%; background: var(--purple); }
+table { width: 100%; border-collapse: collapse; font-size: 13px; }
+th, td { padding: 12px 9px; border-bottom: 1px solid #eee8f7; text-align: left; }
+th { color: var(--purple); background: #f7f2ff; }
+.flash{display:flex;align-items:flex-start;gap:11px;padding:13px 16px;border:1px solid #e7def0;border-radius:14px;background:#f7f4fb;color:#45345b;margin:15px 0;box-shadow:0 5px 16px rgba(45,24,70,.045);font-size:14px;line-height:1.55;animation:flashIn .22s ease-out}.flash-mark{display:grid;place-items:center;flex:0 0 22px;width:22px;height:22px;border-radius:50%;font-size:12px;font-weight:900;background:#e9e0f4;color:#56327e}.flash-success{background:#f0f8f2;border-color:#d6eadb;color:#285b39}.flash-success .flash-mark{background:#d9efdf;color:#26713d}.flash-info{background:#f4f1fa;border-color:#e5dcf1;color:#4d3670}.flash-error{background:#fff0f1;border-color:#f2cbd0;color:#a32336}.flash-error .flash-mark{background:#f9dadd;color:#a32336}@keyframes flashIn{from{opacity:0;transform:translateY(-5px)}to{opacity:1;transform:translateY(0)}}
+.footer { text-align: center; color: var(--muted); font-size: 12px; padding: 20px; }
+@keyframes float { 0%,100% { transform: translateY(0) rotate(0); } 50% { transform: translateY(15px) rotate(8deg); } }
+@keyframes enter { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: translateY(0); } }
+main { animation: enter .45s ease-out; }
+@media(max-width:650px) {
+  .grid { grid-template-columns: 1fr; }
+  .hero { padding: 27px 22px; }
+  .card { padding: 20px; }
+  .topbar { padding: 12px 4%; }
+  .brand-name { font-size: 19px; }
+  .brand-sub { font-size: 11px; letter-spacing: 1.3px; }
+  .brand img { width: 58px; height: 58px; }
+  table { display: block; overflow-x: auto; white-space: nowrap; }
+}
+@media(prefers-reduced-motion:reduce) {
+  *, *:before, *:after { animation: none !important; transition: none !important; }
+}
+
+/* ELI typography system: one elegant heading face and one readable body face. */
+:root {
+  --eli-heading-font: Georgia, "Times New Roman", serif;
+  --eli-body-font: "Segoe UI", Arial, sans-serif;
+}
+html, body {
+  font-family: var(--eli-body-font) !important;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+body p, body li, body label, body input, body select, body textarea,
+body button, body a, body small, body summary, body th, body td,
+body .top-link, body .brand-sub, body .muted, body .kicker,
+body .eli-eyebrow, body .eli-home-tag, body .campaign-eyebrow {
+  font-family: var(--eli-body-font) !important;
+}
+body h1, body h2, body h3, body h4, body h5, body h6,
+body .page-title, body .section-title, body .eli-section-heading h2,
+body .hero h1, body .page-intro h1, body .page-intro h2 {
+  font-family: var(--eli-heading-font) !important;
+  font-kerning: normal;
+  text-wrap: balance;
+}
+body strong, body b { font-family: inherit; }
+
+/* Responsive polish for ELI: touch-friendly controls, fluid layouts, and readable cards. */
+html { -webkit-text-size-adjust: 100%; scroll-behavior: smooth; }
+body { min-width: 320px; overflow-wrap: anywhere; }
+img, video, iframe { max-width: 100%; }
+button, input, select, textarea { font: inherit; }
+button, .btn, a { -webkit-tap-highlight-color: transparent; }
+button:focus-visible, a:focus-visible, input:focus-visible,
+select:focus-visible, textarea:focus-visible {
+  outline: 3px solid #ffde00; outline-offset: 3px;
+}
+textarea { max-width: 100%; resize: vertical; }
+input[type=text], input[type=tel], input[type=password], select, textarea {
+  min-height: 46px; font-size: 16px;
+}
+.btn { min-height: 44px; display: inline-flex; align-items: center; justify-content: center; gap: 8px; }
+.card, .info-card, .quiz-card { min-width: 0; }
+.info-grid > *, .grid > *, .image-panel > *, .hero-home > * { min-width: 0; }
+
+@media (max-width: 900px) {
+  main { width: min(100% - 28px, 760px); margin: 24px auto 40px; }
+  .topbar { padding: 16px 22px; }
+  .top-nav { gap: 10px 16px; }
+  .top-link { font-size: 15px; }
+  .info-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .hero-home { min-height: 0; }
+  .hero-home .hero-visual img { height: auto; max-height: 460px; object-fit: contain; }
+}
+@media (max-width: 600px) {
+  main { width: calc(100% - 24px); margin: 16px auto 28px; }
+  .topbar { padding: 12px; gap: 12px; }
+  .brand { gap: 9px; letter-spacing: .3px; }
+  .brand img { width: 48px; height: 48px; border-radius: 10px; }
+  .brand-name { font-size: 17px; }
+  .brand-sub { font-size: 10px; letter-spacing: .8px; margin-top: 3px; }
+  .top-nav { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); width: 100%; gap: 7px; }
+  .top-link { display: block; padding: 10px 9px; border: 1px solid #ffffff24; border-radius: 10px; text-align: center; font-size: 13px; }
+  .hero { padding: 24px 18px; border-radius: 19px; }
+  .hero h1 { font-size: clamp(30px, 9vw, 42px); line-height: 1.12; letter-spacing: -.7px; }
+  .hero p { font-size: 16px; line-height: 1.65; }
+  .hero:after { width: 130px; height: 130px; right: -62px; top: -65px; border-width: 18px; }
+  .card { padding: 17px; margin-top: 15px; border-radius: 17px; }
+  .info-grid, .grid, .image-panel { grid-template-columns: minmax(0, 1fr); }
+  .info-card { padding: 18px; }
+  .page-intro { padding: 25px 16px; }
+  .category { padding: 16px 12px; }
+  .btn { width: 100%; padding: 13px 16px; white-space: normal; text-align: center; }
+  .quiz-meta { gap: 7px; }
+  .quiz-card { padding: 14px; margin: 13px 0; border-radius: 15px; }
+  .question-number { flex-basis: 34px; width: 34px; height: 34px; border-radius: 11px; }
+  .question h3 { font-size: 16px; line-height: 1.5; }
+  .option { align-items: flex-start; padding: 13px 12px; gap: 10px; }
+  .option input { margin-top: 3px; width: 20px; height: 20px; }
+  .quiz-submit { min-height: 50px; }
+  .result-level { font-size: clamp(32px, 9vw, 44px); }
+  .result-mark { width: 62px; height: 62px; border-radius: 19px; }
+  table { font-size: 12px; }
+  th, td { padding: 10px 8px; }
+  .footer { padding: 18px 12px; }
+  /* Admin question editor: stack controls and keep every field inside the screen. */
+  #question-form article { padding: 14px !important; border-radius: 15px !important; }
+  #question-form article .field { min-width: 0; }
+  #question-form article textarea,
+  #question-form article input,
+  #question-form article select { width: 100%; min-width: 0; }
+  #question-form article .field[style*="display:flex"] { align-items: stretch !important; }
+  #question-form article .field[style*="display:flex"] > div { min-width: 0; }
+  #question-form article button { min-height: 42px; }
+  #question-form > div:last-child { display: grid !important; grid-template-columns: 1fr; }
+  #question-form > div:last-child .btn { width: 100%; }
+  .eli-confirm-overlay { padding: 12px !important; }
+  .eli-confirm-dialog { width: 100% !important; max-width: 380px; padding: 22px 18px 18px !important; }
+}
+@media (hover: none) {
+  .info-card:hover, .category:hover, .btn:hover, .option:hover { transform: none; }
+}
+
+/* Course-card image fix: keep thumbnails consistent regardless of source-image proportions. */
+.pdf-course-grid{align-items:start;grid-auto-rows:auto}
+.pdf-course-card{height:auto;min-height:0;align-self:start}
+.pdf-course-card img{display:block;width:100%;height:clamp(140px,16vw,210px);min-height:0;aspect-ratio:16 / 9;object-fit:cover;object-position:center;border-radius:9px;flex:0 0 auto}
+@media(max-width:760px){.pdf-course-card img{height:clamp(120px,28vw,180px);aspect-ratio:16 / 9}}
+@media(max-width:480px){
+ .pdf-course-card{display:grid;grid-template-columns:112px minmax(0,1fr);grid-template-rows:auto 1fr;column-gap:12px;align-items:start}
+ .pdf-course-card img{grid-row:1 / span 2;width:112px;height:112px;min-height:0;aspect-ratio:1 / 1;object-fit:cover;object-position:center;border-radius:8px}
+}
+
+/* Global Star Ratings, Student Reviews & Anti-Robot Security Styles */
+.eli-reviews-showcase {
+  margin-top: 28px;
+}
+.eli-reviews-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 18px;
+  flex-wrap: wrap;
+  margin-bottom: 24px;
+  padding-bottom: 18px;
+  border-bottom: 1px solid #eadff4;
+}
+.eli-rating-badge-box {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 14px 22px;
+  border-radius: 20px;
+  background: linear-gradient(135deg, #3b1c66, #5d2d86);
+  color: #ffffff;
+  box-shadow: 0 10px 26px rgba(71, 37, 122, 0.22);
+  border: 2px solid var(--yellow, #ffde00);
+}
+.eli-rating-big-score {
+  font-size: 28px;
+  font-weight: 900;
+  line-height: 1.1;
+  color: #ffffff;
+}
+.eli-rating-big-score span {
+  color: var(--yellow, #ffde00);
+}
+.eli-rating-badge-box small {
+  font-size: 11.5px;
+  color: rgba(255, 255, 255, 0.88);
+  font-weight: 700;
+  margin-top: 4px;
+}
+.eli-reviews-split {
+  display: grid;
+  grid-template-columns: minmax(290px, 0.92fr) minmax(0, 1.25fr);
+  gap: 24px;
+  align-items: start;
+}
+.eli-review-form-card {
+  padding: 24px;
+  border-radius: 22px;
+  background: #faf7ff;
+  border: 1px solid #e5d8f4;
+  box-shadow: 0 8px 24px rgba(48, 16, 91, 0.06);
+}
+/* Interactive Reverse-Order CSS Star Picker (1 to 5 Stars) */
+.eli-star-picker {
+  display: inline-flex;
+  flex-direction: row-reverse;
+  justify-content: flex-end;
+  gap: 6px;
+  margin: 4px 0 16px;
+  padding: 8px 14px;
+  border-radius: 14px;
+  background: #ffffff;
+  border: 1px solid #e6daf5;
+}
+.eli-star-picker input {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+}
+.eli-star-picker label {
+  margin: 0;
+  font-size: 30px;
+  line-height: 1;
+  color: #d6cbe5;
+  cursor: pointer;
+  transition: color 0.18s ease, transform 0.18s ease;
+  user-select: none;
+}
+.eli-star-picker label:hover,
+.eli-star-picker label:hover ~ label,
+.eli-star-picker input:checked ~ label {
+  color: #ffb800;
+  text-shadow: 0 2px 10px rgba(255, 184, 0, 0.35);
+}
+.eli-star-picker label:hover {
+  transform: scale(1.18);
+}
+.eli-human-check-box {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 11px 14px;
+  border-radius: 14px;
+  background: #f1e8fb;
+  border: 1px solid #dcc8f4;
+}
+.eli-human-check-box label {
+  margin: 0;
+  font-size: 13px;
+  color: #3b1c66;
+  flex: 1;
+}
+.eli-human-check-box input {
+  width: 86px !important;
+  min-height: 38px !important;
+  padding: 6px 10px !important;
+  text-align: center;
+  font-weight: 850;
+  border-radius: 10px !important;
+}
+.eli-reviews-list {
+  display: grid;
+  gap: 14px;
+}
+.eli-review-item {
+  padding: 20px 22px;
+  border-radius: 20px;
+  background: #ffffff;
+  border: 1px solid #e8def5;
+  box-shadow: 0 8px 22px rgba(48, 16, 91, 0.05);
+}
+.eli-review-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 12px;
+  margin-bottom: 10px;
+}
+.eli-reviewer-id {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+}
+.eli-reviewer-avatar {
+  width: 40px;
+  height: 40px;
+  border-radius: 13px;
+  background: linear-gradient(135deg, #47257A, #7b4bb0);
+  color: var(--yellow, #ffde00);
+  display: grid;
+  place-items: center;
+  font-weight: 900;
+  font-size: 16px;
+  flex-shrink: 0;
+}
+.eli-reviewer-id strong {
+  display: block;
+  color: var(--purple-dark);
+  font-size: 15px;
+}
+.eli-reviewer-id small {
+  display: block;
+  color: var(--muted);
+  font-size: 12px;
+  margin-top: 2px;
+}
+.eli-review-stars {
+  color: #ffb800;
+  font-size: 17px;
+  letter-spacing: 1px;
+  font-weight: 900;
+  white-space: nowrap;
+}
+.eli-review-item p {
+  margin: 0;
+  color: var(--ink);
+  font-size: 14.5px;
+  line-height: 1.68;
+  white-space: pre-line;
+}
+.eli-review-empty {
+  padding: 36px 22px;
+  text-align: center;
+  border-radius: 20px;
+  border: 1px dashed #d5c5eb;
+  background: #fcfaff;
+}
+html[data-theme="dark"] .eli-review-form-card,
+html[data-theme="dark"] .eli-review-item,
+html[data-theme="dark"] .eli-review-empty {
+  background: #361c5c !important;
+  border-color: #633c99 !important;
+  color: #f8f4ff !important;
+}
+html[data-theme="dark"] .eli-star-picker {
+  background: #281347 !important;
+  border-color: #5b358c !important;
+}
+html[data-theme="dark"] .eli-human-check-box {
+  background: #2b1449 !important;
+  border-color: #68409e !important;
+}
+html[data-theme="dark"] .eli-human-check-box label,
+html[data-theme="dark"] .eli-reviewer-id strong,
+html[data-theme="dark"] .eli-review-item p {
+  color: #ffffff !important;
+}
+@media (max-width: 820px) {
+  .eli-reviews-split {
+    grid-template-columns: 1fr;
+  }
+}
+
+
+  /* ========================================================================== */
+  /* LUXURY SILKY-SMOOTH ANIMATIONS & TRANSITIONS (V111)                        */
+  /* ========================================================================== */
+  @keyframes eliFadeInUp {
+    from { opacity: 0; transform: translateY(12px) scale(0.985); }
+    to { opacity: 1; transform: translateY(0) scale(1); }
+  }
+  @keyframes eliModalZoom {
+    from { opacity: 0; transform: scale(0.93) translateY(10px); }
+    to { opacity: 1; transform: scale(1) translateY(0); }
+  }
+  @keyframes eliPulseGlow {
+    0%, 100% { box-shadow: 0 0 0 0 rgba(255, 222, 0, 0.35); }
+    50% { box-shadow: 0 0 0 8px rgba(255, 222, 0, 0); }
+  }
+
+  main, .card, .hero, .info-card, table tr {
+    animation: eliFadeInUp 0.38s cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+  .card:hover, .info-card:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 16px 40px rgba(40, 16, 79, 0.12);
+    transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.28s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.28s ease;
+  }
+  .btn, button, a.btn {
+    transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.2s cubic-bezier(0.22, 1, 0.36, 1), background 0.2s ease, color 0.2s ease;
+  }
+  .btn:hover, button:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 22px rgba(40, 16, 79, 0.18);
+  }
+  .btn:active, button:active {
+    transform: translateY(0) scale(0.98);
+  }
+  .admin-confirm-dialog, .eli-search-dialog, .profile-menu-panel, .header-notif-panel {
+    animation: eliModalZoom 0.28s cubic-bezier(0.22, 1, 0.36, 1) both !important;
+  }
+  input, select, textarea {
+    transition: border-color 0.2s ease, box-shadow 0.2s ease, background 0.2s ease;
+  }
+  input:focus, select:focus, textarea:focus {
+    border-color: #5d2d86 !important;
+    box-shadow: 0 0 0 4px rgba(93, 45, 134, 0.14) !important;
+  }
+
+
+  /* Distinct Luxury Royal-Purple & Gold Level Requirement Notice Card */
+  .eli-united-notice.is-level_warning {
+    background: linear-gradient(135deg, #28104f 0%, #47257A 62%, #5f319e 100%) !important;
+    color: #ffffff !important;
+    border: 2px solid #ffde00 !important;
+    box-shadow: 0 22px 52px rgba(40, 16, 79, 0.34), 0 0 0 4px rgba(255, 222, 0, 0.16) !important;
+  }
+  .eli-united-notice.is-level_warning .eli-notice-tag {
+    background: #ffde00 !important;
+    color: #28104f !important;
+    font-weight: 950 !important;
+  }
+  .eli-united-notice.is-level_warning strong {
+    color: #ffde00 !important;
+    font-size: 16.5px !important;
+  }
+  .eli-united-notice.is-level_warning p {
+    color: rgba(255, 255, 255, 0.94) !important;
+    font-size: 14px !important;
+  }
+  .eli-united-notice.is-level_warning .eli-notice-close {
+    color: #ffde00 !important;
+  }
+
+</style>
+</head>
+<body>
+<div class="eli-scroll-progress" id="eli-scroll-progress" aria-hidden="true"></div>
+<header class="topbar">
+  <a class="brand notranslate" translate="no" dir="ltr" href="{{ url_for('home') }}" aria-label="ELI Institute home" style="text-decoration:none;color:inherit;flex-shrink:0">
+    <img src="{{ url_for('static', filename='eli-logo.png') }}"
+         alt="Eli Institute logo"
+         onerror="this.style.display='none'">
+    <div>
+      <div class="brand-name">ELI INSTITUTE</div>
+      <div class="brand-sub">LEARN · GROW · BELONG</div>
+    </div>
+  </a>
+  <nav class="top-nav" aria-label="Main navigation">
+    <a class="top-link {% if request.endpoint == 'home' %}active{% endif %}" href="{{ url_for('home') }}">Home</a>
+    <a class="top-link {% if request.endpoint == 'courses' %}active{% endif %}" href="{{ url_for('courses') }}">Courses</a>
+    <a class="top-link {% if request.endpoint == 'placement_test_page' %}active{% endif %}" href="{{ url_for('placement_test_page') }}">Test</a>
+    <a class="top-link {% if request.endpoint == 'news_events' %}active{% endif %}" href="{{ url_for('news_events') }}">Events</a>
+    <a class="top-link {% if request.endpoint == 'contact' %}active{% endif %}" href="{{ url_for('contact') }}">Contact Us</a>
+
+    <div class="header-actions-group">
+      <!-- Sleek Dual-Pill Language Switcher in Header (EN | عربي) -->
+      <div class="header-lang-pill notranslate" translate="no" id="eli-lang-toggle" role="group" aria-label="Language switcher">
+        <button type="button" class="lang-seg is-active" data-set-lang="en" onclick="window.eliSetLanguage && window.eliSetLanguage('en', event)" title="English">EN</button>
+        <button type="button" class="lang-seg" data-set-lang="ar" onclick="window.eliSetLanguage && window.eliSetLanguage('ar', event)" title="العربية">عربي</button>
+      </div>
+
+      <!-- Compact Search Icon Button in Header -->
+      <button class="header-search-btn" id="eli-search-trigger" type="button" aria-label="Search ELI Institute" aria-expanded="false" title="Search courses, levels & schedules">
+        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <circle cx="11" cy="11" r="7"></circle>
+          <line x1="20" y1="20" x2="16.35" y2="16.35"></line>
+        </svg>
+      </button>
+
+      <!-- Compact Profile Dropdown Menu + Small Teacher Icon Badge Directly Underneath -->
+      <div class="profile-menu-stack" style="display:inline-flex;flex-direction:column;align-items:center;gap:4px;position:relative">
+      <div class="profile-menu" id="eli-profile-menu">
+        <button class="profile-menu-trigger" id="profile-menu-trigger" type="button" aria-haspopup="true" aria-expanded="false">
+          <span class="profile-avatar" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
+              <circle cx="12" cy="7" r="4"></circle>
+            </svg>
+          </span>
+          <span class="profile-label">{% if admin_logged_in %}Admin{% elif teacher_logged_in %}Teacher{% elif student_logged_in %}Account{% else %}Profile{% endif %}</span>
+          <span class="profile-status-dot {% if admin_logged_in or teacher_logged_in or student_logged_in %}is-online{% endif %}" aria-hidden="true"></span>
+          <svg class="profile-chevron" viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <polyline points="6 9 12 15 18 9"></polyline>
+          </svg>
+        </button>
+
+        <div class="profile-menu-panel" role="menu">
+          {% if admin_logged_in %}
+            <div class="profile-menu-heading" style="background:linear-gradient(135deg,#28104f,#47257A);color:#fff;border-radius:14px;padding:12px 14px;margin-bottom:8px">
+              <span class="profile-menu-kicker" style="color:#ffde00">🛡️ ELI ADMINISTRATION</span>
+              <strong style="color:#fff;display:block">Admin Control Panel</strong>
+              <small style="color:rgba(255,255,255,.85)">Signed in as Admin</small>
+            </div>
+            <a role="menuitem" href="{{ url_for('admin') }}"><span style="background:#f3ebfc;color:#47257A">👥</span><span><b>Students &amp; Groups Dashboard</b><small>All students, groups &amp; waiting list</small></span></a>
+            <a role="menuitem" href="{{ url_for('admin_certificates') }}"><span style="background:#fff7d6;color:#785d00">🎓</span><span><b>Certificate Maker &amp; Studio</b><small>Design, print &amp; email student certificates</small></span></a>
+            <a role="menuitem" href="{{ url_for('admin_schedules') }}"><span style="background:#e0f2fe;color:#0369a1">📅</span><span><b>Manage Groups &amp; Schedules</b><small>Add/edit group numbers &amp; times</small></span></a>
+            <a role="menuitem" href="{{ url_for('admin_managed_courses') }}"><span style="background:#fef3c7;color:#92400e">📚</span><span><b>Manage Online Courses</b><small>Courses, chapters &amp; video lessons</small></span></a>
+            <a role="menuitem" href="{{ url_for('admin_course_page_cards') }}"><span style="background:#e9f8ef;color:#176b3a">🎓</span><span><b>Manage Course Categories</b><small>Adults, Teens, Kids &amp; custom cards</small></span></a>
+            <a role="menuitem" href="{{ url_for('admin_contact_settings') }}"><span style="background:#fce7f3;color:#9d174d">📍</span><span><b>Manage Contact Us &amp; FAQs</b><small>Address, phones, map, FAQs &amp; inquiries</small></span></a>
+            <a role="menuitem" href="{{ url_for('admin_legal_settings') }}"><span style="background:#f3ebfc;color:#47257A">⚖️</span><span><b>Terms &amp; Privacy Policy</b><small>Edit bilingual legal &amp; privacy page</small></span></a>
+            <a role="menuitem" href="{{ url_for('admin_site_content') }}"><span style="background:#ede9fe;color:#5b21b6">🏛️</span><span><b>Manage About &amp; Site Texts</b><small>Edit Hero, About ELI &amp; Footer offers</small></span></a>
+            <a role="menuitem" href="{{ url_for('admin_notification_templates') }}"><span style="background:#dcfce7;color:#166534">✉️</span><span><b>Automated Messages &amp; Emails</b><small>Control &amp; edit all student notifications</small></span></a>
+            <a role="menuitem" href="{{ url_for('admin_teachers') }}"><span style="background:#fef9c3;color:#854d0e">👨‍🏫</span><span><b>Manage Teachers &amp; Table</b><small>Organized teachers table, groups &amp; button</small></span></a>
+            <a role="menuitem" href="{{ url_for('admin_chargily_settings') }}"><span style="background:#fef3c7;color:#92400e">💳</span><span><b>Chargily Pay (Edahabia &amp; Visa)</b><small>Online payment gateway &amp; API keys</small></span></a>
+            <a role="menuitem" href="{{ url_for('admin_questions') }}"><span style="background:#fff7d6;color:#785d00">📝</span><span><b>Edit Placement Test Questions</b><small>Reading, Listening &amp; Speaking</small></span></a>
+            <a role="menuitem" href="{{ url_for('admin_news') }}"><span style="background:#ffedd5;color:#9a3412">📣</span><span><b>Manage News &amp; Events</b><small>Publish announcements &amp; videos</small></span></a>
+            <a role="menuitem" href="{{ url_for('admin_homepage') }}"><span style="background:#f1f5f9;color:#334155">⚙️</span><span><b>Site &amp; Courses Hub</b><small>Video, countdown &amp; SMTP email</small></span></a>
+            <a role="menuitem" href="{{ url_for('admin_change_password') }}"><span style="background:#fef2f2;color:#991b1b">🔐</span><span><b>Change Admin Password</b><small>Update security credentials</small></span></a>
+            <div class="profile-menu-divider"></div>
+            <button class="profile-theme-toggle" type="button" id="profile-theme-toggle"><span style="background:#f3ebfc;color:#47257A">🌙</span><span><b>Dark Mode</b><small id="theme-status">Switch appearance</small></span><span class="theme-switch"><i></i></span></button>
+            <form method="post" action="{{ url_for('admin_logout') }}" style="margin:6px 0 0">
+              <input type="hidden" name="_csrf_token" value="{{ session.get('_csrf_token', '') }}">
+              <button type="submit" class="profile-logout" style="width:100%;border:0;background:transparent;text-align:left;display:flex;align-items:center;gap:12px;padding:10px 12px;border-radius:12px;cursor:pointer;font:inherit"><span style="background:#fff0f2;color:#a20a3b">🚪</span><span><b>Log Out of Admin</b><small style="display:block;font-size:11px;opacity:.8">Sign out securely</small></span></button>
+            </form>
+          {% elif teacher_logged_in %}
+            <div class="profile-menu-heading" style="background:linear-gradient(135deg,#1e1b4b,#47257A);color:#fff;border-radius:14px;padding:12px 14px;margin-bottom:8px">
+              <span class="profile-menu-kicker" style="color:#ffde00">👨‍🏫 ELI TEACHER WORKSPACE</span>
+              <strong style="color:#fff;display:block">{{ teacher_user.full_name if teacher_user else 'ELI Instructor' }}</strong>
+              <small style="color:rgba(255,255,255,.85)">{{ teacher_user.specialization if teacher_user else 'Signed in as Teacher' }}</small>
+            </div>
+            <a role="menuitem" href="{{ url_for('teacher_portal') }}"><span style="background:#f3ebfc;color:#47257A">👨‍🏫</span><span><b>Teacher Workspace</b><small>Groups, students &amp; live links</small></span></a>
+            <a role="menuitem" href="{{ url_for('courses') }}"><span>🎓</span><span><b>Browse All Courses</b><small>View public programs &amp; levels</small></span></a>
+            <div class="profile-menu-divider"></div>
+            <button class="profile-theme-toggle" type="button" id="profile-theme-toggle"><span style="background:#f3ebfc;color:#47257A">🌙</span><span><b>Dark Mode</b><small id="theme-status">Switch appearance</small></span><span class="theme-switch"><i></i></span></button>
+            <a role="menuitem" class="profile-logout" href="{{ url_for('teacher_logout') }}"><span>🚪</span><span><b>Log Out of Teacher Portal</b><small>Sign out securely</small></span></a>
+          {% elif student_logged_in %}
+            <div class="profile-menu-heading">
+              <span class="profile-menu-kicker">ELI STUDENT PORTAL</span>
+              <strong>My Learning Space</strong>
+              <small>Signed in · Active Student</small>
+            </div>
+            <a role="menuitem" href="{{ url_for('student_account') }}"><span style="background:#f3ebfc;color:#47257A">📊</span><span><b>Dashboard</b><small>Overview &amp; activity</small></span></a>
+            <a role="menuitem" href="{{ url_for('student_account') }}#my-profile"><span>👤</span><span><b>My Profile</b><small>Personal information</small></span></a>
+            <a role="menuitem" href="{{ url_for('student_account') }}#my-test-results"><span>📊</span><span><b>My Test Results</b><small>Scores &amp; English levels</small></span></a>
+            <a role="menuitem" href="{{ url_for('student_account') }}#my-courses"><span>🎓</span><span><b>My Courses</b><small>Online learning &amp; videos</small></span></a>
+            <a role="menuitem" href="{{ url_for('student_account') }}#my-bookings"><span>🗓</span><span><b>My Schedules</b><small>Live &amp; In-Class bookings</small></span></a>
+            <div class="profile-menu-divider"></div>
+            <button class="profile-theme-toggle" type="button" id="profile-theme-toggle"><span style="background:#f3ebfc;color:#47257A">🌙</span><span><b>Dark Mode</b><small id="theme-status">Switch appearance</small></span><span class="theme-switch"><i></i></span></button>
+            <a role="menuitem" href="{{ url_for('student_profile_edit') }}"><span style="background:#e0f2fe;color:#0369a1">⚙️</span><span><b>Account Settings</b><small>Edit account details</small></span></a>
+            <a role="menuitem" class="profile-logout" href="{{ url_for('student_logout') }}"><span>🚪</span><span><b>Log Out</b><small>Sign out securely</small></span></a>
+          {% else %}
+            <div class="profile-menu-heading">
+              <span class="profile-menu-kicker">WELCOME TO ELI</span>
+              <strong>Student Portal &amp; Tools</strong>
+              <small>Access features, theme &amp; courses</small>
+            </div>
+            <a role="menuitem" href="{{ url_for('student_login') }}"><span>🔑</span><span><b>Log In</b><small>Sign in to your account</small></span></a>
+            <a role="menuitem" href="{{ url_for('courses') }}"><span style="background:#fff7d6;color:#785d00">✨</span><span><b>Register for a Course</b><small>Choose your path &amp; enroll</small></span></a>
+            <div class="profile-menu-divider"></div>
+            <div class="profile-menu-section-label">Quick Features</div>
+            <button class="profile-theme-toggle" type="button" id="profile-theme-toggle"><span style="background:#f3ebfc;color:#47257A">🌙</span><span><b>Dark Mode</b><small id="theme-status">Switch appearance</small></span><span class="theme-switch"><i></i></span></button>
+            <a role="menuitem" href="{{ url_for('placement_test_page') }}"><span>📝</span><span><b>Placement Test</b><small>Discover your English level</small></span></a>
+            <a role="menuitem" href="{{ url_for('courses') }}"><span>🎓</span><span><b>Browse All Courses</b><small>Kids, Teens &amp; Adults (A0–C1)</small></span></a>
+            <a role="menuitem" href="{{ url_for('schedules') }}"><span>🗓</span><span><b>Class Schedules</b><small>View available group &amp; 1-to-1 times</small></span></a>
+            <a role="menuitem" href="{{ url_for('contact') }}"><span>📍</span><span><b>Help &amp; Location</b><small>Find Elibiskra &amp; contact staff</small></span></a>
+            {% if teacher_portal_cfg is not defined or teacher_portal_cfg.show_teacher_button != 0 %}
+            <div class="profile-menu-divider"></div>
+            <a role="menuitem" href="{{ url_for('teacher_portal') }}" style="padding:7px 11px;border-radius:11px;background:#faf6ff;border:1px dashed #d7c4f0;margin-top:2px">
+              <span style="width:28px;height:28px;flex:0 0 28px;border-radius:9px;background:#28104f;color:#ffde00;font-size:13px">👨‍🏫</span>
+              <span><b style="font-size:12px;color:#47257A">{{ (teacher_portal_cfg.teacher_button_text if teacher_portal_cfg is defined and teacher_portal_cfg.teacher_button_text else 'Teacher Access') }}</b><small style="font-size:10.5px">Sign in or register as an instructor</small></span>
+            </a>
+            {% endif %}
+          {% endif %}
+        </div>
+      </div>
+      {% if teacher_portal_cfg is not defined or teacher_portal_cfg.show_teacher_button != 0 %}
+      {% set t_btn_label = (teacher_portal_cfg.teacher_button_text if teacher_portal_cfg is defined and teacher_portal_cfg.teacher_button_text else 'Teacher') %}
+      <a class="header-teacher-sub-badge" href="{{ url_for('teacher_portal') }}" title="{{ t_btn_label }}">
+        <span aria-hidden="true" style="flex-shrink:0;line-height:1">👨‍🏫</span>
+        <span class="header-teacher-sub-text">{{ t_btn_label }}</span>
+      </a>
+      {% endif %}
+      </div>
+    </div>
+  </nav>
+
+  <!-- Instant Live Search Modal / Drawer -->
+  <div class="eli-search-modal" id="eli-search-modal" hidden aria-hidden="true">
+    <div class="eli-search-backdrop" id="eli-search-backdrop"></div>
+    <div class="eli-search-dialog" role="dialog" aria-modal="true" aria-label="Search ELI Institute">
+      <form method="get" action="{{ url_for('site_search') }}" class="eli-search-form">
+        <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" class="eli-search-icon" aria-hidden="true">
+          <circle cx="11" cy="11" r="7"></circle>
+          <line x1="20" y1="20" x2="16.35" y2="16.35"></line>
+        </svg>
+        <input type="search" name="q" id="eli-search-input" placeholder="Type anything: Adults, Kids, A0, B1, Online, Live, Group 01, Test, Teachers..." autocomplete="off" required>
+        <button type="submit" class="btn btn-yellow eli-search-submit">Search</button>
+        <button type="button" class="eli-search-close" id="eli-search-close" aria-label="Close search">✕</button>
+      </form>
+      <div id="eli-live-search-results" hidden style="margin-top:14px;max-height:360px;overflow-y:auto;gap:8px;padding-right:4px"></div>
+      <div class="eli-search-quick" id="eli-search-quick-tags">
+        <span>Quick access:</span>
+        {% if search_quick_options is defined and search_quick_options %}
+          {% for sq in search_quick_options %}
+            <a href="{{ sq.target_url if sq.target_url else url_for('site_search', q=sq.search_query) }}">{{ sq.label }}</a>
+          {% endfor %}
+        {% else %}
+          <a href="{{ url_for('site_search', q='Adults') }}">Adults Courses</a>
+          <a href="{{ url_for('site_search', q='Kids') }}">Kids English</a>
+          <a href="{{ url_for('site_search', q='Teens') }}">Teens</a>
+          <a href="{{ url_for('courses') }}">All Courses</a>
+          <a href="{{ url_for('placement_test_page') }}">Placement Test</a>
+          <a href="{{ url_for('schedules') }}">Class Schedules</a>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+  <script>
+  (() => {
+    const inp = document.getElementById('eli-search-input');
+    const resBox = document.getElementById('eli-live-search-results');
+    const quickTags = document.getElementById('eli-search-quick-tags');
+    if (!inp || !resBox) return;
+    let debounceTimer = null;
+    let activeController = null;
+    let kbIndex = -1;
+
+    const escapeHtml = (s) => String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+
+    const syncKbHighlight = () => {
+      const links = Array.from(resBox.querySelectorAll('a.eli-live-res-item'));
+      links.forEach((a, i) => a.classList.toggle('is-kb-active', i === kbIndex));
+    };
+
+    inp.addEventListener('keydown', (e) => {
+      const links = Array.from(resBox.querySelectorAll('a.eli-live-res-item'));
+      if (!links.length || resBox.hidden) return;
+      if (e.key === 'ArrowDown') {
+        e.preventDefault();
+        kbIndex = (kbIndex + 1) % links.length;
+        syncKbHighlight();
+      } else if (e.key === 'ArrowUp') {
+        e.preventDefault();
+        kbIndex = (kbIndex - 1 + links.length) % links.length;
+        syncKbHighlight();
+      } else if (e.key === 'Enter' && kbIndex >= 0 && links[kbIndex]) {
+        e.preventDefault();
+        window.location.href = links[kbIndex].getAttribute('href');
+      }
+    });
+
+    const runLiveSearch = () => {
+      const q = inp.value.trim();
+      clearTimeout(debounceTimer);
+      kbIndex = -1;
+      if (!q) {
+        resBox.hidden = true;
+        resBox.innerHTML = '';
+        if (quickTags) quickTags.style.display = 'flex';
+        return;
+      }
+      debounceTimer = setTimeout(async () => {
+        if (activeController) activeController.abort();
+        activeController = new AbortController();
+        const isAr = document.documentElement.getAttribute('lang') === 'ar';
+        if (quickTags) quickTags.style.display = 'none';
+        resBox.hidden = false;
+        resBox.innerHTML = `<div style="padding:14px;text-align:center;color:#6c5b80;font-size:13px;font-weight:750">${isAr ? '⏳ جاري البحث الفوري...' : '⏳ Searching ELI Institute...'}</div>`;
+        try {
+          const resp = await fetch('/api/live-search?q=' + encodeURIComponent(q), {
+            signal: activeController.signal,
+            headers: { 'Accept': 'application/json' },
+            credentials: 'same-origin'
+          });
+          if (!resp.ok) throw new Error('HTTP ' + resp.status);
+          const data = await resp.json();
+          if (data.items && data.items.length) {
+            resBox.innerHTML = data.items.map(it => `
+              <a class="eli-live-res-item" href="${escapeHtml(it.url)}" style="display:flex;align-items:center;justify-content:space-between;gap:12px;padding:11px 14px;border-radius:14px;background:#faf7ff;border:1px solid #e5d8f4;text-decoration:none;color:#28104f;transition:all .16s ease" onmouseover="this.style.borderColor='#ffde00';this.style.background='#fffdf4'" onmouseout="this.style.borderColor='#e5d8f4';this.style.background='#faf7ff'">
+                <div style="min-width:0;flex:1">
+                  <div style="display:flex;align-items:center;gap:6px;margin-bottom:2px;flex-wrap:wrap">
+                    <span style="padding:2px 8px;border-radius:999px;background:#28104f;color:#ffde00;font-size:10px;font-weight:900">${escapeHtml(it.badge)}</span>
+                    <strong style="font-size:14px;color:#28104f;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${escapeHtml(it.title)}</strong>
+                  </div>
+                  <small style="display:block;color:#6c5b80;font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${escapeHtml(it.subtitle)}</small>
+                </div>
+                <span style="font-weight:900;color:#47257A;font-size:13px;flex-shrink:0">${isAr ? 'فتح ←' : 'Open →'}</span>
+              </a>
+            `).join('') + `
+              <a href="/search?q=${encodeURIComponent(q)}" style="display:block;text-align:center;padding:10px;border-radius:12px;background:#47257A;color:#ffde00;font-weight:850;font-size:13px;text-decoration:none;margin-top:4px">
+                ${isAr ? `عرض جميع النتائج المطابقة (${data.total}) ←` : `View All ${data.total} Matching Results →`}
+              </a>
+            `;
+          } else {
+            resBox.innerHTML = `<div style="padding:18px;text-align:center;color:#6c5b80;font-size:13.5px">${isAr ? `لا توجد نتائج فورية لـ "<strong>${escapeHtml(q)}</strong>". اضغط Enter للبحث الشامل.` : `No instant matches for "<strong>${escapeHtml(q)}</strong>". Press Enter to run a full search.`}</div>`;
+          }
+        } catch (e) {
+          if (e && e.name === 'AbortError') return;
+          resBox.innerHTML = `<a href="/search?q=${encodeURIComponent(q)}" style="display:block;text-align:center;padding:12px;border-radius:12px;background:#47257A;color:#ffde00;font-weight:850;font-size:13px;text-decoration:none">${isAr ? `البحث عن "${escapeHtml(q)}" في كامل الموقع ←` : `Search all pages for "${escapeHtml(q)}" →`}</a>`;
+        }
+      }, 150);
+    };
+
+    // Ensure clicking any result link inside the search modal navigates immediately without any interference
+    resBox.addEventListener('click', (e) => {
+      const link = e.target.closest('a[href]');
+      if (link) {
+        const href = link.getAttribute('href');
+        if (href) {
+          e.preventDefault();
+          window.location.assign(href);
+        }
+      }
+    });
+    if (quickTags) {
+      quickTags.addEventListener('click', (e) => {
+        const link = e.target.closest('a[href]');
+        if (link) {
+          const href = link.getAttribute('href');
+          if (href) {
+            e.preventDefault();
+            window.location.assign(href);
+          }
+        }
+      });
+    }
+
+    inp.addEventListener('input', runLiveSearch);
+    inp.addEventListener('search', runLiveSearch);
+  })();
+  </script>
+
+  <style>
+    .header-actions-group{display:inline-flex;align-items:center;gap:7px;flex-shrink:0}
+    .header-search-btn{display:inline-grid;place-items:center;width:36px;height:36px;border-radius:50%;border:1px solid rgba(255,255,255,.32);background:linear-gradient(135deg,rgba(255,255,255,.16),rgba(255,255,255,.06));color:#fff;cursor:pointer;box-shadow:0 4px 14px rgba(18,6,36,.2);transition:transform .2s ease,border-color .2s ease,background .2s ease}
+    .header-search-btn:hover{transform:translateY(-2px);border-color:var(--yellow);background:rgba(255,222,0,.18);color:var(--yellow)}
+    .eli-search-modal[hidden]{display:none !important}
+    #eli-live-search-results[hidden]{display:none !important}
+    #eli-live-search-results:not([hidden]){display:grid !important}
+    .eli-live-res-item.is-kb-active{border-color:#ffde00 !important;background:#fffdf4 !important;transform:translateX(2px)}
+    .eli-search-modal:not([hidden]){position:fixed;inset:0;z-index:2000;display:flex;align-items:flex-start;justify-content:center;padding:86px 20px 20px}
+    .eli-search-backdrop{position:fixed;inset:0;background:rgba(22,9,42,.62);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
+    .eli-search-dialog{position:relative;z-index:1;width:min(100%,720px);padding:20px 22px;border-radius:24px;background:#fff;color:#28104f;border:1px solid #e6daf5;box-shadow:0 28px 70px rgba(20,7,40,.38);animation:profileDrop .2s cubic-bezier(.2,.8,.2,1)}
+    .eli-search-form{display:flex;align-items:center;gap:10px;padding:6px 8px 6px 16px;border:2px solid #e4d7f5;border-radius:999px;background:#faf7ff;transition:border-color .2s}
+    .eli-search-form:focus-within{border-color:#5d2d86;background:#fff;box-shadow:0 0 0 4px rgba(93,45,134,.12)}
+    .eli-search-icon{color:#5d2d86;flex-shrink:0}
+    .eli-search-form input{flex:1;border:0;background:transparent!important;color:#241a34!important;font-size:15px;padding:10px 6px;outline:none;min-height:42px;box-shadow:none!important}
+    .eli-search-submit{min-height:42px;padding:0 22px;border-radius:999px;font-size:14px}
+    .eli-search-close{width:38px;height:38px;border-radius:50%;border:0;background:#f1eafa;color:#4d2a87;font-weight:800;cursor:pointer;display:grid;place-items:center;flex-shrink:0}
+    .eli-search-close:hover{background:#e3d4f6}
+    .eli-search-quick{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:14px;padding:0 6px;font-size:12px;color:#776d86}
+    .eli-search-quick span{font-weight:800;color:#4d2a87}
+    .eli-search-quick a{padding:6px 12px;border-radius:999px;background:#f4effb;color:#4d2a87;text-decoration:none;font-weight:700;transition:background .15s,transform .15s}
+    .eli-search-quick a:hover{background:var(--yellow);color:#28104f;transform:translateY(-1px)}
+
+    .profile-menu{position:relative;display:inline-flex;align-items:center;z-index:120}
+    .header-teacher-sub-badge{display:inline-flex;align-items:center;justify-content:center;gap:5px;height:22px;min-height:22px;max-height:22px;width:max-content;max-width:240px;padding:0 11px;border-radius:999px;background:rgba(255,222,0,.18);border:1px solid rgba(255,222,0,.65);color:#ffde00;font-size:10.5px;font-weight:850;text-decoration:none;line-height:1;letter-spacing:.3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;box-shadow:0 3px 10px rgba(18,6,36,.22);transition:transform .18s ease,background .18s ease,color .18s ease}
+    .header-teacher-sub-text{display:inline-block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:205px;line-height:1}
+    .header-teacher-sub-badge:hover{background:#ffde00;color:#28104f;transform:translateY(-1px)}
+    .profile-menu-trigger{display:inline-flex;align-items:center;gap:7px;height:36px;padding:3px 11px 3px 5px;border:1px solid rgba(255,255,255,.34);border-radius:999px;background:linear-gradient(135deg,rgba(255,255,255,.18),rgba(255,255,255,.07));color:#fff;font:inherit;font-size:13px;font-weight:800;cursor:pointer;box-shadow:0 4px 14px rgba(18,6,36,.2);transition:transform .2s ease,border-color .2s ease,background .2s ease,box-shadow .2s ease;white-space:nowrap}
+    .profile-menu-trigger:hover,.profile-menu.open .profile-menu-trigger{background:rgba(255,255,255,.24);border-color:#ffde00;transform:translateY(-2px);box-shadow:0 8px 20px rgba(18,6,36,.28)}
+    .profile-avatar{display:grid;place-items:center;width:27px;height:27px;border-radius:50%;background:linear-gradient(145deg,#ffea65,#ffcf00);color:#28104f;box-shadow:inset 0 1px 2px rgba(255,255,255,.6)}
+    .profile-label{letter-spacing:.2px}
+    .profile-status-dot{width:7px;height:7px;border-radius:50%;background:rgba(255,255,255,.45);box-shadow:0 0 0 2px rgba(40,16,79,.5)}
+    .profile-status-dot.is-online{background:#22c55e;box-shadow:0 0 0 3px rgba(34,197,94,.25)}
+    .profile-chevron{transition:transform .22s ease;opacity:.9}
+    .profile-menu.open .profile-chevron{transform:rotate(180deg)}
+    .profile-menu-panel{display:none;position:absolute;z-index:160;right:0;top:calc(100% + 12px);width:305px;max-height:min(82vh,660px);overflow:auto;padding:12px;border:1px solid #e5d8f4;border-radius:22px;background:#fff;box-shadow:0 24px 64px rgba(23,7,42,.34);transform-origin:top right}
+    .profile-menu.open .profile-menu-panel{display:grid;gap:2px;animation:profileDrop .2s cubic-bezier(.2,.8,.2,1)}
+    @keyframes profileDrop{from{opacity:0;transform:translateY(-8px) scale(.97)}to{opacity:1;transform:translateY(0) scale(1)}}
+    .profile-menu-heading{display:grid;gap:3px;padding:14px 16px;margin-bottom:6px;border-radius:16px;background:linear-gradient(125deg,#3b1c66,#683ea2);color:#fff;box-shadow:0 8px 20px rgba(59,28,102,.2)}
+    .profile-menu-kicker{font-size:9px;letter-spacing:1.4px;font-weight:900;color:#ffdf48}
+    .profile-menu-heading strong{font-size:15px;color:#fff}
+    .profile-menu-heading small{font-size:11px;color:rgba(255,255,255,.8)}
+    .profile-menu-section-label{padding:4px 12px 2px;font-size:10px;font-weight:900;letter-spacing:1.1px;text-transform:uppercase;color:#847299}
+    .profile-menu-panel a,.profile-theme-toggle{display:flex;align-items:center;gap:12px;padding:10px 12px;border:0;border-radius:13px;background:transparent;color:#321653;text-align:left;text-decoration:none;font:inherit;cursor:pointer;transition:background .15s,transform .15s}
+    .profile-menu-panel a>span:first-child,.profile-theme-toggle>span:first-child{display:grid;place-items:center;width:36px;height:36px;flex:0 0 36px;border-radius:12px;background:#f2ebfb;color:#59328a;font-size:16px}
+    .profile-menu-panel a b,.profile-theme-toggle b{display:block;font-size:13px;font-weight:800}
+    .profile-menu-panel a small,.profile-theme-toggle small{display:block;margin-top:2px;color:#7f748c;font-size:11px;font-weight:500}
+    .profile-menu-panel a:hover,.profile-theme-toggle:hover{background:#f6f1fc;transform:translateX(2px)}
+    .profile-menu-divider{height:1px;background:#eee7f5;margin:6px 4px}
+    .profile-theme-toggle{width:100%}
+    .profile-theme-toggle>span:nth-child(2){flex:1}
+    .theme-switch{width:38px;height:22px;border-radius:99px;background:#cbc2d6;padding:3px;transition:.2s}
+    .theme-switch i{display:block;width:16px;height:16px;border-radius:50%;background:white;transition:.2s;box-shadow:0 1px 3px #0003}
+    .profile-theme-toggle[aria-pressed="true"] .theme-switch{background:#68409a}
+    .profile-theme-toggle[aria-pressed="true"] .theme-switch i{transform:translateX(16px)}
+    .profile-menu-panel .profile-logout{margin-top:2px;color:#a42c49}
+    .profile-menu-panel .profile-logout>span:first-child{background:#fff0f2;color:#a42c49}
+
+    /* Top Scroll Progress Bar */
+    .eli-scroll-progress {
+      position: fixed;
+      top: 0;
+      left: 0;
+      height: 4px;
+      width: 0%;
+      z-index: 2500;
+      background: linear-gradient(90deg, #ffde00, #f20b59, #ffde00);
+      background-size: 200% 100%;
+      box-shadow: 0 0 12px rgba(255, 222, 0, 0.7);
+      transition: width 0.1s ease-out;
+      pointer-events: none;
+    }
+
+    /* Instant, Zero-Lag Section Visibility (All Sections 100% Visible Immediately) */
+    .eli-scroll-reveal,
+    .eli-scroll-reveal.is-revealed {
+      opacity: 1 !important;
+      transform: none !important;
+    }
+
+
+    /* Ultra-Refined Luxury Motion & Micro-Interactions (Zero Opacity Hiding, 60fps Hardware-Accelerated) */
+    @keyframes eliSoftPageSlide {
+      0% { transform: translateY(8px); }
+      100% { transform: translateY(0); }
+    }
+    main {
+      animation: eliSoftPageSlide 0.38s cubic-bezier(0.22, 1, 0.36, 1) !important;
+    }
+    .topbar .top-link {
+      position: relative;
+      padding: 6px 2px;
+    }
+    .topbar .top-link::after {
+      content: "";
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: -2px;
+      height: 2.5px;
+      border-radius: 99px;
+      background: var(--yellow, #ffde00);
+      transform: scaleX(0);
+      transform-origin: center;
+      transition: transform 0.26s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .topbar .top-link:hover::after,
+    .topbar .top-link.active::after {
+      transform: scaleX(1);
+    }
+    .brand img {
+      transition: transform 0.35s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.3s ease;
+    }
+    .brand:hover img {
+      transform: scale(1.06) rotate(-2deg);
+      box-shadow: 0 8px 20px rgba(255, 222, 0, 0.32);
+    }
+    .card, .info-card, .eli-home-section, .eli-detail-showcase {
+      transition: transform 0.34s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.34s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.3s ease;
+    }
+    .eli-home-category, .course-category-card, .eli-pro-format-card, .eli-pro-kind-card, .eli-pro-start-card {
+      transition: transform 0.38s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.38s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.3s ease !important;
+    }
+    .eli-home-category:hover, .course-category-card:hover {
+      transform: translateY(-9px) scale(1.015) !important;
+      border-color: var(--yellow, #ffde00) !important;
+      box-shadow: 0 26px 54px rgba(32, 10, 58, 0.32), 0 0 24px rgba(255, 222, 0, 0.22) !important;
+    }
+    .eli-review-item {
+      transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.3s ease, border-color 0.3s ease;
+    }
+    .eli-review-item:hover {
+      transform: translateY(-5px);
+      border-color: #c8aff0;
+      box-shadow: 0 16px 34px rgba(48, 16, 91, 0.11);
+    }
+    .countdown-unit {
+      transition: transform 0.28s cubic-bezier(0.34, 1.56, 0.64, 1), border-color 0.28s ease, background 0.28s ease;
+    }
+    .countdown-unit:hover {
+      transform: translateY(-4px) scale(1.05);
+      border-color: var(--yellow, #ffde00);
+      background: rgba(255, 222, 0, 0.16);
+    }
+
+    /* Interactive Card Shimmer & 3D Elevation on Hover */
+    .info-card, .course-category-card, .eli-home-category, .study-format-card,
+    .eli-class-type-card, .eli-schedule-card, .eli-event-slide, .eli-starting-point-card,
+    .student-stat, .student-section, .payment-request, .eli-contact-card {
+      position: relative;
+      overflow: hidden;
+      transition:
+        transform 0.42s cubic-bezier(0.16, 1, 0.3, 1),
+        box-shadow 0.42s cubic-bezier(0.16, 1, 0.3, 1),
+        border-color 0.35s ease !important;
+    }
+    .info-card::after, .eli-starting-point-card::after, .eli-schedule-card::after, .student-stat::after {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: -120%;
+      width: 65%;
+      height: 100%;
+      background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.38), transparent);
+      transform: skewX(-22deg);
+      transition: left 0.75s cubic-bezier(0.16, 1, 0.3, 1);
+      pointer-events: none;
+    }
+    html[data-theme="dark"] .info-card::after,
+    html[data-theme="dark"] .eli-starting-point-card::after,
+    html[data-theme="dark"] .eli-schedule-card::after,
+    html[data-theme="dark"] .student-stat::after {
+      background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.08), transparent);
+    }
+    .info-card:hover::after, .eli-starting-point-card:hover::after, .eli-schedule-card:hover::after, .student-stat:hover::after {
+      left: 140%;
+    }
+    .info-card:hover, .eli-starting-point-card:hover, .eli-schedule-card:hover, .eli-contact-card:hover {
+      transform: translateY(-8px) scale(1.012) !important;
+      box-shadow: 0 22px 46px rgba(55, 24, 90, 0.16) !important;
+    }
+
+    /* Button Light-Sweep & Pulse Micro-Interaction */
+    .btn, .eli-home-cta, .category-cta {
+      position: relative;
+      overflow: hidden;
+      transition: transform 0.28s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.28s ease, filter 0.28s ease !important;
+    }
+    .btn::before, .eli-home-cta::before, .category-cta::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: -110%;
+      width: 55%;
+      height: 100%;
+      background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.45), transparent);
+      transform: skewX(-20deg);
+      transition: left 0.6s ease;
+      pointer-events: none;
+    }
+    .btn:hover::before, .eli-home-cta:hover::before, .category-cta:hover::before {
+      left: 135%;
+    }
+    .btn:hover {
+      transform: translateY(-3px) scale(1.02) !important;
+      box-shadow: 0 12px 26px rgba(77, 42, 135, 0.24) !important;
+    }
+
+    /* Animated Hero Entrance & Floating Ambient Glow */
+    .hero {
+      animation: eliHeroBannerIn 0.85s cubic-bezier(0.16, 1, 0.3, 1) both;
+    }
+    .hero h1 {
+      animation: eliHeroTextUp 0.85s cubic-bezier(0.16, 1, 0.3, 1) 0.1s both;
+    }
+    .hero p {
+      animation: eliHeroTextUp 0.85s cubic-bezier(0.16, 1, 0.3, 1) 0.2s both;
+    }
+    .hero .kicker {
+      display: inline-block;
+      animation: eliHeroTextUp 0.75s cubic-bezier(0.16, 1, 0.3, 1) 0.04s both;
+    }
+    .info-icon {
+      transition: transform 0.35s cubic-bezier(0.34, 1.56, 0.64, 1), background 0.3s ease;
+    }
+    .info-card:hover .info-icon {
+      transform: scale(1.16) rotate(-6deg);
+      background: var(--yellow);
+      color: var(--purple-dark);
+    }
+    @keyframes eliHeroBannerIn {
+      from { opacity: 0; transform: translateY(18px) scale(0.985); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    @keyframes eliHeroTextUp {
+      from { opacity: 0; transform: translateY(18px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Rich Royal Dark Purple Theme (No Black!) — High-Contrast Crisp Text & Small Labels */
+    html[data-theme="dark"] {
+      color-scheme: dark;
+      --ink: #f8f4ff;
+      --muted: #e6daf8;
+      --purple: #5b2e9c;
+      --purple-dark: #28104f;
+      --purple-light: #4a2878;
+    }
+    html[data-theme="dark"] .hero:not(.hero-home) {
+      background: linear-gradient(135deg, #2d1254 0%, #4b2384 55%, #371866 100%) !important;
+      border: 1.5px solid #6e45a8 !important;
+      color: #ffffff !important;
+      box-shadow: 0 18px 44px rgba(12, 4, 26, 0.45) !important;
+    }
+    html[data-theme="dark"] .btn-purple {
+      background: linear-gradient(135deg, #5e30a3 0%, #47257A 100%) !important;
+      color: #ffffff !important;
+      border: 1px solid #8254c7 !important;
+      box-shadow: 0 8px 20px rgba(20, 6, 42, 0.35) !important;
+    }
+    html[data-theme="dark"] .btn-purple:hover {
+      background: linear-gradient(135deg, #6e3ab8 0%, #562c93 100%) !important;
+      border-color: #ffde00 !important;
+    }
+    html[data-theme="dark"] body,
+    html[data-theme="dark"] main {
+      background: linear-gradient(160deg, #271344 0%, #321956 50%, #24103e 100%) !important;
+      background-attachment: fixed !important;
+      color: #f8f4ff;
+    }
+    html[data-theme="dark"] .topbar {
+      background: rgba(46, 21, 82, 0.96);
+      border-bottom-color: #ffde00;
+      box-shadow: 0 10px 30px rgba(20, 6, 42, 0.45);
+    }
+    html[data-theme="dark"] .footer,
+    html[data-theme="dark"] .eli-home-section,
+    html[data-theme="dark"] .what-offer-section,
+    html[data-theme="dark"] .why-eli-section,
+    html[data-theme="dark"] .take-test-section,
+    html[data-theme="dark"] .eli-events-control-bar,
+    html[data-theme="dark"] .eli-courses-showcase-strip,
+    html[data-theme="dark"] .eli-cefr-band-section,
+    html[data-theme="dark"] .eli-test-steps-section {
+      background: linear-gradient(145deg, #351b59 0%, #2d154d 100%) !important;
+      color: #f8f4ff;
+      border-color: #5c378f !important;
+      box-shadow: 0 16px 40px rgba(22, 7, 44, 0.38);
+    }
+    html[data-theme="dark"] .card,
+    html[data-theme="dark"] .info-card,
+    html[data-theme="dark"] .quiz-card,
+    html[data-theme="dark"] .speaking-panel,
+    html[data-theme="dark"] .placement-registration,
+    html[data-theme="dark"] .eli-offer-card,
+    html[data-theme="dark"] .eli-section-card,
+    html[data-theme="dark"] .contact-card,
+    html[data-theme="dark"] .eli-contact-card,
+    html[data-theme="dark"] .eli-featured-event,
+    html[data-theme="dark"] .eli-event-slide,
+    html[data-theme="dark"] .eli-event-modal,
+    html[data-theme="dark"] .eli-schedule-card,
+    html[data-theme="dark"] .eli-starting-point-card,
+    html[data-theme="dark"] .eli-detail-showcase,
+    html[data-theme="dark"] .eli-completed-card,
+    html[data-theme="dark"] .placement-category-grid .category,
+    html[data-theme="dark"] .eli-cefr-card,
+    html[data-theme="dark"] .eli-test-step-card,
+    html[data-theme="dark"] .eli-format-highlight-card {
+      background: linear-gradient(145deg, #3e2168 0%, #331957 100%) !important;
+      color: #f8f4ff !important;
+      border-color: #633c99 !important;
+      box-shadow: 0 14px 34px rgba(20, 6, 42, 0.36);
+    }
+    html[data-theme="dark"] .eli-schedule-meta,
+    html[data-theme="dark"] .eli-method-box,
+    html[data-theme="dark"] .student-detail,
+    html[data-theme="dark"] .student-empty {
+      background: rgba(40, 18, 70, 0.75) !important;
+      border-color: #5c378f !important;
+      color: #f3ecff !important;
+    }
+    html[data-theme="dark"] h1,
+    html[data-theme="dark"] h2,
+    html[data-theme="dark"] h3,
+    html[data-theme="dark"] h4,
+    html[data-theme="dark"] label,
+    html[data-theme="dark"] .eli-section-heading h2,
+    html[data-theme="dark"] .info-card h3,
+    html[data-theme="dark"] .eli-section-card h3,
+    html[data-theme="dark"] .category-copy strong,
+    html[data-theme="dark"] .question h3 {
+      color: #ffffff !important;
+    }
+    html[data-theme="dark"] p,
+    html[data-theme="dark"] .muted,
+    html[data-theme="dark"] .eli-section-heading p,
+    html[data-theme="dark"] .eli-why-description,
+    html[data-theme="dark"] .page-intro,
+    html[data-theme="dark"] .page-intro p,
+    html[data-theme="dark"] .info-card p,
+    html[data-theme="dark"] .category-hint,
+    html[data-theme="dark"] .category-copy small {
+      color: #dfd0f5 !important;
+    }
+    html[data-theme="dark"] .contact-link {
+      color: #ffde00 !important;
+    }
+    html[data-theme="dark"] .eli-eyebrow,
+    html[data-theme="dark"] .eli-home-tag,
+    html[data-theme="dark"] .pill {
+      background: #522d84 !important;
+      color: #f8f2ff !important;
+      border: 1px solid #7346b0;
+    }
+    html[data-theme="dark"] input,
+    html[data-theme="dark"] select,
+    html[data-theme="dark"] textarea,
+    html[data-theme="dark"] .eli-search-form,
+    html[data-theme="dark"] .eli-events-search-box,
+    html[data-theme="dark"] .audio-player,
+    html[data-theme="dark"] .speaking-transcript-box {
+      background: #2b1449 !important;
+      color: #ffffff !important;
+      border-color: #68409e !important;
+    }
+    html[data-theme="dark"] .option {
+      background: #351b59 !important;
+      border-color: #633c99 !important;
+      color: #f8f4ff !important;
+    }
+    html[data-theme="dark"] .option:hover,
+    html[data-theme="dark"] .option:has(input:checked) {
+      background: #4b287a !important;
+      border-color: #ffde00 !important;
+    }
+    html[data-theme="dark"] input::placeholder,
+    html[data-theme="dark"] textarea::placeholder {
+      color: #bfa9de !important;
+    }
+    html[data-theme="dark"] .profile-menu-panel,
+    html[data-theme="dark"] .eli-search-dialog {
+      background: #341a59 !important;
+      border-color: #68409e !important;
+      color: #f8f4ff !important;
+    }
+    html[data-theme="dark"] .profile-menu-panel a,
+    html[data-theme="dark"] .profile-theme-toggle {
+      color: #f8f4ff !important;
+    }
+    html[data-theme="dark"] .profile-menu-panel a:hover,
+    html[data-theme="dark"] .profile-theme-toggle:hover {
+      background: #462575 !important;
+    }
+    html[data-theme="dark"] .profile-menu-panel small,
+    html[data-theme="dark"] .profile-theme-toggle small {
+      color: #d8c8f0 !important;
+    }
+    html[data-theme="dark"] .profile-menu-divider {
+      background: #5b358c !important;
+    }
+    html[data-theme="dark"] .info-icon,
+    html[data-theme="dark"] .eli-section-icon {
+      background: #522d84 !important;
+      color: #ffde00 !important;
+    }
+
+    
+    /* Complete Dark Mode Text & Small-Text Visibility Polish (Preserves Exact Site Design) */
+    html[data-theme="dark"] h1,
+    html[data-theme="dark"] h2,
+    html[data-theme="dark"] h3,
+    html[data-theme="dark"] h4,
+    html[data-theme="dark"] h5,
+    html[data-theme="dark"] h6,
+    html[data-theme="dark"] strong,
+    html[data-theme="dark"] b,
+    html[data-theme="dark"] label,
+    html[data-theme="dark"] legend,
+    html[data-theme="dark"] summary,
+    html[data-theme="dark"] dt,
+    html[data-theme="dark"] th {
+      color: #ffffff !important;
+    }
+    html[data-theme="dark"] p,
+    html[data-theme="dark"] li,
+    html[data-theme="dark"] td,
+    html[data-theme="dark"] dd,
+    html[data-theme="dark"] span,
+    html[data-theme="dark"] div {
+      color: inherit;
+    }
+    html[data-theme="dark"] small,
+    html[data-theme="dark"] .muted,
+    html[data-theme="dark"] .eli-h-cell-label,
+    html[data-theme="dark"] .eli-h-cell-sub,
+    html[data-theme="dark"] .eli-h-col-main small,
+    html[data-theme="dark"] .eli-schedule-meta small,
+    html[data-theme="dark"] .student-detail small,
+    html[data-theme="dark"] .student-stat span,
+    html[data-theme="dark"] .student-item p,
+    html[data-theme="dark"] .result-date,
+    html[data-theme="dark"] .campaign-admin-note,
+    html[data-theme="dark"] .why-video-form small,
+    html[data-theme="dark"] .upload-divider,
+    html[data-theme="dark"] .eli-reviewer-id small,
+    html[data-theme="dark"] .audio-player-subtitle,
+    html[data-theme="dark"] .audio-player .listening-status,
+    html[data-theme="dark"] .udemy-lesson-item small,
+    html[data-theme="dark"] .udemy-lesson-desc,
+    html[data-theme="dark"] .payment-student small,
+    html[data-theme="dark"] .payment-course small,
+    html[data-theme="dark"] .payment-meta small,
+    html[data-theme="dark"] .homepage-manager-shortcut small {
+      color: #e4d7f8 !important;
+    }
+
+    /* Tables, Rows & Cells in Dark Mode */
+    html[data-theme="dark"] table,
+    html[data-theme="dark"] .results-table {
+      color: #f8f4ff !important;
+    }
+    html[data-theme="dark"] th,
+    html[data-theme="dark"] .results-table th {
+      background: #47257A !important;
+      color: #ffde00 !important;
+      border-bottom-color: #68409e !important;
+    }
+    html[data-theme="dark"] td,
+    html[data-theme="dark"] .results-table td {
+      color: #f8f4ff !important;
+      border-bottom-color: rgba(142, 101, 198, 0.32) !important;
+    }
+    html[data-theme="dark"] .results-table tbody tr:hover,
+    html[data-theme="dark"] tbody tr:hover {
+      background: rgba(93, 45, 134, 0.42) !important;
+    }
+    html[data-theme="dark"] .result-name,
+    html[data-theme="dark"] .result-name strong,
+    html[data-theme="dark"] .score-value {
+      color: #ffffff !important;
+    }
+    html[data-theme="dark"] .results-count,
+    html[data-theme="dark"] .category-chip,
+    html[data-theme="dark"] .eli-section-count {
+      background: #522d84 !important;
+      color: #ffde00 !important;
+      border: 1px solid #794bb6 !important;
+    }
+
+    /* Light Lavender / Cream Inline Containers & Sub-Cards -> Rich Royal Purple in Dark Mode */
+    html[data-theme="dark"] .udemy-sidebar,
+    html[data-theme="dark"] .udemy-main,
+    html[data-theme="dark"] .curr-chapter-box,
+    html[data-theme="dark"] .curr-lesson-card,
+    html[data-theme="dark"] .curr-edit-drawer,
+    html[data-theme="dark"] .course-access-panel,
+    html[data-theme="dark"] .course-admin-help,
+    html[data-theme="dark"] .cat-admin-item,
+    html[data-theme="dark"] .eli-group-table-card,
+    html[data-theme="dark"] .admin-chat-panel,
+    html[data-theme="dark"] .payment-request,
+    html[data-theme="dark"] .payment-choice,
+    html[data-theme="dark"] .payment-note,
+    html[data-theme="dark"] .payment-course,
+    html[data-theme="dark"] .payment-empty,
+    html[data-theme="dark"] .admin-empty-state,
+    html[data-theme="dark"] .admin-news-item,
+    html[data-theme="dark"] .eli-class-type-card,
+    html[data-theme="dark"] .eli-course-detail-box,
+    html[data-theme="dark"] .watch-progress-banner,
+    html[data-theme="dark"] #question-form article,
+    html[data-theme="dark"] #question-editor-actions,
+    html[data-theme="dark"] .eli-audio-item,
+    html[data-theme="dark"] .eli-audio-item form,
+    html[data-theme="dark"] .eli-new-audio-preview {
+      background: linear-gradient(145deg, #3b1e63 0%, #301752 100%) !important;
+      border-color: #68409e !important;
+      color: #f8f4ff !important;
+    }
+    html[data-theme="dark"] .udemy-lesson-item {
+      background: #2b1449 !important;
+      color: #f8f4ff !important;
+      border: 1px solid #5b358c !important;
+    }
+    html[data-theme="dark"] .udemy-lesson-item.is-active {
+      background: linear-gradient(135deg, #6a3ab2, #47257A) !important;
+      border-color: #ffde00 !important;
+      color: #ffffff !important;
+    }
+    html[data-theme="dark"] .eli-filter-pill,
+    html[data-theme="dark"] .eli-sched-tab,
+    html[data-theme="dark"] .eli-event-tab,
+    html[data-theme="dark"] .eli-cat-tab,
+    html[data-theme="dark"] .curr-order-btn {
+      background: #2c144a !important;
+      color: #f4ebff !important;
+      border-color: #68409e !important;
+    }
+    html[data-theme="dark"] .eli-filter-pill.is-active,
+    html[data-theme="dark"] .eli-sched-tab.is-active,
+    html[data-theme="dark"] .eli-event-tab.is-active,
+    html[data-theme="dark"] .eli-cat-tab.is-active {
+      background: linear-gradient(135deg, #ffde00, #ffd000) !important;
+      color: #28104f !important;
+      border-color: #ffde00 !important;
+    }
+
+    /* Override Inline Light Backgrounds (#faf7ff, #f7f2fc, #f3ebfc, #fff, etc.) so Dark Mode stays uniform */
+    html[data-theme="dark"] [style*="background:#faf7ff"],
+    html[data-theme="dark"] [style*="background:#faf6ff"],
+    html[data-theme="dark"] [style*="background:#faf7fe"],
+    html[data-theme="dark"] [style*="background:#fcfaff"],
+    html[data-theme="dark"] [style*="background:#fdfbff"],
+    html[data-theme="dark"] [style*="background:#f7f2fc"],
+    html[data-theme="dark"] [style*="background:#f7f2ff"],
+    html[data-theme="dark"] [style*="background:#f6f0fc"],
+    html[data-theme="dark"] [style*="background:#f3ebfc"],
+    html[data-theme="dark"] [style*="background:#f3eafa"],
+    html[data-theme="dark"] [style*="background:#f2ebfb"],
+    html[data-theme="dark"] [style*="background:#f3eef9"],
+    html[data-theme="dark"] [style*="background: #faf7ff"],
+    html[data-theme="dark"] [style*="background: #ffffff"],
+    html[data-theme="dark"] [style*="background:#fff;"],
+    html[data-theme="dark"] [style*="background:#ffffff;"],
+    html[data-theme="dark"] [style*="linear-gradient(135deg,#faf5ff"],
+    html[data-theme="dark"] [style*="linear-gradient(145deg,#faf6ff"],
+    html[data-theme="dark"] [style*="linear-gradient(145deg,#ffffff"],
+    html[data-theme="dark"] [style*="linear-gradient(155deg,#ffffff"],
+    html[data-theme="dark"] [style*="linear-gradient(160deg,#ffffff"] {
+      background: #331957 !important;
+      border-color: #68409e !important;
+      color: #f8f4ff !important;
+    }
+
+    /* Override Inline Dark Purple / Muted Text Colors (#28104f, #47257A, #5f5270, etc.) to Bright Crisp White/Lavender in Dark Mode */
+    html[data-theme="dark"] [style*="color:#28104f"]:not(.btn-yellow):not([style*="background:#ffde00"]):not([style*="background:#ffd84d"]):not([style*="background: #ffde00"]),
+    html[data-theme="dark"] [style*="color: #28104f"]:not(.btn-yellow):not([style*="background:#ffde00"]),
+    html[data-theme="dark"] [style*="color:#25103f"]:not(.btn-yellow):not([style*="background:#ffdc00"]),
+    html[data-theme="dark"] [style*="color:#241a34"],
+    html[data-theme="dark"] [style*="color:#321653"],
+    html[data-theme="dark"] [style*="color:#35145e"],
+    html[data-theme="dark"] [style*="color:#3b2c50"],
+    html[data-theme="dark"] [style*="color:#402064"],
+    html[data-theme="dark"] [style*="color:#432267"],
+    html[data-theme="dark"] [style*="color:#47257A"],
+    html[data-theme="dark"] [style*="color: #47257A"],
+    html[data-theme="dark"] [style*="color:#4d2a87"],
+    html[data-theme="dark"] [style*="color:#4b3264"],
+    html[data-theme="dark"] [style*="color:#5d2d86"],
+    html[data-theme="dark"] [style*="color:#5b21b6"],
+    html[data-theme="dark"] [style*="color:#5f5270"],
+    html[data-theme="dark"] [style*="color:#60447d"],
+    html[data-theme="dark"] [style*="color:#6b5e7a"],
+    html[data-theme="dark"] [style*="color:#6c5882"],
+    html[data-theme="dark"] [style*="color:#6e627d"],
+    html[data-theme="dark"] [style*="color:#776d86"],
+    html[data-theme="dark"] [style*="color:var(--purple)"],
+    html[data-theme="dark"] [style*="color:var(--purple-dark)"],
+    html[data-theme="dark"] [style*="color:var(--muted)"] {
+      color: #f5eeff !important;
+    }
+
+    /* Keep Yellow Buttons & Yellow Badges with Dark Purple Text for Maximum Contrast */
+    html[data-theme="dark"] .btn-yellow,
+    html[data-theme="dark"] .eli-pro-format-cta,
+    html[data-theme="dark"] .category-cta,
+    html[data-theme="dark"] .eli-home-cta,
+    html[data-theme="dark"] [style*="background:#ffde00"],
+    html[data-theme="dark"] [style*="background: #ffde00"],
+    html[data-theme="dark"] [style*="background:#ffd84d"] {
+      color: #28104f !important;
+    }
+
+    /* Keep Status Badges (Green Paid / Red Unpaid / Amber Pending / Blue Live) Vivid & Readable */
+    html[data-theme="dark"] [style*="background:#e9f8ef"],
+    html[data-theme="dark"] [style*="background:#f0fbf4"],
+    html[data-theme="dark"] [style*="background:#eefbf3"],
+    html[data-theme="dark"] [style*="background:#dcfce7"],
+    html[data-theme="dark"] [style*="background:#e8f7ee"] {
+      background: rgba(22, 163, 74, 0.24) !important;
+      color: #86efac !important;
+      border-color: rgba(134, 239, 172, 0.45) !important;
+    }
+    html[data-theme="dark"] [style*="background:#e9f8ef"] *,
+    html[data-theme="dark"] [style*="background:#f0fbf4"] *,
+    html[data-theme="dark"] [style*="color:#176b3a"],
+    html[data-theme="dark"] [style*="color: #176b3a"] {
+      color: #86efac !important;
+    }
+    html[data-theme="dark"] [style*="background:#fff0f2"],
+    html[data-theme="dark"] [style*="background:#fef2f2"],
+    html[data-theme="dark"] .delete-btn,
+    html[data-theme="dark"] .danger-action {
+      background: rgba(225, 29, 72, 0.25) !important;
+      color: #fda4af !important;
+      border-color: rgba(253, 164, 175, 0.45) !important;
+    }
+    html[data-theme="dark"] [style*="color:#a20a3b"],
+    html[data-theme="dark"] [style*="color: #a20a3b"] {
+      color: #fda4af !important;
+    }
+    html[data-theme="dark"] [style*="background:#fff7d6"],
+    html[data-theme="dark"] [style*="background:#fef3c7"],
+    html[data-theme="dark"] [style*="background:#fef9c3"] {
+      background: rgba(245, 158, 11, 0.24) !important;
+      color: #fde047 !important;
+      border-color: rgba(253, 224, 71, 0.45) !important;
+    }
+    html[data-theme="dark"] [style*="color:#785d00"],
+    html[data-theme="dark"] [style*="color:#92400e"],
+    html[data-theme="dark"] [style*="color:#854d0e"] {
+      color: #fde047 !important;
+    }
+    html[data-theme="dark"] [style*="background:#e0f2fe"] {
+      background: rgba(14, 165, 233, 0.25) !important;
+      color: #7dd3fc !important;
+    }
+    html[data-theme="dark"] [style*="color:#0369a1"] {
+      color: #7dd3fc !important;
+    }
+    html[data-theme="dark"] code {
+      background: #24103e !important;
+      color: #ffde00 !important;
+      padding: 2px 6px;
+      border-radius: 6px;
+    }
+    html[data-theme="dark"] .audio-player-main strong,
+    html[data-theme="dark"] .eli-pro-start-body h2,
+    html[data-theme="dark"] .custom-start-body h2,
+    html[data-theme="dark"] .custom-study-card .study-card-body h2,
+    html[data-theme="dark"] .eli-class-type-body h2,
+    html[data-theme="dark"] .udemy-sidebar h2,
+    html[data-theme="dark"] .udemy-lesson-head h1,
+    html[data-theme="dark"] .udemy-chapter-title,
+    html[data-theme="dark"] .eli-course-detail-box h3 {
+      color: #ffffff !important;
+    }
+
+    /* === ULTRA-CRISP UNIVERSAL DARK MODE VISIBILITY OVERRIDES (ALL PAGES, CARDS, TABLES & INLINE STYLES) === */
+    html[data-theme="dark"] [style*="background:#faf5ff"],
+    html[data-theme="dark"] [style*="background:#faf8fc"],
+    html[data-theme="dark"] [style*="background:#f9f6fc"],
+    html[data-theme="dark"] [style*="background:#f4eefb"],
+    html[data-theme="dark"] [style*="background:#f4edff"],
+    html[data-theme="dark"] [style*="background:#f5f0fb"],
+    html[data-theme="dark"] [style*="background:#f5f0fc"],
+    html[data-theme="dark"] [style*="background:#f1e8fb"],
+    html[data-theme="dark"] [style*="background:#f1f5f9"],
+    html[data-theme="dark"] [style*="background:#eee5f8"],
+    html[data-theme="dark"] [style*="background:#efe5fb"],
+    html[data-theme="dark"] [style*="background:#ece3f6"],
+    html[data-theme="dark"] [style*="background:#e6def2"],
+    html[data-theme="dark"] [style*="background:#fffdf2"],
+    html[data-theme="dark"] [style*="background:#fffdf4"],
+    html[data-theme="dark"] [style*="background:#fff"],
+    html[data-theme="dark"] [style*="background:#ffffff"],
+    html[data-theme="dark"] [style*="linear-gradient(135deg,#ffffff"],
+    html[data-theme="dark"] [style*="linear-gradient(135deg,#faf6ff"],
+    html[data-theme="dark"] [style*="linear-gradient(180deg,#ffffff"],
+    html[data-theme="dark"] [style*="linear-gradient(165deg,#ffffff"],
+    html[data-theme="dark"] .student-stat,
+    html[data-theme="dark"] .student-section,
+    html[data-theme="dark"] .student-item,
+    html[data-theme="dark"] .eli-horizontal-sched-row,
+    html[data-theme="dark"] .eli-pay-card,
+    html[data-theme="dark"] .eli-ocr-pay-card,
+    html[data-theme="dark"] .eli-pay-guide-box,
+    html[data-theme="dark"] .eli-ocr-pay-guide,
+    html[data-theme="dark"] .eli-chat-card,
+    html[data-theme="dark"] .eli-chat-messages,
+    html[data-theme="dark"] .eli-chat-form,
+    html[data-theme="dark"] .eli-chat-bubble.is-admin,
+    html[data-theme="dark"] .admin-chat-list,
+    html[data-theme="dark"] .admin-chat-msg.from-student,
+    html[data-theme="dark"] .eli-channel-card,
+    html[data-theme="dark"] .eli-pro-start-card,
+    html[data-theme="dark"] .eli-search-dialog,
+    html[data-theme="dark"] .header-notif-panel,
+    html[data-theme="dark"] .campaign-admin-card {
+      background: linear-gradient(145deg, #381d60 0%, #2b1449 100%) !important;
+      border-color: #7146ad !important;
+      color: #ffffff !important;
+    }
+
+    html[data-theme="dark"] h1,
+    html[data-theme="dark"] h2,
+    html[data-theme="dark"] h3,
+    html[data-theme="dark"] h4,
+    html[data-theme="dark"] h5,
+    html[data-theme="dark"] h6,
+    html[data-theme="dark"] .eli-h-col-main h2,
+    html[data-theme="dark"] .eli-h-cell-val,
+    html[data-theme="dark"] .eli-pay-title,
+    html[data-theme="dark"] .eli-ocr-pay-title,
+    html[data-theme="dark"] .student-stat strong,
+    html[data-theme="dark"] .student-section h2,
+    html[data-theme="dark"] .student-detail strong,
+    html[data-theme="dark"] .student-item h3,
+    html[data-theme="dark"] .payment-choice strong,
+    html[data-theme="dark"] .payment-student strong,
+    html[data-theme="dark"] .payment-course strong,
+    html[data-theme="dark"] .payment-meta strong,
+    html[data-theme="dark"] .pay-summary h2,
+    html[data-theme="dark"] .eli-channel-card h3,
+    html[data-theme="dark"] .eli-search-form input,
+    html[data-theme="dark"] .eli-search-quick span,
+    html[data-theme="dark"] .homepage-manager-shortcut strong,
+    html[data-theme="dark"] .campaign-admin-heading h2,
+    html[data-theme="dark"] .admin-news-copy h3,
+    html[data-theme="dark"] .news-card h2,
+    html[data-theme="dark"] .eli-event-modal h2 {
+      color: #ffffff !important;
+      text-shadow: 0 1px 2px rgba(0, 0, 0, 0.35);
+    }
+
+    html[data-theme="dark"] p,
+    html[data-theme="dark"] li,
+    html[data-theme="dark"] .eli-pay-desc,
+    html[data-theme="dark"] .eli-ocr-pay-desc,
+    html[data-theme="dark"] .payment-note,
+    html[data-theme="dark"] .eli-detail-desc,
+    html[data-theme="dark"] .eli-detail-points li,
+    html[data-theme="dark"] .eli-class-type-body p,
+    html[data-theme="dark"] .news-description,
+    html[data-theme="dark"] .eli-event-detail-description,
+    html[data-theme="dark"] .eli-channel-card p,
+    html[data-theme="dark"] [style*="color:#1a1a1a"],
+    html[data-theme="dark"] [style*="color:#181818"],
+    html[data-theme="dark"] [style*="color:#332244"],
+    html[data-theme="dark"] [style*="color:#332342"],
+    html[data-theme="dark"] [style*="color:#334155"],
+    html[data-theme="dark"] [style*="color:#48236b"],
+    html[data-theme="dark"] [style*="color:#43216b"],
+    html[data-theme="dark"] [style*="color:#432260"],
+    html[data-theme="dark"] [style*="color:#59436e"],
+    html[data-theme="dark"] [style*="color:#655a70"],
+    html[data-theme="dark"] [style*="color:#6c6278"],
+    html[data-theme="dark"] [style*="color:#6e637a"] {
+      color: #f5eeff !important;
+    }
+
+    html[data-theme="dark"] .kicker,
+    html[data-theme="dark"] .eli-event-kicker,
+    html[data-theme="dark"] .eli-phone-links a,
+    html[data-theme="dark"] .take-test-section .placement-test-cta {
+      color: #ffde00 !important;
+    }
+
+
+    /* === SPACIOUS, STRUCTURED SECTIONS LAYOUT FOR ADMIN DASHBOARD FILTERS & TABLES === */
+    .admin-results-card {
+      padding: 32px !important;
+      margin-bottom: 32px !important;
+      border-radius: 26px !important;
+      border: 2px solid #e4d6f5 !important;
+      box-shadow: 0 16px 42px rgba(45, 18, 82, 0.08) !important;
+    }
+    #eli-students-filters-collapsible {
+      display: grid;
+      gap: 16px;
+      padding: 22px;
+      margin-bottom: 22px;
+      border-radius: 22px;
+      background: #faf6ff;
+      border: 1.5px solid #e2d2f5;
+    }
+    #eli-students-filters-collapsible > div {
+      margin-bottom: 0 !important;
+      padding: 16px 20px !important;
+      border-radius: 16px !important;
+      background: #ffffff;
+      border: 1.5px solid #e9def5 !important;
+      box-shadow: 0 4px 14px rgba(48, 16, 91, 0.04);
+    }
+    .eli-filter-pill {
+      padding: 10px 18px !important;
+      min-height: 40px;
+      font-size: 13.5px !important;
+      border-radius: 12px !important;
+    }
+    .results-table th {
+      padding: 16px 15px !important;
+      font-size: 12px !important;
+    }
+    .results-table td {
+      padding: 16px 15px !important;
+      font-size: 14px !important;
+    }
+
+    /* === CONSISTENT ROYAL DARK PURPLE (#351b59 / #2b1449) ON ALL ADMIN & SITE CARDS IN DARK MODE (NEVER WHITE!) === */
+    html[data-theme="dark"] .card,
+    html[data-theme="dark"] .admin-results-card,
+    html[data-theme="dark"] .campaign-admin-card,
+    html[data-theme="dark"] .homepage-manager-shortcut,
+    html[data-theme="dark"] .why-video-editor,
+    html[data-theme="dark"] #eli-students-filters-collapsible,
+    html[data-theme="dark"] #eli-students-filters-collapsible > div,
+    html[data-theme="dark"] #tier-inclass-session-wrap,
+    html[data-theme="dark"] #tier-group-wrap,
+    html[data-theme="dark"] #admin-manual-add-student-drawer,
+    html[data-theme="dark"] #admin-manual-add-teacher-drawer,
+    html[data-theme="dark"] #admin-manual-add-waitlist-drawer,
+    html[data-theme="dark"] .eli-ch-sim-shell,
+    html[data-theme="dark"] .eli-ch-sim-right {
+      background: linear-gradient(145deg, #351b59 0%, #2b1449 100%) !important;
+      border-color: #68409e !important;
+      color: #f8f4ff !important;
+    }
+    html[data-theme="dark"] .homepage-manager-shortcut-icon,
+    html[data-theme="dark"] .campaign-admin-icon {
+      background: #4b287a !important;
+      color: #ffde00 !important;
+      border: 1px solid #7346b0 !important;
+    }
+
+
+    /* ============================================================================
+       MASTER ROYAL PURPLE DARK MODE ENFORCER
+       - Page Background Behind Boxes: Deep Royal Purple (#1e0c36 -> #271145 -> #1a0930)
+       - All Boxes / Cards / Panels / Tables / Inputs: Royal Purple (#371b5c -> #2d144d)
+       - Zero White Backgrounds (#fff) & Zero Dark/Unreadable Text in Dark Mode!
+       - Every Large & Small Text Element Crisp, Bright & Readable
+       ============================================================================ */
+    html[data-theme="dark"] body,
+    html[data-theme="dark"] main {
+      background: linear-gradient(160deg, #1e0c36 0%, #271145 50%, #1a0930 100%) !important;
+      background-attachment: fixed !important;
+      color: #ffffff !important;
+    }
+
+    /* All Boxes, Cards, Sections, Drawers, Modals & Containers -> Royal Purple */
+    html[data-theme="dark"] .card,
+    html[data-theme="dark"] .info-card,
+    html[data-theme="dark"] .quiz-card,
+    html[data-theme="dark"] .admin-results-card,
+    html[data-theme="dark"] .campaign-admin-card,
+    html[data-theme="dark"] .homepage-manager-shortcut,
+    html[data-theme="dark"] .why-video-editor,
+    html[data-theme="dark"] .eli-home-section,
+    html[data-theme="dark"] .what-offer-section,
+    html[data-theme="dark"] .why-eli-section,
+    html[data-theme="dark"] .take-test-section,
+    html[data-theme="dark"] .eli-detail-showcase,
+    html[data-theme="dark"] .eli-pro-start-card,
+    html[data-theme="dark"] .eli-schedule-card,
+    html[data-theme="dark"] .eli-horizontal-sched-row,
+    html[data-theme="dark"] .eli-pay-card,
+    html[data-theme="dark"] .eli-ocr-pay-card,
+    html[data-theme="dark"] .eli-review-form-card,
+    html[data-theme="dark"] .eli-review-item,
+    html[data-theme="dark"] .eli-review-empty,
+    html[data-theme="dark"] .student-stat,
+    html[data-theme="dark"] .student-section,
+    html[data-theme="dark"] .student-item,
+    html[data-theme="dark"] .eli-chat-card,
+    html[data-theme="dark"] .admin-chat-panel,
+    html[data-theme="dark"] .udemy-sidebar,
+    html[data-theme="dark"] .udemy-main,
+    html[data-theme="dark"] .course-access-panel,
+    html[data-theme="dark"] .curr-chapter-box,
+    html[data-theme="dark"] .curr-lesson-card,
+    html[data-theme="dark"] .cat-admin-item,
+    html[data-theme="dark"] .admin-news-item,
+    html[data-theme="dark"] .eli-group-table-card,
+    html[data-theme="dark"] .eli-event-slide,
+    html[data-theme="dark"] .eli-event-modal,
+    html[data-theme="dark"] .eli-events-control-bar,
+    html[data-theme="dark"] .eli-sched-filter-bar,
+    html[data-theme="dark"] .eli-ch-sim-shell,
+    html[data-theme="dark"] .eli-ch-sim-right,
+    html[data-theme="dark"] .eli-scale-card,
+    html[data-theme="dark"] .payment-request,
+    html[data-theme="dark"] .payment-choice,
+    html[data-theme="dark"] .eli-united-notice,
+    html[data-theme="dark"] .profile-menu-panel,
+    html[data-theme="dark"] .header-notif-panel,
+    html[data-theme="dark"] .eli-search-dialog,
+    html[data-theme="dark"] .admin-confirm-dialog {
+      background: linear-gradient(145deg, #371b5c 0%, #2d144d 100%) !important;
+      border-color: #6e45a8 !important;
+      color: #ffffff !important;
+      box-shadow: 0 16px 40px rgba(12, 4, 26, 0.45) !important;
+    }
+
+    /* Inner Sub-Boxes, Filter Bars, Table Wrappers & Notice Items -> Slightly Deeper Royal Purple */
+    html[data-theme="dark"] #eli-students-filters-collapsible,
+    html[data-theme="dark"] #eli-students-filters-collapsible > div,
+    html[data-theme="dark"] #tier-inclass-session-wrap,
+    html[data-theme="dark"] #tier-group-wrap,
+    html[data-theme="dark"] #admin-manual-add-student-drawer,
+    html[data-theme="dark"] #admin-manual-add-teacher-drawer,
+    html[data-theme="dark"] #admin-manual-add-waitlist-drawer,
+    html[data-theme="dark"] .student-detail,
+    html[data-theme="dark"] .student-empty,
+    html[data-theme="dark"] .eli-schedule-meta,
+    html[data-theme="dark"] .eli-method-box,
+    html[data-theme="dark"] .eli-pay-guide-box,
+    html[data-theme="dark"] .eli-ocr-pay-guide,
+    html[data-theme="dark"] .eli-human-check-box,
+    html[data-theme="dark"] .eli-star-picker,
+    html[data-theme="dark"] .watch-progress-banner,
+    html[data-theme="dark"] .course-admin-help,
+    html[data-theme="dark"] .curr-edit-drawer,
+    html[data-theme="dark"] .eli-chat-messages,
+    html[data-theme="dark"] .admin-chat-list,
+    html[data-theme="dark"] .eli-chat-form,
+    html[data-theme="dark"] .eli-chat-bubble.is-admin,
+    html[data-theme="dark"] .admin-chat-msg.from-student,
+    html[data-theme="dark"] .eli-diagram-row,
+    html[data-theme="dark"] .eli-pro-start-top,
+    html[data-theme="dark"] .eli-pro-start-media,
+    html[data-theme="dark"] .results-table-wrap,
+    html[data-theme="dark"] .eli-notif-item,
+    html[data-theme="dark"] .eli-intl-phone-group,
+    html[data-theme="dark"] .eli-search-form,
+    html[data-theme="dark"] .eli-events-search-box {
+      background: #281144 !important;
+      border-color: #633b99 !important;
+      color: #ffffff !important;
+    }
+
+    /* Catch ANY remaining inline light backgrounds (#fff, #faf7ff, etc.) inside main content */
+    html[data-theme="dark"] main [style*="background:#fff"],
+    html[data-theme="dark"] main [style*="background: #fff"],
+    html[data-theme="dark"] main [style*="background:#ffffff"],
+    html[data-theme="dark"] main [style*="background: #ffffff"],
+    html[data-theme="dark"] main [style*="background:#faf"],
+    html[data-theme="dark"] main [style*="background:#fcf"],
+    html[data-theme="dark"] main [style*="background:#fdf"],
+    html[data-theme="dark"] main [style*="background:#f7f"],
+    html[data-theme="dark"] main [style*="background:#f6f"],
+    html[data-theme="dark"] main [style*="background:#f4e"],
+    html[data-theme="dark"] main [style*="background:#f3e"],
+    html[data-theme="dark"] main [style*="background:#f2e"],
+    html[data-theme="dark"] main [style*="background:#f1e"],
+    html[data-theme="dark"] main [style*="background:#f0e"],
+    html[data-theme="dark"] main [style*="background:#eee"],
+    html[data-theme="dark"] main [style*="background:#efe"],
+    html[data-theme="dark"] main [style*="background:#f8f"],
+    html[data-theme="dark"] main [style*="background:#f9f"],
+    html[data-theme="dark"] main [style*="background:#fffdf"] {
+      background: #2e154e !important;
+      border-color: #68409e !important;
+      color: #ffffff !important;
+    }
+
+    /* Inputs, Selects, Textareas & File Inputs in Dark Mode -> Never White! */
+    html[data-theme="dark"] input:not([type="checkbox"]):not([type="radio"]),
+    html[data-theme="dark"] select,
+    html[data-theme="dark"] textarea {
+      background: #230e3d !important;
+      color: #ffffff !important;
+      border-color: #7348b0 !important;
+    }
+    html[data-theme="dark"] input::placeholder,
+    html[data-theme="dark"] textarea::placeholder {
+      color: #d5c2f2 !important;
+      opacity: 1 !important;
+    }
+    html[data-theme="dark"] select option {
+      background: #28104f !important;
+      color: #ffffff !important;
+    }
+
+    /* Crystal-Clear Large & Small Typography in Dark Mode */
+    html[data-theme="dark"] h1,
+    html[data-theme="dark"] h2,
+    html[data-theme="dark"] h3,
+    html[data-theme="dark"] h4,
+    html[data-theme="dark"] h5,
+    html[data-theme="dark"] h6,
+    html[data-theme="dark"] strong,
+    html[data-theme="dark"] b,
+    html[data-theme="dark"] label,
+    html[data-theme="dark"] legend,
+    html[data-theme="dark"] th,
+    html[data-theme="dark"] td,
+    html[data-theme="dark"] p,
+    html[data-theme="dark"] li {
+      color: #ffffff !important;
+    }
+    html[data-theme="dark"] small,
+    html[data-theme="dark"] .muted,
+    html[data-theme="dark"] .result-date,
+    html[data-theme="dark"] .eli-h-cell-label,
+    html[data-theme="dark"] .eli-h-cell-sub {
+      color: #ede2ff !important;
+      font-weight: 600 !important;
+    }
+
+    /* Protect Yellow Buttons & Yellow Pills: Dark Purple Text (#28104f) on Yellow (#ffde00) */
+    html[data-theme="dark"] .btn-yellow,
+    html[data-theme="dark"] .btn-yellow *,
+    html[data-theme="dark"] .eli-home-cta,
+    html[data-theme="dark"] .category-cta,
+    html[data-theme="dark"] .eli-pro-format-cta,
+    html[data-theme="dark"] .eli-filter-pill.is-active,
+    html[data-theme="dark"] .eli-step-pill.is-current,
+    html[data-theme="dark"] .admin-workspace-tab.is-active,
+    html[data-theme="dark"] [style*="background:#ffde00"],
+    html[data-theme="dark"] [style*="background: #ffde00"],
+    html[data-theme="dark"] [style*="background:#ffd84d"],
+    html[data-theme="dark"] [style*="background:#ffdc00"] {
+      background: #ffde00 !important;
+      color: #28104f !important;
+      text-shadow: none !important;
+    }
+
+    /* Protect White Logo Frame so ELI Logo is Always Crisp */
+    html[data-theme="dark"] .brand img,
+    html[data-theme="dark"] .eli-notice-icon,
+    html[data-theme="dark"] .eli-top-push-icon {
+      background: #ffffff !important;
+    }
+
+
+/* ============================================================================
+   ULTIMATE ZERO-WHITE-BOX & CRISP-TEXT DARK MODE ENFORCER
+   Guarantees every box, card, section, table, form, pill, and notice is
+   Royal Purple in Dark Mode so all white/bright titles and small texts are 100% clear!
+   ============================================================================ */
+html[data-theme="dark"] .eli-admin-nav,
+html[data-theme="dark"] .eli-res-badge-Showcase,
+html[data-theme="dark"] .eli-scale-card,
+html[data-theme="dark"] .eli-section-card,
+html[data-theme="dark"] .eli-test-steps-section,
+html[data-theme="dark"] .eli-test-step-card,
+html[data-theme="dark"] .eli-channel-card,
+html[data-theme="dark"] .eli-contact-image-wrap,
+html[data-theme="dark"] .eli-map-showcase-card,
+html[data-theme="dark"] .eli-faq-item,
+html[data-theme="dark"] .eli-faq-item[open],
+html[data-theme="dark"] .eli-video-empty,
+html[data-theme="dark"] .eli-why-pillar,
+html[data-theme="dark"] .audio-player,
+html[data-theme="dark"] .speaking-panel,
+html[data-theme="dark"] .speaking-transcript-box,
+html[data-theme="dark"] .flash,
+html[data-theme="dark"] .eli-saved-file-notice {
+  background: linear-gradient(145deg, #371b5c 0%, #2b134a 100%) !important;
+  border-color: #6e45a8 !important;
+  color: #ffffff !important;
+}
+
+html[data-theme="dark"] .eli-admin-nav a,
+html[data-theme="dark"] .eli-res-pill,
+html[data-theme="dark"] .eli-scale-head span,
+html[data-theme="dark"] .eli-sched-day-chip,
+html[data-theme="dark"] .eli-h-badge,
+html[data-theme="dark"] .eli-h-day-pill,
+html[data-theme="dark"] .eli-pay-icon,
+html[data-theme="dark"] .eli-ocr-pay-icon,
+html[data-theme="dark"] .eli-channel-tag,
+html[data-theme="dark"] .eli-channel-btn,
+html[data-theme="dark"] .eli-faq-item summary::after,
+html[data-theme="dark"] .eli-search-close,
+html[data-theme="dark"] .eli-search-quick a,
+html[data-theme="dark"] .eli-event-close,
+html[data-theme="dark"] .empty-news-badge,
+html[data-theme="dark"] .admin-news-placeholder,
+html[data-theme="dark"] .eli-ch-method-tab,
+html[data-theme="dark"] .confirm-cancel,
+html[data-theme="dark"] .admin-confirm-close,
+html[data-theme="dark"] .admin-confirm-note,
+html[data-theme="dark"] .audio-control,
+html[data-theme="dark"] .eli-step-pill:not(.is-current) {
+  background: #281144 !important;
+  border-color: #68409e !important;
+  color: #f6eeff !important;
+}
+
+/* Ensure NO title, subtitle, strong, paragraph, or small text is ever dark or white-on-white in Dark Mode */
+html[data-theme="dark"] main h1,
+html[data-theme="dark"] main h2,
+html[data-theme="dark"] main h3,
+html[data-theme="dark"] main h4,
+html[data-theme="dark"] main h5,
+html[data-theme="dark"] main h6,
+html[data-theme="dark"] main strong,
+html[data-theme="dark"] main b,
+html[data-theme="dark"] main label,
+html[data-theme="dark"] main summary,
+html[data-theme="dark"] main th,
+html[data-theme="dark"] main td {
+  color: #ffffff !important;
+}
+html[data-theme="dark"] main p,
+html[data-theme="dark"] main li,
+html[data-theme="dark"] main small,
+html[data-theme="dark"] main .muted {
+  color: #ede2ff !important;
+}
+
+/* Keep Yellow buttons & active yellow badges with dark purple text (#28104f) for sharp readability */
+html[data-theme="dark"] main .btn-yellow,
+html[data-theme="dark"] main .btn-yellow *,
+html[data-theme="dark"] main .eli-home-cta,
+html[data-theme="dark"] main .category-cta,
+html[data-theme="dark"] main .eli-pro-format-cta,
+html[data-theme="dark"] main .eli-filter-pill.is-active,
+html[data-theme="dark"] main .eli-step-pill.is-current {
+  background: #ffde00 !important;
+  color: #28104f !important;
+}
+
+    /* Smooth Dark Mode / Light Mode Color Transition & Circular Ripple Animation */
+    ::view-transition-old(root),
+    ::view-transition-new(root) {
+      animation: none;
+      mix-blend-mode: normal;
+    }
+    html.eli-theme-transitioning,
+    html.eli-theme-transitioning body,
+    html.eli-theme-transitioning main,
+    html.eli-theme-transitioning .topbar,
+    html.eli-theme-transitioning .card,
+    html.eli-theme-transitioning .info-card,
+    html.eli-theme-transitioning .quiz-card,
+    html.eli-theme-transitioning .eli-home-section,
+    html.eli-theme-transitioning .eli-courses-showcase-strip,
+    html.eli-theme-transitioning .eli-cefr-band-section,
+    html.eli-theme-transitioning .eli-test-steps-section,
+    html.eli-theme-transitioning .eli-format-highlight-card,
+    html.eli-theme-transitioning .eli-cefr-card,
+    html.eli-theme-transitioning .eli-test-step-card,
+    html.eli-theme-transitioning .placement-category-grid .category,
+    html.eli-theme-transitioning .eli-united-notice,
+    html.eli-theme-transitioning .profile-menu-panel,
+    html.eli-theme-transitioning .eli-search-dialog,
+    html.eli-theme-transitioning .eli-luxury-footer,
+    html.eli-theme-transitioning input,
+    html.eli-theme-transitioning select,
+    html.eli-theme-transitioning textarea {
+      transition:
+        background-color 0.58s cubic-bezier(0.22, 1, 0.36, 1),
+        background 0.58s cubic-bezier(0.22, 1, 0.36, 1),
+        color 0.45s cubic-bezier(0.22, 1, 0.36, 1),
+        border-color 0.45s cubic-bezier(0.22, 1, 0.36, 1),
+        box-shadow 0.58s cubic-bezier(0.22, 1, 0.36, 1) !important;
+    }
+    .eli-theme-wave-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 99999;
+      pointer-events: none;
+      background: radial-gradient(circle at var(--wave-x, 85%) var(--wave-y, 8%), rgba(255, 222, 0, 0.28) 0%, rgba(104, 62, 162, 0.32) 38%, transparent 72%);
+      opacity: 0;
+      transform: scale(0.4);
+      animation: eliThemeWaveBurst 0.68s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+    @keyframes eliThemeWaveBurst {
+      0% { opacity: 0.95; transform: scale(0.35); }
+      60% { opacity: 0.55; transform: scale(1.65); }
+      100% { opacity: 0; transform: scale(2.3); }
+    }
+    .profile-theme-toggle > span:first-child {
+      transition: transform 0.5s cubic-bezier(0.34, 1.56, 0.64, 1), background 0.35s ease, color 0.35s ease;
+    }
+    .profile-theme-toggle[aria-pressed="true"] > span:first-child {
+      transform: rotate(180deg) scale(1.08);
+      background: #ffde00 !important;
+      color: #28104f !important;
+    }
+    .theme-switch {
+      transition: background 0.35s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.35s ease !important;
+    }
+    .theme-switch i {
+      transition: transform 0.38s cubic-bezier(0.34, 1.56, 0.64, 1), background 0.35s ease !important;
+    }
+    .profile-theme-toggle[aria-pressed="true"] .theme-switch {
+      background: #47257A !important;
+      box-shadow: 0 0 0 2px rgba(255, 222, 0, 0.55);
+    }
+    .profile-theme-toggle[aria-pressed="true"] .theme-switch i {
+      background: #ffde00 !important;
+    }
+
+    @media(max-width:760px){.header-actions-group{width:100%;display:flex;justify-content:space-between;grid-column:1/-1}.profile-menu{flex:1}.profile-menu-trigger{width:100%;justify-content:center}.profile-menu-panel{left:0;right:auto;width:min(100%,320px)}}
+  </style>
+</header>
+<main>
+  {% with messages = get_flashed_messages(with_categories=true) %}
+    {% if messages %}
+      <div class="eli-notice-stack" id="eli-notice-stack" role="status" aria-live="polite">
+        {% set _seen_msgs = [] %}
+        {% for category, message in messages if message not in _seen_msgs %}
+          {% set _ = _seen_msgs.append(message) %}
+          {% set cat = category if category in ('register', 'logout', 'welcome', 'success', 'error', 'info', 'level_warning') else 'info' %}
+          {% set parts = message.split('||', 1) %}
+          <div class="eli-united-notice is-{{ cat }}" data-notice-cat="{{ cat }}">
+            <div class="eli-notice-icon" aria-hidden="true" style="background:#ffffff !important;padding:3px;border:1.5px solid #e5d8f4;box-shadow:0 4px 12px rgba(40,16,79,0.14)">
+              <img src="{{ url_for('static', filename='eli-logo.png') }}" alt="ELI" style="width:100%;height:100%;object-fit:contain;border-radius:7px;display:block">
+            </div>
+            <div class="eli-notice-body">
+              <span class="eli-notice-tag">
+                {% if cat == 'level_warning' %}🎓 LEVEL REQUIREMENT{% elif cat == 'register' %}NEW STUDENT{% elif cat == 'welcome' %}SIGNED IN{% elif cat == 'logout' %}LOGGED OUT{% elif cat == 'success' %}SUCCESS{% elif cat == 'error' %}ALERT{% else %}NOTICE{% endif %}
+              </span>
+              <strong>
+                {% if parts|length > 1 %}
+                  {{ parts[0] }}
+                {% elif cat == 'register' %}
+                  Welcome to the ELI Family!
+                {% elif cat == 'logout' %}
+                  See You Soon!
+                {% elif cat == 'welcome' %}
+                  Welcome Back!
+                {% elif cat == 'success' %}
+                  Done!
+                {% elif cat == 'level_warning' %}
+                  Level Requirement Check
+                {% elif cat == 'error' %}
+                  Please Check
+                {% else %}
+                  ELI Notice
+                {% endif %}
+              </strong>
+              <p>{{ parts[1] if parts|length > 1 else message }}</p>
+            </div>
+            <div class="eli-notice-actions">
+              {% if cat == 'level_warning' %}
+                <a class="eli-notice-btn" style="background:#ffde00;color:#28104f;font-weight:900" href="{{ url_for('placement_test_page') }}">Take Placement Test →</a>
+              {% endif %}
+              {% if cat == 'logout' %}
+                <a class="eli-notice-btn" href="{{ url_for('student_login') }}">Log In</a>
+              {% elif cat in ('welcome', 'register') and student_logged_in %}
+                <a class="eli-notice-btn" href="{{ url_for('student_account') }}">My Dashboard →</a>
+              {% endif %}
+              <button type="button" class="eli-notice-close" aria-label="Dismiss message" onclick="window.eliDismissNotice(this.closest('.eli-united-notice'))">×</button>
+            </div>
+            <span class="eli-notice-timer" aria-hidden="true"></span>
+          </div>
+        {% endfor %}
+      </div>
+    {% endif %}
+  {% endwith %}
+  {{ content|safe }}
+</main>
+<style>
+  /* United Notification & Message Banner System — Floating Fixed Viewport Overlay (Always Visible Anywhere on Page) */
+  .eli-notice-stack {
+    position: fixed;
+    top: 76px;
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 99995;
+    display: grid;
+    gap: 10px;
+    width: min(94vw, 760px);
+    max-width: 760px;
+    margin: 0;
+    pointer-events: none;
+  }
+  .eli-notice-stack .eli-united-notice {
+    pointer-events: auto;
+    box-shadow: 0 20px 50px rgba(28, 10, 54, 0.24), 0 0 0 1px rgba(255, 222, 0, 0.45);
+  }
+  @media (max-width: 760px) {
+    .eli-notice-stack {
+      top: 68px;
+      width: min(95vw, 540px);
+    }
+  }
+  .eli-united-notice {
+    position: relative;
+    overflow: hidden;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 10px 16px 12px;
+    max-height: 160px;
+    border: 1px solid #e5d8f4;
+    border-left: 5px solid var(--yellow);
+    border-radius: 15px;
+    background: linear-gradient(105deg, #ffffff 0%, #faf6ff 100%);
+    box-shadow: 0 10px 26px rgba(43, 20, 65, 0.10);
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+    filter: blur(0);
+    animation: eliNoticeEnter 0.48s cubic-bezier(0.22, 1, 0.36, 1) both;
+    transition:
+      opacity 0.42s cubic-bezier(0.22, 1, 0.36, 1),
+      transform 0.42s cubic-bezier(0.22, 1, 0.36, 1),
+      filter 0.42s ease,
+      max-height 0.42s cubic-bezier(0.22, 1, 0.36, 1),
+      margin 0.42s cubic-bezier(0.22, 1, 0.36, 1),
+      padding 0.42s cubic-bezier(0.22, 1, 0.36, 1),
+      border-width 0.42s ease;
+    will-change: opacity, transform, max-height;
+  }
+  .eli-united-notice.is-hiding {
+    opacity: 0 !important;
+    transform: translate3d(0, -14px, 0) scale(0.97) !important;
+    filter: blur(3px);
+    max-height: 0 !important;
+    margin-top: 0 !important;
+    margin-bottom: 0 !important;
+    padding-top: 0 !important;
+    padding-bottom: 0 !important;
+    border-top-width: 0 !important;
+    border-bottom-width: 0 !important;
+    pointer-events: none;
+  }
+  /* Distinct First-Time Registration Celebration Style */
+  .eli-united-notice.is-register {
+    border-left: 5px solid #ffde00;
+    background: linear-gradient(105deg, #fffdf2 0%, #f6eeff 55%, #ffffff 100%);
+    border-color: #e4cff8;
+    box-shadow: 0 12px 30px rgba(77, 42, 135, 0.14);
+  }
+  .eli-united-notice.is-logout,
+  .eli-united-notice.is-welcome {
+    border-left-color: #ffde00;
+  }
+  .eli-united-notice.is-success {
+    border-left-color: #16a34a;
+  }
+  .eli-united-notice.is-info {
+    border-left-color: #5d2d86;
+  }
+  .eli-united-notice.is-error {
+    border-left-color: #e11d48;
+    background: linear-gradient(105deg, #ffffff 0%, #fff7f9 100%);
+    border-color: #f5d0da;
+  }
+  .eli-notice-icon {
+    flex: 0 0 32px;
+    width: 32px;
+    height: 32px;
+    border-radius: 10px;
+    display: grid;
+    place-items: center;
+    font-size: 15px;
+    font-weight: 900;
+    background: #fff6bf;
+    color: #28104f;
+    animation: eliNoticeIconPop 0.55s cubic-bezier(0.34, 1.56, 0.64, 1) 0.1s both;
+  }
+  .eli-united-notice.is-register .eli-notice-icon {
+    background: linear-gradient(135deg, #ffde00, #ffe96b);
+    color: #28104f;
+    box-shadow: 0 4px 12px rgba(255, 222, 0, 0.4);
+  }
+  .eli-united-notice.is-success .eli-notice-icon {
+    background: #e7f8ed;
+    color: #15803d;
+  }
+  .eli-united-notice.is-info .eli-notice-icon {
+    background: #f1e8fb;
+    color: #5d2d86;
+  }
+  .eli-united-notice.is-error .eli-notice-icon {
+    background: #ffe4ea;
+    color: #be123c;
+  }
+  .eli-notice-tag {
+    display: inline-flex;
+    align-items: center;
+    padding: 3px 8px;
+    border-radius: 999px;
+    background: #efe6fc;
+    color: #4d2a87;
+    font-size: 10px;
+    font-weight: 900;
+    letter-spacing: 0.9px;
+    text-transform: uppercase;
+    white-space: nowrap;
+  }
+  .eli-united-notice.is-register .eli-notice-tag {
+    background: #ffde00;
+    color: #28104f;
+  }
+  .eli-united-notice.is-success .eli-notice-tag {
+    background: #dcfce7;
+    color: #15803d;
+  }
+  .eli-united-notice.is-error .eli-notice-tag {
+    background: #ffe4ea;
+    color: #be123c;
+  }
+  .eli-notice-body {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    flex-wrap: wrap;
+  }
+  .eli-notice-body strong {
+    color: #28104f;
+    font-family: Georgia, "Times New Roman", serif !important;
+    font-size: 15px;
+    line-height: 1.25;
+    margin: 0;
+    white-space: nowrap;
+  }
+  .eli-united-notice.is-error .eli-notice-body strong {
+    color: #9f1239;
+  }
+  .eli-notice-body p {
+    margin: 0;
+    color: #6b5e7a;
+    font-size: 13px;
+    line-height: 1.4;
+  }
+  .eli-notice-actions {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-shrink: 0;
+  }
+  .eli-notice-btn {
+    display: inline-flex;
+    align-items: center;
+    padding: 6px 12px;
+    border-radius: 9px;
+    background: var(--purple);
+    color: #ffffff !important;
+    text-decoration: none;
+    font-size: 12px;
+    font-weight: 800;
+    transition: transform 0.2s ease, filter 0.2s ease;
+    white-space: nowrap;
+  }
+  .eli-united-notice.is-register .eli-notice-btn {
+    background: linear-gradient(135deg, #47257A, #6c3fb3);
+    box-shadow: 0 4px 12px rgba(71, 37, 122, 0.25);
+  }
+  .eli-notice-btn:hover {
+    transform: translateY(-1px);
+    filter: brightness(1.08);
+  }
+  .eli-notice-close {
+    width: 26px;
+    height: 26px;
+    border-radius: 50%;
+    border: 1px solid #eadff4;
+    background: #f7f2fc;
+    color: #5d2d86;
+    font-size: 15px;
+    line-height: 1;
+    cursor: pointer;
+    display: grid;
+    place-items: center;
+    transition: background 0.2s ease, transform 0.2s ease;
+  }
+  .eli-notice-close:hover {
+    background: var(--purple);
+    color: #ffffff;
+    border-color: var(--purple);
+    transform: rotate(90deg) scale(1.08);
+  }
+  /* Sleek Animated Progress Bar at Bottom Edge of Banner */
+  .eli-notice-timer {
+    position: absolute;
+    left: 0;
+    bottom: 0;
+    height: 3px;
+    width: 100%;
+    background: linear-gradient(90deg, var(--yellow), #9c64f7, var(--pink));
+    transform-origin: left center;
+    animation: eliNoticeTimerShrink 13s linear forwards;
+  }
+  .eli-united-notice:hover .eli-notice-timer {
+    animation-play-state: paused;
+  }
+  html[data-theme="dark"] .eli-united-notice {
+    background: linear-gradient(105deg, #3b1f63 0%, #301752 100%) !important;
+    border-color: #663e9c !important;
+    border-left-color: #ffde00 !important;
+  }
+  html[data-theme="dark"] .eli-united-notice.is-register {
+    background: linear-gradient(105deg, #47257A 0%, #351a5c 100%) !important;
+    border-color: #8252c4 !important;
+  }
+  html[data-theme="dark"] .eli-notice-icon {
+    background: #ffde00 !important;
+    color: #28104f !important;
+  }
+  html[data-theme="dark"] .eli-notice-tag {
+    background: rgba(255, 222, 0, 0.18) !important;
+    color: #ffde00 !important;
+  }
+  html[data-theme="dark"] .eli-notice-body strong {
+    color: #ffffff !important;
+  }
+  html[data-theme="dark"] .eli-notice-body p {
+    color: #dfd0f5 !important;
+  }
+  html[data-theme="dark"] .eli-notice-close {
+    background: #4b287a !important;
+    border-color: #6d44a6 !important;
+    color: #ffffff !important;
+  }
+  @keyframes eliNoticeEnter {
+    0% {
+      opacity: 0;
+      transform: translate3d(0, -18px, 0) scale(0.96);
+      filter: blur(4px);
+    }
+    65% {
+      opacity: 1;
+      transform: translate3d(0, 3px, 0) scale(1.005);
+      filter: blur(0);
+    }
+    100% {
+      opacity: 1;
+      transform: translate3d(0, 0, 0) scale(1);
+      filter: blur(0);
+    }
+  }
+  @keyframes eliNoticeIconPop {
+    0% { transform: scale(0.5) rotate(-14deg); opacity: 0; }
+    100% { transform: scale(1) rotate(0deg); opacity: 1; }
+  }
+  @keyframes eliNoticeTimerShrink {
+    from { transform: scaleX(1); }
+    to { transform: scaleX(0); }
+  }
+  @media (max-width: 600px) {
+    .eli-united-notice {
+      padding: 9px 12px 11px;
+      gap: 9px;
+    }
+    .eli-notice-body {
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 3px;
+    }
+  }
+</style>
+<script>
+(() => {
+  window.eliDismissNotice = function(notice) {
+    if (!notice || notice.classList.contains('is-hiding')) return;
+    notice.classList.add('is-hiding');
+    window.setTimeout(() => {
+      const stack = notice.closest('.eli-notice-stack');
+      notice.remove();
+      if (stack && !stack.querySelector('.eli-united-notice')) {
+        stack.remove();
+      }
+    }, 430);
+  };
+
+  const notices = document.querySelectorAll('.eli-united-notice');
+  if (!notices.length) return;
+  notices.forEach((notice, idx) => {
+    if (notice.dataset.noticeCat === 'logout') {
+      try {
+        Object.keys(sessionStorage).forEach(k => {
+          if (k.startsWith('eli-home-welcome-shown:')) sessionStorage.removeItem(k);
+        });
+      } catch (e) {}
+    }
+    let timer = window.setTimeout(() => {
+      window.eliDismissNotice(notice);
+    }, 13000 + idx * 400);
+    notice.addEventListener('mouseenter', () => window.clearTimeout(timer));
+    notice.addEventListener('mouseleave', () => {
+      timer = window.setTimeout(() => {
+        window.eliDismissNotice(notice);
+      }, 6000);
+    });
+  });
+})();
+</script>
+<footer class="eli-luxury-footer">
+  <div class="eli-footer-container">
+    {% if site_pages_cfg is not defined or site_pages_cfg.show_footer_offers != 0 %}
+    <!-- Top Functional ELI Program Selection Box (Editable from Admin Dashboard) -->
+    <div class="eli-footer-top" id="eli-world-hub" style="max-width:860px">
+      {% set default_badge = "✦ EXPLORE ELI INSTITUTE PROGRAMS" %}
+      {% set default_title = "Choose Your English Program at ELI" %}
+      {% set default_sub = "Select your program below and enter your contact details to receive program information and schedule guidance." %}
+      {% set raw_badge = (site_pages_cfg.footer_offer_badge if site_pages_cfg is defined else default_badge) %}
+      {% set raw_title = (site_pages_cfg.footer_offer_title if site_pages_cfg is defined else default_title) %}
+      {% set raw_sub = (site_pages_cfg.footer_offer_subtitle if site_pages_cfg is defined else default_sub) %}
+      <span class="eli-world-badge">{{ default_badge if ('VOUCHER' in raw_badge or 'OFFER' in raw_badge) else raw_badge }}</span>
+      <h2>{{ default_title if ('Offer' in raw_title or 'Voucher' in raw_title) else raw_title }}</h2>
+      <p>{{ default_sub if ('Voucher' in raw_sub or 'Discount' in raw_sub) else raw_sub }}</p>
+
+      {% set prog_opts = footer_program_options if footer_program_options is defined and footer_program_options else [] %}
+      {% set first_opt_title = prog_opts[0].title if prog_opts else 'Adults Program (15+)' %}
+
+      <form class="eli-world-form" id="eli-world-form" method="post" action="{{ url_for('world_of_eli_subscribe') }}">
+        <input type="hidden" name="_csrf_token" value="{{ session.get('_csrf_token', '') }}">
+        <input type="hidden" name="interest_tag" id="eli-world-interest" value="{{ first_opt_title }}">
+
+        <div class="eli-world-chips" role="group" aria-label="Select your program">
+          {% if prog_opts %}
+            {% for opt in prog_opts %}
+              <button type="button" class="eli-world-chip {% if loop.first %}is-selected{% endif %}" data-interest="{{ opt.title }}">{{ opt.badge_text or opt.title }}</button>
+            {% endfor %}
+          {% else %}
+            <button type="button" class="eli-world-chip is-selected" data-interest="Adults Program (15+)">🎓 Adults (15+)</button>
+            <button type="button" class="eli-world-chip" data-interest="Teens Program (10–14)">🚀 Teens (10–14)</button>
+            <button type="button" class="eli-world-chip" data-interest="Kids Program (5–9)">🌟 Kids (5–9)</button>
+          {% endif %}
+        </div>
+
+        <div class="eli-footer-subscribe eli-world-inputs" style="max-width:820px !important">
+          <input type="text" name="full_name" placeholder="Your Full Name *" required maxlength="100" aria-label="Your full name">
+          <input type="tel" name="phone_number" placeholder="Phone Number (06 59...)" maxlength="30" aria-label="Your phone number">
+          <input type="email" name="email_address" placeholder="Email Address (for program info)" maxlength="160" aria-label="Your email address">
+          <button type="submit" id="eli-world-submit">Send Request →</button>
+        </div>
+      </form>
+
+      <div class="eli-world-success" id="eli-world-success" hidden>
+        <div class="eli-world-success-icon">✓</div>
+        <h3 id="eli-world-success-title">Your Program Inquiry is Confirmed!</h3>
+        <p id="eli-world-success-msg"></p>
+        <div class="eli-world-success-actions">
+          <a class="btn btn-yellow" href="{{ url_for('placement_test_page') }}">Start Free Placement Test →</a>
+          <a class="btn" style="background:rgba(255,255,255,.15);color:#fff;border:1px solid rgba(255,255,255,.35)" href="{{ url_for('courses') }}">Explore Courses</a>
+        </div>
+      </div>
+
+      <small class="eli-footer-disclaimer">Direct guidance from ELI Institute Biskra · We will contact you shortly.</small>
+    </div>
+
+    <div class="eli-footer-divider"></div>
+    {% endif %}
+
+    {% if site_pages_cfg is not defined or site_pages_cfg.show_footer_columns != 0 %}
+    <!-- Multi-Column Links Section -->
+    <div class="eli-footer-columns">
+      <!-- Column 1: Brand Info -->
+      <div class="eli-footer-col eli-footer-brand-col">
+        <h3>ELI INSTITUTE</h3>
+        <span class="eli-footer-subtitle">{{ site_pages_cfg.footer_brand_tagline if site_pages_cfg is defined else "English Beyond Imagination" }}</span>
+        <p>{{ site_pages_cfg.footer_brand_bio if site_pages_cfg is defined else "At ELI Institute, each course is designed with passion and expertise to help Kids, Teens, and Adults speak English with confidence." }}</p>
+        {% if site_pages_cfg is not defined or site_pages_cfg.show_footer_socials != 0 %}
+        <div class="eli-footer-socials">
+          <a href="{{ contact_cfg.facebook_url if contact_cfg is defined and contact_cfg.facebook_url else 'https://www.facebook.com/elibiskra' }}" target="_blank" rel="noopener" aria-label="Facebook" title="Facebook"><svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M13.5 22v-8.2h2.8l.4-3.2h-3.2V8.6c0-.9.3-1.6 1.6-1.6h1.7V4.1c-.3 0-1.3-.1-2.5-.1-2.5 0-4.1 1.5-4.1 4.2v2.4H7.5v3.2h2.7V22h3.3z"/></svg></a>
+          <a href="{{ contact_cfg.instagram_url if contact_cfg is defined and contact_cfg.instagram_url else 'https://www.instagram.com/elibiskra/' }}" target="_blank" rel="noopener" aria-label="Instagram" title="Instagram"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2.5" y="2.5" width="19" height="19" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none"/></svg></a>
+          <a href="{{ url_for('courses') }}" aria-label="Courses" title="Courses">▣</a>
+          <a href="{{ url_for('placement_test_page') }}" aria-label="Placement Test" title="Placement Test">✎</a>
+          <a href="{{ contact_cfg.maps_url if contact_cfg is defined else 'https://www.google.com/maps/search/?api=1&query=Elibiskra' }}" target="_blank" rel="noopener" aria-label="Elibiskra on Google Maps" title="Google Maps">📍</a>
+        </div>
+        {% endif %}
+      </div>
+
+      <!-- Column 2: Courses / Programs -->
+      <div class="eli-footer-col">
+        <h4>PROGRAMS</h4>
+        <ul>
+          <li><a href="{{ url_for('home') }}">Home</a></li>
+          <li><a href="{{ url_for('courses') }}">All Courses</a></li>
+          <li><a href="{{ url_for('placement_test_page') }}">Placement Test</a></li>
+          <li><a href="{{ url_for('news_events') }}">News &amp; Events</a></li>
+        </ul>
+      </div>
+
+      <!-- Column 3: About ELI -->
+      <div class="eli-footer-col">
+        <h4>ELI INSTITUTE</h4>
+        <ul>
+          <li><a href="{{ url_for('about_eli') }}">About Us</a></li>
+          <li><a href="{{ url_for('test_info') }}">How the Test Works</a></li>
+          <li><a href="{{ url_for('contact') }}">Contact</a></li>
+          <li><a href="{{ url_for('student_login') }}">Student Portal</a></li>
+          <li><a href="{{ url_for('terms_privacy') }}">Terms &amp; Privacy Policy</a></li>
+        </ul>
+      </div>
+
+      <!-- Column 4: Help & Support -->
+      <div class="eli-footer-col">
+        <h4>HELP &amp; INFO</h4>
+        <ul>
+          <li><a href="{{ url_for('placement_test_page') }}">Level Guide (A0–C1)</a></li>
+          <li><a href="{{ url_for('courses') }}">Online &amp; Live Courses</a></li>
+          <li><a href="{{ url_for('schedules') }}">Class Schedules</a></li>
+          <li><a href="https://www.google.com/maps/search/?api=1&query=Elibiskra" target="_blank" rel="noopener">Location: Elibiskra</a></li>
+        </ul>
+      </div>
+
+      <!-- Column 5: Follow Us -->
+      <div class="eli-footer-col">
+        <h4>FOLLOW US</h4>
+        <ul>
+          {% if contact_cfg is not defined or contact_cfg.facebook_url %}
+          <li><a href="{{ contact_cfg.facebook_url if contact_cfg is defined and contact_cfg.facebook_url else 'https://www.facebook.com/elibiskra' }}" target="_blank" rel="noopener">Facebook ({{ contact_cfg.facebook_handle if contact_cfg is defined and contact_cfg.facebook_handle else 'ELI Institute Biskra' }})</a></li>
+          {% endif %}
+          <li><a href="{{ contact_cfg.instagram_url if contact_cfg is defined else 'https://www.instagram.com/elibiskra/' }}" target="_blank" rel="noopener">Instagram ({{ contact_cfg.instagram_handle if contact_cfg is defined else '@elibiskra' }})</a></li>
+          {% if contact_cfg is not defined or contact_cfg.phone1 %}<li><a href="tel:{{ (contact_cfg.phone1 if contact_cfg is defined else '0659720821')|replace(' ', '') }}">{{ contact_cfg.phone1 if contact_cfg is defined else '06 59 72 08 21' }}</a></li>{% endif %}
+          {% if contact_cfg is not defined or contact_cfg.phone2 %}<li><a href="tel:{{ (contact_cfg.phone2 if contact_cfg is defined else '0555075530')|replace(' ', '') }}">{{ contact_cfg.phone2 if contact_cfg is defined else '05 55 07 55 30' }}</a></li>{% endif %}
+          <li><a href="{{ contact_cfg.maps_url if contact_cfg is defined else 'https://www.google.com/maps/search/?api=1&query=Elibiskra' }}" target="_blank" rel="noopener">Google Maps: Elibiskra ↗</a></li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="eli-footer-divider"></div>
+    {% endif %}
+
+    <!-- Bottom Legal & Copyright Bar (Algerian Law 18-05 & 18-07 Compliant) -->
+    <div class="eli-footer-bottom" style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px;text-align:left">
+      <div style="display:flex;flex-wrap:wrap;align-items:center;gap:10px 18px">
+        <a href="{{ url_for('terms_privacy') }}" style="color:#ffde00;font-weight:800;text-decoration:none">Terms of Service &amp; Privacy Policy</a>
+        <span style="opacity:.45">·</span>
+        <a href="{{ url_for('courses') }}" style="color:rgba(255,255,255,.9);text-decoration:none">Pricing &amp; Programs</a>
+        <span style="opacity:.45">·</span>
+        <a href="{{ url_for('contact') }}" style="color:rgba(255,255,255,.9);text-decoration:none">Help &amp; Contact</a>
+      </div>
+      <div>
+        {{ site_pages_cfg.footer_copyright if site_pages_cfg is defined else "© 2026 ELI Institute (Elibiskra) · All rights reserved." }}
+      </div>
+    </div>
+  </div>
+</footer>
+<style>
+  /* Vibrant ELI Royal Purple Gradient Footer */
+  .eli-luxury-footer {
+    background: linear-gradient(135deg, #47257A 0%, #5e339e 52%, #3b1c69 100%);
+    color: #f6f2fc;
+    padding: 64px 5% 34px;
+    margin-top: 64px;
+    border-top: 4px solid var(--yellow, #ffde00);
+    box-shadow: 0 -12px 38px rgba(71, 37, 122, 0.16);
+    font-family: var(--eli-body-font, "Segoe UI", Arial, sans-serif);
+  }
+  .eli-footer-container {
+    max-width: 1400px;
+    margin: 0 auto;
+  }
+  .eli-footer-top {
+    text-align: center;
+    max-width: 640px;
+    margin: 0 auto 46px;
+  }
+  .eli-footer-top h2 {
+    color: #ffffff !important;
+    font-family: Georgia, "Times New Roman", serif !important;
+    font-style: italic;
+    font-size: clamp(26px, 3.2vw, 38px);
+    font-weight: 500;
+    margin: 0 0 12px;
+    letter-spacing: -0.3px;
+  }
+  .eli-footer-top p {
+    color: rgba(255, 255, 255, 0.9) !important;
+    font-size: 15px;
+    margin: 0 0 24px;
+    line-height: 1.65;
+  }
+  .eli-footer-subscribe {
+    display: flex;
+    gap: 10px;
+    justify-content: center;
+    align-items: center;
+    max-width: 500px;
+    margin: 0 auto 14px;
+  }
+  .eli-footer-subscribe input {
+    flex: 1;
+    min-height: 48px;
+    padding: 11px 20px;
+    border-radius: 999px;
+    border: 1px solid rgba(255, 255, 255, 0.35);
+    background: rgba(255, 255, 255, 0.14) !important;
+    color: #ffffff !important;
+    font-size: 14px;
+    outline: none;
+    backdrop-filter: blur(6px);
+  }
+  .eli-footer-subscribe input::placeholder {
+    color: rgba(255, 255, 255, 0.75) !important;
+  }
+  .eli-footer-subscribe input:focus {
+    border-color: var(--yellow, #ffde00);
+    background: rgba(255, 255, 255, 0.22) !important;
+  }
+  .eli-footer-subscribe button {
+    min-height: 48px;
+    padding: 0 28px;
+    border-radius: 999px;
+    border: 0;
+    background: var(--yellow, #ffde00);
+    color: #28104f !important;
+    font-size: 13px;
+    font-weight: 850;
+    letter-spacing: 0.6px;
+    text-transform: uppercase;
+    cursor: pointer;
+    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.18);
+    transition: transform 0.2s, filter 0.2s;
+    white-space: nowrap;
+  }
+  .eli-footer-subscribe button:hover {
+    filter: brightness(1.06);
+    transform: translateY(-2px);
+  }
+  .eli-footer-disclaimer {
+    display: block;
+    color: rgba(255, 255, 255, 0.75);
+    font-size: 11.5px;
+    line-height: 1.5;
+  }
+  .eli-world-badge {
+    display: inline-block;
+    padding: 6px 14px;
+    border-radius: 999px;
+    background: rgba(255, 222, 0, 0.16);
+    border: 1px solid rgba(255, 222, 0, 0.48);
+    color: var(--yellow, #ffde00);
+    font-size: 11px;
+    font-weight: 900;
+    letter-spacing: 1.4px;
+    text-transform: uppercase;
+    margin-bottom: 12px;
+  }
+  .eli-world-chips {
+    display: flex;
+    justify-content: center;
+    gap: 8px;
+    flex-wrap: wrap;
+    margin: 0 auto 18px;
+  }
+  .eli-world-chip {
+    padding: 8px 14px;
+    border-radius: 999px;
+    border: 1px solid rgba(255, 255, 255, 0.28);
+    background: rgba(255, 255, 255, 0.10);
+    color: #ffffff;
+    font-size: 12.5px;
+    font-weight: 750;
+    cursor: pointer;
+    transition: all 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .eli-world-chip:hover {
+    border-color: var(--yellow, #ffde00);
+    transform: translateY(-2px);
+  }
+  .eli-world-chip.is-selected {
+    background: var(--yellow, #ffde00);
+    color: #28104f;
+    border-color: var(--yellow, #ffde00);
+    font-weight: 850;
+    box-shadow: 0 6px 18px rgba(255, 222, 0, 0.32);
+  }
+  .eli-world-inputs {
+    max-width: 720px !important;
+  }
+  .eli-world-success {
+    padding: 24px;
+    border-radius: 22px;
+    background: rgba(255, 255, 255, 0.12);
+    border: 1px solid rgba(255, 222, 0, 0.45);
+    backdrop-filter: blur(10px);
+    margin: 0 auto 14px;
+    animation: eliNoticeEnter 0.45s cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+  .eli-world-success-icon {
+    width: 48px;
+    height: 48px;
+    margin: 0 auto 10px;
+    border-radius: 14px;
+    display: grid;
+    place-items: center;
+    background: var(--yellow, #ffde00);
+    color: #28104f;
+    font-size: 24px;
+  }
+  .eli-world-success h3 {
+    color: #ffffff !important;
+    margin: 0 0 6px;
+    font-size: 22px;
+  }
+  .eli-world-success p {
+    margin: 0 0 16px !important;
+    color: rgba(255, 255, 255, 0.92) !important;
+  }
+  .eli-world-success-actions {
+    display: flex;
+    justify-content: center;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+  .eli-footer-divider {
+    height: 1px;
+    background: rgba(255, 255, 255, 0.2);
+    margin: 34px 0;
+  }
+  .eli-footer-columns {
+    display: grid;
+    grid-template-columns: 1.6fr repeat(4, 1fr);
+    gap: 32px;
+    align-items: start;
+  }
+  .eli-footer-brand-col h3 {
+    color: #ffffff !important;
+    font-family: Georgia, "Times New Roman", serif !important;
+    font-size: 20px;
+    letter-spacing: 1px;
+    margin: 0 0 6px;
+  }
+  .eli-footer-subtitle {
+    display: block;
+    color: var(--yellow, #ffde00);
+    font-style: italic;
+    font-weight: 700;
+    font-size: 13.5px;
+    margin-bottom: 14px;
+  }
+  .eli-footer-brand-col p {
+    color: rgba(255, 255, 255, 0.86) !important;
+    font-size: 13.5px;
+    line-height: 1.75;
+    margin: 0 0 18px;
+    max-width: 310px;
+  }
+  .eli-footer-socials {
+    display: flex;
+    gap: 10px;
+  }
+  .eli-footer-socials a {
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    border: 1px solid rgba(255, 255, 255, 0.35);
+    background: rgba(255, 255, 255, 0.1);
+    display: grid;
+    place-items: center;
+    color: #ffffff;
+    text-decoration: none;
+    font-size: 14px;
+    transition: background 0.2s, border-color 0.2s, transform 0.2s, color 0.2s;
+  }
+  .eli-footer-socials a:hover {
+    background: var(--yellow, #ffde00);
+    color: #28104f;
+    border-color: var(--yellow, #ffde00);
+    transform: translateY(-2px);
+  }
+  .eli-footer-col h4 {
+    color: var(--yellow, #ffde00) !important;
+    font-family: var(--eli-body-font, "Segoe UI", sans-serif) !important;
+    font-size: 12px;
+    font-weight: 850;
+    letter-spacing: 1.4px;
+    text-transform: uppercase;
+    margin: 0 0 16px;
+  }
+  .eli-footer-col ul {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    display: grid;
+    gap: 11px;
+  }
+  .eli-footer-col ul a {
+    color: rgba(255, 255, 255, 0.88);
+    text-decoration: none;
+    font-size: 13.5px;
+    transition: color 0.18s, padding-left 0.18s;
+  }
+  .eli-footer-col ul a:hover {
+    color: var(--yellow, #ffde00);
+    padding-left: 4px;
+  }
+  .eli-footer-bottom {
+    text-align: center;
+    font-size: 12.5px;
+    color: rgba(255, 255, 255, 0.78);
+  }
+  @media (max-width: 920px) {
+    .eli-footer-columns {
+      grid-template-columns: repeat(2, 1fr);
+    }
+    .eli-footer-brand-col {
+      grid-column: 1 / -1;
+    }
+  }
+  @media (max-width: 560px) {
+    .eli-luxury-footer {
+      padding: 44px 18px 26px;
+    }
+    .eli-footer-subscribe {
+      flex-direction: column;
+    }
+    .eli-footer-subscribe input,
+    .eli-footer-subscribe button {
+      width: 100%;
+    }
+    .eli-footer-columns {
+      grid-template-columns: 1fr;
+      gap: 24px;
+    }
+  }
+</style>
+<script>
+(()=>{
+  const root=document.documentElement,
+        topbar=document.querySelector('.topbar'),
+        menu=document.getElementById('eli-profile-menu'),
+        trigger=document.getElementById('profile-menu-trigger'),
+        themeBtn=document.getElementById('profile-theme-toggle'),
+        status=document.getElementById('theme-status'),
+        searchTrigger=document.getElementById('eli-search-trigger'),
+        searchModal=document.getElementById('eli-search-modal'),
+        searchBackdrop=document.getElementById('eli-search-backdrop'),
+        searchClose=document.getElementById('eli-search-close'),
+        searchInput=document.getElementById('eli-search-input');
+
+  // Sticky Header Scroll Shadow
+  if(topbar){
+    window.addEventListener('scroll',()=>{
+      if(window.scrollY > 18) topbar.classList.add('is-scrolled');
+      else topbar.classList.remove('is-scrolled');
+    },{passive:true});
+  }
+
+  // Dark Mode Sync
+  const saved=localStorage.getItem('eli-theme');
+  if(saved==='dark')root.setAttribute('data-theme','dark');
+
+  // Automatic Dark-Mode Surface & Text Contrast Guard (Zero White Boxes in Dark Mode!)
+  const ORIG_INLINE_STYLES = new WeakMap();
+  function enforceDarkModeSurfaces() {
+    const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
+    const rootScope = document.querySelector('main');
+    if (!rootScope) return;
+    rootScope.querySelectorAll('*').forEach(el => {
+      if (el.id === 'eli-certificate-canvas' || el.closest('#eli-certificate-canvas') || el.tagName === 'IMG' || el.tagName === 'VIDEO' || el.tagName === 'SVG' || el.tagName === 'PATH') {
+        return;
+      }
+      const inlineStyle = el.getAttribute('style') || '';
+      if (isDark) {
+        if (!ORIG_INLINE_STYLES.has(el) && inlineStyle) {
+          ORIG_INLINE_STYLES.set(el, inlineStyle);
+        }
+        const cs = window.getComputedStyle(el);
+        const bg = cs.backgroundColor || '';
+        const bgImg = cs.backgroundImage || '';
+        // Detect any white or near-white background (rgb(r,g,b) where r>225, g>220, b>230)
+        const m = bg.match(/rgba?\((\d+),\s*(\d+),\s*(\d+)/);
+        const isLightBg = m && Number(m[1]) >= 225 && Number(m[2]) >= 218 && Number(m[3]) >= 225;
+        const hasLightGradient = /#fff|#faf|#fcf|#fdf|#f7f|#f6f|#f5f|#f4e|#f3e|#f2e|#f1e|#f0e|255,\s*255,\s*255/i.test(inlineStyle);
+        if ((isLightBg || hasLightGradient) && !el.classList.contains('btn-yellow')) {
+          el.style.setProperty('background', 'linear-gradient(145deg, #361b5c 0%, #2b134a 100%)', 'important');
+          el.style.setProperty('border-color', '#6e45a8', 'important');
+          el.style.setProperty('color', '#ffffff', 'important');
+          el.setAttribute('data-eli-dm-adjusted', '1');
+        }
+        // Also ensure no dark text color remains on dark purple backgrounds
+        const cm = (cs.color || '').match(/rgba?\((\d+),\s*(\d+),\s*(\d+)/);
+        if (cm && Number(cm[1]) < 130 && Number(cm[2]) < 110 && Number(cm[3]) < 160) {
+          const isInsideYellow = el.classList.contains('btn-yellow') || el.closest('.btn-yellow, .eli-home-cta, .category-cta, .eli-pro-format-cta, [style*="background:#ffde00"], [style*="background: #ffde00"]');
+          if (!isInsideYellow) {
+            el.style.setProperty('color', '#f8f4ff', 'important');
+            el.setAttribute('data-eli-dm-adjusted', '1');
+          }
+        }
+      } else if (el.getAttribute('data-eli-dm-adjusted') === '1') {
+        el.removeAttribute('data-eli-dm-adjusted');
+        if (ORIG_INLINE_STYLES.has(el)) {
+          el.setAttribute('style', ORIG_INLINE_STYLES.get(el));
+        } else {
+          el.removeAttribute('style');
+        }
+      }
+    });
+  }
+
+  const sync=()=>{
+    if(themeBtn){
+      const dark=root.getAttribute('data-theme')==='dark';
+      themeBtn.setAttribute('aria-pressed',dark?'true':'false');
+      if(status)status.textContent=dark?'Dark appearance is on':'Switch appearance';
+    }
+    enforceDarkModeSurfaces();
+  };
+  sync();
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', enforceDarkModeSurfaces);
+  }
+  window.addEventListener('load', enforceDarkModeSurfaces);
+
+  if(trigger&&menu){
+    trigger.addEventListener('click',()=>{
+      const open=menu.classList.toggle('open');
+      trigger.setAttribute('aria-expanded',open?'true':'false');
+    });
+    document.addEventListener('click',e=>{
+      if(!menu.contains(e.target)){
+        menu.classList.remove('open');
+        trigger.setAttribute('aria-expanded','false');
+      }
+    });
+  }
+
+  if(themeBtn){
+    themeBtn.addEventListener('click',(ev)=>{
+      const dark=root.getAttribute('data-theme')!=='dark';
+      const rect=themeBtn.getBoundingClientRect();
+      const x=ev.clientX||(rect.left+rect.width/2);
+      const y=ev.clientY||(rect.top+rect.height/2);
+
+      // Add smooth color morph class & glowing wave burst
+      root.classList.add('eli-theme-transitioning');
+      const wave=document.createElement('div');
+      wave.className='eli-theme-wave-overlay';
+      wave.style.setProperty('--wave-x', x+'px');
+      wave.style.setProperty('--wave-y', y+'px');
+      document.body.appendChild(wave);
+      setTimeout(()=>wave.remove(), 700);
+
+      const applyTheme=()=>{
+        if(dark)root.setAttribute('data-theme','dark');
+        else root.removeAttribute('data-theme');
+        localStorage.setItem('eli-theme',dark?'dark':'light');
+        sync();
+      };
+
+      if(document.startViewTransition && !window.matchMedia('(prefers-reduced-motion: reduce)').matches){
+        const endRadius=Math.hypot(Math.max(x, window.innerWidth-x), Math.max(y, window.innerHeight-y));
+        const transition=document.startViewTransition(()=>applyTheme());
+        transition.ready.then(()=>{
+          document.documentElement.animate(
+            { clipPath: [`circle(0px at ${x}px ${y}px)`, `circle(${endRadius}px at ${x}px ${y}px)`] },
+            { duration: 560, easing: 'cubic-bezier(0.22, 1, 0.36, 1)', pseudoElement: '::view-transition-new(root)' }
+          );
+        }).catch(()=>{});
+      } else {
+        applyTheme();
+      }
+
+      setTimeout(()=>root.classList.remove('eli-theme-transitioning'), 650);
+    });
+  }
+
+  // Search Modal Open / Close
+  const closeSearch=()=>{
+    if(!searchModal)return;
+    searchModal.hidden=true;
+    searchModal.setAttribute('aria-hidden','true');
+    if(searchTrigger)searchTrigger.setAttribute('aria-expanded','false');
+  };
+  if(searchTrigger&&searchModal){
+    searchTrigger.addEventListener('click',()=>{
+      searchModal.hidden=false;
+      searchModal.setAttribute('aria-hidden','false');
+      searchTrigger.setAttribute('aria-expanded','true');
+      setTimeout(()=>searchInput?.focus(),50);
+    });
+    searchBackdrop?.addEventListener('click',closeSearch);
+    searchClose?.addEventListener('click',closeSearch);
+  }
+
+  document.addEventListener('keydown',e=>{
+    if(e.key==='Escape'){
+      if(menu){menu.classList.remove('open');trigger?.setAttribute('aria-expanded','false');}
+      closeSearch();
+    }
+  });
+
+  // Top Scroll Progress Bar & Sticky Header Effect
+  const progressBar=document.getElementById('eli-scroll-progress');
+  const updateScrollProgress=()=>{
+    if(topbar){
+      if(window.scrollY > 18) topbar.classList.add('is-scrolled');
+      else topbar.classList.remove('is-scrolled');
+    }
+    if(progressBar){
+      const maxScroll=Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
+      const pct=Math.min(100, Math.max(0, (window.scrollY / maxScroll) * 100));
+      progressBar.style.width = pct + '%';
+    }
+  };
+  window.addEventListener('scroll', updateScrollProgress, {passive:true});
+  updateScrollProgress();
+
+  // Functional "Enter the World of ELI Institute" VIP Hub
+  const worldForm = document.getElementById('eli-world-form');
+  const interestInput = document.getElementById('eli-world-interest');
+  const worldChips = document.querySelectorAll('.eli-world-chip');
+  const worldSuccess = document.getElementById('eli-world-success');
+  const worldSuccessTitle = document.getElementById('eli-world-success-title');
+  const worldSuccessMsg = document.getElementById('eli-world-success-msg');
+  const worldSubmitBtn = document.getElementById('eli-world-submit');
+
+  worldChips.forEach(chip => {
+    chip.addEventListener('click', () => {
+      worldChips.forEach(c => c.classList.remove('is-selected'));
+      chip.classList.add('is-selected');
+      if (interestInput) interestInput.value = chip.dataset.interest || '15% Early-Bird Discount';
+    });
+  });
+
+  if (worldForm) {
+    worldForm.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      if (worldSubmitBtn) {
+        worldSubmitBtn.disabled = true;
+        worldSubmitBtn.textContent = 'Saving...';
+      }
+      try {
+        const res = await fetch(worldForm.action, {
+          method: 'POST',
+          body: new FormData(worldForm),
+          headers: { 'X-Requested-With': 'XMLHttpRequest' },
+          credentials: 'same-origin'
+        });
+        const data = await res.json();
+        if (data && data.ok) {
+          worldForm.hidden = true;
+          if (worldSuccessTitle) worldSuccessTitle.textContent = `Thank you, ${data.name || 'Friend'}!`;
+          if (worldSuccessMsg) worldSuccessMsg.textContent = data.message;
+          if (worldSuccess) worldSuccess.hidden = false;
+        } else {
+          let errBanner = document.getElementById('eli-world-inline-error');
+          if (!errBanner) {
+            errBanner = document.createElement('div');
+            errBanner.id = 'eli-world-inline-error';
+            errBanner.style.cssText = 'margin:12px auto 0;max-width:580px;padding:12px 16px;border-radius:14px;background:rgba(242,11,89,0.24);border:1.5px solid #ffde00;color:#ffffff;font-size:13.5px;font-weight:800;text-align:center;';
+            worldForm.appendChild(errBanner);
+          }
+          errBanner.textContent = '✦ ' + ((data && data.error) || 'Please enter your phone number or email.');
+          if (worldSubmitBtn) {
+            worldSubmitBtn.disabled = false;
+            worldSubmitBtn.textContent = 'Send Request →';
+          }
+        }
+      } catch (err) {
+        worldForm.submit();
+      }
+    });
+  }
+})();
+</script>
+
+<style>
+  .eli-intl-phone-group {
+    display: flex;
+    align-items: stretch;
+    width: 100%;
+    border-radius: 12px;
+    border: 1px solid #d9d0e9;
+    background: #ffffff;
+    overflow: hidden;
+    transition: border-color 0.2s ease, box-shadow 0.2s ease;
+  }
+  .eli-intl-phone-group:focus-within {
+    border-color: var(--purple, #47257A);
+    box-shadow: 0 0 0 3px rgba(71, 37, 122, 0.14);
+  }
+  .eli-intl-country-select {
+    flex: 0 0 auto;
+    width: auto !important;
+    max-width: 138px;
+    min-height: 46px;
+    padding: 0 10px 0 12px !important;
+    border: 0 !important;
+    border-right: 1px solid #e5dcf2 !important;
+    border-radius: 0 !important;
+    background: #f7f2fc !important;
+    color: #28104f !important;
+    font-size: 13.5px !important;
+    font-weight: 800 !important;
+    cursor: pointer;
+    outline: none !important;
+  }
+  .eli-intl-phone-group input[type="tel"] {
+    flex: 1 1 auto;
+    width: 100% !important;
+    border: 0 !important;
+    border-radius: 0 !important;
+    background: transparent !important;
+    padding: 11px 14px !important;
+    outline: none !important;
+    box-shadow: none !important;
+  }
+  /* Footer Offer Box Specific Styling for International Phone */
+  .eli-footer-subscribe .eli-intl-phone-group {
+    flex: 1.25;
+    border-radius: 999px;
+    border: 1px solid rgba(255, 255, 255, 0.35);
+    background: rgba(255, 255, 255, 0.14) !important;
+    backdrop-filter: blur(6px);
+  }
+  .eli-footer-subscribe .eli-intl-phone-group:focus-within {
+    border-color: var(--yellow, #ffde00);
+    background: rgba(255, 255, 255, 0.22) !important;
+  }
+  .eli-footer-subscribe .eli-intl-country-select {
+    background: rgba(40, 16, 79, 0.55) !important;
+    color: #ffde00 !important;
+    border-right: 1px solid rgba(255, 255, 255, 0.25) !important;
+    padding: 0 10px 0 14px !important;
+    max-width: 132px;
+  }
+  .eli-footer-subscribe .eli-intl-country-select option {
+    background: #28104f;
+    color: #ffffff;
+  }
+  html[data-theme="dark"] .eli-intl-phone-group {
+    background: #241936;
+    border-color: #543b78;
+  }
+  html[data-theme="dark"] .eli-intl-country-select {
+    background: #33204f !important;
+    color: #ffde00 !important;
+    border-right-color: #543b78 !important;
+  }
+</style>
+<script>
+(() => {
+  const COUNTRIES = [
+    { code: "+213", label: "🇩🇿 DZ (+213)" },
+    { code: "+216", label: "🇹🇳 TN (+216)" },
+    { code: "+212", label: "🇲🇦 MA (+212)" },
+    { code: "+218", label: "🇱🇾 LY (+218)" },
+    { code: "+20",  label: "🇪🇬 EG (+20)" },
+    { code: "+966", label: "🇸🇦 SA (+966)" },
+    { code: "+971", label: "🇦🇪 AE (+971)" },
+    { code: "+974", label: "🇶🇦 QA (+974)" },
+    { code: "+965", label: "🇰🇼 KW (+965)" },
+    { code: "+962", label: "🇯🇴 JO (+962)" },
+    { code: "+961", label: "🇱🇧 LB (+961)" },
+    { code: "+968", label: "🇴🇲 OM (+968)" },
+    { code: "+973", label: "🇧🇭 BH (+973)" },
+    { code: "+44",  label: "🇬🇧 UK (+44)" },
+    { code: "+33",  label: "🇫🇷 FR (+33)" },
+    { code: "+1",   label: "🇺🇸 US/CA (+1)" },
+    { code: "+49",  label: "🇩🇪 DE (+49)" },
+    { code: "+34",  label: "🇪🇸 ES (+34)" },
+    { code: "+39",  label: "🇮🇹 IT (+39)" },
+    { code: "+90",  label: "🇹🇷 TR (+90)" },
+    { code: "+32",  label: "🇧🇪 BE (+32)" },
+    { code: "+41",  label: "🇨🇭 CH (+41)" }
+  ];
+
+  function enhanceTelInputs() {
+    document.querySelectorAll('input[type="tel"]:not([data-eli-intl-ready])').forEach(input => {
+      input.setAttribute('data-eli-intl-ready', '1');
+      const wrapper = document.createElement('div');
+      wrapper.className = 'eli-intl-phone-group';
+
+      const select = document.createElement('select');
+      select.className = 'eli-intl-country-select';
+      select.setAttribute('aria-label', 'Country dial code');
+
+      COUNTRIES.forEach(c => {
+        const opt = document.createElement('option');
+        opt.value = c.code;
+        opt.textContent = c.label;
+        select.appendChild(opt);
+      });
+
+      // Detect existing dial code if input already has a value like "+33 ..."
+      let rawVal = (input.value || '').trim();
+      let matchedCode = '+213';
+      if (rawVal.startsWith('+')) {
+        const sorted = [...COUNTRIES].sort((a, b) => b.code.length - a.code.length);
+        for (const c of sorted) {
+          if (rawVal.startsWith(c.code)) {
+            matchedCode = c.code;
+            rawVal = rawVal.slice(c.code.length).trim();
+            input.value = rawVal;
+            break;
+          }
+        }
+      }
+      select.value = matchedCode;
+
+      input.parentNode.insertBefore(wrapper, input);
+      wrapper.appendChild(select);
+      wrapper.appendChild(input);
+
+      const form = input.closest('form');
+      if (form && !form.dataset.eliPhoneHooked) {
+        form.dataset.eliPhoneHooked = '1';
+        form.addEventListener('submit', () => {
+          form.querySelectorAll('.eli-intl-phone-group').forEach(grp => {
+            const sel = grp.querySelector('.eli-intl-country-select');
+            const tel = grp.querySelector('input[type="tel"]');
+            if (!sel || !tel) return;
+            let v = (tel.value || '').trim();
+            if (!v) return;
+            if (!v.startsWith('+')) {
+              if (v.startsWith('0')) v = v.slice(1).trim();
+              tel.value = sel.value + ' ' + v;
+            }
+          });
+        }, true);
+      }
+    });
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', enhanceTelInputs);
+  } else {
+    enhanceTelInputs();
+  }
+})();
+</script>
+
+<!-- Instant Local Bilingual "A" Language Switcher (Zero External Scripts, Zero Lag) -->
+<style>
+  .header-lang-pill {
+    display: inline-flex;
+    align-items: center;
+    height: 36px;
+    padding: 3px;
+    border-radius: 999px;
+    border: 1.5px solid rgba(255, 222, 0, 0.78);
+    background: rgba(24, 8, 48, 0.55);
+    box-shadow: 0 4px 14px rgba(18, 6, 36, 0.24);
+    gap: 2px;
+    user-select: none;
+    flex-shrink: 0;
+  }
+  .header-lang-pill .lang-seg {
+    border: 0;
+    height: 28px;
+    padding: 0 11px;
+    border-radius: 999px;
+    background: transparent;
+    color: #ffffff !important;
+    font-family: "Segoe UI", Tahoma, Arial, sans-serif !important;
+    font-size: 12px;
+    font-weight: 900;
+    letter-spacing: 0.3px;
+    cursor: pointer;
+    transition: background 0.18s ease, color 0.18s ease, transform 0.15s ease;
+    white-space: nowrap;
+    line-height: 28px;
+  }
+  .header-lang-pill .lang-seg:hover {
+    color: #ffde00 !important;
+  }
+  .header-lang-pill .lang-seg.is-active {
+    background: #ffde00 !important;
+    color: #28104f !important;
+    box-shadow: 0 2px 8px rgba(255, 222, 0, 0.38);
+  }
+  /* Keep header & brand in original LTR layout even when Arabic is active */
+  .topbar {
+    direction: ltr !important;
+  }
+  .topbar .brand, .topbar .brand * {
+    direction: ltr !important;
+    font-family: "Segoe UI", Arial, sans-serif !important;
+  }
+  html[lang="ar"] main,
+  html[lang="ar"] footer,
+  html[lang="ar"] .profile-menu-panel,
+  html[lang="ar"] .eli-search-dialog {
+    direction: rtl;
+    font-family: "Segoe UI", Tahoma, "Noto Sans Arabic", Arial, sans-serif !important;
+  }
+  html[lang="ar"] p,
+  html[lang="ar"] small,
+  html[lang="ar"] li,
+  html[lang="ar"] strong,
+  html[lang="ar"] h1,
+  html[lang="ar"] h2,
+  html[lang="ar"] h3,
+  html[lang="ar"] h4 {
+    unicode-bidi: plaintext;
+  }
+  html[lang="ar"] th,
+  html[lang="ar"] td {
+    text-align: right;
+  }
+</style>
+<script>
+(() => {
+  // Clear any leftover Google Translate cookies that might slow down or alter the page
+  try {
+    document.cookie = "googtrans=; path=/; expires=Thu, 01 Jan 1970 00:00:00 UTC";
+    if (window.location.hostname) {
+      document.cookie = `googtrans=; path=/; domain=${window.location.hostname}; expires=Thu, 01 Jan 1970 00:00:00 UTC`;
+    }
+  } catch (e) {}
+
+  const AR_DICT = {
+    // Header & Navigation
+        "Already Registered in This Course!": "مسجل مسبقاً في هذه الدورة!",
+    "Incorrect Username!": "اسم المستخدم غير صحيح!",
+    "Incorrect Password!": "كلمة المرور غير صحيحة!",
+    "Incorrect Password for Your Account!": "كلمة المرور لحسابك الحالي غير صحيحة!",
+    "Account Already Exists for This Email!": "يوجد حساب مرتبط بهذا البريد الإلكتروني!",
+    "Email Already Linked to Another Student!": "البريد الإلكتروني مرتبط بحساب طالب آخر!",
+    "Username Already Taken!": "اسم المستخدم مستخدم مسبقاً!",
+    "Account Conflict Detected!": "تعارض في بيانات الحساب!",
+    "Home": "الرئيسية",
+    "Courses": "الدورات",
+    "Test": "الاختبار",
+    "Events": "الفعاليات",
+    "Contact Us": "اتصل بنا",
+    "Profile": "حسابي",
+    "Account": "حسابي",
+    "Admin": "الإدارة",
+    "My Account": "حسابي",
+    "Admin Panel": "لوحة الإدارة",
+    "🛡️ ELI ADMINISTRATION": "🛡️ إدارة معهد ELI",
+    "Admin Control Panel": "لوحة تحكم الإدارة",
+    "Signed in as Admin": "مسجّل الدخول كمسؤول",
+    "ELI STUDENT PORTAL": "بوابة الطالب · ELI",
+    "My Learning Space": "مساحتي التعليمية",
+    "Signed in · Active Student": "طالب نشط · مسجّل الدخول",
+    "Dashboard": "لوحة التحكم",
+    "Overview & activity": "نظرة عامة ونشاطاتك",
+    "My Profile": "ملفي الشخصي",
+    "Personal information": "المعلومات الشخصية",
+    "My Test Results": "نتائج اختفاراتي",
+    "Scores & English levels": "النتائج ومستويات اللغة",
+    "My Courses": "دوراتي",
+    "Online learning & videos": "الدراسة أونلاين والفيديوهات",
+    "My Schedules": "مواعيدي ومجموعاتي",
+    "Live & In-Class bookings": "حجوزات الحضوري والبث المباشر",
+    "Account Settings": "إعدادات الحساب",
+    "Edit account details": "تعديل بيانات الحساب",
+    "Log Out": "تسجيل الخروج",
+    "Sign out securely": "الخروج الآمن من الحساب",
+    "WELCOME TO ELI": "مرحباً بكم في ELI",
+    "Student Portal & Tools": "بوابة الطالب والأدوات",
+    "Access features, theme & courses": "الوصول السريع للخدمات والمظهر",
+    "Log In": "تسجيل الدخول",
+    "Sign in to your account": "سجّل الدخول إلى حسابك",
+    "Register for a Course": "التسجيل في دورة",
+    "Choose your path & enroll": "اختر مسارك وسجّل الآن",
+    "Quick Features": "الوصول السريع",
+    "Dark Mode": "الوضع الليلي",
+    "Switch appearance": "تغيير المظهر",
+    "Dark appearance is on": "الوضع الليلي مفعّل",
+    "Placement Test": "اختبار تحديد المستوى",
+    "Discover your English level": "اكتشف مستواك في الإنجليزية",
+    "Browse All Courses": "تصفح جميع الدورات",
+    "Kids, Teens & Adults (A0–C1)": "للأطفال والمراهقين والكبار (A0–C1)",
+    "Class Schedules": "جداول وأوقات الدراسة",
+    "View available group & 1-to-1 times": "عرض مواعيد المجموعات والدروس الفردية",
+    "Help & Location": "الموقع والمساعدة",
+    "Find Elibiskra & contact staff": "موقع المعهد في بسكرة والتواصل معنا",
+    "Search": "بحث",
+    "Popular searches:": "عمليات البحث الشائعة:",
+    "Quick access:": "وصول سريع:",
+    "Level A0": "المستوى التمهيدي A0",
+    "Adults Courses": "دورات الكبار",
+    "Kids English": "إنجليزية الأطفال",
+    "Teens": "المراهقين",
+    "Level A0 Beginner": "المستوى التمهيدي A0",
+
+    // Admin Workspace Navigation & Dashboard
+            "Visible Columns:": "الأعمدة الظاهرة:",
+    "Student": "الطالب",
+    "Program & Level": "البرنامج والمستوى",
+    "Group & Schedule": "الفوج والموعد",
+    "Payment Status": "حالة الدفع",
+    "Payment": "الدفع",
+    "Actions": "الإجراءات",
+    "Self-Paced Online": "أونلاين مسجل",
+    "✓ Paid (Unlocked)": "✓ مدفوع (مفتوح)",
+    "Not Paid (Locked)": "غير مدفوع (مغلق)",
+    "Mark Paid": "تأكيد الدفع",
+    "Lock": "قفل",
+    "Manage / Meet": "إدارة / ميت",
+    "Manage": "إدارة",
+        "👁️ Visible Columns:": "👁️ الأعمدة الظاهرة:",
+    "Visible Columns:": "الأعمدة الظاهرة:",
+    "Change Group": "تغيير الفوج",
+    "💬 Manage / Meet": "💬 إدارة / ميت",
+    "💬 Manage / Edit": "💬 إدارة / تعديل",
+    "👩‍🎓 All Registered Students (Online · Live · In-Class)": "👩‍🎓 جميع الطلاب المسجلين (أونلاين · مباشر · حضوري)",
+    "📅 + Add / Configure Groups for this Level →": "📅 + إضافة / إعداد المجموعات لهذا المستوى ←",
+    "⏳ PRIORITY GROUP WAITING LIST": "⏳ قائمة الانتظار للأفواج الممتلئة",
+    "Group Waiting List (When Max Seats Are Reached)": "قائمة الانتظار للأفواج (عند اكتمال الحد الأقصى للمقاعد)",
+    "Student (First & Last Name)": "الطالب (الاسم واللقب)",
+    "Requested Group & Schedule": "الفوج والتوقيت المطلوب",
+    "Group Seats Status": "حالة مقاعد الفوج",
+    "Waiting Status": "حالة الانتظار",
+    "Action (Enroll in Group & Email Link)": "الإجراء (إضافة للفوج وإرسال إيميل بالرابط)",
+    "⏳ Waiting for Seat": "⏳ في انتظار مقعد شاغر",
+    "✓ Enrolled & Emailed": "✓ تمت إضافته وإرسال الإيميل",
+    "✓ Add to Group & Send Email ✉️": "✓ إضافته للفوج وإرسال إيميل ✉️",
+    "✓ Re-Send Email & Confirm in Group": "✓ إعادة إرسال الإيميل وتأكيد الفوج",
+    "⏳ Open Waiting List ↓": "⏳ فتح قائمة الانتظار ↓",
+    "⏳ Full · Join Waiting List →": "⏳ الفوج ممتلئ · سجل في قائمة الانتظار ←",
+    "⏳ Join Waiting List & Notify Me When a Seat Opens →": "⏳ التسجيل في قائمة الانتظار وإبلاغي عند توفر مقعد ←",
+    "← Choose Another Group / Time Slot": "→ اختيار فوج أو توقيت آخر",
+            "➕ Add / Register Student Manually": "➕ إضافة / تسجيل طالب يدوياً",
+    "▲ Close Add Student Form": "▲ إغلاق استمارة إضافة الطالب",
+    "Manual Student Registration (Walk-In / In-Person / Live / Online)": "تسجيل طالب جديد يدوياً (حضوري في المعهد / مباشر / أونلاين)",
+    "Register a student directly from the reception desk. Email is optional — if provided, an automatic welcome email with the website link and login details is sent immediately.": "سجّل الطالب مباشرة من مكتب الاستقبال. البريد الإلكتروني اختياري — في حال إدخاله، يتم إرسال رسالة ترحيبية تلقائية تتضمن رابط الموقع وبيانات الدخول فوراً.",
+    "Student Full Name *": "الاسم الكامل للطالب *",
+    "Phone Number *": "رقم الهاتف *",
+    "Email Address (Optional — auto-sends welcome link if entered)": "البريد الإلكتروني (اختياري — يرسل رابط الموقع تلقائياً عند إدخاله)",
+    "Study Format *": "نظام الدراسة *",
+    "Group / Schedule Time Slot (for In-Class & Live)": "الفوج / الموعد الدراسي (للحضوري والمباشر)",
+    "Online Course (for Self-Paced Online)": "الدورة الأونلاين (للدراسة أونلاين)",
+    "Payment Status *": "حالة الدفع *",
+    "Register Student Now ✓": "تسجيل الطالب الآن ✓",
+    "Footer Sections Visibility (Show / Hide)": "إظهار / إخفاء أقسام الفوتر (Show / Hide)",
+    "Show 'Get Your Special ELI Course Offer' Box in Footer": "إظهار صندوق 'عروض معهد ELI وقسيمة التخفيض' في الفوتر",
+    "Show Multi-Column Navigation Links in Footer": "إظهار أعمدة الروابط والمعلومات في الفوتر",
+    "Show Social Media & Map Icons in Footer": "إظهار أيقونات التواصل الاجتماعي والخريطة في الفوتر",
+            "Facebook": "فيسبوك (Facebook)",
+    "Follow us on Facebook & Instagram": "تابعنا على فيسبوك وإنستغرام",
+    "Connect with us on Facebook and Instagram for daily updates, course reels, and quick direct messages.": "تواصل معنا عبر فيسبوك وإنستغرام لمتابعة التحديثات اليومية والفيديوهات والرسائل المباشرة.",
+    "Teacher": "أستاذ",
+    "Teacher Access": "دخول كأستاذ · Teacher Access",
+    "Sign in or register as an instructor": "تسجيل الدخول أو إنشاء حساب أستاذ",
+    "Automated Messages & Emails": "الرسائل والإيميلات التلقائية",
+    "Control & edit all student notifications": "التحكم الكامل بنصوص وحالات الإشعارات",
+    "Manage Teachers & Access": "إدارة الأساتذة والصلاحيات",
+    "Teacher accounts, permissions & button": "حسابات الأساتذة، الصلاحيات وزر الدخول",
+    "▼ Show Filters": "▼ إظهار الفلاتر",
+    "▲ Hide Filters": "▲ إخفاء الفلاتر",
+    "▼ Show Students Table": "▼ إظهار جدول الطلاب",
+    "▲ Hide Students Table": "▲ إخفاء جدول الطلاب",
+    "Payment Recorded": "تم تحديد حالة الدفع",
+    "👥 Students & Dashboard": "👥 الطلاب ولوحة التحكم",
+    "🎛️ Site, Courses & Contact Manager": "🎛️ إدارة الموقع والدورات والتواصل",
+    "📝 Placement Questions": "📝 أسئلة تحديد المستوى",
+    "🔐 Change Password": "🔐 تغيير كلمة المرور",
+    "🚪 Log Out": "🚪 تسجيل الخروج",
+    "📅 Manage Groups & Schedules →": "📅 إدارة الأفواج والمواعيد ←",
+    "📍 Manage Contact Us & Inquiries →": "📍 إدارة صفحة اتصل بنا والرسائل ←",
+    "🏛️ Manage About & Site Texts →": "🏛️ إدارة نصوص الموقع ومن نحن ←",
+    "Manage Contact Us & FAQs": "إدارة اتصل بنا والأسئلة الشائعة",
+    "Address, phones, map, FAQs & inquiries": "العنوان، الهواتف، الخريطة، الأسئلة والرسائل",
+    "Manage About & Site Texts": "إدارة نصوص الموقع ومن نحن",
+    "Edit Hero, About ELI & Footer offers": "تعديل واجهة الرئيسية، من نحن وعروض الفوتر",
+    "Site & Courses Hub": "مركز إدارة الموقع والدورات",
+    "Manage Contact Us, FAQs & Inquiries": "إدارة صفحة اتصل بنا، الأسئلة الشائعة والرسائل",
+    "Edit Biskra campus address, phone numbers, Google Maps link, opening hours, poster, FAQs, and read visitor messages.": "تعديل عنوان المعهد، أرقام الهاتف، رابط الخريطة، أوقات العمل، الملصق، الأسئلة الشائعة، وقراءة رسائل الزوار.",
+    "Manage Hero, About Us & Footer Offers": "إدارة واجهة الرئيسية، صفحة من نحن وعروض الفوتر",
+    "Customize the Homepage Hero banner text & photo, About ELI page texts, and the Footer Instant Voucher Offer box.": "تخصيص نصوص وصورة الواجهة الرئيسية، نصوص صفحة من نحن، وصندوق عروض التخفيض في الفوتر.",
+    "📩 Open Inquiry →": "📩 فتح الرسالة ←",
+    "✏️ Manage Contact Us Page →": "✏️ إدارة صفحة اتصل بنا ←",
+    "✏️ Edit About Page in Admin →": "✏️ تعديل صفحة من نحن في الإدارة ←",
+    "Students & Dashboard": "الطلاب ولوحة التحكم",
+    "Placement Questions": "أسئلة تحديد المستوى",
+    "Site & Courses Manager": "إدارة الموقع والدورات",
+    "Manage Groups & Schedules →": "إدارة المجموعات والمواعيد ←",
+    "Clear Read": "مسح المقروءة",
+    "Open Student": "فتح ملف الطالب",
+    "View Separate Group Tables": "عرض جداول المجموعات المنفصلة",
+    "Back to Unified Table View": "العودة إلى الجدول الموحد",
+    "All Students (Unified)": "جميع الطلاب (جدول موحد)",
+    "In-Class": "حضوري (In-Class)",
+    "Live": "بث مباشر (Live)",
+    "Online": "أونلاين (Online)",
+    "+ Add / Configure Groups for this Level →": "+ إضافة / إعداد المجموعات لهذا المستوى ←",
+    "Unlocked": "مفتوح",
+    "Locked": "مغلق",
+    "Manage / Meet Link": "إدارة / رابط ميت",
+    "Manage / Edit": "إدارة / تعديل",
+    "Edit Group": "تعديل المجموعة",
+    "Edit Course": "تعديل الدورة",
+    "Chapters & Videos": "الفصول والفيديوهات",
+    "👩‍🎓 Students / Dashboard": "👩‍🎓 الطلاب / لوحة التحكم",
+    "🔐 Change Password": "🔐 تغيير كلمة المرور",
+    "✏️ Edit Questions": "✏️ تعديل الأسئلة",
+    "🎬 Homepage & Email": "🎬 الرئيسية والبريد",
+    "Log Out ↗": "تسجيل الخروج ↗",
+    "Students & Groups Dashboard": "لوحة الطلاب والمجموعات",
+    "All students, groups & notifications": "جميع الطلاب والمجموعات والإشعارات",
+    "Manage Groups & Schedules": "إدارة المجموعات والمواعيد",
+    "Add/edit group numbers & times": "إضافة وتعديل أرقام المجموعات والأوقات",
+    "Manage Online Courses": "إدارة الدورات الأونلاين",
+    "Courses, chapters & video lessons": "الدورات والفصول ودروس الفيديو",
+    "Manage Course Categories": "إدارة فئات الدورات",
+    "Adults, Teens, Kids & custom cards": "الكبار والمراهقين والأطفال والفئات المخصصة",
+    "Edit Placement Test Questions": "تعديل أسئلة تحديد المستوى",
+    "Reading, Listening & Speaking": "القراءة والاستماع والمحادثة",
+    "Manage News & Events": "إدارة الأخبار والفعاليات",
+    "Publish announcements & posters": "نشر الإعلانات والملصقات والفيديوهات",
+    "Homepage & Email Settings": "إعدادات الرئيسية والبريد",
+    "Video, countdown & SMTP email": "الفيديو والعد التنازلي وإعدادات البريد",
+    "Change Admin Password": "تغيير كلمة مرور الإدارة",
+    "Update security credentials": "تحديث بيانات الأمان",
+    "Log Out of Admin": "تسجيل الخروج من الإدارة",
+    "ELI Institute · Staff Dashboard": "معهد ELI · لوحة تحكم الإدارة",
+    "Students, Groups, Notifications & Payment Management": "إدارة الطلاب والمجموعات والإشعارات والمدفوعات",
+    "Filter students seamlessly by Study Format (All, In-Class, Live, Online) → Age Category (Adults, Teens, Kids) → Level (A0–C1) → numbered Groups (Group 01, Group 02...).": "قم بتصفية الطلاب بسهولة حسب نظام الدراسة (الكل، حضوري، مباشر، أونلاين) ← الفئة العمرية ← المستوى (A0–C1) ← رقم المجموعة.",
+    "📅 Manage Groups & Schedules (Add / Edit Group Numbers) →": "📅 إدارة المجموعات والمواعيد (إضافة / تعديل المجموعات) ←",
+    "DASHBOARD NOTIFICATIONS SHADE": "شريط إشعارات لوحة التحكم المنسدل",
+    "Notifications Center": "مركز الإشعارات",
+    "▼ Show / Pull Down": "▼ عرض / سحب الإشعارات لأسفل",
+    "▲ Hide / Close Shade": "▲ إخفاء / إغلاق الإشعارات",
+    "▲ Close Shade": "▲ إغلاق شريط الإشعارات",
+    "✓ Mark All as Read": "✓ تعليم الكل كمقروء",
+    "🗑 Clear Read": "🗑 مسح المقروءة",
+    "No notifications yet.": "لا توجد إشعارات حتى الآن.",
+    "● NEW": "● جديد",
+    "✓ Read": "✓ مقروء",
+    "💬 Open Student": "💬 فتح ملف الطالب",
+    "✓ Paid & Unlock": "✓ مدفوع وفتح الدورة",
+    "HIERARCHICAL STUDENT & GROUP MANAGEMENT": "الإدارة الهرمية للطلاب والمجموعات",
+    "All Registered Students (Online · Live · In-Class)": "جميع الطلاب المسجلين (أونلاين · مباشر · حضوري)",
+    "Filter by Format (In-Class / Live / Online) → Category (Adults / Teens / Kids) → Level (A0–C1) → Group (Group 01, Group 02...).": "تصفية حسب النظام (حضوري / مباشر / أونلاين) ← الفئة (كبار / مراهقين / أطفال) ← المستوى (A0–C1) ← المجموعة.",
+    "📋 View Separate Group Tables": "📋 عرض جداول المجموعات المنفصلة",
+    "📊 Back to Unified Table View": "📊 العودة إلى الجدول الموحد",
+    "1. Study Format Table:": "1. جدول نظام الدراسة:",
+    "👥 All Students (Unified)": "👥 جميع الطلاب (جدول موحد)",
+    "🏫 In-Class Table": "🏫 جدول الحضوري (In-Class)",
+    "🎥 Live Table": "🎥 جدول البث المباشر (Live)",
+    "💻 Online Table": "💻 جدول الأونلاين (Online)",
+    "2. Age Category (Inside Selected Format):": "2. الفئة العمرية (داخل النظام المختار):",
+    "All Categories": "كل الفئات",
+    "3. Level (Inside Selected Category):": "3. المستوى (داخل الفئة المختارة):",
+    "All Levels (A0–C1)": "كل المستويات (A0–C1)",
+    "4. Filter by Group / Schedule Time Slot (In-Class & Live):": "4. التصفية حسب رقم المجموعة / التوقيت (للحضوري والمباشر):",
+    "➕ Add / Configure Groups for this Level →": "➕ إضافة / إعداد المجموعات لهذا المستوى ←",
+    "All Groups": "كل المجموعات",
+    "Date": "التاريخ",
+    "Full Name": "الاسم الكامل",
+    "Phone & Email": "الهاتف والبريد الإلكتروني",
+    "Course Type": "نوع الدورة",
+    "Category & Level": "الفئة والمستوى",
+    "Group # & Schedule": "رقم المجموعة والموعد",
+    "Change Group (In-Class / Live)": "نقل إلى مجموعة أخرى",
+    "Payment Status & Access": "حالة الدفع والوصول",
+    "Manage Payment / Edit Student": "إدارة الدفع / تعديل الطالب",
+    "Online Self-Paced": "أونلاين ذاتي السرعة",
+    "Self-paced Online Course": "دورة أونلاين مسجلة",
+    "✓ Paid": "✓ تم الدفع",
+    "✕ Not Paid": "✕ غير مدفوع",
+    "🔓 Unlocked": "🔓 مفتوح",
+    "🔒 Locked": "🔒 مغلق",
+    "💬 Chat / Meet Link / Edit": "💬 محادثة / رابط ميت / تعديل",
+    "💬 Chat / Edit": "💬 محادثة / تعديل",
+    "✏️ Edit Group": "✏️ تعديل المجموعة",
+    "MARKETING & INSTANT VOUCHERS": "التسويق وقسائم التخفيض الفورية",
+    "Claimed Course Offers & Leads": "طلبات عروض الدورات وقسائم التخفيض",
+    "Students who claimed an instant offer from the footer box, with their Phone, Email, Selected Offer, and Voucher Code.": "الطلاب الذين طلبوا عرضاً فورياً، مع رقم الهاتف والبريد الإلكتروني والعرض المختار وكود القسيمة.",
+    "Student Name": "اسم الطالب",
+    "Phone Number": "رقم الهاتف",
+    "Email Address": "البريد الإلكتروني",
+    "Selected Offer": "العرض المختار",
+    "Voucher Code": "كود القسيمة",
+    "Action": "إجراء",
+    "No offers claimed yet. Submissions from the footer offer box will appear here automatically.": "لم يتم طلب أي عروض بعد. ستظهر الطلبات هنا تلقائياً.",
+    "STUDENT FEEDBACK, DISPLAY COUNT & CUSTOM ORDERING": "تقييمات الطلاب، عدد التعليقات وترتيب العرض",
+    "Course Star Ratings & Reviews": "تقييمات وتعليقات الطلاب بالنجوم",
+    "Comments on Homepage:": "عدد التعليقات في الرئيسية:",
+    "Save Count ✓": "حفظ العدد ✓",
+    "Order (#)": "الترتيب (#)",
+    "Program / Course": "البرنامج / الدورة",
+    "Rating": "التقييم",
+    "Comment": "التعليق",
+    "Status": "الحالة",
+    "Visible": "ظاهر",
+    "Hidden": "مخفي",
+    "👁️ Hide": "👁️ إخفاء",
+    "👁️‍🗨️ Show": "👁️‍🗨️ إظهار",
+    "🗑 Delete": "🗑 حذف",
+    "Delete": "حذف",
+    "Edit": "تعديل",
+    "Hide": "إخفاء",
+    "Show": "إظهار",
+    "Cancel": "إلغاء",
+
+    // Homepage
+    "Your English Journey Starts Here": "رحلتك لتعلم الإنجليزية تبدأ من هنا",
+    "Welcome to ELI Institute.": "مرحباً بكم في معهد ELI.",
+    "Build your confidence, improve your communication, and find the English course that fits your goals.": "عزّز ثقتك بنفسك، طوّر مهارات التواصل لديك، واختر دورة اللغة الإنجليزية التي تناسب أهدافك.",
+    "Register Now →": "سجّل الآن ←",
+    "Register Now ↓": "سجّل الآن ↓",
+    "✦ Learn · Grow · Belong": "✦ تعلّم · تطوّر · انتمِ",
+    "Why Choose ELI": "لماذا تختار معهد ELI؟",
+    "Build practical English skills in a supportive, inspiring learning environment.": "طوّر مهاراتك العملية في اللغة الإنجليزية داخل بيئة تعليمية داعمة وملهمة.",
+    "The institute introduction video will appear here soon.": "سيظهر الفيديو التعريفي بالمعهد هنا قريباً.",
+    "The institute introduction video will be available here soon.": "سيكون الفيديو التعريفي بالمعهد متاحاً هنا قريباً.",
+    "✦ FIND YOUR LEARNING PATH": "✦ اكتشف مسارك التعليمي",
+    "Choose Your English Learning Path": "اختر مسارك لتعلم اللغة الإنجليزية",
+    "Explore our courses for adults, teens, and kids, and choose the learning path that best fits your goals.": "استكشف دوراتنا المخصصة للكبار والمراهقين والأطفال، واختر المسار التعليمي الأنسب لأهدافك.",
+    "Select your program below to view details and start your course.": "اختر البرنامج المناسب لك أدناه لعرض التفاصيل والبدء في دورتك.",
+    "✦ ELI INSTITUTE · ENGLISH PROGRAMS": "✦ معهد ELI · برامج اللغة الإنجليزية",
+    "English for Adults": "اللغة الإنجليزية للكبار (Adults)",
+    "English for Teens": "اللغة الإنجليزية للمراهقين (Teens)",
+    "English for Kids": "اللغة الإنجليزية للأطفال (Kids)",
+    "Courses for Adults": "دورات الكبار (Adults)",
+    "Courses for Teens": "دورات المراهقين (Teens)",
+    "Courses for Kids": "دورات الأطفال (Kids)",
+    "15+ years": "15 سنة فما فوق",
+    "10–14 years": "10 إلى 14 سنة",
+    "5–9 years": "5 إلى 9 سنوات",
+    "Build confidence for work, study, travel, and everyday communication.": "ابْنِ ثقتك للتحدث في العمل والدراسة والسفر والتواصل اليومي.",
+    "Develop stronger English skills for school and beyond.": "طوّر مهارات قوية في اللغة الإنجليزية للمدرسة والمستقبل.",
+    "Discover English through engaging, age-appropriate learning.": "اكتشف اللغة الإنجليزية بطريقة تفاعلية ممتعة ومناسبة لعمر الطفل.",
+    "View Details →": "عرض التفاصيل ←",
+    "View Details": "عرض التفاصيل",
+    "What Our Students Say": "ماذا يقول طلابنا عن المعهد",
+    "Real ratings and comments from learners studying Adults, Teens, Kids, and Online English programs at ELI Institute Biskra.": "تقييمات وتعليقات حقيقية من طلابنا في برامج الكبار والمراهقين والأطفال والدورات الأونلاين في معهد ELI بسكرة.",
+    "★ Leave a Star Rating & Comment": "★ أضف تقييمك وتعليقك بالنجوم",
+    "Share Your ELI Experience": "شاركنا تجربتك في معهد ELI",
+    "Select your star rating, choose the program you are reviewing, and complete the anti-robot check.": "اختر عدد النجوم، وحدد البرنامج الذي تقيّمه، ثم أجب عن سؤال التحقق البسيط.",
+    "Your Name *": "اسمك الكامل *",
+    "Program": "البرنامج",
+    "Your Review *": "تعليقك وتقييمك *",
+    "Publish Review ★": "نشر التقييم ★",
+    "✨ ELI Institute · Next Course": "✨ معهد ELI · الدورة القادمة",
+    "New registrations are coming soon!": "التسجيلات الجديدة تبدأ قريباً!",
+    "Our next course registration and special discounts will begin soon. Save the date!": "ستبدأ التسجيلات للدورة القادمة مع تخفيضات خاصة قريباً. احفظ الموعد!",
+    "Special registration discounts are live!": "تخفيضات التسجيل الخاصة متاحة الآن!",
+    "Register for the next course while the special discount is available.": "سجّل الآن في الدورة القادمة واستفد من التخفيض الخاص المتاح حالياً.",
+    "Get ready for our next English course and special registration discounts.": "استعد لدورتنا القادمة في اللغة الإنجليزية واستفد من تخفيضات التسجيل الخاصة.",
+    "Days": "أيام",
+    "Hours": "ساعات",
+    "Minutes": "دقائق",
+    "Seconds": "ثوانٍ",
+    "Registration opens:": "بداية التسجيلات:",
+    "Discount ends:": "نهاية التخفيض:",
+    "A starting point for everyone": "نقطة انطلاق مناسبة للجميع",
+    "Take the Test… Discover Your Level": "اجتز الاختبار... واكتشف مستواك",
+    "Sign in to your ELI account, choose your age group, and discover your English level.": "اختر فئتك العمرية واجتز التقييم التفاعلي لاكتشاف مستواك الدقيق في اللغة الإنجليزية.",
+    "Ready to discover your level?": "هل أنت مستعد لاكتشاف مستواك؟",
+    "Continue to Placement Test →": "ابدأ اختبار تحديد المستوى ←",
+
+    // Footer & Offers
+    "✦ EXCLUSIVE ELI OFFERS & INSTANT VOUCHER": "✦ عروض معهد ELI الحصرية وقسيمة التخفيض الفورية",
+    "Get Your Special ELI Course Offer": "احصل على عرضك الخاص من معهد ELI",
+    "🎁 15% Early-Bird Discount": "🎁 تخفيض التسجيل المبكر 15%",
+    "🎓 Adults Offer (15+)": "🎓 عرض الكبار (15+ سنة)",
+    "🚀 Teens Offer (10–14)": "🚀 عرض المراهقين (10–14 سنة)",
+    "🌟 Kids Offer (5–9)": "🌟 عرض الأطفال (5–9 سنوات)",
+    "Get My Offer →": "احصل على العرض الآن ←",
+    "Your ELI Offer Voucher is Ready!": "قسيمة عرض معهد ELI جاهزة لك!",
+    "Start Free Placement Test →": "ابدأ اختبار تحديد المستوى مجاناً ←",
+    "Explore Courses": "استكشف الدورات",
+    "Explore Courses →": "استكشف الدورات ←",
+    "Instant voucher code on screen & by email · Valid at ELI Institute Biskra.": "كود قسيمة فوري يظهر على الشاشة ويُرسل لبريدك الإلكتروني · صالح في معهد ELI بسكرة.",
+    "English Beyond Imagination": "إنجليزية تفوق الخيال",
+    "At ELI Institute, each course is designed with passion and expertise to help Kids, Teens, and Adults speak English with confidence.": "في معهد ELI، صُممت كل دورة بشغف وخبرة لمساعدة الأطفال والمراهقين والكبار على التحدث بالإنجليزية بثقة وطلاقة.",
+    "PROGRAMS": "البرامج والدورات",
+    "All Courses": "جميع الدورات",
+    "News & Events": "الأخبار والفعاليات",
+    "ELI INSTITUTE": "معهد ELI",
+    "About Us": "عن المعهد",
+    "How the Test Works": "كيف يعمل الاختبار",
+    "Contact": "اتصل بنا",
+    "Student Portal": "بوابة الطالب",
+    "Terms & Privacy Policy": "الشروط وسياسة الخصوصية",
+    "Terms of Service & Privacy Policy": "شروط الاستخدام وسياسة الخصوصية",
+    "Pricing & Programs": "الأسعار والبرامج",
+    "Help & Contact": "المساعدة والاتصال",
+    "HELP & INFO": "المساعدة والمعلومات",
+    "Level Guide (A0–C1)": "دليل المستويات (A0–C1)",
+    "Online & Live Courses": "دورات الأونلاين والبث المباشر",
+    "Location: Elibiskra": "الموقع: معهد ELI بسكرة",
+    "FOLLOW US": "تابعنا",
+    "Instagram (@elibiskra)": "إنستغرام (@elibiskra)",
+    "Google Maps: Elibiskra ↗": "خرائط غوغل: Elibiskra ↗",
+    "© 2026 ELI Institute (Elibiskra) · All rights reserved.": "© 2026 معهد ELI بسكرة (Elibiskra) · جميع الحقوق محفوظة.",
+
+    // Course Details & Journey Flow
+    "Our Teaching Method": "طريقتنا في التدريس",
+    "Start Now →": "ابدأ الآن ←",
+    "← Back to Courses": "→ العودة إلى الدورات",
+    "★ VERIFIED STUDENT FEEDBACK": "★ آراء وتقييمات الطلاب الموثقة",
+    "Rate This Program": "قيّم هذا البرنامج",
+    "Select 1 to 5 stars and share your experience with ELI Institute.": "اختر من نجمة إلى 5 نجوم وشاركنا تجربتك في معهد ELI.",
+    "Your Comment *": "تعليقك *",
+    "Publish My Rating & Comment ★": "نشر تقييمي وتعليقي ★",
+    "Starting Point": "نقطة البداية",
+    "Study Format": "نظام الدراسة",
+    "Class Style": "نوع الصف",
+    "Select Schedule": "اختيار الموعد",
+    "Choose Your Starting Point": "اختر نقطة البداية",
+    "Placement Assessment Required": "مطلوب اجتياز اختبار تحديد المستوى",
+    "Start Your Learning Journey": "ابدأ رحلتك التعليمية",
+    "Whether you are a complete beginner or already have some English experience, choose how you would like to begin your learning journey at ELI Institute.": "سواء كنت مبتدئاً تماماً أو لديك معرفة سابقة بالإنجليزية، اختر كيف تود بدء رحلتك التعليمية في معهد ELI.",
+    "✦ LEVEL A0 · PRE-BEGINNER": "✦ المستوى A0 · تمهيدي للمبتدئين",
+    "⚡ Instant Enrollment": "⚡ تسجيل فوري مباشر",
+    "Start from the Beginning (A0)": "ابدأ من الصفر (المستوى A0)",
+    "Ideal for learners who want to build a rock-solid foundation from scratch with step-by-step guidance from our teachers.": "مثالي للمتعلمين الذين يرغبون في بناء أساس قوي من الصفر خطوة بخطوة مع أساتذتنا.",
+    "No prior English knowledge or placement test required": "لا يتطلب معرفة سابقة بالإنجليزية أو اختبار مستوى",
+    "Learn core pronunciation, alphabet, phonics & daily phrases": "تعلّم النطق الصحيح والحروف والصوتيات والعبارات اليومية",
+    "Available In-Class at Biskra, Live Online, or Self-Paced": "متاح حضورياً في بسكرة، أو بث مباشر، أو أونلاين مسجل",
+    "Start from the Beginning (A0) →": "ابدأ من الصفر (المستوى A0) ←",
+    "🎯 LEVEL ASSESSMENT (A0–C1)": "🎯 تقييم المستوى (A0–C1)",
+    "⏱ 10–15 Mins · Free": "⏱ 10–15 دقيقة · مجاناً",
+    "Start by Taking a Placement Test": "ابدأ باجتياز اختبار تحديد المستوى",
+    "Already know some English? Take our interactive assessment to discover your exact English level and unlock matching schedules.": "لديك معرفة سابقة بالإنجليزية؟ اجتز التقييم التفاعلي لاكتشاف مستواك الدقيق وفتح المجموعات المناسبة لك.",
+    "Evaluates Reading, Grammar, Vocabulary, Listening & Speaking": "يقيّم القراءة والقواعد والمفردات والاستماع والمحادثة",
+    "Instant level recommendation (A0, A1, A2, B1, B2, or C1)": "توصية فورية بالمستوى المناسب (من A0 إلى C1)",
+    "Automatically unlocks courses & schedules for your level": "يفتح لك تلقائياً الدورات والمجموعات المطابقة لمستواك",
+    "Start by Taking a Test →": "ابدأ باجتياز الاختبار ←",
+    "Level A0 Selected": "تم اختيار المستوى A0",
+    "Choose Your Study Format": "اختر نظام الدراسة المفضل لديك",
+    "Select how you prefer to study Level A0 — in our 24/7 Online Learning Room, face-to-face at ELI Institute Biskra, or in Live Interactive Online classes.": "اختر كيف تفضل دراسة المستوى A0 — عبر منصة الدورات الأونلاين المسجلة، أو حضورياً في مقر معهد ELI بسكرة، أو في حصص بث مباشر تفاعلية.",
+    "Study at Your Own Pace · 24/7 Access": "ادرس بالسرعة التي تناسبك · دخول على مدار الساعة",
+    "Online Courses": "دورات أونلاين (مسجلة)",
+    "Study structured Level A0 video chapters and interactive exercises at your own pace, anytime and anywhere.": "ادرس فصول الفيديو المنظمة والتمارين التفاعلية بالسرعة التي تناسبك في أي وقت ومن أي مكان.",
+    "On-demand HD video lessons & chapters": "دروس وفصول فيديو عالية الدقة متاحة في أي وقت",
+    "Replay lessons as many times as you need": "أعد مشاهدة الدروس قدر ما تشاء",
+    "Choose Online Format →": "اختر الدراسة أونلاين ←",
+    "Face-to-Face at ELI Institute Biskra": "دراسة حضورية في مقر معهد ELI بسكرة",
+    "In-Class Courses": "دورات حضورية في المعهد (In-Class)",
+    "Learn face-to-face with our teachers at ELI Institute Biskra in an inspiring, supportive classroom environment.": "تعلّم وجهاً لوجه مع أساتذتنا في معهد ELI بسكرة داخل بيئة صفية ملهمة وداعمة.",
+    "Direct classroom speaking & pronunciation practice": "ممارسة مباشرة للمحادثة والنطق داخل القسم",
+    "Available in Group cohorts or 1-to-1 VIP coaching": "متاح في مجموعات تفاعلية أو دروس فردية خاصة (1-to-1)",
+    "Choose In-Class Format →": "اختر الدراسة الحضورية ←",
+    "Live Interactive Classes with Teachers": "حصص بث مباشر تفاعلية مع الأساتذة",
+    "Live Courses": "دورات بث مباشر (Live)",
+    "Join scheduled real-time video classes with ELI teachers and fellow students from the comfort of home.": "انضم إلى حصص فيديو مباشرة ومجدولة مع أساتذة معهد ELI وزملائك الطلاب من منزلك.",
+    "Live teacher feedback & interactive speaking rooms": "تصحيح مباشر من الأستاذ وغرف محادثة تفاعلية",
+    "Choose Group sessions or Private 1-to-1 mentoring": "اختر بين المجموعات أو التدريب الفردي الخاص",
+    "Choose Live Format →": "اختر البث المباشر ←",
+    "← Back to starting options": "→ العودة إلى خيارات البداية",
+    "← Back to study formats": "→ العودة إلى أنظمة الدراسة",
+    "← Back to previous step": "→ العودة إلى الخطوة السابقة",
+    "Individual or Group": "فردي أو في مجموعة",
+    "Choose Individual or Group": "اختر الدراسة الفردية أو في مجموعة",
+    "Select your preferred class style below to unlock available Level A0 schedules and time slots.": "اختر أسلوب الدراسة المفضل لديك أدناه لعرض المجموعات والمواعيد المتاحة.",
+    "Private 1-to-1 Personalized Coaching": "تدريب فردي خاص ومخصص (1-to-1)",
+    "Individual Lessons (1-to-1)": "دروس فردية خاصة (1-to-1)",
+    "Dedicated teacher attention & customized pacing": "تركيز كامل من الأستاذ وسرعة تعلم مخصصة لك",
+    "Flexible morning, afternoon, or evening slots": "أوقات مرنة صباحية أو مسائية",
+    "View Individual A0 Schedules →": "عرض مواعيد الدروس الفردية A0 ←",
+    "View Individual Schedules →": "عرض مواعيد الدروس الفردية ←",
+    "Interactive Small-Group Sessions": "حصص جماعية تفاعلية في مجموعات مصغرة",
+    "Group Classes": "دروس جماعية (مجموعات Groups)",
+    "View Group A0 Schedules →": "عرض مواعيد المجموعات A0 ←",
+    "View Group Schedules →": "عرض مواعيد المجموعات ←",
+    "Select Your Class Schedule": "اختر المجموعة والتوقيت المناسب لك",
+    "Choose your preferred schedule below to complete your registration.": "اختر المجموعة والموعد المناسب لك أدناه لإتمام تسجيلك.",
+    "👥 Group Class": "👥 مجموعة دراسية",
+    "👤 1-to-1 Individual": "👤 درس فردي خاص (1-to-1)",
+    "🎥 Live via Google Meet": "🎥 بث مباشر عبر Google Meet",
+    "🏫 In-Class · Biskra": "🏫 حضوري · معهد بسكرة",
+    "📅 Days": "📅 الأيام",
+    "⏰ Time": "⏰ التوقيت",
+    "🗓️ Starts · Teacher": "🗓️ تاريخ البدء · الأستاذ",
+    "📍 Classroom": "📍 القاعة",
+    "🎥 Platform": "🎥 المنصة",
+    "Google Meet Live": "بث مباشر Google Meet",
+    "🟢 Private 1-to-1 Slot Available": "🟢 مقعد فردي خاص متاح",
+    "Reserve Seat →": "احجز مقعدك الآن ←",
+    "Submit Registration ✓": "تأكيد وإرسال التسجيل ✓",
+    "Create Account & Submit Registration →": "إنشاء الحساب وإرسال التسجيل ←",
+    "Pay in person at ELI Institute": "الدفع نقداً في مقر معهد ELI",
+    "Edahabia Card": "بطاقة الذهبية (Edahabia)",
+    "Visa / Bank Card": "بطاقة فيزا / بطاقة بنكية",
+    "Visa Card": "بطاقة فيزا (Visa)",
+    "Pay at ELI Institute": "الدفع في مقر معهد ELI",
+
+    // Placement Test Page & Quiz
+    "✦ ELI INSTITUTE · ENGLISH LEVEL ASSESSMENT": "✦ معهد ELI · تقييم مستوى اللغة الإنجليزية",
+    "Discover Your Exact English Level": "اكتشف مستواك الدقيق في اللغة الإنجليزية",
+    "Select your age group below to start our interactive placement assessment immediately — no registration form required before the test.": "اختر فئتك العمرية أدناه لبدء اختبار تحديد المستوى التفاعلي فوراً — دون الحاجة لملء استمارة قبل الاختبار.",
+    "📖 Reading, Grammar & Vocabulary": "📖 القراءة والقواعد والمفردات",
+    "🎧 Audio Listening Check": "🎧 اختبار الاستماع الصوتي",
+    "🎙️ Interactive Speaking Prompt": "🎙️ تقييم المحادثة التفاعلي",
+    "⚡ Instant Level A0–C1 Result": "⚡ نتيجة فورية للمستوى (A0–C1)",
+    "✦ STEP 1 · SELECT YOUR AGE GROUP": "✦ الخطوة 1 · اختر فئتك العمرية",
+    "Who Is Taking the Placement Test?": "من سيجتاز اختبار تحديد المستوى؟",
+    "Start My Placement Test →": "ابدأ اختبار تحديد المستوى الآن ←",
+    "✦ HOW IT WORKS": "✦ كيف يعمل الاختبار",
+    "4 Simple Steps to Your English Course": "4 خطوات بسيطة للوصول إلى دورتك المناسبة",
+    "Our placement test evaluates your real skills in about 10–15 minutes and recommends the exact course for your level.": "يقيّم اختبارنا مهاراتك الحقيقية في حوالي 10 إلى 15 دقيقة ويوصي بالدورة المطابقة تماماً لمستواك.",
+    "Reading & Grammar": "القراءة والقواعد",
+    "Answer multiple-choice questions covering essential vocabulary, grammar structures, and short reading passages.": "أجب عن أسئلة متعددة الخيارات تغطي المفردات الأساسية والتراكيب النحوية ونصوص القراءة القصيرة.",
+    "Listening Comprehension": "فهم المسموع (Listening)",
+    "Listen to short audio recordings at your own pace and select the correct answer for each clip.": "استمع إلى التسجيلات الصوتية القصيرة واختر الإجابة الصحيحة لكل مقطع.",
+    "Speaking Check": "اختبار المحادثة (Speaking)",
+    "Use your microphone (or type your response) on the final question to complete your communication check.": "استخدم الميكروفون للتحدث (أو اكتب إجابتك) في السؤال الأخير لإتمام تقييم التواصل.",
+    "Instant Level & Schedules": "النتيجة الفورية وجداول المجموعات",
+    "Get your recommended ELI level (A0–C1) immediately and browse matching Online, Live, or In-Class schedules.": "احصل على مستواك الموصى به (A0–C1) فوراً وتصفح المجموعات المتاحة أونلاين أو مباشر أو حضوري.",
+    "Let's find your level.": "لنكتشف مستواك معاً.",
+    "Complete the sections at your own pace. Answer as carefully as you can.": "أكمل أقسام الاختبار بالسرعة التي تناسبك، وأجب بدقة قدر الإمكان.",
+    "A little step towards your English level.": "خطوة بسيطة نحو معرفة مستواك في الإنجليزية.",
+    "← Previous": "→ السابق",
+    "Next 10 Questions →": "الـ 10 أسئلة التالية ←",
+    "Submit My Answers ✓": "إرسال إجاباتي وعرض النتيجة ✓",
+    "Your placement assessment is complete. Here is your recommended starting level at ELI Institute.": "اكتمل تقييم تحديد المستوى الخاص بك. إليك المستوى الموصى به للبدء في معهد ELI.",
+    "Your Current Level": "مستواك الحالي",
+    "Test Score": "نتيجة الاختبار",
+    "Retake Test ↻": "إعادة الاختبار ↻",
+    "Finish": "إنهاء",
+    "ELI Institute Level Progression Scale": "سلم تدرج المستويات في معهد ELI",
+    "Stage": "المرحلة",
+    "Level": "المستوى",
+    "Scale": "المقياس",
+    "ELI Program Track": "مسار برنامج ELI",
+    "What You Achieve at This Level": "ما ستحققه في هذا المستوى",
+    "★ YOUR LEVEL": "★ مستواك الحالي",
+
+    // Events Page (/news)
+    "ELI INSTITUTE · COMMUNITY & UPDATES": "معهد ELI · أخبار وفعاليات المعهد",
+    "News, Workshops & Institute Events": "أخبار المعهد، الورشات والفعاليات",
+    "Stay connected with our latest course launches, speaking clubs, cultural workshops, and student celebrations at ELI Institute Biskra.": "تابع أحدث الدورات، نوادي المحادثة، الورشات الثقافية، وفعاليات الطلاب في معهد ELI بسكرة.",
+    "🎓 Academic Announcements": "🎓 الإعلانات الأكاديمية",
+    "🗣️ Speaking Clubs & Workshops": "🗣️ نوادي المحادثة والورشات",
+    "🏆 Student Milestones": "🏆 إنجازات الطلاب",
+    "📅 Scheduled Events": "📅 الفعاليات المجدولة",
+    "🎬 Video Events": "🎬 فعاليات الفيديو",
+    "🎬 Videos & Media": "🎬 الفيديوهات والوسائط",
+    "✦ LATEST HIGHLIGHT": "✦ أحدث فعالية",
+    "📣 Official Update": "📣 إعلان رسمي",
+    "🎬 Video": "🎬 فيديو",
+    "🖼️ Poster": "🖼️ ملصق",
+    "ELI Institute · Biskra": "معهد ELI · بسكرة",
+    "ELI Institute Biskra": "معهد ELI بسكرة",
+    "Read Full Details →": "قراءة التفاصيل الكاملة ←",
+    "External Link ↗": "رابط خارجي ↗",
+    "Open Event Link ↗": "فتح رابط الفعالية ↗",
+    "Explore Our Courses →": "استكشف دوراتنا ←",
+    "No matching events found": "لم يتم العثور على فعاليات مطابقة",
+    "Try clearing your search filter or switching to \"All Events\".": "جرّب مسح كلمة البحث أو التبديل إلى 'كل الفعاليات'.",
+    "Exciting Events Are on the Way!": "فعاليات مميزة قادمة قريباً!",
+    "NEVER MISS A MOMENT": "لا تفوّت أي جديد",
+    "Follow ELI Institute on Instagram": "تابع معهد ELI على إنستغرام",
+    "See daily classroom highlights, student stories, reels, and instant event reminders on our official page.": "شاهد مقتطفات يومية من الأقسام، قصص الطلاب، الفيديوهات القصيرة، وتذكيرات الفعاليات على صفحتنا الرسمية.",
+    "Follow @elibiskra ↗": "تابع @elibiskra ↗",
+    "Contact Our Team →": "تواصل مع فريقنا ←",
+
+    // Contact Us Page
+    "ELI INSTITUTE BISKRA · GET IN TOUCH": "معهد ELI بسكرة · تواصل معنا",
+    "Let’s Talk About Your English Goals.": "لنتحدث عن أهدافك في تعلم الإنجليزية.",
+    "Whether you want to book a placement test, ask about class schedules, or visit our campus in Biskra, our friendly team is ready to help you every step of the way.": "سواء كنت ترغب في حجز اختبار تحديد المستوى، أو الاستفسار عن مواعيد المجموعات، أو زيارة مقرنا في بسكرة، فريقنا مستعد لمساعدتك في كل خطوة.",
+    "📍 Open in Google Maps ↗": "📍 فتح الموقع في خرائط غوغل ↗",
+    "Biskra Campus": "مقر بسكرة",
+    "Visit Our Institute": "تفضّل بزيارة معهدنا",
+    "Direct Lines": "أرقام التواصل المباشر",
+    "Call Our Reception": "اتصل بالاستقبال",
+    "Call ELI Now": "اتصل بالمعهد الآن",
+    "Social & DM": "التواصل الاجتماعي",
+    "Follow & Message Us": "تابعنا وراسلنا",
+    "Connect with us on Instagram for daily updates, course reels, and quick direct messages.": "تواصل معنا عبر إنستغرام لمتابعة التحديثات اليومية والفيديوهات والرسائل المباشرة.",
+    "Reception Hours": "ساعات الاستقبال",
+    "Opening Hours": "أوقات العمل",
+    "View Available Courses": "عرض الدورات المتاحة",
+    "✦ PERSONALIZED GUIDANCE": "✦ إرشاد وتوجيه مخصص",
+    "Send Us a Quick Inquiry": "أرسل لنا استفساراً سريعاً",
+    "Tell us who is learning and what you are looking for. We will prepare your message so you can reach our team right away.": "أخبرنا من يود الدراسة وما الذي تبحث عنه، وسنجهز رسالتك للتواصل الفوري مع فريقنا.",
+    "Your Full Name *": "اسمك الكامل *",
+    "Phone Number *": "رقم الهاتف *",
+    "Interested Program": "البرنامج المطلوب",
+    "Preferred Study Format": "نظام الدراسة المفضل",
+    "Your Question or Message *": "سؤالك أو رسالتك *",
+    "Send Message to ELI Team ✓": "إرسال الرسالة إلى فريق ELI ✓",
+    "📍 CAMPUS LOCATION": "📍 موقع المعهد",
+    "Open in Biskra": "مفتوح في بسكرة",
+    "Open Directions in Google Maps ↗": "فتح الاتجاهات في خرائط غوغل ↗",
+    "✦ QUICK ANSWERS": "✦ إجابات سريعة",
+    "Frequently Asked Questions": "الأسئلة الشائعة",
+    "Everything you need to know before starting your English course at ELI Institute.": "كل ما تحتاج معرفته قبل البدء في دورتك لتعلم اللغة الإنجليزية في معهد ELI.",
+    "How do I know which English level (A0–C1) is right for me?": "كيف أعرف مستوى اللغة الإنجليزية (A0–C1) المناسب لي؟",
+    "What is the difference between In-Class, Live, and Online courses?": "ما الفرق بين الدورات الحضورية (In-Class) والمباشرة (Live) والأونلاين (Online)؟",
+    "How can I pay for my course registration?": "كيف يمكنني دفع رسوم التسجيل في الدورة؟",
+    "Can I choose between Group classes and Individual (1-to-1) lessons?": "هل يمكنني الاختيار بين الدراسة في مجموعة أو الدروس الفردية الخاصة (1-to-1)؟",
+    "Ready to Discover Your English Level?": "هل أنت مستعد لاكتشاف مستواك في الإنجليزية؟",
+    "Take our placement test in minutes or explore our courses for Kids, Teens, and Adults.": "اجتز اختبار تحديد المستوى في دقائق أو استكشف دوراتنا للأطفال والمراهقين والكبار.",
+    "Take the Placement Test →": "اجتز اختبار تحديد المستوى ←",
+    "Browse Courses →": "تصفح الدورات ←",
+    "Group Waiting List (When Max Seats Are Reached)": "قائمة الانتظار للأفواج (عند اكتمال الحد الأقصى للمقاعد)",
+    "No students on the Waiting List right now. When any Group reaches its maximum seats, students who apply for that time slot will appear here automatically.": "لا يوجد طلاب في قائمة الانتظار حالياً. عندما يمتلئ أي فوج، سيظهر الطلاب المسجلون في قائمة الانتظار هنا تلقائياً.",
+    "This Group & Time Slot Is Full — Join the Priority Waiting List!": "هذا الفوج والتوقيت ممتلئ حالياً — سجّل في قائمة الانتظار ذات الأولوية!",
+    "Enter your First Name, Last Name, Phone Number, and Email below. You will be added automatically to our Waiting List in the Admin Dashboard, and as soon as a seat opens, we will enroll you and email you a direct link!": "أدخل الاسم واللقب ورقم الهاتف والبريد الإلكتروني أدناه. سيتم تسجيلك تلقائياً في قائمة الانتظار لدى الإدارة، وفور توفر مقعد شاغر سنقوم بإضافتك وإرسال رابط التسجيل لبريدك الإلكتروني!",
+    "First Name *": "الاسم (First Name) *",
+    "Last Name *": "اللقب (Last Name) *",
+    "Email Address *": "البريد الإلكتروني (Email Address) *",
+    "Teacher Access": "دخول كأستاذ (Teacher Access)",
+    "Class Style (Group / VIP 1-to-1) *": "نوع الصف (فوج Group / فردي VIP 1-to-1) *",
+    "Requested Group & Schedule *": "الفوج والموعد المطلوب *",
+    "First Name (الاسم) *": "الاسم (First Name) *",
+    "Last Name (اللقب) *": "اللقب (Last Name) *",
+    "Phone Number (رقم الهاتف) *": "رقم الهاتف (Phone Number) *",
+    "Email Address (البريد الإلكتروني) *": "البريد الإلكتروني (Email Address) *",
+    "⏳ WAITING LIST CONFIRMED": "⏳ تم تأكيد التسجيل في قائمة الانتظار",
+    "We Will Email You as Soon as a Seat Opens!": "سنراسلك عبر البريد الإلكتروني فور توفر مقعد شاغر!",
+    "← View Other Available Groups": "→ عرض الأفواج الأخرى المتاحة",
+    "Back to Home →": "العودة إلى الرئيسية ←",
+    "Date": "التاريخ",
+    "Phone & Email": "الهاتف والإيميل",
+    "Program & Level": "البرنامج والمستوى",
+    "Group & Schedule": "الفوج والموعد",
+    "Change Group": "تغيير الفوج",
+    "Payment Status": "حالة الدفع",
+    "Full Name": "الاسم الكامل",
+    "Group # & Schedule": "رقم الفوج والموعد",
+    "Payment Status & Access": "حالة الدفع والوصول",
+    "Manage Payment / Edit Student": "إدارة الدفع / تعديل الطالب",
+    "🎓 Adults": "🎓 الكبار (Adults)",
+    "🚀 Teens": "🚀 المراهقين (Teens)",
+    "🌟 Kids": "🌟 الأطفال (Kids)",
+    "🏫 In-Class": "🏫 حضوري",
+    "🎥 Live": "🎥 مباشر",
+    "💻 Online": "💻 أونلاين"
+  };
+
+  const AR_PLACEHOLDERS = {
+    "Search courses, levels (A0, A1, B1...), schedules, or tests...": "ابحث عن الدورات، المستويات (A0, A1, B1...)، المواعيد أو الاختبار...",
+    "Search by student name, phone, email, or group...": "ابحث باسم الطالب، رقم الهاتف، البريد، أو الفوج...",
+    "Search events or workshops...": "ابحث في الفعاليات أو الورشات...",
+    "Your Full Name *": "الاسم الكامل *",
+    "Phone Number (06 59...)": "رقم الهاتف (0659...)",
+    "Email (for auto-voucher)": "البريد الإلكتروني (لإرسال القسيمة)",
+    "Enter your username": "أدخل اسم المستخدم",
+    "Enter your password": "أدخل كلمة المرور",
+    "Enter your full name": "أدخل اسمك الكامل",
+    "Enter your first name": "أدخل اسمك",
+    "Enter your last name": "أدخل لقبك",
+    "yourname@gmail.com": "yourname@gmail.com",
+    "Choose a username": "اختر اسم مستخدم",
+    "Choose your username": "اختر اسم المستخدم الخاص بك",
+    "Create a password (min 6 characters)": "أنشئ كلمة مرور (6 أحرف على الأقل)",
+    "Your city / address": "المدينة / العنوان",
+    "Any learning preferences or questions": "أي ملاحظات أو استفسارات إضافية",
+    "Answer": "الإجابة",
+    "Write a message to ELI Administration...": "اكتب رسالة لإدارة معهد ELI..."
+  };
+
+  const DYNAMIC_PATTERNS = [
+    [/^All Events \((\d+)\)$/i, "كل الفعاليات ($1)"],
+    [/^All Updates \((\d+)\)$/i, "كل التحديثات ($1)"],
+    [/^All Notifications \((\d+)\)$/i, "كل الإشعارات ($1)"],
+    [/^Unread Only \((\d+)\)$/i, "غير المقروءة فقط ($1)"],
+    [/^(?:🔔 )?Open Notifications \((\d+)\) ▼$/i, "فتح الإشعارات ($1) ▼"],
+    [/^(?:🔔 )?Close Notifications ▲$/i, "إغلاق الإشعارات ▲"],
+    [/^(\d+) Unread$/i, "$1 غير مقروء"],
+    [/^(\d+) Total$/i, "$1 الإجمالي"],
+    [/^(\d+) Unpaid Students?$/i, "$1 طلاب غير مسددين"],
+    [/^(\d+) Waiting Students?$/i, "$1 طالب في الانتظار"],
+    [/^(\d+) students?$/i, "$1 طالب"],
+    [/^(\d+) Leads?$/i, "$1 طلب عرض"],
+    [/^(\d+) Reviews?$/i, "$1 تقييم"],
+    [/^(\d+) Pending$/i, "$1 قيد الانتظار"],
+    [/^(\d+) Questions$/i, "$1 سؤال"],
+    [/^(?:👥 )?Group (\d+)$/i, "👥 الفوج $1"],
+    [/^Group (\d+) — (.+)$/i, "الفوج $1 — $2"],
+    [/^Group (\d+) Is Currently Full$/i, "الفوج $1 ممتلئ حالياً"],
+    [/^📋 Join the Waiting List for Group (\d+)$/i, "📋 التسجيل في قائمة الانتظار للفوج $1"],
+    [/^(?:🎓 )?Level ([A-C][0-2])$/i, "🎓 المستوى $1"],
+    [/^Take Your Place \(Level ([A-C][0-2])\) →$/i, "احجز مقعدك الآن (المستوى $1) ←"],
+    [/^Well done, (.+)!$/i, "أحسنت يا $1!"],
+    [/^Welcome back, (.+)!$/i, "مرحباً بعودتك، $1!"],
+    [/^Welcome to the ELI Family, (.+)!$/i, "أهلاً بك في عائلة معهد ELI، $1!"],
+    [/^🟢 (\d+) \/ (\d+) seats left \(Min (\d+)\)$/i, "🟢 متبقي $1 من $2 مقعد (الحد الأدنى $3)"],
+    [/^🔴 Group Full \((\d+) \/ (\d+) seats — Max Reached\)$/i, "🔴 الفوج ممتلئ ($1 / $2 مقعد — اكتمل العدد)"],
+    [/^🟢 (\d+) Seats? Open \((\d+)\/(\d+)\)$/i, "🟢 متوفر $1 مقعد شاغر ($2/$3)"],
+    [/^🔴 Full \((\d+)\/(\d+) seats\)$/i, "🔴 ممتلئ ($1/$2 مقعد)"],
+    [/^(\d+) \/ (\d+) students$/i, "$1 / $2 طالب"]
+  ];
+
+  Object.assign(AR_DICT, {
+    "🔔 Admin · Custom Email Creator, Scheduler & Automated Rules": "🔔 الإدارة · منشئ وجدولة الإيميلات والقواعد التلقائية",
+    "Manage Push Notifications, Custom Emails & Schedules": "إدارة الإشعارات الفورية، الإيميلات المخصصة والرسائل المجدولة",
+    "Create and send any custom email message immediately, schedule it for a specific date & time, or set it as an automatic rule triggered by website events.": "أنشئ وأرسل أي رسالة إيميل مخصصة فوراً، أو جدولها في تاريخ ووقت محددين، أو اجعلها قاعدة تلقائية تعمل عند حدوث إجراء في الموقع.",
+    "➕ Create / Schedule New Email ↓": "➕ إنشاء / جدولة إيميل جديد ↓",
+    "📋 View Scheduled & Custom Emails": "📋 عرض الإيميلات المجدولة والمخصصة",
+    "✉️ Create / Schedule Email →": "✉️ إنشاء / جدولة إيميل ←",
+    "✉️ Send / Schedule Custom Email": "✉️ إرسال / جدولة إيميل مخصص",
+    "▲ Close Email Composer": "▲ إغلاق نافذة الإيميل",
+    "✉️ QUICK EMAIL COMPOSER & SCHEDULER": "✉️ مؤلف وجدولة الإيميل السريع",
+    "Send or Schedule a Custom Email Message": "إرسال أو جدولة رسالة بريد إلكتروني مخصصة",
+    "📋 Manage All Scheduled Emails & Rules →": "📋 إدارة جميع الإيميلات المجدولة والقواعد ←",
+    "Message Title *": "عنوان الرسالة (للمرجع) *",
+    "⏰ When to Send *": "⏰ متى تُرسل الرسالة؟ *",
+    "🚀 Send Immediately Now": "🚀 إرسال فوري الآن",
+    "📅 Schedule Date & Time": "📅 جدولة في تاريخ ووقت محدد",
+    "⚡ Automatic Event Rule": "⚡ قاعدة حدث تلقائية",
+    "📅 Scheduled Date & Time *": "📅 تاريخ ووقت الإرسال المجدول *",
+    "⚡ Website Event *": "⚡ الحدث التلقائي في الموقع *",
+    "👥 Target Recipients *": "👥 الفئة المستهدفة (المستلمون) *",
+    "👩‍🎓 All Students (Matching Filters)": "👩‍🎓 جميع الطلاب (المطابقون للفلاتر)",
+    "✅ Paid / Unlocked Students Only": "✅ الطلاب المسددون (المفتوحة دوراتهم) فقط",
+    "⏳ Unpaid / Pending Students Only": "⏳ الطلاب غير المسددين (قيد الانتظار) فقط",
+    "📋 Waiting List Students": "📋 طلاب قائمة الانتظار",
+    "👨‍🏫 All Active Teachers": "👨‍🏫 جميع الأساتذة النشطين",
+    "✉️ Specific Email Address(es)": "✉️ بريد إلكتروني محدد (إدخال يدوي)",
+    "✉️ Recipient Email(s) *": "✉️ البريد الإلكتروني للمستلم *",
+    "🏫 Study Format": "🏫 نظام الدراسة",
+    "🎓 Category": "🎓 الفئة العمرية",
+    "📊 Level": "📊 المستوى",
+    "✉️ Email Subject *": "✉️ موضوع رسالة الإيميل (Subject) *",
+    "📝 Email Message Body *": "📝 نص رسالة الإيميل *",
+    "💬 Also deliver to Student/Teacher In-App Chat Box": "💬 إرسال نسخة أيضاً إلى صندوق محادثة الطالب/الأستاذ داخل الموقع",
+    "🚀 Send / Schedule Email Now ✓": "🚀 إرسال / جدولة الإيميل الآن ✓",
+    "✉️ CUSTOM EMAIL CREATOR · SCHEDULER · AUTOMATIC TRIGGERS": "✉️ استوديو إنشاء وجدولة الإيميلات والقواعد التلقائية",
+    "➕ Create & Schedule Custom Email Message or Automated Rule": "➕ إنشاء وجدولة رسالة إيميل مخصصة أو قاعدة إرسال تلقائية",
+    "1. Message Title & When to Send (Delivery Timing)": "1. اسم الرسالة وتوقيت الإرسال (متى تُرسل؟)",
+    "Campaign / Message Name (For Admin Reference) *": "اسم الحملة / عنوان الرسالة (للمرجع في الإدارة) *",
+    "⏰ When Should This Email Be Sent? *": "⏰ متى يجب إرسال هذا الإيميل؟ *",
+    "🚀 Send Immediately Now (Upon Clicking Save)": "🚀 إرسال فوري الآن (بمجرد الضغط على حفظ)",
+    "📅 Schedule for a Specific Date & Time": "📅 جدولة الإرسال في تاريخ وساعة محددين",
+    "⚡ Automatic Event Rule (When Student Registers / Pays / etc.)": "⚡ قاعدة حدث تلقائية (عند تسجيل طالب / تأكيد دفع / إلخ)",
+    "⚡ Choose Automatic Website Event *": "⚡ اختر الحدث التلقائي في الموقع *",
+    "1. When Student Registers in Group / Schedule (In-Class or Live)": "1. عند تسجيل طالب في فوج / موعد (حضوري أو مباشر)",
+    "2. When Student Registers in Self-Paced Online Course": "2. عند تسجيل طالب في دورة أونلاين مسجلة",
+    "3. When Group / Schedule Payment is Approved (Unlocked)": "3. عند تأكيد دفع فوج دراسي وفتح الدورة",
+    "4. When Online Course Payment is Approved (Unlocked)": "4. عند تأكيد دفع دورة أونلاين وفتح الفيديوهات",
+    "5. When Live Google Meet Link is Added or Updated": "5. عند إضافة أو تحديث رابط البث المباشر Google Meet",
+    "6. When Seat Opens on Waiting List": "6. عند توفر مقعد شاغر في قائمة الانتظار",
+    "7. When Student is Added Manually at Reception": "7. عند تسجيل طالب يدوياً في مكتب الاستقبال",
+    "8. When Visitor Claims Footer Discount Voucher": "8. عند طلب قسيمة تخفيض من صندوق العروض",
+    "9. When New Teacher Registers or is Added": "9. عند تسجيل أو إضافة أستاذ جديد",
+    "🎨 Email Visual Theme": "🎨 التصميم البصري للإيميل",
+    "🎉 Royal Purple & Gold Celebration": "🎉 التصميم الاحتفالي الملكي (بنفسجي وذهبي)",
+    "🎥 Classroom / Academic Notice": "🎥 تصميم إشعار دراسي / قاعة مباشرة",
+    "🎁 Special Offer / Voucher Card": "🎁 تصميم عرض خاص / قسيمة تخفيض",
+    "🏛️ Official Standard ELI Letter": "🏛️ رسالة رسمية قياسية من معهد ELI",
+    "2. Who Should Receive This Message? (Target Audience & Filters)": "2. من يجب أن يستلم هذه الرسالة؟ (الفئة المستهدفة والفلاتر)",
+    "👩‍🎓 All Registered Students (Matching Filters)": "👩‍🎓 جميع الطلاب المسجلين (المطابقون للفلاتر)",
+    "⏳ Unpaid / Pending Students Only (Payment Reminder)": "⏳ الطلاب غير المسددين فقط (تذكير بالدفع)",
+    "📋 Students on Group Waiting List": "📋 الطلاب المسجلون في قائمة الانتظار",
+    "👨‍🏫 All Active Teachers / Instructors": "👨‍🏫 جميع الأساتذة النشطين في المعهد",
+    "✉️ Specific Email Address(es) (Enter Manually)": "✉️ عناوين بريد إلكتروني محددة (إدخال يدوي)",
+    "✉️ Enter Recipient Email Address(es) (comma-separated) *": "✉️ أدخل البريد الإلكتروني للمستلمين (مفصولة بفاصلة) *",
+    "🏫 Study Format Filter": "🏫 تصفية حسب نظام الدراسة",
+    "All Formats (In-Class, Live & Online)": "جميع الأنماط (حضوري، مباشر وأونلاين)",
+    "🏫 In-Class Only (Biskra Campus)": "🏫 الحضوري فقط (مقر بسكرة)",
+    "🎥 Live Online Only (Google Meet)": "🎥 البث المباشر فقط (Google Meet)",
+    "💻 Self-Paced Online Only": "💻 الدورات الأونلاين المسجلة فقط",
+    "🎓 Age Category Filter": "🎓 تصفية حسب الفئة العمرية",
+    "📊 Level Filter": "📊 تصفية حسب المستوى",
+    "👥 Group Filter": "👥 تصفية حسب الفوج",
+    "3. Email Subject, Message Content & Optional Chat Box Delivery": "3. موضوع الإيميل، محتوى الرسالة وخيار صندوق المحادثة",
+    "💬 Also send to Student/Teacher In-App Chat Box": "💬 إرسال نسخة أيضاً إلى صندوق محادثة الطالب/الأستاذ داخل الموقع",
+    "Click to insert placeholder:": "اضغط لإدراج متغير تلقائي:",
+    "✉️ Email Subject Line *": "✉️ سطر موضوع الإيميل (Subject) *",
+    "📝 Email Body Text (Automatically wrapped in Official ELI Logo & Royal Purple Frame) *": "📝 نص رسالة الإيميل (يُحاط تلقائياً بشعار معهد ELI والإطار الملكي الرسمي) *",
+    "💬 In-App Chat Box Message (Optional — leave blank to use Email Body)": "💬 رسالة صندوق المحادثة في الموقع (اختياري — اتركه فارغاً لاستخدام نص الإيميل)",
+    "🚀 Send Email Message Immediately Now ✓": "🚀 إرسال رسالة الإيميل فوراً الآن ✓",
+    "📅 Save & Schedule Email for Selected Date/Time ✓": "📅 حفظ وجدولة الإيميل للتاريخ والوقت المحددين ✓",
+    "⚡ Save & Activate Automatic Event Email Rule ✓": "⚡ حفظ وتفعيل قاعدة الإيميل التلقائية للحدث ✓",
+    "CUSTOM & SCHEDULED EMAILS ARCHIVE": "سجل الإيميلات المخصصة والمجدولة",
+    "Title & Subject": "العنوان والموضوع",
+    "When to Send (Trigger)": "توقيت الإرسال (الحدث/الموعد)",
+    "Target Audience & Filters": "الفئة المستهدفة والفلاتر",
+    "Status & Sent Count": "الحالة وعدد الرسائل المرسلة",
+    "🚀 Immediate Broadcast": "🚀 إرسال فوري مباشر",
+    "⏳ Waiting for Scheduled Time": "⏳ بانتظار حلول موعد الإرسال",
+    "▶️ Send Now": "▶️ إرسال الآن",
+    "✏️ Edit": "✏️ تعديل",
+    "⏸ Pause": "⏸ إيقاف مؤقت",
+    "▶️ Activate": "▶️ تفعيل",
+    "No custom or scheduled emails created yet": "لم يتم إنشاء أي إيميلات مخصصة أو مجدولة بعد",
+    "Use the studio form above to send an immediate broadcast, schedule an email for a future date/time, or add an automatic event rule.": "استخدم النموذج أعلاه لإرسال إيميل فوري، أو جدولة رسالة لتاريخ ووقت قادم، أو إضافة قاعدة إرسال تلقائية عند حدوث إجراء في الموقع."
+});
+
+  Object.assign(AR_DICT, {
+    "Default dates: 1 December 2026 – 30 December 2026. You can change them at any time.": "التواريخ الافتراضية: 1 ديسمبر 2026 – 30 ديسمبر 2026. يمكنك تغييرها في أي وقت.",
+    "Why Choose ELI Video": "فيديو لماذا تختار معهد ELI",
+    "Add or replace the video displayed in the homepage’s Why Choose ELI section.": "إضافة أو استبدال الفيديو المعروض في قسم (لماذا تختار معهد ELI) بالصفحة الرئيسية.",
+    "Add or replace the video displayed in the homepage's Why Choose ELI section.": "إضافة أو استبدال الفيديو المعروض في قسم (لماذا تختار معهد ELI) بالصفحة الرئيسية.",
+    "Manage News & Events": "إدارة الأخبار والفعاليات",
+    "Create, edit, publish, and remove institute announcements and events.": "إنشاء وتعديل ونشر وحذف إعلانات وفعاليات المعهد.",
+    "Manage Schedules": "إدارة الجداول والأفواج والمواعيد",
+    "Manage available schedules and the options students can choose.": "إدارة الجداول والأوقات المتاحة والخيارات التي يمكن للطلاب اختيارها.",
+    "Manage Courses": "إدارة الدورات الأونلاين",
+    "Add courses, set levels and formats, and control which courses students can see.": "إضافة الدورات، تحديد المستويات والأنماط، والتحكم في الدورات التي تظهر للطلاب.",
+    "Email & SMTP Settings": "إعدادات البريد الإلكتروني (SMTP)",
+    "Configure your Gmail / SMTP email to automatically send Google Meet links, course unlocks, and chat messages to students.": "إعداد بريد Gmail / SMTP لإرسال روابط Google Meet، وتأكيدات فتح الدورات، ورسائل المحادثة للطلاب تلقائياً.",
+    "Manage Course Categories": "إدارة فئات الدورات",
+    "Edit Adults, Teens, Kids & custom category cards, photos, minimum levels, and starting options.": "تعديل بطاقات الكبار والمراهقين والأطفال والفئات المخصصة، الصور، المستويات الدنيا، وخيارات البدء.",
+    "Automated Messages & Emails Control": "التحكم في الرسائل والإيميلات التلقائية",
+    "Control every case where notifications or emails are sent to students and edit their exact text.": "التحكم في جميع الحالات التي تُرسل فيها الإشعارات أو الإيميلات للطلاب وتعديل نصوصها بدقة.",
+    "Manage Teachers, Permissions & Portal Button": "إدارة الأساتذة والصلاحيات وزر البوابة",
+    "Show/hide the Teacher Login button, create teacher accounts manually, and set flexible teacher permissions.": "إظهار/إخفاء زر دخول الأستاذ، إنشاء حسابات الأساتذة يدوياً، وتحديد صلاحيات الأساتذة بمرونة.",
+    "Certificate Maker & Delivery Studio": "استوديو تصميم وإصدار الشهادات",
+    "Upload certificate templates, edit student names & verification QR codes, print for In-Class or email to students.": "تصميم الشهادات الرسمية، تعديل أسماء الطلاب ورموز التحقق QR، والطباعة الفورية أو الإرسال بالإيميل.",
+    "Chargily Pay Gateway (Edahabia & Visa Card)": "بوابة الدفع الإلكتروني Chargily (البطاقة الذهبية و Visa)",
+    "Connect Chargily Pay V2 (Test or Live API keys) so students can pay online with Edahabia, CIB, or Visa Card and unlock their courses automatically.": "ربط بوابة Chargily Pay V2 (مفاتيح التجربة أو التشغيل الحي) لتمكين الطلاب من الدفع أونلاين بالبطاقة الذهبية أو CIB أو فيزا وفتح دوراتهم تلقائياً.",
+    "Staff Dashboard · Home Page": "لوحة تحكم الإدارة · الصفحة الرئيسية",
+    "Manage the homepage video and the registration countdown settings.": "إدارة فيديو الصفحة الرئيسية وإعدادات العد التنازلي للتسجيل والتخفيضات.",
+    "Preview Student Homepage ↗": "معاينة الصفحة الرئيسية للطالب ↗",
+    "HOMEPAGE PROMOTION": "العرض الترويجي في الصفحة الرئيسية",
+    "Choose when registration opens and when the discount ends. These dates control the countdown shown on the homepage.": "اختر تاريخ بدء التسجيل وتاريخ انتهاء التخفيض. تتحكم هذه التواريخ في العداد التنازلي الظاهر في الصفحة الرئيسية.",
+    "Registration opens": "يبدأ التسجيل في",
+    "Discount ends": "ينتهي التخفيض في",
+    "1. Filter by Category:": "1. التصفية حسب الفئة:",
+    "1. Header Teacher Icon Visibility & Default Permissions": "1. إظهار زر الأستاذ في الشريط العلوي والصلاحيات الافتراضية",
+    "1. Hero Banner Text": "1. نصوص الواجهة العلوية (Hero Banner)",
+    "1. Homepage Hero Banner (Top Welcome Section)": "1. الواجهة الترحيبية العلوية في الصفحة الرئيسية",
+    "1. Study Format *": "1. نظام الدراسة *",
+    "2. About ELI Institute Page (/about)": "2. صفحة حول معهد إيلي (/about)",
+    "2. Add Teacher Manually (Multi-Category, Multi-Group & Telegram)": "2. إضافة أستاذ يدوياً (الفئات، الأفواج وتيليجرام)",
+    "2. Campus Address & Google Maps Link": "2. عنوان المعهد ورابط خرائط غوغل",
+    "2. Class Style (Group / VIP 1-to-1) *": "2. نظام الصف (فوج جماعي / فردي VIP) *",
+    "2. Filter by Group:": "2. التصفية حسب الفوج:",
+    "3. Age Category *": "3. الفئة العمرية *",
+    "3. Direct Phone Numbers, Email & Instagram": "3. أرقام الهاتف المباشرة، البريد الإلكتروني وإنستغرام",
+    "3. Manage Footer Sections (Show / Hide & Customize Texts)": "3. إدارة أقسام الفوتر (إظهار / إخفاء وتخصيص النصوص)",
+    "4. English Level (A0–C1) *": "4. مستوى اللغة الإنجليزية (A0–C1) *",
+    "4. Opening Hours & Institute Poster Image": "4. أوقات العمل وصورة ملصق المعهد",
+    "5. Requested Group & Schedule Time Slot *": "5. الفوج والموعد الدراسي المطلوب *",
+    "About ELI": "حول معهد ELI",
+    "About Page Intro Description": "الوصف التعريفي لصفحة حول المعهد",
+    "About Page Kicker": "العنوان الفرعي العلوي لصفحة حول المعهد",
+    "About Page Main Title": "العنوان الرئيسي لصفحة حول المعهد",
+    "Account Password (Optional — default: eli123456)": "كلمة مرور الحساب (اختياري — الافتراضي: eli123456)",
+    "Account Username (Optional — auto-generated if blank)": "اسم المستخدم للحساب (اختياري — يُنشأ تلقائياً إذا تُرك فارغاً)",
+    "Add FAQ Question →": "إضافة سؤال شائع ←",
+    "Add a teacher on the left to start chatting.": "أضف أستاذاً من القائمة الجانبية لبدء المحادثة.",
+    "Add, edit, or remove the FAQ questions and answers displayed at the bottom of the Contact Us page.": "إضافة أو تعديل أو حذف الأسئلة الشائعة وإجاباتها المعروضة أسفل صفحة اتصل بنا.",
+    "Address Line 1 (Building / Floor)": "سطر العنوان 1 (المبنى / الطابق)",
+    "Address Line 2 (Street / Landmark)": "سطر العنوان 2 (الشارع / المعلم القريب)",
+    "Address:": "العنوان:",
+    "Admin Note / Custom Role": "ملاحظة الإدارة / الدور المخصص",
+    "Admin · Email & Google Meet Delivery": "الإدارة · إعدادات البريد الإلكتروني وإرسال روابط Google Meet",
+    "Age Category *": "الفئة العمرية *",
+    "All Website": "كل الموقع",
+    "Amount": "المبلغ",
+    "Answer *": "الإجابة *",
+    "Automatically play while visible": "تشغيل تلقائي عند ظهور الفيديو على الشاشة",
+    "Available placeholders you can use in your text:": "المتغيرات المتاحة التي يمكنك استخدامها داخل النص:",
+    "Cancel Edit": "إلغاء التعديل",
+    "Categories Taught (Select 1, 2, or more)": "الفئات التي يدرّسها (اختر فئة أو أكثر)",
+    "Chat with Students": "المحادثة مع الطلاب",
+    "Choose video file": "اختر ملف الفيديو",
+    "City & Country": "المدينة والدولة",
+    "Current Automatic Session:": "الدورة الحالية التلقائية:",
+    "Current Poster Image Active": "صورة الملصق الحالية مفعّلة",
+    "Custom Hero Image Active": "صورة الواجهة المخصصة مفعّلة",
+    "Custom Responsibilities / Note for this Teacher": "مهام مخصصة / ملاحظة لهذا الأستاذ",
+    "Date of Birth": "تاريخ الميلاد",
+    "Default Permissions for New Teachers:": "الصلاحيات الافتراضية للأساتذة الجدد:",
+    "Delete FAQ": "حذف السؤال",
+    "Delete Image": "حذف الصورة",
+    "Delete Video": "حذف الفيديو",
+    "Description *": "الوصف *",
+    "Direct registration link:": "رابط التسجيل المباشر:",
+    "Download": "تحميل",
+    "ELI Institute Email is Connected!": "بريد معهد ELI متصل بنجاح!",
+    "Edit Contact Us Channels, Address, Phones, Hours & Poster": "تعديل قنوات الاتصال، العنوان، الهواتف، أوقات العمل والملصق",
+    "Email": "البريد الإلكتروني",
+    "Email & Notification Settings": "إعدادات البريد الإلكتروني والإشعارات",
+    "Email Address (Optional — auto-sends welcome email if entered)": "البريد الإلكتروني (اختياري — يرسل إيميل ترحيبي تلقائياً عند إدخاله)",
+    "Email Address (Optional — auto-sends welcome email with login link if entered)": "البريد الإلكتروني (اختياري — يرسل إيميل ترحيبي مع رابط الدخول تلقائياً عند إدخاله)",
+    "Email Body Text": "نص رسالة البريد الإلكتروني",
+    "Email Subject": "عنوان رسالة البريد الإلكتروني (Subject)",
+    "Enable Live SMTP Email Sending": "تفعيل الإرسال الحي لرسائل البريد الإلكتروني عبر SMTP",
+    "Enable or disable instant top-of-screen pop-up notifications and native OS/browser alerts for Admin, Students, and Teachers. Individual students and teachers can also toggle their own notifications on or off anytime from their header bell or profile.": "تفعيل أو إيقاف الإشعارات الفورية المنبثقة أعلى الشاشة وتنبيهات المتصفح والهاتف للإدارة والطلاب والأساتذة.",
+    "Event date (optional)": "تاريخ الفعالية (اختياري)",
+    "Every teacher who registers on the website or is added manually appears in this organized table with their Categories, Groups, Telegram account, Student Hub QR page, Permissions, and Direct Admin Chat.": "كل أستاذ يسجل في الموقع أو يضاف يدوياً يظهر في هذا الجدول المنظم مع الفئات، الأفواج، حساب تيليجرام، صفحة رمز QR للطلاب، الصلاحيات، والمحادثة المباشرة مع الإدارة.",
+    "Expands horizontally only (single line) so it always stays sleek and aligned inside the Header.": "يتمدد أفقياً فقط (في سطر واحد) ليبقى أنيقاً ومتناسقاً دائماً داخل الشريط العلوي.",
+    "Facebook Page Link (URL)": "رابط صفحة فيسبوك (URL)",
+    "Facebook Page Name / Handle": "اسم صفحة فيسبوك",
+    "Filter Format:": "تصفية حسب النظام:",
+    "Filter students and teachers seamlessly by Study Format, Age Category (Adults, Teens, Kids), Level (A0–C1), and numbered Groups (Group 01, Group 02...).": "تصفية الطلاب والأساتذة بسهولة حسب نظام الدراسة، الفئة العمرية، المستوى (A0–C1)، والأفواج المرقمة.",
+    "Footer Brand Tagline": "الشعار اللفظي للمعهد في الفوتر",
+    "Footer Copyright Line": "سطر حقوق النشر في الفوتر",
+    "Footer Institute Short Bio": "نبذة مختصرة عن المعهد في الفوتر",
+    "Gmail / SMTP Username (Email)": "حساب Gmail / اسم مستخدم SMTP (البريد الإلكتروني)",
+    "Gmail App Password / SMTP Password": "كلمة مرور تطبيق Gmail (App Password) / كلمة مرور SMTP",
+    "Google Maps Link (URL)": "رابط خرائط غوغل (URL)",
+    "Google Meet Link for This Live Schedule": "رابط Google Meet لهذا الفوج المباشر",
+    "Groups Taught (Select 1 or more Groups)": "الأفواج التي يدرّسها (اختر فوجاً أو أكثر)",
+    "Hero Call-to-Action Button Text": "نص زر التسجيل في الواجهة العلوية",
+    "Hero Eyebrow / Kicker": "العنوان الفرعي الصغير في الواجهة العلوية",
+    "Hero Main Headline": "العنوان الرئيسي في الواجهة العلوية",
+    "Hero Right-Side Image (Upload PNG/JPG/WEBP to replace default Big Ben photo)": "صورة الواجهة الرئيسية (ارفع PNG/JPG/WEBP لاستبدال الصورة الافتراضية)",
+    "Hero Subtitle / Welcome Description": "الوصف الترحيبي في الواجهة العلوية",
+    "Hero Welcome Description": "الوصف الترحيبي للواجهة الرئيسية",
+    "Homepage Media": "وسائط وفيديو الصفحة الرئيسية",
+    "Hours Subtitle Note": "ملاحظة إضافية تحت أوقات العمل",
+    "If you select a video file above, it takes priority over the URL. Otherwise paste any YouTube or Vimeo link here.": "إذا اخترت ملف فيديو من جهازك أعلاه فستكون له الأولوية، أو يمكنك لصق أي رابط يوتيوب أو Vimeo هنا.",
+    "Image / Poster (PNG, JPG, WEBP, GIF)": "صورة / ملصق الفعالية (PNG, JPG, WEBP, GIF)",
+    "Instagram / external link (optional)": "رابط إنستغرام / رابط خارجي (اختياري)",
+    "Instagram Handle": "اسم حساب إنستغرام (@handle)",
+    "Instagram Profile Link (URL)": "رابط حساب إنستغرام (URL)",
+    "Instant website chat + 1-click Telegram connection": "محادثة فورية عبر الموقع + ربط مباشر بضغطة واحدة مع تيليجرام",
+    "Level & Course": "المستوى والدورة",
+    "Level (A0–C1) *": "المستوى (A0–C1) *",
+    "Login Credentials & Password Reset": "بيانات تسجيل الدخول وإعادة تعيين كلمة المرور",
+    "Main Hero Title": "العنوان الرئيسي للواجهة",
+    "Manage Contact Us Page & Visitor Inquiries": "إدارة صفحة اتصل بنا ورسائل الزوار",
+    "Manage Homepage Hero, About Us & Footer Offers": "إدارة واجهة الرئيسية، صفحة من نحن وعروض الفوتر",
+    "Manage Meet Links": "إدارة روابط Google Meet",
+    "Manage Push Notifications, Chat & Email Alerts": "إدارة الإشعارات الفورية ورسائل المحادثة وتنبيهات البريد",
+    "Manage Teachers, Groups, Telegram & Permissions": "إدارة الأساتذة، الأفواج، تيليجرام والصلاحيات",
+    "Map Card Status Pill": "شارة الحالة على بطاقة الخريطة",
+    "Map Card Title": "عنوان بطاقة الخريطة",
+    "Master Live Push Notifications Control (Website, Mobile & Desktop)": "التحكم الرئيسي في الإشعارات الفورية الحية (للموقع والهاتف والكمبيوتر)",
+    "Media position": "موضع الوسائط",
+    "Media width": "عرض الوسائط",
+    "Message / Question": "الرسالة / الاستفسار",
+    "Messages submitted by students and parents through the \"Send Us a Quick Inquiry\" form on the Contact Us page.": "الرسائل المرسلة من الطلاب وأولياء الأمور عبر استمارة الاستفسار السريع في صفحة اتصل بنا.",
+    "Method": "طريقة الدفع",
+    "Move to Another Group": "نقل إلى فوج آخر",
+    "Name": "الاسم",
+    "New Password (optional)": "كلمة مرور جديدة (اختياري)",
+    "No Telegram set": "لم يتم تحديد تيليجرام",
+    "No announcements yet. Create your first one above.": "لا توجد إعلانات بعد. أنشئ أول إعلان من النموذج أعلاه.",
+    "No emails triggered yet.": "لم يتم إرسال أي رسائل بريد إلكتروني بعد.",
+    "No inquiries submitted yet. When someone sends a message on the Contact Us page, it will appear right here and trigger a notification bell alert.": "لا توجد استفسارات مرسلة بعد. عندما يرسل زائر رسالة في صفحة اتصل بنا ستظهر هنا فوراً.",
+    "No messages yet. Send the first message below!": "لا توجد رسائل بعد. أرسل أول رسالة من الأسفل!",
+    "No student reviews yet.": "لا توجد تقييمات طلاب بعد.",
+    "No video is currently published.": "لا يوجد فيديو منشور حالياً.",
+    "Not Paid / Pending (Course Locked)": "غير مدفوع / قيد الانتظار (الدورة مغلقة)",
+    "Not Paid / Rejected (Course Locked)": "غير مدفوع / مرفوض (الدورة مغلقة)",
+    "Notes / Additional Information": "ملاحظات / معلومات إضافية",
+    "OR USE A VIDEO LINK": "أو استخدم رابط فيديو",
+    "Offer Box Badge": "شارة صندوق العرض",
+    "Offer Box Headline": "عنوان صندوق العرض",
+    "Offer Box Subtitle": "الوصف الفرعي لصندوق العرض",
+    "Open Teacher Portal (/teacher) ↗": "فتح بوابة الأستاذ (/teacher) ↗",
+    "Open Teachers Table in Main Dashboard →": "فتح جدول الأساتذة في لوحة التحكم الرئيسية ←",
+    "Or Paste a YouTube / Vimeo / Video Link (optional)": "أو الصق رابط يوتيوب / Vimeo / رابط فيديو (اختياري)",
+    "Paid (Course Unlocked)": "مدفوع (الدورة مفتوحة)",
+    "Password (default: eli123456)": "كلمة المرور (الافتراضي: eli123456)",
+    "Payment Method": "طريقة الدفع",
+    "Payment Status & Course Access": "حالة الدفع وصلاحية الدخول للدورة",
+    "Phone": "الهاتف",
+    "Poster Attached": "ملصق مرفق",
+    "Poster Card Header Label": "عنوان بطاقة الملصق",
+    "Preview": "معاينة",
+    "Preview About Us Page ↗": "معاينة صفحة من نحن ↗",
+    "Preview Homepage ↗": "معاينة الصفحة الرئيسية ↗",
+    "Preview Public Contact Us Page ↗": "معاينة صفحة اتصل بنا ↗",
+    "Primary Phone Number": "رقم الهاتف الأساسي",
+    "Program & Format": "البرنامج ونظام الدراسة",
+    "Public Contact Email": "البريد الإلكتروني العام للتواصل",
+    "Question *": "السؤال *",
+    "Recipient Email": "البريد الإلكتروني للمستلم",
+    "Reset / Change Password (optional)": "إعادة تعيين / تغيير كلمة المرور (اختياري)",
+    "Restore Default Photo": "استعادة الصورة الافتراضية",
+    "Restore Default Poster": "استعادة الملصق الافتراضي",
+    "SMTP / Gmail Configuration": "إعدادات خادم البريد SMTP / Gmail",
+    "SMTP Port": "منفذ SMTP (Port)",
+    "SMTP Server Host": "خادم SMTP (Host)",
+    "Save & Add Teacher to Table ✓": "حفظ وإضافة الأستاذ إلى الجدول ✓",
+    "Save & Add to Waiting List ✓": "حفظ وإضافة إلى قائمة الانتظار ✓",
+    "Save & Send Test Email ✉️": "حفظ وإرسال إيميل تجريبي ✉️",
+    "Save All Changes ✓": "حفظ جميع التغييرات ✓",
+    "Save All Contact Us Details ✓": "حفظ جميع تفاصيل صفحة اتصل بنا ✓",
+    "Save All Page Texts & Settings ✓": "حفظ جميع نصوص وإعدادات الصفحات ✓",
+    "Save Email Settings ✓": "حفظ إعدادات البريد الإلكتروني ✓",
+    "Save FAQ ✓": "حفظ السؤال الشائع ✓",
+    "Save Portal Settings ✓": "حفظ إعدادات البوابة ✓",
+    "Save Push Notification Settings ✓": "حفظ إعدادات الإشعارات الفورية ✓",
+    "Save Push Settings ✓": "حفظ إعدادات الإشعارات ✓",
+    "Save Teacher Details & Permissions ✓": "حفظ بيانات وصلاحيات الأستاذ ✓",
+    "Save Template ✓": "حفظ القالب ✓",
+    "Save as Draft": "حفظ كمسودة",
+    "Saving a Google Meet link here automatically unlocks it on the student's Course Details page and sends it to their Chat Box and Email.": "حفظ رابط Google Meet هنا يفتحه تلقائياً في صفحة تفاصيل دورة الطالب ويرسله إلى صندوق المحادثة وبريده الإلكتروني.",
+    "Secondary Phone Number (leave blank to hide)": "رقم الهاتف الثانوي (اتركه فارغاً لإخفائه)",
+    "Send Seat-Available Email / Delete": "إرسال إيميل توفر مقعد / حذف",
+    "Send to Student Chat & Email ➤": "إرسال إلى محادثة الطالب وبريده الإلكتروني ➤",
+    "Sender Display Name": "اسم المرسل الظاهر",
+    "Sender Name": "اسم المرسل",
+    "Set as Current Active Session ★": "تعيين كدورة حالية نشطة ★",
+    "Short description (optional)": "وصف قصير (اختياري)",
+    "Show or hide the compact Teacher icon under Profile/Admin in the Header, register teachers with multiple Categories & Groups, open their Telegram or Student Hub QR page, and chat directly with any teacher.": "إظهار أو إخفاء زر الأستاذ تحت حسابي/الإدارة في الشريط العلوي، تسجيل الأساتذة في عدة فئات وأفواج، فتح حساب تيليجرام أو صفحة QR الخاصة بهم، والمحادثة المباشرة مع أي أستاذ.",
+    "Skills Section Description": "وصف قسم المهارات الأربع",
+    "Skills Section Heading": "عنوان قسم المهارات الأربع",
+    "Staff Dashboard": "لوحة تحكم الإدارة",
+    "Student Chat Box Message": "رسالة صندوق محادثة الطالب",
+    "Student Details & Course Access": "بيانات الطالب وصلاحية الوصول للدورة",
+    "Student Messaging": "مراسلة الطلاب",
+    "Student Telegram Group Link": "رابط مجموعة تيليجرام للطلاب",
+    "Student Telegram Group Link (Optional)": "رابط مجموعة تيليجرام للطلاب (اختياري)",
+    "Students": "الطلاب",
+    "Subject": "الموضوع (Subject)",
+    "Supported formats: MP4, WEBM, OGG, MOV, M4V. High-capacity video upload enabled (supports long multi-minute HD videos of any size).": "الصيغ المدعومة: MP4, WEBM, OGG, MOV, M4V. رفع الفيديوهات عالية السعة مفعّل (يدعم الفيديوهات الطويلة عالية الدقة بأي حجم).",
+    "Supports all YouTube links (watch, share youtu.be, Shorts, Live), Vimeo links, or uploaded video files.": "يدعم جميع روابط يوتيوب (العادية، المختصرة youtu.be، Shorts، البث المباشر)، وروابط Vimeo، أو ملفات الفيديو المرفوعة.",
+    "Teacher Full Name *": "الاسم الكامل للأستاذ *",
+    "Teachers": "الأساتذة",
+    "Telegram Handle / Link": "معرّف أو رابط تيليجرام",
+    "Telegram Username / Link": "اسم مستخدم أو رابط تيليجرام",
+    "Test Recipient Email (optional)": "بريد إلكتروني تجريبي للاستلام (اختياري)",
+    "Title *": "العنوان *",
+    "Top Badge Text": "نص الشارة العلوية",
+    "Upload & Publish Video": "رفع ونشر الفيديو",
+    "Upload Event Video File from Computer (MP4, WebM, MOV — Any Size)": "رفع ملف فيديو للفعالية من جهازك (MP4, WebM, MOV — بأي حجم)",
+    "Upload New Contact Page Poster Image (PNG, JPG, WEBP — optional)": "رفع صورة ملصق جديدة لصفحة اتصل بنا (PNG, JPG, WEBP — اختياري)",
+    "Upload a poster image, or delete the current image below.": "ارفع صورة ملصق، أو احذف الصورة الحالية أدناه.",
+    "Upload a video from your computer or publish a YouTube, Vimeo, or direct video link.": "ارفع فيديو من جهازك أو انشر رابط يوتيوب أو Vimeo أو رابط فيديو مباشر.",
+    "Upload from your computer": "رفع فيديو من جهاز الكمبيوتر",
+    "Username *": "اسم المستخدم *",
+    "Video Attached": "فيديو مرفق",
+    "View Groups": "عرض الأفواج",
+    "View Online Courses": "عرض الدورات الأونلاين",
+    "View Placement Tests": "عرض نتائج تحديد المستوى",
+    "View Student Events Page ↗": "عرض صفحة الفعاليات للطلاب ↗",
+    "View Students": "عرض الطلاب",
+    "WhatsApp Number (optional)": "رقم واتساب (اختياري)",
+    "When enabled, uploaded or direct video files play muted when most of the video is visible and pause when the visitor scrolls away. Visitors can still use the video controls.": "عند التفعيل، يعمل الفيديو المرفوع تلقائياً بدون صوت عند ظهوره على الشاشة ويتوقف عند التمرير بعيداً عنه.",
+    "Working Days Label": "أيام العمل",
+    "You can upload an image poster, upload a video file directly from your device (MP4/WebM/MOV of any size), or paste a YouTube or Vimeo link.": "يمكنك رفع صورة ملصق، أو رفع ملف فيديو مباشرة من جهازك (MP4/WebM/MOV بأي حجم)، أو لصق رابط يوتيوب أو Vimeo.",
+    "YouTube / Vimeo / Video URL": "رابط فيديو يوتيوب / Vimeo / رابط مباشر",
+    "⏳ Not Paid / Pending (Keep Locked)": "⏳ غير مدفوع / قيد الانتظار (إبقاء الدورة مغلقة)",
+    "⏳ Pending": "⏳ قيد الانتظار",
+    "⏳ Pending Request": "⏳ طلب قيد الانتظار",
+    "⏳ Unpaid / Pending": "⏳ غير مدفوع / قيد الانتظار",
+    "▲ Hide Teachers Table": "▲ إخفاء جدول الأساتذة",
+    "● New": "● جديد",
+    "● UNREAD": "● غير مقروء",
+    "⚙️ Permissions & Portal Settings →": "⚙️ الصلاحيات وإعدادات بوابة الأستاذ ←",
+    "✉️ Send Email": "✉️ إرسال بريد إلكتروني",
+    "✉️ Send Seat Available Email": "✉️ إرسال إيميل توفر مقعد شاغر",
+    "✏️ Custom Button Text / Label in Header (e.g. Teacher, Log In as Teacher, Instructor Log In...)": "✏️ نص زر الأستاذ في الشريط العلوي (مثل: Teacher, Log In as Teacher...)",
+    "✏️ Edit / Load": "✏️ تعديل / فتح",
+    "✏️ Edit / Permissions": "✏️ تعديل / الصلاحيات",
+    "✏️ FULL PAGE DETAILS EDITOR": "✏️ محرر تفاصيل الصفحة الكامل",
+    "✏️ Questions": "✏️ الأسئلة",
+    "✓ A video is currently published on the homepage.": "✓ يوجد فيديو منشور حالياً في الصفحة الرئيسية.",
+    "✓ Contacted": "✓ تم التواصل",
+    "✓ Image attached": "✓ صورة مرفقة",
+    "✓ Paid (Unlock Course Immediately)": "✓ مدفوع (فتح الدورة فوراً)",
+    "✓ Saved / Issued": "✓ محفوظة / صادرة",
+    "✓ Video attached": "✓ فيديو مرفق",
+    "✕ Clear": "✕ مسح",
+    "✕ Close": "✕ إغلاق",
+    "✕ Failed": "✕ فشل",
+    "✦ ELI INSTITUTE BISKRA": "✦ معهد إيلي بسكرة (ELI INSTITUTE)",
+    "✨ Allow teachers to self-register on /teacher (Uncheck if only Admin adds teachers)": "✨ السماح للأساتذة بالتسجيل الذاتي عبر /teacher (أزل التحديد إذا كانت الإدارة فقط تضيف الأساتذة)",
+    "❓ FAQ ACCORDION MANAGER": "❓ إدارة الأسئلة الشائعة (FAQ)",
+    "➕ Add Session": "➕ إضافة دورة (Session)",
+    "➕ Add Teacher Manually": "➕ إضافة أستاذ يدوياً",
+    "➕ Add a New Teacher to the Teachers Table": "➕ إضافة أستاذ جديد إلى جدول الأساتذة",
+    "➕ Add a Student to the Waiting List Manually": "➕ إضافة طالب يدوياً إلى قائمة الانتظار",
+    "➕ Add to Waiting List Manually": "➕ إضافة لقائمة الانتظار يدوياً",
+    "➕ Create Teacher Account ✓": "➕ إنشاء حساب الأستاذ ✓",
+    "＋ Add a New FAQ Question & Answer": "＋ إضافة سؤال شائع وإجابته",
+    "🌍 Enable Website Push Notifications (Master Switch)": "🌍 تفعيل الإشعارات الفورية في الموقع (المفتاح الرئيسي)",
+    "🌐 Student Hub & QR Page ↗": "🌐 صفحة بوابة الطالب ورمز QR ↗",
+    "🎁 Show 'Get Your Special ELI Course Offer' Box in Footer (Uncheck to Hide)": "🎁 إظهار صندوق (احصل على عرضك الخاص من معهد ELI) في الفوتر (أزل التحديد لإخفائه)",
+    "🎓 Certificate": "🎓 شهادة",
+    "🎓 Open in Certificate Maker →": "🎓 فتح في استوديو الشهادات ←",
+    "🎥 Live Online": "🎥 بث مباشر أونلاين",
+    "🎥 Live Online (Google Meet)": "🎥 بث مباشر (Google Meet)",
+    "🎥 Live Online (via Google Meet)": "🎥 بث مباشر (عبر Google Meet)",
+    "🎬 Homepage": "🎬 الرئيسية",
+    "🏛️ Admin · Website Pages & Texts Manager": "🏛️ الإدارة · مدير صفحات ونصوص الموقع",
+    "🏛️ Show Multi-Column Navigation Links & Brand Bio in Footer (Uncheck to Hide)": "🏛️ إظهار أعمدة الروابط والنبذة التعريفية في الفوتر (أزل التحديد لإخفائها)",
+    "🏫 In-Class (At ELI Biskra)": "🏫 حضوري (في مقر معهد ELI بسكرة)",
+    "🏫 In-Class (Biskra Campus)": "🏫 حضوري (مقر بسكرة)",
+    "👁️ Footer Sections Visibility (Show / Hide)": "👁️ التحكم في إظهار / إخفاء أقسام الفوتر",
+    "👤 VIP 1-to-1 (Individual)": "👤 فردي خاص VIP (1-to-1)",
+    "👨‍🏫 Admin · Teachers Table, Telegram & Direct Chat Manager": "👨‍🏫 الإدارة · إدارة جدول الأساتذة وتيليجرام والمحادثة المباشرة",
+    "👨‍🏫 INSTRUCTORS & TELEGRAM DIRECTORY": "👨‍🏫 دليل الأساتذة وحسابات تيليجرام",
+    "👨‍🏫 Open Teacher →": "👨‍🏫 فتح ملف الأستاذ ←",
+    "👨‍🏫 Teacher Notifications (Admin Messages & Group Updates)": "👨‍🏫 إشعارات الأساتذة (رسائل الإدارة وتحديثات الأفواج)",
+    "👩‍🎓 RECEPTION DESK · DIRECT ENROLLMENT": "👩‍🎓 مكتب الاستقبال · التسجيل المباشر",
+    "👩‍🎓 Student Notifications (Course Unlocks, Meet Links, Chats)": "👩‍🎓 إشعارات الطلاب (فتح الدورات، روابط Meet، والمحادثات)",
+    "💬 Direct Chat with Teachers": "💬 محادثة مباشرة مع الأساتذة",
+    "💬 Send In-App Chat Message": "💬 إرسال رسالة في محادثة الموقع",
+    "💳 Chargily Pay (Edahabia & Visa) →": "💳 الدفع الإلكتروني Chargily (الذهبية و Visa) ←",
+    "💳 Payment:": "💳 الدفع:",
+    "💻 Online Course (Self-Paced Videos)": "💻 دورة أونلاين (فيديوهات مسجلة)",
+    "💻 Self-Paced Online": "💻 أونلاين ذاتي السرعة",
+    "📄 Download PDF (Print-Ready)": "📄 تحميل PDF (جاهز للطباعة)",
+    "📍 Admin · Complete Contact Us Page & Inquiries Manager": "📍 الإدارة · مدير صفحة اتصل بنا واستفسارات الزوار",
+    "📍 Show Social Media & Google Maps Icons in Footer (Uncheck to Hide)": "📍 إظهار أيقونات التواصل الاجتماعي وخرائط غوغل في الفوتر (أزل التحديد لإخفائها)",
+    "📣 News & Events": "📣 الأخبار والفعاليات",
+    "📥 Download Certificates Registry (Excel CSV)": "📥 تحميل سجل الشهادات (Excel CSV)",
+    "📥 Download Displayed Students Table (Excel CSV)": "📥 تحميل جدول الطلاب المعروض (Excel CSV)",
+    "📥 Download Teachers Table (Excel CSV)": "📥 تحميل جدول الأساتذة (Excel CSV)",
+    "📩 VISITOR MESSAGES INBOX": "📩 صندوق رسائل واستفسارات الزوار",
+    "📲 Live Phone & PC Push Alerts:": "📲 التنبيهات الفورية على الهاتف والكمبيوتر:",
+    "📲 PHONE & COMPUTER TOP-BANNER PUSH NOTIFICATIONS": "📲 الإشعارات العلوية المنبثقة للهاتف والكمبيوتر",
+    "🔊 Play Soft Chime Sound When Notification Arrives": "🔊 تشغيل نغمة تنبيه لطيفة عند وصول إشعار جديد",
+    "🔊 Sound": "🔊 الصوت",
+    "🔔 Admin · Live Phone/Desktop Push Notifications & Automated Emails": "🔔 الإدارة · الإشعارات الفورية للهاتف/الكمبيوتر والرسائل التلقائية",
+    "🔔 Send Test Push Notification Now": "🔔 إرسال إشعار فوري تجريبي الآن",
+    "🔔 Test Alert": "🔔 تجربة الإشعار",
+    "🖨️ Print (A4)": "🖨️ طباعة (A4)",
+    "🖼️ Download PNG": "🖼️ تحميل صورة PNG",
+    "🗂️ All In-Class Sessions": "🗂️ جميع دورات الحضوري (Sessions)",
+    "🗑 Delete Current Video": "🗑 حذف الفيديو الحالي",
+    "🗓️ In-Class Session Filter (Auto-Assigned by Registration Date — Every 2 Months):": "🗓️ تصفية دورات الحضوري (تُعيّن تلقائياً حسب تاريخ التسجيل — كل شهرين):",
+    "🛡️ Admin Notifications (Registrations, Payments, Chats)": "🛡️ إشعارات الإدارة (التسجيلات، المدفوعات، والمحادثات)",
+    "Account Security": "أمان الحساب",
+    "Admin Login": "تسجيل دخول الإدارة",
+    "Confirm New Password": "تأكيد كلمة المرور الجديدة",
+    "Confirm Password": "تأكيد كلمة المرور",
+    "Create Admin Account": "إنشاء حساب الإدارة",
+    "Create a strong password for the admin dashboard.": "أنشئ كلمة مرور قوية للوحة تحكم الإدارة.",
+    "Current Password": "كلمة المرور الحالية",
+    "Initial Setup": "الإعداد الأولي",
+    "New Password": "كلمة المرور الجديدة",
+    "Password": "كلمة المرور",
+    "Set Admin Password": "تعيين كلمة مرور الإدارة",
+    "Sign In": "تسجيل الدخول",
+    "Sign in to review student placement test results.": "سجّل الدخول لمراجعة نتائج اختبارات تحديد المستوى والطلاب.",
+    "Staff Area": "منطقة الإدارة",
+    "Verify your current password before changing it.": "تحقق من كلمة المرور الحالية قبل تغييرها.",
+    "← Back to Admin Dashboard (Results)": "→ العودة إلى لوحة تحكم الإدارة",
+    "← Back to Dashboard": "→ العودة إلى لوحة التحكم",
+    "Speak naturally in English for up to five minutes. Your answer will appear below as text.": "تحدث باللغة الإنجليزية بشكل طبيعي لمدة تصل إلى 5 دقائق. ستظهر إجابتك أدناه كنص مكتوب.",
+    "Start speaking": "ابدأ التحدث",
+    "■ Stop recording": "■ إيقاف التسجيل",
+    "Student:": "الطالب:",
+    "The listening recording for this question has not been uploaded yet. Please notify the institute.": "لم يتم رفع التسجيل الصوتي لهذا السؤال بعد. يرجى إبلاغ إدارة المعهد.",
+    "Use Microsoft Edge or Google Chrome and allow microphone access.": "استخدم متصفح Google Chrome أو Microsoft Edge واسمح بالوصول إلى الميكروفون.",
+    "You may listen to this recording twice.": "يمكنك الاستماع إلى هذا التسجيل الصوتي مرتين.",
+    "Your answer": "إجابتك",
+    "Your browser does not support audio playback.": "متصفحك لا يدعم تشغيل الملفات الصوتية.",
+    "Your browser does not support video playback.": "متصفحك لا يدعم تشغيل الفيديو.",
+    "Your spoken words will appear here…": "ستظهر كلماتك المنطوقة هنا...",
+    "· Choose an answer for each question. Unanswered questions count as incorrect.": "· اختر إجابة لكل سؤال. الأسئلة غير المجاب عنها تُحتسب غير صحيحة.",
+    "10–14 Years": "10–14 سنة",
+    "15+ Years": "15+ سنة",
+    "5–9 Years": "5–9 سنوات",
+    "Adults Placement Test": "اختبار تحديد المستوى للكبار (Adults)",
+    "Teens Placement Test": "اختبار تحديد المستوى للمراهقين (Teens)",
+    "Kids Placement Test": "اختبار تحديد المستوى للأطفال (Kids)",
+    "University & Adults · Levels A0–C1": "الجامعيون والكبار · المستويات A0–C1",
+    "Middle & High School · Levels A0–C1": "المتوسط والثانوي · المستويات A0–C1",
+    "Young Learners · Levels A0–C1": "الصغار والأطفال · المستويات A0–C1",
+    "Practical communication, academic & workplace English, listening & speaking.": "التواصل العملي، الإنجليزية الأكاديمية والمهنية، الاستماع والمحادثة.",
+    "School & real-life English grammar, reading comprehension, audio & speaking.": "قواعد الإنجليزية المدرسية واليومية، فهم المقروء، الاستماع والمحادثة.",
+    "Engaging picture-friendly vocabulary, short stories, listening & speaking.": "مفردات تفاعلية مصورة، قصص قصيرة، استماع ومحادثة ممتعة.",
+    "YOUR ENGLISH JOURNEY STARTS HERE": "رحلتك في تعلم الإنجليزية تبدأ من هنا",
+    "Start My Placement Test": "ابدأ اختبار تحديد المستوى",
+    "Take the placement test to receive a preliminary recommendation based on your selected age group and answers. Your result guides you to the right ELI starting level.": "اجتز اختبار تحديد المستوى للحصول على توصية دقيقة بناءً على فئتك العمرية وإجاباتك لإرشادك إلى مستوى البداية الصحيح في معهد ELI.",
+    "Find your starting point": "اكتشف نقطة البداية المناسبة لك",
+    "Get Directions (Elibiskra)": "الحصول على الاتجاهات (Elibiskra)",
+    "Open Elibiskra on Google Maps ↗": "فتح موقع المعهد على خرائط غوغل ↗",
+    "📍 Open Elibiskra in Google Maps ↗": "📍 فتح موقع المعهد في خرائط غوغل ↗",
+    "Tell us who is learning and what you are looking for. Your message is sent directly to ELI Administration in the Dashboard.": "أخبرنا من يرغب في الدراسة وما الذي تبحث عنه. تُرسل رسالتك مباشرة إلى إدارة معهد ELI.",
+    "ELI Institute · Search": "معهد ELI · البحث في الموقع",
+    "No matching course categories found.": "لم يتم العثور على فئات دورات مطابقة.",
+    "No matching online courses found.": "لم يتم العثور على دورات أونلاين مطابقة.",
+    "No matching class schedules found.": "لم يتم العثور على مواعيد أفواج مطابقة.",
+    "Open Course →": "فتح الدورة ←",
+    "Register →": "سجّل الآن ←",
+    "Register and Start →": "سجّل وابدأ الآن ←",
+    "Self-Paced Online Course": "دورة أونلاين مسجلة (ذاتية السرعة)",
+    "Live Interactive Online Class": "حصة بث مباشر تفاعلية أونلاين",
+    "In-Class at ELI Biskra": "دراسة حضورية في معهد ELI بسكرة",
+    "👨‍🏫 ELI INSTITUTE · TEACHER WORKSPACE & PROFILE": "👨‍🏫 معهد ELI · مساحة عمل الأستاذ والملف الشخصي",
+    "👨‍🏫 ELI INSTITUTE BISKRA · OFFICIAL INSTRUCTOR SPACE": "👨‍🏫 معهد ELI بسكرة · البوابة الرسمية للأستاذ",
+    "🌐 View My Public Student Page ↗": "🌐 عرض صفحتي العامة للطلاب ↗",
+    "👤 Edit My Profile & Telegram ↓": "👤 تعديل ملفي الشخصي وتيليجرام ↓",
+    "📋 Copy My Page Link": "📋 نسخ رابط صفحتي",
+    "✈️ My Telegram ↗": "✈️ حسابي على تيليجرام ↗",
+    "✈️ Join Class on Telegram ↗": "✈️ انضم لمجموعة القسم على تيليجرام ↗",
+    "✈️ TELEGRAM CLASS GROUP & QR CODE": "✈️ مجموعة القسم على تيليجرام ورمز QR",
+    "Scan the QR code below with your phone camera or Telegram app, or click the button to join your class Telegram channel.": "امسح رمز QR أدناه بكاميرا هاتفك أو تطبيق تيليجرام، أو اضغط على الزر للانضمام إلى قناة قسمك على تيليجرام.",
+    "Your instructor will post the Telegram Group QR code here soon.": "سيقوم أستاذك بنشر رمز QR لمجموعة تيليجرام هنا قريباً.",
+    "📣 INSTRUCTOR ANNOUNCEMENTS & UPDATES": "📣 إعلانات وتحديثات الأستاذ",
+    "Class Noticeboard": "لوحة إعلانات القسم",
+    "No announcements posted yet. Check back for homework, exam dates, and class notes.": "لا توجد إعلانات منشورة بعد. تابع هذه اللوحة لمعرفة الواجبات ومواعيد الامتحانات وملاحظات الدرس.",
+    "🔗 STUDY RESOURCES & LINKS": "🔗 روابط ومصادر دراسية مفيدة",
+    "Helpful Course Links": "روابط مهمة للدورة",
+    "No external links shared yet.": "لم تتم مشاركة روابط خارجية بعد.",
+    "👤 MY TEACHER PROFILE SETTINGS": "👤 إعدادات ملفي الشخصي كأستاذ",
+    "Edit My Profile, Telegram & Class Announcements": "تعديل ملفي الشخصي، حساب تيليجرام وإعلانات القسم",
+    "Update your personal details, categories, groups, Telegram links, QR code image, announcements, and study resources below.": "قم بتحديث بياناتك الشخصية، الفئات، الأفواج، روابط تيليجرام، صورة رمز QR، الإعلانات والمصادر الدراسية أدناه.",
+    "Profile Photo / Avatar (optional)": "الصورة الشخصية للأستاذ (اختياري)",
+    "📱 Telegram QR Code Image (optional)": "📱 صورة رمز QR لتيليجرام (اختياري)",
+    "✓ QR Code Image Attached": "✓ صورة رمز QR مرفقة",
+    "Remove QR": "حذف رمز QR",
+    "Categories You Teach (Select one, two, or more)": "الفئات التي تدرّسها (اختر فئة أو أكثر)",
+    "Groups You Teach (Select one or more Groups)": "الأفواج التي تدرّسها (اختر فوجاً أو أكثر)",
+    "Levels You Teach": "المستويات التي تدرّسها",
+    "Short Teacher Bio / Welcome Message for Your Students": "نبذة قصيرة عن الأستاذ / رسالة ترحيبية لطلابك",
+    "📣 Class Announcement / Homework / Exam Notice for Students": "📣 إعلان القسم / الواجبات / تنبيهات الامتحانات للطلاب",
+    "🔗 Helpful Links & Resources for Students (One link or title + URL per line)": "🔗 روابط ومصادر مفيدة للطلاب (رابط واحد في كل سطر)",
+    "🔔 Receive Live Phone & Computer Push Notifications (Messages from Admin, Group & Student Updates)": "🔔 استلام إشعارات فورية على الهاتف والكمبيوتر (رسائل الإدارة وتحديثات الأفواج والطلاب)",
+    "💾 Save My Profile Settings ✓": "💾 حفظ إعدادات ملفي الشخصي ✓",
+    "Coordinate schedules, rooms, or group updates with Admin": "تنسيق المواعيد والقاعات وتحديثات الأفواج مع الإدارة",
+    "No messages yet. Send a message to ELI Administration below!": "لا توجد رسائل بعد. أرسل رسالة لإدارة معهد ELI أدناه!"
+});
+
+  Object.assign(AR_DICT, {
+    "LEARN · GROW · BELONG": "تعلّم · تطوّر · انتمِ",
+    "Certificate Maker & Studio": "استوديو تصميم وإصدار الشهادات",
+    "Design, print & email student certificates": "تصميم وطباعة وإرسال شهادات الطلاب بالإيميل",
+    "Manage Teachers & Table": "إدارة الأساتذة وجدول الأساتذة",
+    "Organized teachers table, groups & button": "جدول الأساتذة المنظم والأفواج وزر الدخول",
+    "Chargily Pay (Edahabia & Visa)": "الدفع الإلكتروني Chargily (الذهبية وفيزا)",
+    "Online payment gateway & API keys": "بوابة الدفع الإلكتروني ومفاتيح الربط والأسعار",
+    "Teacher Workspace": "مساحة عمل الأستاذ",
+    "Groups, students & live links": "الأفواج، الطلاب وروابط البث المباشر",
+    "Log Out of Teacher Portal": "تسجيل الخروج من بوابة الأستاذ",
+    "All students, groups & waiting list": "جميع الطلاب والأفواج وقائمة الانتظار",
+    "Publish announcements & videos": "نشر الإعلانات والفعاليات والفيديوهات",
+    "View public programs & levels": "عرض البرامج والمستويات المتاحة",
+    "🔔 Live Notifications": "🔔 الإشعارات المباشرة",
+    "Alerts ON": "التنبيهات مفعّلة",
+    "Alerts OFF": "التنبيهات متوقفة",
+    "📲 Enable Phone / Desktop Top Alerts": "📲 تفعيل إشعارات الهاتف والكمبيوتر العلوية",
+    "Checking for updates...": "جاري التحقق من التحديثات...",
+    "No new notifications.": "لا توجد إشعارات جديدة.",
+    "ELI Institute Notification": "إشعار من معهد إيلي (ELI)",
+    "You have a new update.": "لديك تحديث جديد.",
+    "ELI STUDENT DASHBOARD": "لوحة تحكم الطالب · معهد ELI",
+    "Your learning space at ELI. Keep track of your profile, courses, Google Meet live links, and direct messages with ELI Administration.": "مساحتك التعليمية في معهد إيلي. تابع ملفك الشخصي، دوراتك، روابط البث المباشر عبر Google Meet، والرسائل المباشرة مع الإدارة.",
+    "CLASS REGISTRATIONS": "تسجيلات الأقسام والأفواج",
+    "ONLINE COURSES": "الدورات الأونلاين",
+    "TEST RESULTS": "نتائج تحديد المستوى",
+    "Personal Information": "المعلومات الشخصية",
+    "Edit Profile & Email": "تعديل الملف الشخصي والإيميل",
+    "Full name": "الاسم الكامل",
+    "Username": "اسم المستخدم",
+    "Notification Email": "البريد الإلكتروني للإشعارات",
+    "Not added yet — click Edit Profile to add": "لم تتم إضافته بعد — اضغط تعديل الملف لإضافته",
+    "Not added yet": "غير مضاف بعد",
+    "Phone number": "رقم الهاتف",
+    "Date of birth": "تاريخ الميلاد",
+    "Address": "العنوان",
+    "My Live & Scheduled Courses": "دوراتي المباشرة والمجدولة (الحضورية والمباشرة)",
+    "View courses →": "عرض الدورات ←",
+    "💬 Open Course Details & Admin Chat →": "💬 فتح تفاصيل الدورة ومحادثة الإدارة ←",
+    "💳 Pay Online Now (Edahabia / Visa) →": "💳 ادفع أونلاين الآن (البطاقة الذهبية / Visa) ←",
+    "🎥 Join Google Meet Live Class ↗": "🎥 انضم لحصة البث المباشر عبر Google Meet ↗",
+    "🎥 Join Live Class on Google Meet ↗": "🎥 انضم للحصة المباشرة على Google Meet ↗",
+    "You do not have any class registrations yet.": "ليس لديك أي تسجيلات في الأفواج الدراسية حتى الآن.",
+    "Find a Class": "ابحث عن فوج دراسي",
+    "My Self-Paced Online Courses": "دوراتي الأونلاين المسجلة (ذاتية السرعة)",
+    "Explore courses →": "استكشف الدورات ←",
+    "Open Course Videos →": "فتح فيديوهات الدورة ←",
+    "Course locked until payment is confirmed": "الدورة مغلقة حتى يتم تأكيد الدفع",
+    "Course Details": "تفاصيل الدورة",
+    "You have not registered for an online course yet.": "لم تقم بالتسجيل في أي دورة أونلاين بعد.",
+    "Explore Online Courses": "استكشف الدورات الأونلاين",
+    "My Placement Test Results": "نتائج اختبارات تحديد المستوى الخاصة بي",
+    "Take a test →": "اجتز اختباراً ←",
+    "You have not completed a placement test yet.": "لم تكمل أي اختبار لتحديد المستوى بعد.",
+    "Start Placement Test": "ابدأ اختبار تحديد المستوى",
+    "🔓 Paid · Unlocked": "🔓 مدفوع · مفتوح",
+    "🔒 Awaiting Payment": "🔒 بانتظار الدفع",
+    "🔓 Paid · Course Unlocked": "🔓 مدفوع · الدورة مفتوحة",
+    "🔒 Not Paid · Course Locked": "🔒 غير مدفوع · الدورة مغلقة",
+    "← Back to My Student Account": "→ العودة إلى حسابي كطالب",
+    "← Return to Student Account": "→ العودة إلى حساب الطالب",
+    "🎥 LIVE GOOGLE MEET CLASSROOM": "🎥 قاعة البث المباشر عبر GOOGLE MEET",
+    "🏫 IN-CLASS SCHEDULE DETAILS": "🏫 تفاصيل الفوج الحضوري في المعهد",
+    "🔓 Google Meet Link Ready!": "🔓 رابط Google Meet جاهز الآن!",
+    "✓ Payment Confirmed · Live via Google Meet": "✓ تم تأكيد الدفع · بث مباشر عبر Google Meet",
+    "🔓 Enrollment Active & Paid": "🔓 التسجيل مفعل ومدفوع",
+    "🔒 Awaiting Payment Confirmation": "🔒 بانتظار تأكيد الدفع",
+    "Once ELI Administration confirms your payment, your Google Meet link and full course access will unlock automatically here and be sent to your email. Have a question? Message us in the chat box!": "بمجرد تأكيد الإدارة لدفعك، سيتم فتح رابط Google Meet والدورة تلقائياً هنا وإرساله لبريدك الإلكتروني. هل لديك سؤال؟ راسلنا في صندوق المحادثة!",
+    "Class Schedule Details": "تفاصيل موعد الفوج الدراسي",
+    "Class Time": "توقيت الحصة",
+    "Start Date": "تاريخ البدء",
+    "Instructor": "الأستاذ(ة)",
+    "Paid (Unlocked)": "مدفوع (مفتوح)",
+    "Pending Payment": "قيد انتظار الدفع",
+    "💬 Direct Chat with ELI Administration": "💬 محادثة مباشرة مع إدارة معهد ELI",
+    "Ask about your Google Meet link, class times, or course materials": "استفسر عن رابط Google Meet أو أوقات الدراسة أو محتوى الدورة",
+    "● Online Support": "● دعم مباشر متصل",
+    "🛡️ ELI Admin": "🛡️ إدارة معهد ELI",
+    "👤 You": "👤 أنت",
+    "Send ➤": "إرسال ➤",
+    "Edit your profile & email": "تعديل ملفك الشخصي وبريدك الإلكتروني",
+    "Keep your contact information and email address up to date to receive Google Meet links and course notifications.": "حافظ على تحديث بيانات الاتصال وبريدك الإلكتروني لاستلام روابط Google Meet وإشعارات الدورة.",
+    "Username is used to log in.": "يُستخدم اسم المستخدم لتسجيل الدخول.",
+    "Email address (for Google Meet links & updates) *": "البريد الإلكتروني (لروابط Google Meet والتحديثات) *",
+    "🔔 Receive Live Phone & Computer Push Notifications (Course Unlocks, Google Meet Links & Messages)": "🔔 استلام إشعارات فورية على الهاتف والكمبيوتر (عند فتح الدورة، روابط Google Meet والرسائل)",
+    "Save Changes": "حفظ التغييرات",
+    "Course Syllabus": "منهج وفصول الدورة",
+    "✅ Lesson Completed (100% Watched)": "✅ تم إكمال الدرس (تمت المشاهدة 100%)",
+    "You have completed this lesson and unlocked the next step!": "لقد أتممت هذا الدرس وفتحت الخطوة التالية بنجاح!",
+    "Watch this lesson until the end (100%) to unlock the next lesson.": "شاهد هذا الدرس حتى النهاية (100%) لفتح الدرس التالي.",
+    "← Previous Lesson": "→ الدرس السابق",
+    "Next Lesson →": "الدرس التالي ←",
+    "🔒 Watch 100% to Unlock Next Lesson": "🔒 شاهد 100% لفتح الدرس التالي",
+    "🎓 Complete Course & Claim Certificate ✓": "🎓 إتمام الدورة وطلب الشهادة الرسمية ✓",
+    "🔒 Watch 100% to Complete Course": "🔒 شاهد 100% لإتمام الدورة",
+    "🎓 CERTIFICATE REQUEST SUBMITTED": "🎓 تم إرسال طلب الشهادة الرسمية",
+    "📄 Download Official Certificate (PDF — Ready to Print) 🎓": "📄 تحميل الشهادة الرسمية (PDF — جاهزة للطباعة) 🎓",
+    "🖼️ Download Image (PNG)": "🖼️ تحميل كصورة (PNG)",
+    "⏳ Being Prepared by ELI Administration": "⏳ جاري تجهيزها من طرف إدارة معهد ELI",
+    "🎉 CONGRATULATIONS · 100% COURSE COMPLETED!": "🎉 تهانينا · أتممت 100% من الدورة بنجاح!",
+    "Full Name in English (First & Last Name for Certificate) *": "الاسم واللقب باللغة الإنجليزية (كما يطبع في الشهادة) *",
+    "Email Address (to receive your Certificate) *": "البريد الإلكتروني (لاستلام شهادتك) *",
+    "🎓 Request My Official Certificate Now →": "🎓 اطلب شهادتي الرسمية الآن ←",
+    "💬 Course Messages & Certificate Delivery from ELI Administration": "💬 رسائل الدورة واستلام الشهادة من إدارة معهد ELI",
+    "🧪 CHARGILY PAY V2 · INTERACTIVE TEST MODE CHECKOUT": "🧪 بوابة الدفع CHARGILY PAY V2 · شاشة المحاكاة التجريبية (TEST MODE)",
+    "SECURE ONLINE CHECKOUT": "دفع إلكتروني آمن ومشفر",
+    "ORDER SUMMARY · TEST MODE": "ملخص الطلب · الوضع التجريبي (Test Mode)",
+    "Total Amount to Pay": "المبلغ الإجمالي للدفع",
+    "Powered by Chargily Pay V2 (Test Sandbox)": "مدعوم بواسطة Chargily Pay V2 (بيئة الاختبار التجريبية)",
+    "Select Payment Card Type": "اختر نوع بطاقة الدفع",
+    "● Sandbox Ready": "● جاهز للتجربة",
+    "💳 Edahabia / CIB (DZD)": "💳 البطاقة الذهبية / CIB (د.ج)",
+    "🌍 Visa / Mastercard ($ / €)": "🌍 بطاقة Visa / Mastercard ($ / €)",
+    "ALGERIE POSTE · EDAHABIA / SATIM CIB": "بريد الجزائر · البطاقة الذهبية / نقديات CIB",
+    "INTERNATIONAL VISA / MASTERCARD": "بطاقة فيزا / ماستركارد دولية",
+    "Edahabia / CIB Card Number (16 Digits — Test Card Pre-filled)": "رقم البطاقة الذهبية / CIB (16 رقماً — بطاقة تجريبية معبأة جاهزة)",
+    "Visa / Mastercard Number (Test Card Pre-filled)": "رقم بطاقة فيزا / ماستركارد (بطاقة تجريبية معبأة جاهزة)",
+    "Expiration Date": "تاريخ انتهاء الصلاحية",
+    "CVC2 / CVV2 (Back of Card)": "رمز الأمان CVC2 / CVV2 (خلف البطاقة)",
+    "CVV (3 Digits)": "رمز الأمان CVV (3 أرقام)",
+    "Cardholder Full Name": "الاسم الكامل لحامل البطاقة",
+    "✕ Simulate Cancelled / Failed Payment": "✕ محاكاة إلغاء أو فشل عملية الدفع",
+    "💳 Display Currency:": "💳 عملة العرض:",
+    "DZD (د.ج)": "د.ج (DZD)",
+    "$ USD (Visa)": "$ دولار (Visa)",
+    "€ EUR (Visa)": "€ يورو (Visa)",
+    "View Course & Enroll →": "عرض الدورة والتسجيل ←",
+    "🔓 Full Access": "🔓 وصول كامل",
+    "🔓 Paid — Course Unlocked": "🔓 تم الدفع — الدورة مفتوحة",
+    "Your payment has been confirmed. You now have full access to the course lessons and videos.": "تم تأكيد دفعك بنجاح. لديك الآن وصول كامل لجميع فصول وفيديوهات الدورة.",
+    "🔒 Not Paid — Course Locked": "🔒 غير مدفوع — الدورة مغلقة",
+    "Your registration is saved, but this course remains locked until your payment status is marked as Paid by the administration.": "تم حفظ تسجيلك، وستفتح الدورة تلقائياً بمجرد تأكيد الدفع.",
+    "Get access to this course": "احصل على الوصول الكامل لهذه الدورة",
+    "Register for this course and choose your payment method. Videos will become available after ELI confirms your payment.": "سجّل في هذه الدورة واختر طريقة الدفع المناسبة لك. ستفتح الفيديوهات فور تأكيد الدفع.",
+    "Register & Choose Payment →": "سجّل واختر طريقة الدفع ←",
+    "View My Student Account": "عرض حسابي كطالب",
+    "← Back to online courses": "→ العودة إلى الدورات الأونلاين",
+    "★ STUDENT REVIEWS": "★ تقييمات الطلاب",
+    "Rate This Course": "قيّم هذه الدورة",
+    "Submit Course Review ★": "إرسال تقييم الدورة ★",
+    "No reviews for this course yet": "لا توجد تقييمات لهذه الدورة بعد",
+    "💳 Payment Method *": "💳 طريقة الدفع *",
+    "Edahabia / CIB Card": "البطاقة الذهبية / بطاقة CIB",
+    "Edahabia Card (Algérie Poste)": "البطاقة الذهبية (بريد الجزائر)",
+    "CIB Bank Card (Carte Interbancaire)": "البطاقة البنكية CIB (البطاقة البيبنكية)",
+    "CIB Bank Card": "البطاقة البنكية CIB",
+    "🧹 Delete Pending / Failed": "🧹 حذف العمليات المعلقة / الفاشلة",
+    "🗑 Clear All Transactions": "🗑 مسح سجل العمليات بالكامل",
+    "Pay online in DZD with your Edahabia or CIB card.": "ادفع أونلاين بالدينار الجزائري باستخدام البطاقة الذهبية أو بطاقة CIB.",
+    "Visa / Mastercard": "بطاقة Visa / Mastercard الدولية",
+    "Pay online with an international Visa or Mastercard.": "ادفع أونلاين بالدولار أو اليورو باستخدام بطاقة فيزا أو ماستركارد.",
+    "Pay in Person at ELI Institute": "الدفع نقداً في مقر معهد ELI",
+    "Reserve your seat now and pay cash at ELI reception.": "احجز مقعدك الآن وادفع نقداً في مكتب استقبال معهد ELI بسكرة.",
+    "Register now and pay cash at ELI reception.": "سجّل الآن وادفع نقداً في مكتب استقبال معهد ELI بسكرة.",
+    "About ELI Institute": "حول معهد إيلي (ELI Institute)",
+    "Four skills. One learning journey.": "أربع مهارات.. في رحلة تعليمية واحدة.",
+    "Reading": "القراءة (Reading)",
+    "Understand texts, identify main ideas, and grow useful vocabulary.": "فهم النصوص واستخراج الأفكار الرئيسية وتنمية رصيدك من المفردات.",
+    "Writing": "الكتابة (Writing)",
+    "Express information and ideas clearly in written English.": "التعبير عن الأفكار والمعلومات بوضوح ودقة باللغة الإنجليزية المكتوبة.",
+    "Listening": "الاستماع (Listening)",
+    "Practise understanding spoken English in different situations.": "التدرب على فهم اللغة الإنجليزية المنطوقة في مختلف المواقف اليومية.",
+    "Speaking": "المحادثة (Speaking)",
+    "Build confidence communicating ideas and joining conversations.": "بناء الثقة للتحدث بطلاقة والتعبير عن الأفكار والمشاركة في الحوارات.",
+    "These are key areas of English learning; the online placement test itself may not assess every skill.": "هذه هي المهارات الأساسية الأربع التي نطورها معاً في جميع برامج معهد ELI.",
+    "Placement Test & Level Assessment": "اختبار تحديد المستوى وتقييم المهارات",
+    "About the Placement Test": "حول اختبار تحديد المستوى",
+    "A short online test that gives you a preliminary idea of the English level to start from.": "اختبار إلكتروني تفاعلي قصير يمنحك تقييماً دقيقاً لمستوى اللغة الإنجليزية المناسب للبدء منه.",
+    "What to expect": "ماذا تتوقع في الاختبار؟",
+    "Register": "التسجيل واختيار الفئة",
+    "Enter your name, phone number, education level, and age group.": "اختر فئتك العمرية (أطفال، مراهقين، أو كبار) لفتح الأسئلة المخصصة لعمرك.",
+    "Answer questions": "الإجابة عن الأسئلة",
+    "Answer 10 multiple-choice questions selected for Kids, Teens, or Adults.": "أجب عن أسئلة القراءة والقواعد والاستماع والمحادثة المخصصة لفئتك.",
+    "View your result": "عرض نتيجتك ومستواك",
+    "After submitting all answers, see your score and suggested starting level.": "فور إرسال إجاباتك، ستظهر نتيجتك ومستواك المقترح (من A0 إلى C1) مع الأفواج المتاحة.",
+    "How the test looks": "كيف يبدو الاختبار؟",
+    "The test opens after registration. It shows your selected age group, a progress bar, and one question at a time in a clear list. Choose an answer for every question and select “Submit My Answers” to see your result.": "يعرض الاختبار فئتك العمرية وشريط التقدم والأسئلة في واجهة واضحة وسلسة. اختر إجابتك لكل سؤال ثم اضغط إرسال لعرض نتيجتك الفورية.",
+    "Question page": "صفحة الأسئلة",
+    "Questions and answer choices are displayed in a simple, mobile-friendly format.": "تُعرض الأسئلة والخيارات بتصميم مريح ومتوافق تماماً مع الهاتف والكمبيوتر.",
+    "Result page": "صفحة النتيجة وسلم المستويات",
+    "Your score, percentage, and recommended starting level appear after submission.": "تظهر نتيجتك ونسبتك المئوية ومستواك الموصى به على سلم معهد ELI فور الانتهاء.",
+    "Know before you begin": "معلومات مهمة قبل البدء",
+    "Before you start": "قبل أن تبدأ",
+    "Choose the age group that applies to you.": "اختر الفئة العمرية المناسبة لك.",
+    "Answer every question; choose the best answer for each one.": "أجب عن كل سؤال باختيار الإجابة الأنسب.",
+    "Try to complete the test independently and without looking up answers.": "حاول إكمال الاختبار بنفسك دون الاستعانة بمصادر خارجية لتحصل على مستواك الحقيقي.",
+    "Your result is a preliminary estimate based on this short multiple-choice test, designed to place you in the right ELI course level.": "تساعدك النتيجة على الالتحاق بالمستوى والفوج الدراسي الأنسب لك في معهد ELI.",
+    "Start the Test →": "ابدأ الاختبار الآن ←",
+    "👨‍🏫 ELI INSTITUTE · INSTRUCTOR ACCESS & WORKSPACE": "👨‍🏫 معهد ELI · بوابة ومساحة عمل الأساتذة",
+    "ELI Teacher Portal": "بوابة الأساتذة · معهد ELI",
+    "Sign in with your instructor account or register below and choose the Categories, Groups, and Levels you teach.": "سجّل الدخول بحسابك كأستاذ أو أنشئ حساب أستاذ جديد واختر الفئات والأفواج والمستويات التي تدرّسها.",
+    "🔑 INSTRUCTOR SIGN IN": "🔑 تسجيل دخول الأستاذ",
+    "Sign In as a Teacher": "الدخول إلى حساب الأستاذ",
+    "Enter your username and password to open your Teacher Workspace, Profile & Admin Chat.": "أدخل اسم المستخدم وكلمة المرور لفتح مساحة عمل الأستاذ وملفك الشخصي ومحادثة الإدارة.",
+    "Username or Email *": "اسم المستخدم أو البريد الإلكتروني *",
+    "Password *": "كلمة المرور *",
+    "Sign In to Teacher Workspace →": "الدخول إلى مساحة عمل الأستاذ ←",
+    "✨ NEW INSTRUCTOR REGISTRATION": "✨ تسجيل حساب أستاذ جديد",
+    "Register as an ELI Teacher": "التسجيل كأستاذ في معهد ELI",
+    "Select all categories, groups, and levels you teach. Once signed in, you can add extra details in your Teacher Profile.": "حدد الفئات والأفواج والمستويات التي تدرّسها، ويمكنك إضافة رابط تيليجرام ورمز QR لطلابك بعد الدخول.",
+    "Full Name *": "الاسم الكامل *",
+    "Phone Number": "رقم الهاتف",
+    "Email Address (optional)": "البريد الإلكتروني (اختياري)",
+    "Choose Username *": "اختر اسم مستخدم *",
+    "Create Password *": "أنشئ كلمة مرور *",
+    "1. Categories You Teach (Select one, two, or more) *": "1. الفئات التي تدرّسها (اختر فئة أو أكثر) *",
+    "2. Groups You Teach (Select one or multiple Groups) *": "2. الأفواج التي تدرّسها (اختر فوجاً أو أكثر) *",
+    "3. Levels You Teach": "3. المستويات التي تدرّسها",
+    "Personal Telegram Handle / Link (optional)": "حساب أو رابط تيليجرام الشخصي (اختياري)",
+    "Telegram Group / Channel Link for Students (optional)": "رابط مجموعة / قناة تيليجرام للطلاب (اختياري)",
+    "Create Teacher Account & Enter →": "إنشاء حساب الأستاذ والدخول ←",
+    "🎓 Admin · Official ELI Institute Certificate Maker & 10,000+ Registry": "🎓 الإدارة · استوديو الشهادات الرسمي وسجل الأرقام التسلسلية",
+    "📋 View Saved Certificates Registry": "📋 عرض سجل الشهادات المحفوظة",
+    "← Back to Students Dashboard": "→ العودة إلى لوحة تحكم الطلاب",
+    "← Back to Site Manager": "→ العودة إلى إدارة الموقع",
+    "← Back to Site & Courses Manager": "→ العودة إلى إدارة الموقع والدورات",
+    "← Back to Homepage Manager": "→ العودة إلى إدارة الرئيسية",
+    "← Back to Main Dashboard": "→ العودة إلى لوحة التحكم الرئيسية",
+    "🔍 Quick Auto-Fill from Registered Students (Optional):": "🔍 تعبئة تلقائية سريعة من الطلاب المسجلين (اختياري):",
+    "— Select a registered student to auto-fill their details —": "— اختر طالباً مسجلاً لتعبئة بياناته تلقائياً —",
+    "🔢 Serial Number (n: ...) *": "🔢 الرقم التسلسلي للشهادة (n: ...) *",
+    "📅 Issue Date *": "📅 تاريخ الإصدار *",
+    "👩‍🎓 Student Full Name (Golden Script on Certificate) *": "👩‍🎓 الاسم الكامل للطالب (بالخط الذهبي على الشهادة) *",
+    "🎓 Level Text (after \"For holding an ...\") *": "🎓 المستوى المكتوب في الشهادة (بعد For holding an ...) *",
+    "📘 Program Title (after \"Level in ...\") *": "📘 اسم البرنامج في الشهادة (بعد Level in ...) *",
+    "📋 Student Registration Details (Saved with Serial Number in Registry Table):": "📋 بيانات تسجيل الطالب (تُحفظ مع الرقم التسلسلي في جدول السجل):",
+    "💾 Save Certificate & Serial Number to Registry Table ✓": "💾 حفظ الشهادة والرقم التسلسلي في جدول السجل ✓",
+    "✉️ Save to Registry & Send to Student (Email & Course Chat) →": "✉️ حفظ في السجل وإرسال الشهادة للطالب (بالإيميل ومحادثة الدورة) ←",
+    "🖼️ OFFICIAL ELI INSTITUTE TEMPLATE (EXACT ORIGINAL)": "🖼️ القالب الرسمي الأصلي لمعهد إيلي (ELI Institute)",
+    "🗂️ OFFICIAL SERIAL NUMBERS & STUDENT CERTIFICATES ARCHIVE (10,000+ CAPACITY)": "🗂️ السجل الرسمي للأرقام التسلسلية وشهادات الطلاب",
+    "💳 Admin · Payment & Pricing": "💳 الإدارة · الدفع الإلكتروني والأسعار",
+    "Course Pricing & Chargily Gateway": "أسعار الدورات وبوابة الدفع Chargily",
+    "Manage In-Class, VIP 1-to-1, Live, and Online prices, study hours, discounts, and Chargily Pay keys.": "إدارة أسعار الدورات الحضورية والفردية والمباشرة والأونلاين، ساعات الدراسة، التخفيضات، ومفاتيح Chargily Pay.",
+    "💻 Online Courses Pricing →": "💻 أسعار الدورات الأونلاين ←",
+    "1. Course Prices & Discounts (DZD)": "1. أسعار الدورات والتخفيضات (د.ج DZD)",
+    "🏫 In-Class Group": "🏫 فوج حضوري (In-Class Group)",
+    "👤 In-Class VIP (1-to-1)": "👤 حضوري فردي خاص (In-Class VIP 1-to-1)",
+    "🎥 Live Group": "🎥 فوج بث مباشر (Live Group)",
+    "👤 Live VIP (1-to-1)": "👤 بث مباشر فردي خاص (Live VIP 1-to-1)",
+    "Current Price (DZD) *": "السعر الحالي (د.ج DZD) *",
+    "Original Price (2.5 Months DZD)": "السعر الأصلي قبل التخفيض (د.ج DZD)",
+    "Monthly Price (In Parentheses DZD)": "السعر الشهري (بين قوسين د.ج DZD)",
+    "Study Hours / Duration": "عدد الساعات / مدة الدورة",
+    "Offer / Discount Note": "ملاحظة العرض / التخفيض",
+    "Package / Total Price (DZD) *": "سعر الباقة الإجمالي (د.ج DZD) *",
+    "Original Package Price (DZD)": "سعر الباقة الأصلي قبل التخفيض (د.ج)",
+    "Price Per Session (DZD)": "سعر الحصة الواحدة (د.ج DZD)",
+    "Monthly Price (Optional DZD)": "السعر الشهري (اختياري د.ج)",
+    "VIP Discount Rule / Note": "قاعدة تخفيض VIP / ملاحظة",
+    "2. Online Default Price & Currency Rates (USD / EUR)": "2. السعر الافتراضي للأونلاين وأسعار الصرف (USD / EUR)",
+    "Default Online Price (DZD)": "السعر الافتراضي للأونلاين (د.ج)",
+    "Default Online Original (DZD)": "السعر الأصلي للأونلاين قبل التخفيض (د.ج)",
+    "💵 1 USD = ? DZD": "💵 1 دولار أمريكي (USD) = ؟ د.ج",
+    "💶 1 EUR = ? DZD": "💶 1 يورو (EUR) = ؟ د.ج",
+    "3. Chargily Pay Gateway": "3. إعدادات بوابة الدفع Chargily Pay",
+    "⚡ Enable Online Card Payment (Chargily Pay)": "⚡ تفعيل الدفع الإلكتروني بالبطاقة (Chargily Pay)",
+    "Mode": "وضع التشغيل (Mode)",
+    "Test Mode (Sandbox)": "الوضع التجريبي (Test Mode / Sandbox)",
+    "Live Mode (Real Payments)": "الوضع الحقيقي (Live Mode)",
+    "Public Key (from Chargily Dashboard)": "المفتاح العام (Public Key)",
+    "Secret Key (from Chargily Dashboard)": "المفتاح السري (Secret Key)",
+    "Save All Settings ✓": "حفظ جميع الإعدادات ✓",
+    "Recent Transactions": "أحدث عمليات الدفع الإلكتروني",
+    "No transactions yet.": "لا توجد عمليات دفع حتى الآن."
+});
+
+  Object.assign(AR_DICT, {
+    "ELI Certificate of Achievement Studio": "استوديو شهادات الإنجاز الرسمي — معهد إيلي",
+    "Certificate & Student Information": "معلومات الشهادة والطالب",
+    "Live Certificate Preview": "المعاينة الحية للشهادة",
+    "Download PDF (Print-Ready)": "تحميل بصيغة PDF (جاهز للطباعة)",
+    "Download PNG": "تحميل بصيغة PNG",
+    "Print (A4)": "طباعة (A4)",
+    "Print Certificate (A4)": "طباعة الشهادة (A4)",
+    "Phone Number": "رقم الهاتف",
+    "Email Address (for Email delivery)": "البريد الإلكتروني (لإرسال الشهادة)",
+    "Age Category": "الفئة العمرية",
+    "Study Format": "نمط الدراسة",
+    "Group / Schedule": "الفوج / التوقيت",
+    "Notes (Optional)": "ملاحظات (اختياري)",
+    "Status": "الحالة",
+    "Actions": "الإجراءات",
+    "Issue Date": "تاريخ الإصدار",
+    "Student Name": "اسم الطالب",
+    "Full Name": "الاسم الكامل",
+    "Date": "التاريخ",
+    "In-Class Session": "دورة الحضوري",
+    "Phone & Email": "الهاتف والبريد الإلكتروني",
+    "Program & Level": "البرنامج والمستوى",
+    "Group # & Schedule": "رقم الفوج والتوقيت",
+    "Change Group": "تغيير الفوج",
+    "Payment Status & Access": "حالة الدفع والوصول",
+    "Manage Payment / Edit Student": "إدارة الدفع / تعديل الطالب",
+    "Teacher & Username": "الأستاذ واسم المستخدم",
+    "Categories Taught": "الفئات المدرَّسة",
+    "Groups Taught": "الأفواج المدرَّسة",
+    "Telegram & Student Hub QR": "تيليجرام ورابط بوابة الطالب QR",
+    "Chat / Edit / Actions": "المحادثة / التعديل / الإجراءات",
+    "Serial # (n:)": "الرقم التسلسلي (n:)",
+    "Format · Category · Group": "النمط · الفئة · الفوج",
+    "Level & Course on Certificate": "المستوى والدورة في الشهادة",
+    "Edit / Download / Actions": "تعديل / تحميل / إجراءات",
+    "Edit / Load": "تعديل / فتح",
+    "Saved / Issued": "محفوظة / صادرة",
+    "Pending Request": "طلب قيد الانتظار",
+    "Delete": "حذف",
+    "Cancel": "إلغاء",
+    "All": "الكل",
+    "Paid": "مدفوع",
+    "Not Paid": "غير مدفوع",
+    "Pending": "قيد الانتظار",
+    "Unlocked": "مفتوح",
+    "Locked": "مغلق",
+    "Active": "نشط",
+    "Suspended": "معلّق",
+    "Visible": "ظاهر",
+    "Hidden": "مخفي",
+    "Unpaid / Pending": "غير مدفوع / قيد الانتظار",
+    "All Students (Unified)": "جميع الطلاب (موحد)",
+    "In-Class": "حضوري (في المعهد)",
+    "Live": "مباشر (Live)",
+    "Online": "أونلاين (مسجل)",
+    "All Categories": "جميع الفئات",
+    "All Levels (A0–C1)": "جميع المستويات (A0–C1)",
+    "All Groups": "جميع الأفواج",
+    "All In-Class Sessions": "جميع دورات الحضوري",
+    "Notifications Center": "مركز الإشعارات",
+    "Students, Teachers, Groups & Payment Management": "إدارة الطلاب والأساتذة والأفواج والمدفوعات",
+    "All Registered Students (Online · Live · In-Class)": "جميع الطلاب المسجلين (أونلاين · مباشر · حضوري)",
+    "Group Waiting List (When Max Seats Are Reached)": "قائمة الانتظار للأفواج المكتملة",
+    "Claimed Course Offers & Leads": "العروض وقسائم التخفيض المطالب بها",
+    "Course Star Ratings & Reviews": "تقييمات وتعليقات الطلاب على الدورات",
+    "Homepage Content Manager": "مدير محتوى الصفحة الرئيسية والموقع",
+    "Registration & Discount Countdown": "العد التنازلي للتسجيل والتخفيضات",
+    "Save Countdown Dates": "حفظ تواريخ العد التنازلي",
+    "Back to Dashboard": "العودة إلى لوحة التحكم",
+    "Back to Site Manager": "العودة إلى إدارة الموقع",
+    "Students & Dashboard": "الطلاب ولوحة التحكم",
+    "Site, Courses & Contact Manager": "إدارة الموقع والدورات والتواصل",
+    "Placement Questions": "أسئلة تحديد المستوى",
+    "Change Password": "تغيير كلمة المرور",
+    "Log Out": "تسجيل الخروج",
+    "Explore Courses": "استكشف الدورات",
+    "Explore Our Courses": "استكشف دوراتنا",
+    "Contact Our Team": "تواصل مع فريقنا",
+    "Read Full Details": "اقرأ التفاصيل الكاملة",
+    "Take the Placement Test": "اجتز اختبار تحديد المستوى",
+    "Start from Level A0": "ابدأ من المستوى التمهيدي A0",
+    "Choose Your English Learning Path": "اختر مسارك لتعلم اللغة الإنجليزية",
+    "Why Choose ELI Institute?": "لماذا تختار معهد إيلي؟",
+    "What Our Students Say": "ماذا يقول طلابنا",
+    "Leave a Course Review": "اترك تقييماً للدورة",
+    "Submit Review": "إرسال التقييم",
+    "Let’s Talk About Your English Goals.": "لنتحدث عن أهدافك في اللغة الإنجليزية.",
+    "Send Us a Quick Inquiry": "أرسل لنا استفساراً سريعاً",
+    "Frequently Asked Questions": "الأسئلة الشائعة",
+    "News, Workshops & Institute Events": "الأخبار والورشات وفعاليات المعهد",
+    "All Events": "جميع الفعاليات",
+    "Scheduled Events": "الفعاليات المبرمجة",
+    "Video Events": "فعاليات الفيديو",
+    "Official Update": "تحديث رسمي",
+    "Hide Filters": "إخفاء الفلاتر",
+    "Show Filters": "إظهار الفلاتر",
+    "Hide Students Table": "إخفاء جدول الطلاب",
+    "Show Students Table": "إظهار جدول الطلاب",
+    "Hide Teachers Table": "إخفاء جدول الأساتذة",
+    "Show Teachers Table": "إظهار جدول الأساتذة",
+    "View Separate Group Tables": "عرض جداول الأفواج منفصلة",
+    "Back to Unified Table View": "العودة لعرض الجدول الموحد",
+    "Add / Register Student Manually": "إضافة / تسجيل طالب يدوياً",
+    "Add Teacher Manually": "إضافة أستاذ يدوياً",
+    "Add to Waiting List Manually": "إضافة لقائمة الانتظار يدوياً",
+    "Download Displayed Students Table (Excel CSV)": "تحميل جدول الطلاب المعروض (Excel CSV)",
+    "Download Teachers Table (Excel CSV)": "تحميل جدول الأساتذة (Excel CSV)",
+    "Download Certificates Registry (Excel CSV)": "تحميل سجل الشهادات (Excel CSV)"
+  });
+
+  DYNAMIC_PATTERNS.push(
+    [/^👩‍🎓\s*Students Table\s*\((\d+)\).*$/i, "👩‍🎓 جدول الطلاب ($1) ↓"],
+    [/^👨‍🏫\s*Teachers Table\s*\((\d+)\).*$/i, "👨‍🏫 جدول الأساتذة ($1) ↓"],
+    [/^⏳\s*Waiting List\s*\((\d+)\).*$/i, "⏳ قائمة الانتظار ($1) ↓"],
+    [/^📋\s*View Saved Certificates Registry\s*\((\d+)\).*$/i, "📋 عرض سجل الشهادات المحفوظة ($1) ↓"],
+    [/^Saved & Issued Certificates Registry\s*\((\d+)\)$/i, "سجل الشهادات المحفوظة والصادرة ($1)"],
+    [/^(\d+)\s*Certificate(s)?$/i, "$1 شهادة"],
+    [/^(\d+)\s*Teacher(s)?$/i, "$1 أستاذ"],
+    [/^(\d+)\s*Review(s)?$/i, "$1 تقييم"],
+    [/^(\d+)\s*Lead(s)?$/i, "$1 طلب عرض"],
+    [/^(\d+)\s*Waiting Student(s)?$/i, "$1 طالب في الانتظار"],
+    [/^(\d+)\s*student(s)?$/i, "$1 طالب"],
+    [/^Open Notifications\s*\((\d+)\).*$/i, "فتح الإشعارات ($1) ▼"],
+    [/^Close Notifications.*$/i, "إغلاق الإشعارات ▲"],
+    [/^All Notifications\s*\((\d+)\)$/i, "جميع الإشعارات ($1)"],
+    [/^Unread Only\s*\((\d+)\)$/i, "غير المقروءة فقط ($1)"],
+    [/^All Categories\s*\((\d+)\)$/i, "جميع الفئات ($1)"],
+    [/^All Events\s*\((\d+)\)$/i, "جميع الفعاليات ($1)"],
+    [/^Level\s+([A-C][0-2])$/i, "المستوى $1"],
+    [/^🎓\s*Level\s+([A-C][0-2])$/i, "🎓 المستوى $1"],
+    [/^👥\s*Group\s+(\d+)$/i, "👥 الفوج $1"],
+    [/^Group\s+(\d+)$/i, "الفوج $1"],
+    [/^(\w+)\s+(\d{4})\s+Session(\s*★)?$/i, "دورة $1 $2$3"]
+  );
+
+  // Additional Smart Phrase & Sentence Replacer for compound dynamic texts (Defined BEFORE initial run!)
+  const PHRASE_REPLACEMENTS = [
+    [/Online Courses Available for Level ([A-C][0-2])/gi, "الدورات الأونلاين المتاحة للمستوى $1"],
+    [/Explore our online courses unlocked for (.+?) at level/gi, "استكشف دوراتنا الأونلاين المفتوحة لفئة $1 في المستوى"],
+    [/Switch currency below to view prices in Algerian Dinar \(DZD\), US Dollar \(\$ USD\), or Euro \(€ EUR\) for Visa Card payments\./gi, "بدّل العملة أدناه لعرض الأسعار بالدينار الجزائري (DZD) أو الدولار ($ USD) أو اليورو (€ EUR) للدفع ببطاقة فيزا."],
+    [/Minimum Level:\s*([A-C][0-2])\s*and above/gi, "المستوى الأدنى المطلوب: $1 فما فوق"],
+    [/([A-C][0-2])\s*&\s*above/gi, "$1 فما فوق"],
+    [/([A-C][0-2])\s*and above/gi, "$1 فما فوق"],
+    [/Level\s+([A-C][0-2])\s*Pre-Beginner/gi, "المستوى $1 التمهيدي"],
+    [/Recommended Level\s+([A-C][0-2])/gi, "المستوى الموصى به $1"],
+    [/Level\s+([A-C][0-2])\s*Confirmed/gi, "تم تأكيد المستوى $1"],
+    [/Course Progress:\s*(\d+)\s*\/\s*(\d+)\s*Lessons\s*\((\d+)%\)/gi, "تقدم الدورة: $1 / $2 درس ($3%)"],
+    [/(\d+)\s*mins\s*·\s*Completed 100%/gi, "$1 دقيقة · مكتمل 100%"],
+    [/(\d+)\s*mins\s*·\s*In Progress/gi, "$1 دقيقة · قيد المشاهدة"],
+    [/(\d+)\s*mins\s*·\s*Locked \(Finish previous first\)/gi, "$1 دقيقة · مغلق (أكمل الدرس السابق أولاً)"],
+    [/⏱\s*(\d+)\s*mins/gi, "⏱ $1 دقيقة"],
+    [/⏱\s*(\d+)\s*Hours\s*·\s*([\d.]+)\s*Months/gi, "⏱ $1 ساعة · $2 أشهر"],
+    [/⏱\s*(\d+)\s*Hours/gi, "⏱ $1 ساعة"],
+    [/(\d+)\s*DZD\s*\/\s*Month/gi, "$1 د.ج / شهرياً"],
+    [/(\d+)\s*DZD\s*\/\s*Session/gi, "$1 د.ج / للحصة"],
+    [/(\d+)\s*DZD/gi, "$1 د.ج"],
+    [/Proceed to Visa \/ Card Checkout\s*\((.+?)\)\s*→/gi, "المتابعة للدفع ببطاقة فيزا ($1) ←"],
+    [/Proceed to Edahabia \/ CIB Checkout\s*\((.+?)\)\s*→/gi, "المتابعة للدفع بالبطاقة الذهبية / CIB ($1) ←"],
+    [/Confirm Seat & Pay at ELI Reception\s*\((.+?)\)\s*✓/gi, "تأكيد المقعد والدفع في استقبال المعهد ($1) ✓"],
+    [/Submit Registration\s*\((.+?)\)\s*✓/gi, "إرسال وتأكيد التسجيل ($1) ✓"],
+    [/Create Account & Submit Registration\s*\((.+?)\)\s*→/gi, "إنشاء الحساب وإرسال التسجيل ($1) ←"],
+    [/✓ Confirm Test Edahabia Payment\s*\((.+?)\)\s*& Unlock Course →/gi, "✓ تأكيد الدفع التجريبي بالبطاقة الذهبية ($1) وفتح الدورة ←"],
+    [/✓ Confirm Test Visa Payment\s*\((.+?)\)\s*& Unlock Course →/gi, "✓ تأكيد الدفع التجريبي ببطاقة فيزا ($1) وفتح الدورة ←"],
+    [/Equivalent to\s*(.+)/gi, "يعادل $1"],
+    [/International Visa Equivalent:\s*(.+)/gi, "المعادل الدولي ببطاقة فيزا: $1"],
+    [/ELI member since\s*(.+)/gi, "عضو في معهد ELI منذ $1"],
+    [/Completed\s+(\d{4}-\d{2}-\d{2}.*)/gi, "تم الإجراء بتاريخ $1"],
+    [/Registered\s+(\d{4}-\d{2}-\d{2}.*)/gi, "تاريخ التسجيل $1"],
+    [/Starts\s+(\d{4}-\d{2}-\d{2}.*)/gi, "يبدأ يوم $1"],
+    [/Student Ratings & Reviews for\s+(.+)/gi, "تقييمات وآراء الطلاب حول $1"],
+    [/(\d+)\s*Student Reviews?/gi, "$1 تقييم طالب"],
+    [/AVERAGE RATING\s*·\s*(\d+)\s*VERIFIED REVIEWS/gi, "متوسط التقييم · $1 تقييم موثق"],
+    [/✓ Confirm Test CIB Payment\s*\((.+?)\)\s*& Unlock Course →/gi, "✓ تأكيد الدفع التجريبي ببطاقة CIB ($1) وفتح الدورة ←"],
+    [/Proceed to CIB Card Checkout\s*\((.+?)\)\s*→/gi, "المتابعة للدفع ببطاقة CIB ($1) ←"],
+    [/Proceed to Edahabia Checkout\s*\((.+?)\)\s*→/gi, "المتابعة للدفع بالبطاقة الذهبية ($1) ←"],
+    [/Pay with CIB Bank Card\s*\((.+?)\)\s*→/gi, "الدفع ببطاقة CIB البنكية ($1) ←"],
+    [/Pay with Edahabia Card\s*\((.+?)\)\s*→/gi, "الدفع بالبطاقة الذهبية ($1) ←"],
+    [/Register & Pay at Reception\s*\((.+?)\)\s*→/gi, "التسجيل والدفع في الاستقبال ($1) ←"],
+    [/Create Account & Submit Registration\s*\((.+?)\)\s*→/gi, "إنشاء الحساب وإرسال التسجيل ($1) ←"],
+    [/Submit Registration\s*\((.+?)\)\s*✓/gi, "إرسال التسجيل ($1) ✓"],
+    [/All Groups & Schedules\s*\((\d+)\)/gi, "جميع الأفواج والمواعيد ($1)"],
+    [/All online courses\s*\((\d+)\)/gi, "جميع الدورات الأونلاين ($1)"],
+    [/All Events & Announcements\s*\((\d+)\)/gi, "جميع الفعاليات والإعلانات ($1)"],
+    [/Recent Transactions\s*\((\d+)\)/gi, "أحدث المعاملات المالية ($1)"],
+    [/Recent Outgoing Emails Log\s*\((\d+)\)/gi, "سجل رسائل البريد الصادرة ($1)"],
+    [/Contact Us Form Inquiries\s*\((\d+)\)/gi, "رسائل واستفسارات نموذج اتصل بنا ($1)"],
+    [/Manage Frequently Asked Questions\s*\((\d+)\)/gi, "إدارة الأسئلة الشائعة ($1)"],
+    [/Built-In Automated Website Event Templates\s*\((\d+)\)/gi, "قوالب الإشعارات والرسائل التلقائية ($1)"],
+    [/Your Custom Emails, Scheduled Messages & Active Rules\s*\((\d+)\)/gi, "إيميلاتك المخصصة والمجدولة والقواعد التلقائية ($1)"],
+    [/Active Groups & Schedules\s*\((\d+)\)/gi, "الأفواج والمواعيد النشطة ($1)"],
+    [/Enrolled Students Roster\s*\((\d+)\)/gi, "قائمة الطلاب المسجلين ($1)"],
+    [/Found\s+(\d+)\s+results?/gi, "تم العثور على $1 نتيجة"],
+    [/Search Results\s+for\s+"(.+?)"/gi, "نتائج البحث عن \"$1\""],
+
+  ];
+
+  
+  Object.assign(AR_DICT, {
+    // Certificate Studio & RC Number
+    "Unique RC Number (RC : ...) *": "الرقم التسلسلي المميز للشهادة (RC : ...) *",
+    "Semantic RC Number (RC : ...) *": "الرقم الدلالي الفريد للشهادة (RC : ...) *",
+    "✨ Auto-Generate Meaningful RC": "✨ توليد رقم RC دلالي تلقائياً",
+    "RC Number": "رقم RC",
+    "Code Meaning:": "دلالة الرمز:",
+    "100% identical to your official ELI Institute certificate template (with the original ELI logo, golden frame, Islamic corners,": "مطابق تماماً لقالب الشهادة الرسمي لمعهد إيلي (مع الشعار الأصلي، الإطار الذهبي، الزخارف الإسلامية،",
+    "MOHAMED RAMI DAHNOUN — HEADMASTER": "محمد رامي دحنون — مدير المعهد",
+    "Edit the": "قم بتعديل",
+    "Student Name": "اسم الطالب",
+    "Serial Number (n: 01)": "الرقم التسلسلي (n: 01)",
+    "Level & Course": "المستوى والدورة",
+    "and save or edit up to": "واحفظ أو عدّل حتى",
+    "10,000+ certificates": "أكثر من 10,000 شهادة",
+    "in the registry table below.": "في جدول السجل أدناه.",
+    "Every certificate you save or issue is archived here with its Serial Number (": "كل شهادة تقوم بحفظها أو إصدارها تُحفظ هنا مع رقمها التسلسلي (",
+    "), Student Name, Phone, Email, Category, Format, Group, Level, Course, and Issue Date. Click": ")، اسم الطالب، الهاتف، البريد الإلكتروني، الفئة، النمط، الفوج، المستوى، الدورة وتاريخ الإصدار. اضغط على",
+    "on any row to load it back into the studio and modify anything.": "في أي سطر لإعادة تحميلها في الاستوديو وتعديل أي بيانات.",
+    "Search by serial (n: 01), student name, phone, level, group, or date (Majuscule/Minuscule)...": "ابحث بالرقم التسلسلي (n: 01)، اسم الطالب، الهاتف، المستوى، الفوج أو التاريخ...",
+    "✍️ Step 2 (Optional): Upload Scanned Signed & Stamped Certificate": "✍️ الخطوة 2 (اختياري): رفع نسخة الشهادة الموقعة والمختومة (مسح ضوئي)",
+    "1) Print the certificate from the preview on the right → 2) Sign & stamp it by hand → 3) Scan it (PDF, JPG, or PNG) and attach it below to send the signed version to the student:": "1) اطبع الشهادة من المعاينة على اليمين ← 2) وقّعها واختمها يدوياً ← 3) امسحها ضوئياً (PDF أو JPG أو PNG) وأرفقها أدناه لإرسال النسخة الموقعة للطالب:",
+    "💾 Save Certificate & Serial Number to Registry Table ✓": "💾 حفظ الشهادة والرقم التسلسلي في جدول السجل ✓",
+    "✍️ Save & Send Signed Scanned Certificate to Student →": "✍️ حفظ وإرسال الشهادة الموقعة والمختومة للطالب ←",
+    "✉️ Send Digital Certificate (Without Physical Signature) →": "✉️ إرسال الشهادة الرقمية (بدون توقيع يدوي) ←",
+    "✍️ Upload & Send Signed": "✍️ رفع وإرسال الموقعة",
+    "✍️ Signed & Sent": "✍️ موقعة ومرسلة",
+    "✓ Signed Scanned File Attached": "✓ تم إرفاق ملف الشهادة الموقعة",
+    "View File ↗": "عرض الملف ↗",
+
+    // Chargily Pay, CIB & Transactions
+    "Edahabia Card (Algérie Poste)": "البطاقة الذهبية (بريد الجزائر)",
+    "Pay online in DZD with your Algérie Poste Edahabia card.": "ادفع أونلاين بالدينار الجزائري باستخدام بطاقتك الذهبية لبريد الجزائر.",
+    "CIB Bank Card (Carte Interbancaire)": "البطاقة البنكية CIB (البطاقة البيبنكية)",
+    "Pay online in DZD with your Algerian CIB interbank card.": "ادفع أونلاين بالدينار الجزائري باستخدام بطاقتك البنكية الجزائرية CIB.",
+    "CIB Bank Card": "البطاقة البنكية CIB",
+    "CIB Card": "بطاقة CIB",
+    "Edahabia": "البطاقة الذهبية",
+    "2. Online Default Price & Optional Visa / International Currency Display": "2. السعر الافتراضي للأونلاين وخيار إظهار بطاقة Visa والعملات الأجنبية",
+    "🌍 Show Visa / Mastercard Option & USD / EUR Currency Prices on Public Pages (Unchecked = Hidden; Edahabia & CIB Only)": "🌍 إظهار خيار بطاقة Visa / Mastercard وأسعار الدولار واليورو في صفحات الموقع (غير محدد = مخفي؛ الذهبية و CIB فقط)",
+    "💵 1 USD = ? DZD (Used when Visa is shown)": "💵 1 دولار أمريكي (USD) = ؟ د.ج (يُستخدم عند إظهار Visa)",
+    "💶 1 EUR = ? DZD (Used when Visa is shown)": "💶 1 يورو (EUR) = ؟ د.ج (يُستخدم عند إظهار Visa)",
+    "3. Chargily Pay Gateway (Edahabia & CIB)": "3. بوابة الدفع الإلكتروني Chargily Pay (الذهبية و CIB)",
+    "Manage In-Class, VIP 1-to-1, Live, and Online prices, study hours, discounts, Edahabia & CIB cards, and optional Visa international display.": "إدارة أسعار الدورات الحضورية والفردية والمباشرة والأونلاين، ساعات الدراسة، التخفيضات، بطاقات الذهبية و CIB وخيار عرض Visa الدولي.",
+    "🧹 Delete Pending / Failed": "🧹 حذف العمليات المعلقة / الفاشلة",
+    "🗑 Clear All Transactions": "🗑 مسح سجل العمليات بالكامل",
+    "Official tuition in Algerian Dinar (DZD)": "الرسوم الرسمية بالدينار الجزائري (DZD)",
+    "🇩🇿 Algerian Dinar (DZD)": "🇩🇿 الدينار الجزائري (DZD)",
+    "Official Algerian Dinar Tuition (Chargily Pay)": "الرسوم الرسمية بالدينار الجزائري (Chargily Pay)",
+    "💳 Edahabia Card (DZD)": "💳 البطاقة الذهبية (د.ج)",
+    "🏦 CIB Bank Card (DZD)": "🏦 البطاقة البنكية CIB (د.ج)",
+    "ALGÉRIE POSTE · CARTE EDAHABIA": "بريد الجزائر · البطاقة الذهبية",
+    "SATIM · CARTE INTERBANCAIRE (CIB)": "نقديات SATIM · البطاقة البنكية CIB",
+    "Edahabia Card Number (16 Digits — Test Card Pre-filled)": "رقم البطاقة الذهبية (16 رقماً — بطاقة تجريبية معبأة جاهزة)",
+    "CIB Bank Card Number (16 Digits — Test Card Pre-filled)": "رقم البطاقة البنكية CIB (16 رقماً — بطاقة تجريبية معبأة جاهزة)",
+
+    // Admin Dashboard, Maintenance, Students, Teachers, Courses & Study Journey Cards
+    "Certificate & RC #": "الشهادة ورقم RC",
+    "🎓 Certificate:": "🎓 الشهادة:",
+    "🎓 Has Certificate": "🎓 لديه شهادة",
+    "⏳ No Certificate": "⏳ بدون شهادة",
+    "— Not issued": "— لم تصدر بعد",
+    "🏦 Method:": "🏦 طريقة الدفع:",
+    "All Methods": "جميع الطرق",
+    "Payment Method": "طريقة الدفع",
+    "In-Person": "حضوري (نقداً)",
+    "🛠️ Website Maintenance Mode (Temporary Pause)": "🛠️ وضع صيانة الموقع (إيقاف مؤقت للتحديث)",
+    "🟢 LIVE · OPEN TO VISITORS": "🟢 الموقع يعمل · متاح للزوار",
+    "🟠 PAUSED · UNDER MAINTENANCE": "🟠 متوقف مؤقتاً · قيد الصيانة",
+    "✏️ Customize Text / Image": "✏️ تخصيص النص / الصورة",
+    "🛠️ Pause Website (Enable Maintenance)": "🛠️ إيقاف الموقع مؤقتاً (تفعيل الصيانة)",
+    "🟢 Resume Live Website Now →": "🟢 إعادة تشغيل الموقع الآن ←",
+    "Maintenance Heading": "عنوان صفحة الصيانة",
+    "Replace Maintenance Illustration (Optional)": "استبدال صورة الصيانة (اختياري)",
+    "Message Shown to Visitors": "الرسالة التي تظهر للزوار",
+    "Keep Maintenance Mode Active": "إبقاء وضع الصيانة مفعّلاً",
+    "Save Maintenance Settings ✓": "حفظ إعدادات الصيانة ✓",
+    "🗑 Delete Template": "🗑 حذف النموذج",
+    "Manage Study Formats & Starting Cards (Online, In-Class, Live, Start A0, Take Test)": "إدارة بطاقات أنظمة الدراسة ونقاط البداية (أونلاين، حضوري، مباشر، ابدأ من الصفر، الاختبار)",
+    "Change photos, titles, badges, descriptions, and button labels for Online, In-Class, Live, Start from the Beginning, Take a Test, Individual, and Group cards.": "تغيير الصور والعناوين والشارات والأوصاف وأزرار بطاقات الأونلاين والحضوري والمباشر والبدء من الصفر والاختبار والفردي والمجموعات.",
+    "Manage Terms of Service & Privacy Policy": "إدارة شروط الاستخدام وسياسة الخصوصية",
+    "Edit the bilingual (English & Arabic) Terms of Service & Privacy Policy page (Algerian Law 18-05 & 18-07).": "تعديل صفحة شروط الاستخدام وسياسة الخصوصية باللغتين الإنجليزية والعربية (القانون الجزائري 18-05 و 18-07).",
+    "🖼️ Admin · Complete Study Format & Starting Cards Studio": "🖼️ الإدارة · استوديو بطاقات أنظمة الدراسة ونقاط البداية",
+    "Manage Online, In-Class, Live & Starting Point Cards": "إدارة بطاقات الأونلاين والحضوري والمباشر ونقاط البداية",
+    "1. STUDY FORMAT CARDS (ONLINE · IN-CLASS · LIVE)": "1. بطاقات أنظمة الدراسة (أونلاين · حضوري · مباشر)",
+    "Edit Online, In-Class & Live Cards (Images & Content)": "تعديل بطاقات الأونلاين والحضوري والمباشر (الصور والمحتوى)",
+    "2. STARTING POINT CARDS (START FROM BEGINNING · TAKE A TEST)": "2. بطاقات نقطة البداية (البدء من الصفر · اجتياز الاختبار)",
+    "Edit \"Start from the Beginning\" & \"Start by Taking a Test\" Cards": "تعديل بطاقتي 'ابدأ من البداية' و 'ابدأ باجتياز الاختبار'",
+    "3. CLASS STYLE CARDS (INDIVIDUAL 1-TO-1 · GROUP CLASSES)": "3. بطاقات نوع الصف (فردي 1-to-1 · مجموعات)",
+    "Edit Individual & Group Cards (In-Class & Live)": "تعديل بطاقات الدروس الفردية والمجموعات (حضوري ومباشر)",
+    "Card Title *": "عنوان البطاقة *",
+    "Card Description *": "وصف البطاقة *",
+    "Feature Bullet Points (One per line)": "نقاط المميزات (نقطة في كل سطر)",
+    "Checkmark Bullet Points (One per line)": "نقاط المميزات بعلامة صح (نقطة في كل سطر)",
+    "Bullet Points (One per line)": "النقاط الفرعية (نقطة في كل سطر)",
+    "Button / Call-to-Action Label": "نص زر البطاقة",
+    "Button Text": "نص الزر",
+    "↺ Reset Default Photo": "↺ استعادة الصورة الافتراضية",
+    "Upload New Card Photo (JPG, PNG, WEBP)": "رفع صورة جديدة للبطاقة (JPG, PNG, WEBP)",
+    "All Online Courses": "جميع الدورات الأونلاين",
+    "Add Online Course": "إضافة دورة أونلاين جديدة",
+    "Edit Online Course": "تعديل الدورة الأونلاين",
+    "Course title *": "عنوان الدورة *",
+    "Student category *": "فئة الطلاب *",
+    "Minimum course level (from this level & above) *": "المستوى الأدنى المطلوب للدورة (من هذا المستوى فما فوق) *",
+    "Upload Course Card Cover Image (JPG, PNG, WEBP)": "رفع صورة غلاف بطاقة الدورة (JPG, PNG, WEBP)",
+    "Publish Online Course": "نشر الدورة الأونلاين",
+    "Manage Chapters & Lessons": "إدارة الفصول والدروس",
+    "Add a New Chapter": "إضافة فصل جديد",
+    "Chapter Title *": "عنوان الفصل *",
+    "Add Chapter →": "إضافة الفصل ←",
+    "Edit Chapter": "تعديل الفصل",
+    "Delete Chapter": "حذف الفصل",
+    "Edit Lesson": "تعديل الدرس",
+    "Lesson Title *": "عنوان الدرس *",
+    "Duration (minutes)": "المدة (بالدقائق)",
+    "Duration (mins)": "المدة (دقيقة)",
+    "Add Lesson →": "إضافة الدرس ←",
+    "Preview Learning Room ↗": "معاينة قاعة التعلم ↗",
+    "All Groups & Schedules": "جميع الأفواج والمواعيد",
+    "Add a New Group / Schedule": "إضافة فوج / موعد جديد",
+    "Edit Group Schedule": "تعديل موعد الفوج",
+    "Create Group Schedule →": "إنشاء موعد الفوج ←",
+    "Save Group Schedule ✓": "حفظ موعد الفوج ✓",
+    "Edit / Meet Link": "تعديل / رابط Meet",
+    "Existing category cards": "بطاقات الفئات الحالية",
+    "Add a custom category & details page": "إضافة فئة مخصصة وصفحة تفاصيلها",
+    "Edit category & details page": "تعديل الفئة وصفحة تفاصيلها",
+    "Add Category": "إضافة الفئة",
+    "View Details Page ↗": "عرض صفحة التفاصيل ↗",
+    "In-Class · Individual image (optional)": "صورة الحضوري · الفردي (اختياري)",
+    "In-Class · Group image (optional)": "صورة الحضوري · المجموعات (اختياري)",
+    "Delete this item?": "هل تريد حذف هذا العنصر؟",
+    "Keep item": "إلغاء والاحتفاظ",
+    "Yes, delete": "نعم، احذف نهائياً",
+    "ELI ADMINISTRATION · SECURITY CHECK": "إدارة معهد إيلي · تأكيد الأمان",
+    "Are you sure you want to delete this item? This action will take effect immediately.": "هل أنت متأكد من رغبتك في حذف هذا العنصر؟ سيتم تنفيذ الحذف نهائياً.",
+    "Please verify that you selected the right item before confirming.": "يرجى التأكد من اختيار العنصر الصحيح قبل تأكيد الحذف."
+  });
+
+  
+  Object.assign(AR_DICT, {
+    // Public Pages, Hero, Home, About, Contact, Courses, Test, Student & Teacher Hubs
+    "ELI Institute": "معهد إيلي (ELI)",
+    "ELI Institute (Biskra)": "معهد إيلي (بسكرة)",
+    "ELI Institute (General)": "معهد إيلي (عام)",
+    "ELI Institute (English Language Institute — Elibiskra)": "معهد إيلي لتعليم اللغة الإنجليزية (ELI Institute — بسكرة)",
+    "ELI Institute Biskra — English Beyond Imagination": "معهد إيلي بسكرة — إنجليزية تفوق الخيال",
+    "ELI Institute Certificate of Achievement": "شهادة إنجاز رسمية من معهد إيلي",
+    "ELI Institute · Placement Test Bank": "معهد إيلي · بنك أسئلة اختبار تحديد المستوى",
+    "ELI Institute · Placement Test Question Editor": "معهد إيلي · محرر أسئلة اختبار تحديد المستوى",
+    "ELI Institute · Staff": "معهد إيلي · طاقم الإدارة والأساتذة",
+    "ELI Portal": "بوابة معهد إيلي",
+    "Contact ELI": "تواصل مع معهد إيلي",
+    "Contact ELI Administration →": "التواصل مع إدارة معهد إيلي ←",
+    "Contact ELI Institute": "تواصل مع معهد إيلي",
+    "Contact ELI for details": "تواصل مع معهد إيلي للتفاصيل",
+    "Contact Us Settings": "إعدادات صفحة اتصل بنا",
+    "Need urgent assistance?": "هل تحتاج إلى مساعدة عاجلة؟",
+    "Direct guidance from ELI Institute Biskra · We will contact you shortly.": "توجيه مباشر من معهد إيلي بسكرة · سنتواصل معك في أقرب وقت.",
+    "Our Teaching Method (short explanation)": "منهجيتنا التعليمية (شرح مختصر)",
+    "Overview": "نظرة عامة",
+    "Curriculum": "المنهاج الدراسي",
+    "Footer": "تذييل الصفحة (Footer)",
+    "Footer Program Selection Section": "قسم اختيار البرامج في تذييل الصفحة",
+    "Footer Section Main Headline": "العنوان الرئيسي لقسم التذييل",
+    "Footer Section Subtitle": "الوصف الفرعي لقسم التذييل",
+    "Footer Section Top Badge": "الشارة العلوية لقسم التذييل",
+    "New to ELI?": "جديد في معهد إيلي؟",
+    "Welcome back": "مرحباً بعودتك",
+    "Hello": "مرحباً",
+    "Log In →": "تسجيل الدخول ←",
+    "Log in with your username and password to access your account.": "سجّل الدخول باسم المستخدم وكلمة المرور للوصول إلى حسابك.",
+    "Username or Email": "اسم المستخدم أو البريد الإلكتروني",
+    "Account Username": "اسم مستخدم الحساب",
+    "Confirm Password *": "تأكيد كلمة المرور *",
+    "Full name *": "الاسم الكامل *",
+    "Phone number *": "رقم الهاتف *",
+    "Email address *": "البريد الإلكتروني *",
+    "Email address (optional)": "البريد الإلكتروني (اختياري)",
+    "Email is optional": "البريد الإلكتروني اختياري",
+    "Notes (optional)": "ملاحظات (اختياري)",
+    "My Dashboard →": "لوحة التحكم الخاصة بي ←",
+    "Go to My Dashboard": "الانتقال إلى لوحة التحكم",
+    "My Student Account": "حساب الطالب الخاص بي",
+    "Signed in to your ELI student account.": "تم تسجيل الدخول إلى حسابك الطلابي في معهد إيلي.",
+    "You are currently signed in to your student account.": "أنت مسجل الدخول حالياً في حساب الطالب الخاص بك.",
+    "Open My Student Page ↗": "فتح صفحتي الطلابية ↗",
+    "Open My Online Course →": "فتح دورتي الأونلاين ←",
+    "Open Live Course Room →": "فتح قاعة الدرس المباشر ←",
+    "Open Instructor Hub →": "فتح صفحة الأستاذ ←",
+    "Open Elibiskra Location ↗": "فتح موقع معهد إيلي بسكرة على الخريطة ↗",
+    "📍 Or Visit ELI Institute Biskra in Person:": "📍 أو تفضل بزيارة معهد إيلي بسكرة شخصياً:",
+
+    // Study Journey, Formats, Starting Points, Individual vs Group & Courses
+    "Choose how you want to learn": "اختر طريقة التعلم التي تناسبك",
+    "Select a study format to explore the available learning options.": "اختر نظام الدراسة لاستكشاف خيارات التعلم المتاحة.",
+    "Choose how you want to start": "اختر نقطة البداية المناسبة لك",
+    "Choose your starting point": "اختر نقطة البداية",
+    "Choose Your Class Type": "اختر نوع الصف الدراسي",
+    "Choose your learning style": "اختر أسلوب التعلم الخاص بك",
+    "Select individual lessons or learn together in a group.": "اختر الدروس الفردية (1-to-1) أو التعلم ضمن مجموعة.",
+    "Choose the learning arrangement that suits you. Individual and Group options have separate schedules.": "اختر نظام الدراسة الذي يناسبك. للدروس الفردية والمجموعات جداول مواعيد منفصلة.",
+    "Choose Individual →": "اختر الدراسة الفردية ←",
+    "Choose Group →": "اختر الدراسة ضمن مجموعة ←",
+    "Start From the Beginning": "ابدأ من البداية (A0)",
+    "Start from the Beginning": "ابدأ من البداية",
+    "Start from the beginning": "ابدأ من البداية",
+    "Start by Taking a Test": "ابدأ باجتياز اختبار تحديد المستوى",
+    "Take a Test": "اجتياز الاختبار",
+    "Take the Test →": "ابدأ الاختبار الآن ←",
+    "Take Placement Test →": "اجتياز اختبار تحديد المستوى ←",
+    "No prior English knowledge or test required": "لا يتطلب معرفة مسبقة باللغة الإنجليزية أو اجتياز اختبار",
+    "Instant English level result (A0 to C1)": "نتيجة فورية لمستواك في الإنجليزية (من A0 إلى C1)",
+    "Recommends your exact level from A0 to C1": "يحدد مستواك الدقيق من A0 إلى C1",
+    "Assesses Reading, Grammar, Listening & Speaking": "يقيّم مهارات القراءة، القواعد، الاستماع والمحادثة",
+    "Complete the ELI placement test and see the courses available for your recommended level.": "أكمل اختبار تحديد المستوى لمعهد إيلي واطّلع على الدورات المتاحة لمستواك.",
+    "Complete the ELI placement test and unlock the courses available for your recommended level.": "أكمل اختبار تحديد المستوى لمعهد إيلي لفتح الدورات المتاحة لمستواك.",
+    "Find your current level and see the courses or schedules available for you.": "اكتشف مستواك الحالي واطّلع على الدورات والمواعيد المتاحة لك.",
+    "Click your age category card below, then press": "انقر على بطاقة فئتك العمرية أدناه، ثم اضغط على",
+    "Start your learning journey from A0. Available courses or schedules will appear here when the administrator adds them.": "ابدأ رحلتك التعليمية من المستوى التمهيدي A0. ستظهر الدورات والمواعيد المتاحة هنا فور إضافتها.",
+    "Start from the first level currently available:": "ابدأ من المستوى الأول المتاح حالياً:",
+    "Showing options available at": "عرض الخيارات المتاحة في مستوى",
+    "Select the Study Format (": "اختر نظام الدراسة (",
+    "— Online is always available), Class Style (": "— نظام الأونلاين متاح دائماً)، نوع الصف (",
+    "), Age Category, Level (": ")، الفئة العمرية، المستوى (",
+    "), and Group #.": ")، ورقم الفوج.",
+    "← Back": "→ رجوع",
+    "← Back to Home": "→ العودة إلى الرئيسية",
+    "← Back to Online Courses": "→ العودة إلى الدورات الأونلاين",
+    "← Change class type": "→ تغيير نوع الصف",
+    "← Change study format": "→ تغيير نظام الدراسة",
+    "Back to learning options": "العودة إلى خيارات التعلم",
+    "Choose your path & enroll": "اختر مسارك وسجّل الآن",
+    "Choose a course to register": "اختر الدورة للتسجيل",
+    "Choose category": "اختر الفئة",
+    "Choose category first": "اختر الفئة أولاً",
+    "Choose minimum level": "اختر المستوى الأدنى",
+    "Choose question group": "اختر مجموعة الأسئلة",
+    "Current Level:": "المستوى الحالي:",
+    "Minimum Level": "المستوى الأدنى",
+    "Minimum Required Level": "المستوى الأدنى المطلوب",
+    "VIP 1-to-1": "دروس فردية خاصة (VIP 1-to-1)",
+    "Individual": "فردي (1-to-1)",
+    "Individual / Group": "فردي / مجموعات",
+    "Individual 1-to-1 (Fixed 1 Student)": "فردي 1-to-1 (طالب واحد فقط)",
+    "In-Class (Face-to-Face at Biskra)": "حضوري (في مقر المعهد ببسكرة)",
+    "Live Online (via Google Meet)": "مباشر أونلاين (عبر Google Meet)",
+    "In-Class Only": "حضوري فقط",
+    "Live Only": "مباشر فقط",
+    "🇬🇧 English Only": "🇬🇧 باللغة الإنجليزية فقط",
+    "🎥 Live Online Only": "🎥 مباشر أونلاين فقط",
+    "🏫 In-Class Only": "🏫 حضوري في المعهد فقط",
+    "💻 ONLINE COURSE": "💻 دورة أونلاين مسجلة",
+    "Online English Course": "دورة لغة إنجليزية أونلاين",
+    "Online Course Registration": "التسجيل في دورة أونلاين",
+    "Online Course Schedule": "برنامج الدورة الأونلاين",
+    "Instant Enrollment · 24/7 Self-Paced Access": "تسجيل فوري · وصول للدروس على مدار الساعة 24/7",
+    "Online courses are being prepared": "جاري تحضير الدورات الأونلاين",
+    "No online courses have been added yet.": "لم تتم إضافة دورات أونلاين بعد.",
+    "No available schedules for this selection yet": "لا توجد مواعيد متاحة لهذا الاختيار حالياً",
+    "No matching options yet": "لا توجد خيارات مطابقة حالياً",
+    "No schedules have been added yet.": "لم تتم إضافة جداول مواعيد بعد.",
+    "The administrator has not added any options for this level and learning path.": "لم تقم الإدارة بإضافة خيارات لهذا المستوى والمسار التعليمي بعد.",
+    "We are preparing new workshops, speaking clubs, and course announcements at ELI Institute. Follow our Instagram or explore our courses while you wait.": "نحن نحضّر لورشات عمل ونوادي محادثة وإعلانات دورات جديدة في معهد إيلي. تابع صفحتنا على إنستغرام أو تصفح دوراتنا.",
+
+    // Placement Test & Questions
+    "Adults Test": "اختبار الكبار (Adults)",
+    "Teens Test": "اختبار المراهقين (Teens)",
+    "Kids Test": "اختبار الأطفال (Kids)",
+    "Grammar": "القواعد (Grammar)",
+    "Vocabulary": "المفردات (Vocabulary)",
+    "Listening Audio": "تسجيل الاستماع الصوتي",
+    "Listening · Audio library": "الاستماع · مكتبة التسجيلات الصوتية",
+    "Speaking · Keyword assessment": "المحادثة · تقييم الكلمات المفتاحية",
+    "Speaking Topic & Keywords": "موضوع المحادثة والكلمات المفتاحية",
+    "Speaking prompt": "سؤال / موضوع المحادثة",
+    "Speaking topic / prompt": "موضوع التحدث والمحادثة",
+    "Keywords (comma-separated)": "الكلمات المفتاحية (مفصولة بفاصلة)",
+    "Minimum matching keywords": "الحد الأدنى للكلمات المفتاحية المطابقة",
+    "Question text": "نص السؤال",
+    "Question type": "نوع السؤال",
+    "Question for this audio": "السؤال الخاص بهذا التسجيل الصوتي",
+    "Answer options": "خيارات الإجابة",
+    "Correct answer": "الإجابة الصحيحة",
+    "Points": "النقاط",
+    "Upload Listening Audio": "رفع ملف صوتي للاستماع",
+    "Audio file attached:": "ملف صوتي مرفق:",
+    "Audio saved": "تم حفظ الصوت",
+    "No audio saved yet": "لم يتم حفظ أي ملف صوتي بعد",
+    "Choose an MP3 or WAV file to preview it first.": "اختر ملف MP3 أو WAV لمعاينته أولاً.",
+    "Preview selected audio — listen before saving": "معاينة الصوت المختار — استمع قبل الحفظ",
+    "Save Audio ✓": "حفظ الصوت ✓",
+    "Delete Audio": "حذف الصوت",
+    "Download Audio": "تحميل الصوت",
+    "Save Question ✓": "حفظ السؤال ✓",
+    "Save All Listening Questions ✓": "حفظ جميع أسئلة الاستماع ✓",
+    "Remove question": "حذف السؤال",
+    "＋ Add Audio": "＋ إضافة تسجيل صوتي",
+    "＋ Add Question": "＋ إضافة سؤال",
+    "Manage Placement Test Questions": "إدارة أسئلة اختبار تحديد المستوى",
+    "Select the student age group (Adults, Teens, or Kids), then open Reading/Grammar/Vocabulary, Listening, or Speaking to edit, add, or remove questions.": "اختر الفئة العمرية للطلاب (كبار، مراهقين، أو أطفال)، ثم افتح قسم القراءة والقواعد، الاستماع، أو المحادثة لتعديل الأسئلة أو إضافتها أو حذفها.",
+    "Click any section below to view, edit, add, or remove questions for": "انقر على أي قسم أدناه لعرض أو تعديل أو إضافة أو حذف الأسئلة لـ",
+    "Each audio has exactly one question. Edit its question and answer choices, choose the correct answer, then upload or replace the recording. Add as many audio/question pairs as your test needs.": "لكل تسجيل صوتي سؤال واحد. عدّل السؤال وخيارات الإجابة واختر الإجابة الصحيحة، ثم ارفع التسجيل الصوتي أو استبدله.",
+    "No listening questions found": "لم يتم العثور على أسئلة استماع",
+    "There are no listening question slots for this student group yet, so there is nowhere to attach an audio recording.": "لا توجد خانات أسئلة استماع لهذه الفئة بعد.",
+
+    // Student & Teacher Portals, Payment Status & Certificates
+    "Paid — Course Unlocked": "مدفوع — الدورة مفعّلة ومفتوحة",
+    "Not Paid — Course Locked": "غير مدفوع — الدورة مقفلة بانتظار التأكيد",
+    "🔓 Open Course Videos →": "🔓 فتح فيديوهات الدورة ←",
+    "💳 Complete Payment Online →": "💳 إتمام الدفع أونلاين ←",
+    "🎓 100% Completed!": "🎓 مكتمل بنسبة 100%!",
+    "You have completed 100% of": "لقد أتممت بنجاح 100% من",
+    "Google Meet": "منصة Google Meet",
+    "Google Meet Link": "رابط Google Meet",
+    "Google Meet Live Link": "رابط البث المباشر Google Meet",
+    "Google Meet Live Link Ready!": "رابط الحصة المباشرة على Google Meet جاهز!",
+    "Join Meet ↗": "انضم للحصة الآن ↗",
+    "Meet Link Active ↗": "الرابط مفعّل ↗",
+    "Your Google Meet link for": "رابط Google Meet الخاص بك لدورة",
+    "is now ready:": "أصبح جاهزاً الآن:",
+    "Message from ELI Administration": "رسالة من إدارة معهد إيلي",
+    "Registration received ✓": "تم استلام طلب التسجيل ✓",
+    "✦ Seat Reserved · In-Person Payment": "✦ تم حجز المقعد · الدفع حضورياً في المعهد",
+    "We have saved your place on the waiting list for": "تم تسجيل اسمك في قائمة الانتظار بنجاح لـ",
+    "Your payment for": "عملية الدفع الخاصة بك لـ",
+    "Your registration for": "طلب تسجيلك في",
+    "Your Online Course is Now Unlocked!": "تم تفعيل دورتك الأونلاين بنجاح!",
+    "Your Program Inquiry is Confirmed!": "تم تأكيد استفسارك حول البرنامج!",
+    "Print ELI Certificate": "طباعة شهادة معهد إيلي",
+    "PDF Certificate": "شهادة PDF",
+    "Click the button below to download your official signed certificate:": "اضغط على الزر أدناه لتحميل شهادتك الرسمية الموقعة والمختومة:",
+    "Click the button below to download your print-ready": "اضغط على الزر أدناه لتحميل نسختك الجاهزة للطباعة",
+    "We are proud to present your official": "يسعدنا أن نقدم لك شهادتك الرسمية",
+    "👨‍🏫 ELI TEACHER WORKSPACE": "👨‍🏫 مساحة عمل الأستاذ — معهد إيلي",
+    "Open Group": "فتح الفوج",
+    "Students can view your Telegram group, QR code, class announcements, and study links on your public page.": "يمكن للطلاب الاطلاع على مجموعة تيليغرام، رمز QR، إعلانات القسم، وروابط الدراسة في صفحتك العامة.",
+
+    // Admin Dashboard, Schedules, Courses, Categories, Reviews, Settings
+    "ADMIN": "الإدارة",
+    "AGE GROUP:": "الفئة العمرية:",
+    "SECTION:": "القسم:",
+    "STEP 1 · CHOOSE AGE GROUP": "الخطوة 1 · اختر الفئة العمرية",
+    "All Categories (Adults, Teens, Kids)": "جميع الفئات (كبار، مراهقين، أطفال)",
+    "All Formats": "جميع الأنظمة",
+    "All caught up!": "لا توجد إشعارات جديدة — كل شيء محدّث!",
+    "Requests waiting for review": "طلبات بانتظار المراجعة",
+    "Payment Approvals": "تأكيدات الدفع",
+    "Awaiting review": "بانتظار المراجعة",
+    "There are no payment requests waiting for review.": "لا توجد طلبات دفع بانتظار المراجعة حالياً.",
+    "✓ Approve": "✓ قبول وتفعيل",
+    "✕ Reject": "✕ رفض",
+    "✕ Cancel Edit": "✕ إلغاء التعديل",
+    "▲ Up": "▲ للأعلى",
+    "▼ Down": "▼ للأسفل",
+    "⏸ Paused": "⏸ متوقف مؤقتاً",
+    "↺ Reset Default": "↺ استعادة الافتراضي",
+    "Save": "حفظ",
+    "Save Changes ✓": "حفظ التغييرات ✓",
+    "Save Chapter ✓": "حفظ الفصل ✓",
+    "Save Lesson Changes ✓": "حفظ تعديلات الدرس ✓",
+    "Remove": "حذف",
+    "Remove Video": "إزالة الفيديو",
+    "No Video Yet": "لا يوجد فيديو بعد",
+    "✓ Video Attached": "✓ تم إرفاق الفيديو",
+    "✓ Video attached:": "✓ تم إرفاق الفيديو:",
+    "No video added for this lesson yet.": "لم تتم إضافة فيديو لهذا الدرس بعد.",
+    "No chapters created yet. Add your first chapter above.": "لم يتم إنشاء أي فصول بعد. أضف أول فصل أعلاه.",
+    "No lessons in this chapter yet. Add your first lesson below.": "لا توجد دروس في هذا الفصل بعد. أضف أول درس أدناه.",
+    "No lessons have been added to this course yet.": "لم تتم إضافة أي دروس لهذه الدورة بعد.",
+    "No image": "لا توجد صورة",
+    "Image attached": "تم إرفاق الصورة",
+    "Download Image": "تحميل الصورة",
+    "Active — visible to students": "نشط — ظاهر للطلاب",
+    "Inactive — hidden from students": "غير نشط — مخفي عن الطلاب",
+    "Visibility Status *": "حالة الظهور *",
+    "Course Title *": "عنوان الدورة *",
+    "Edit Chapter Title *": "تعديل عنوان الفصل *",
+    "Belongs to Chapter": "ينتمي إلى الفصل",
+    "Lesson Description / Notes": "وصف الدرس / ملاحظات",
+    "Course Video — Paste a YouTube / Vimeo Link OR Upload a Video File (Any Size)": "فيديو الدرس — الصق رابط يوتيوب / فيميو أو ارفع ملف فيديو (بأي حجم)",
+    "Video URL (YouTube, Vimeo, or MP4 link)": "رابط الفيديو (YouTube أو Vimeo أو رابط MP4)",
+    "Video URL (YouTube, Vimeo, or direct MP4 link)": "رابط الفيديو (YouTube أو Vimeo أو رابط MP4 مباشر)",
+    "Or Upload Video File (Any size · MP4/WebM)": "أو ارفع ملف فيديو (بأي حجم · MP4/WebM)",
+    "Or Upload Video File Directly from Computer (MP4, WebM, MOV — Any Size)": "أو ارفع ملف فيديو مباشرة من جهازك (MP4, WebM, MOV — بأي حجم)",
+    "Or Upload Video File from Device (MP4/WebM)": "أو ارفع ملف فيديو من الجهاز (MP4/WebM)",
+    "Admin · Online learning library": "الإدارة · مكتبة التعلم الأونلاين",
+    "Add, edit, hide, or delete courses, upload or download course card images, and manage all chapters and video lessons.": "إضافة أو تعديل أو إخفاء أو حذف الدورات، رفع أو تحميل صور البطاقات، وإدارة جميع الفصول والدروس المرئية.",
+    "Group": "فوج",
+    "Group #": "رقم الفوج",
+    "Group Number (Group # in this Level) *": "رقم الفوج في هذا المستوى *",
+    "Groups You Teach (Select 1 or more Groups)": "الأفواج التي تدرّسها (اختر فوجاً أو أكثر)",
+    "Groups:": "الأفواج:",
+    "Categories:": "الفئات:",
+    "Category": "الفئة",
+    "Schedule": "الموعد",
+    "Schedule / Course": "الموعد / الدورة",
+    "Schedule / Group Label *": "تسمية الفوج / الموعد *",
+    "Lesson Type (Group or Individual) *": "نوع الصف (مجموعة أو فردي) *",
+    "Class Days * (select all that apply)": "أيام الدراسة * (اختر كل ما ينطبق)",
+    "Flexible Days": "أيام مرنة",
+    "Start Date *": "تاريخ البداية *",
+    "End Date": "تاريخ النهاية",
+    "Start Time": "وقت البداية",
+    "End Time": "وقت النهاية",
+    "Classroom / Room Label": "رقم القاعة / المكان",
+    "Teacher / Instructor": "الأستاذ / المدرّس",
+    "Teacher / Platform": "الأستاذ / المنصة",
+    "Seats": "المقاعد",
+    "Seats (Min/Max)": "المقاعد (الأدنى / الأقصى)",
+    "Minimum Students (Group) *": "الحد الأدنى للطلاب (للمجموعة) *",
+    "Maximum Students / Seats (Group) *": "الحد الأقصى للطلاب / المقاعد (للمجموعة) *",
+    "Google Meet Link (Live)": "رابط Google Meet (للحصص المباشرة)",
+    "Google Meet Link (for Live Courses only — leave empty until you want to send it to students)": "رابط Google Meet (للدورات المباشرة فقط — اتركه فارغاً حتى ترغب بإرساله للطلاب)",
+    "Open Manage Schedules →": "فتح إدارة المواعيد والأفواج ←",
+    "Manage Courses Page Categories & Images →": "إدارة فئات وصور صفحة الدورات ←",
+    "Button Label *": "نص الزر *",
+    "Button Label Shown on Website *": "نص الزر الظاهر في الموقع *",
+    "Card Image": "صورة البطاقة",
+    "Card title *": "عنوان البطاقة *",
+    "Category / Details Photo (JPG, PNG, WEBP)": "صورة الفئة / صفحة التفاصيل (JPG, PNG, WEBP)",
+    "Checkmark Points (✓) — one point per line": "نقاط المميزات (✓) — نقطة في كل سطر",
+    "Top Badge": "الشارة العلوية",
+    "Top Pill Badge Text": "نص الشارة العلوية",
+    "Subtitle": "العنوان الفرعي",
+    "Description": "الوصف",
+    "Details about course or category (Description)": "تفاصيل الدورة أو الفئة (الوصف)",
+    "Destination (internal path)": "المسار الداخلي في الموقع",
+    "View Details Page ↗": "عرض صفحة التفاصيل ↗",
+    "Preview Footer Section ↗": "معاينة قسم التذييل ↗",
+    "Preview Public Legal Page ↗": "معاينة صفحة الشروط والخصوصية ↗",
+    "Resume Live Website": "إعادة تشغيل الموقع",
+    "Under Maintenance": "قيد الصيانة",
+    "1. Page Header Banner": "1. لافتة رأس الصفحة",
+    "Main Page Title": "العنوان الرئيسي للصفحة",
+    "English Terms of Service Heading": "عنوان شروط الاستخدام بالإنجليزية",
+    "English Terms of Service Content (Law n° 18-05)": "محتوى شروط الاستخدام بالإنجليزية (القانون 18-05)",
+    "English Privacy Policy Heading": "عنوان سياسة الخصوصية بالإنجليزية",
+    "English Privacy Policy Content (Law n° 18-07)": "محتوى سياسة الخصوصية بالإنجليزية (القانون 18-07)",
+    "Service Provider Identification:": "تعريف مقدم الخدمة:",
+    "Institution:": "المؤسسة:",
+    "Direct Phone:": "الهاتف المباشر:",
+    "Official Email:": "البريد الإلكتروني الرسمي:",
+    "Google Maps:": "خرائط جوجل:",
+    "Phone Numbers:": "أرقام الهاتف:",
+    "Email:": "البريد الإلكتروني:",
+    "Name:": "الاسم:",
+    "Phone:": "الهاتف:",
+    "Course:": "الدورة:",
+    "Submitted": "تاريخ الإرسال",
+    "Current status": "الحالة الحالية",
+    "Payment method": "طريقة الدفع",
+    "Payment method:": "طريقة الدفع:",
+    "Custom Price (DZD)": "سعر مخصص (د.ج)",
+    "Original Price (Before Discount DZD)": "السعر الأصلي (قبل التخفيض بالدينار)",
+    "Per-Session Price (VIP DZD)": "سعر الحصة الواحدة (للدروس الفردية د.ج)",
+    "Price Per Session (For VIP / Optional DZD)": "سعر الحصة الواحدة (اختياري للدروس الفردية د.ج)",
+    "Discount / Offer Note": "ملاحظة التخفيض / العرض",
+    "DZD": "د.ج",
+    "DEFAULT SYSTEM EVENT TEMPLATES": "قوالب الإشعارات التلقائية الافتراضية",
+    "On Schedule Registration": "عند التسجيل في فوج / موعد",
+    "On Online Course Registration": "عند التسجيل في دورة أونلاين",
+    "On Group Payment Approved": "عند تأكيد دفع الفوج",
+    "On Online Payment Approved": "عند تأكيد دفع الدورة الأونلاين",
+    "On Google Meet Link Ready": "عند جاهزية رابط Google Meet",
+    "Email Subject *": "عنوان البريد الإلكتروني *",
+    "Automatic Email Subject *": "عنوان البريد الإلكتروني التلقائي *",
+    "Automatic Email Message Sent When Visitor Selects This Option *": "رسالة البريد التلقائية المرسلة عند اختيار الزائر لهذا البرنامج *",
+    "Option Internal Name *": "الاسم الداخلي للخيار *",
+    "Option Title *": "عنوان الخيار *",
+    "➕ Add a New Program Option to Footer": "➕ إضافة خيار برنامج جديد إلى تذييل الصفحة",
+    "🎓 Show Program Selection Box in Footer (Uncheck to Hide)": "🎓 إظهار مربع اختيار البرامج في التذييل (ألغِ التحديد للإخفاء)",
+    "🗑 Delete Option": "🗑 حذف الخيار",
+    "🚀 Send / Save Custom Email Campaign ✓": "🚀 إرسال / حفظ حملة البريد المخصصة ✓",
+    "View Event →": "عرض الفعالية ←",
+    "Create announcements, upload event posters or videos directly from your computer, or paste YouTube / Vimeo / Instagram links.": "أنشئ إعلانات، وارفع ملصقات أو فيديوهات الفعاليات مباشرة من جهازك، أو الصق روابط يوتيوب وفيميو وإنستغرام.",
+    "Empty by default. Upload your own image when ready.": "فارغ افتراضياً. ارفع صورتك الخاصة عندما تكون جاهزاً.",
+    "Or enter an existing static path (optional):": "أو أدخل مسار ملف موجود (اختياري):",
+    "Leave this field blank": "اترك هذا الحقل فارغاً",
+    "Leave the default value if you're unsure.": "اترك القيمة الافتراضية إذا لم تكن متأكداً.",
+    "Google App Password": "كلمة مرور تطبيقات جوجل (App Password)",
+    "Printed above": "تُطبع فوق خانة",
+    "Printed on the right as": "تُطبع على اليمين بصيغة",
+    "on the bottom right": "في أسفل اليمين",
+    "🎓 Level Text (after \"For holding an ...\") *": "🎓 نص المستوى (بعد عبارة \"For holding an ...\") *",
+    "📘 Program Title (after \"Level in ...\") *": "📘 عنوان البرنامج (بعد عبارة \"Level in ...\") *",
+    "🛡️ Anti-Robot Check: What is": "🛡️ التحقق الأمني: كم يساوي",
+    "No students on the Waiting List right now. Click": "لا يوجد طلاب في قائمة الانتظار حالياً. اضغط على",
+    "No teachers registered yet. Click": "لا يوجد أساتذة مسجلون بعد. اضغط على",
+    "No certificates saved yet. Fill in the form above and click": "لم يتم حفظ أي شهادات بعد. املأ النموذج أعلاه واضغط على",
+    "Share your experience or see how other learners rated this online course.": "شارك تجربتك أو اطّلع على تقييمات المتعلمين الآخرين لهذه الدورة.",
+    "Use the form on the left to leave the first star rating and comment for this program.": "استخدم النموذج على اليسار لإضافة أول تقييم وتعليق لهذا البرنامج.",
+    "Messages submitted by students and parents through the \"Send Us a Quick Inquiry\" form on the Contact Us page.": "الرسائل المرسلة من الطلاب وأولياء الأمور عبر نموذج \"أرسل لنا استفساراً سريعاً\" في صفحة اتصل بنا.",
+    "Review new online course registrations. Once you approve or reject a request, it will leave this waiting list while its status remains saved in the student registrations list.": "راجع طلبات التسجيل الجديدة في الدورات الأونلاين. بمجرد قبول أو رفض الطلب سيغادر قائمة الانتظار مع بقاء حالته محفوظة في قائمة الطلاب.",
+    "When you add or update this Google Meet link, students enrolled in this Live Group automatically see it in their Course Details page and receive an instant notification in their Chat Box and Email.": "عند إضافة أو تحديث رابط Google Meet، سيظهر تلقائياً للطلاب المسجلين في هذا الفوج المباشر ويصلهم إشعار فوري في صندوق الدردشة والبريد الإلكتروني.",
+    "For Group classes, set both minimum and maximum seats. For Individual (1-to-1), seats are locked to 1.": "للصفوف الجماعية، حدد الحد الأدنى والأقصى للمقاعد. للدروس الفردية (1-to-1)، يُثبّت العدد على طالب واحد.",
+    "Each time slot is a Group. Set 1 for Group 01, 2 for Group 02, etc. (or leave blank to auto-number).": "كل توقيت يمثل فوجاً دراسياً. ضع 1 للفوج 01، و 2 للفوج 02، وهكذا (أو اتركه فارغاً للترقيم التلقائي).",
+    "Show \"Start from the Beginning (A0)\" option (when Minimum Level is A0)": "إظهار خيار \"ابدأ من البداية (A0)\" (عندما يكون المستوى الأدنى A0)",
+    "Show \"Start by Taking a Placement Test\" option": "إظهار خيار \"ابدأ باجتياز اختبار تحديد المستوى\"",
+    "Show on the Courses page when visitors click Courses in the Header": "إظهار في صفحة الدورات عند ضغط الزوار على \"الدورات\" في القائمة العلوية",
+    "Starting Page Options Control (After clicking \"Start Now\")": "التحكم في خيارات صفحة البداية (بعد الضغط على \"ابدأ الآن\")",
+    "Customize every image, title, badge, description, bullet point, and button for": "خصّص كل صورة وعنوان وشارة ووصف ونقطة وزر لـ",
+    "Customize every single detail on the public": "خصّص كل تفصيل في صفحة",
+    "Customize the photos, titles, descriptions, and buttons when students choose between Individual (1-to-1) and Group classes.": "خصّص الصور والعناوين والأوصاف والأزرار عندما يختار الطلاب بين الدروس الفردية والمجموعات.",
+    "Replace the photos, titles, badges, descriptions, bullet points, and buttons shown when students choose how to begin.": "استبدل الصور والعناوين والشارات والأوصاف والأزرار التي تظهر عندما يختار الطلاب كيفية البدء.",
+    "Upload custom images for Adults, Teens, and Kids (or a shared image) and edit the titles, top badges, descriptions, bullet points, and button texts.": "ارفع صوراً مخصصة للكبار والمراهقين والأطفال (أو صورة مشتركة) وعدّل العناوين والشارات والأوصاف والأزرار.",
+    "Edit the main Homepage Hero headlines and photo, customize the": "عدّل عناوين وصورة الواجهة الرئيسية، وخصّص",
+    "Edit the three age-group cards or add custom categories. Control the": "عدّل بطاقات الفئات العمرية الثلاث أو أضف فئات مخصصة. تحكم في",
+    "Manage these through schedules. Live schedules can include Zoom or Google Meet links.": "قم بإدارة ذلك عبر جداول المواعيد. يمكن أن تتضمن المواعيد المباشرة روابط Zoom أو Google Meet."
+  });
+
+  
+  Object.assign(AR_DICT, {
+    "👁️ Hide Teachers Table": "🙈 إخفاء جدول الأساتذة",
+    "👁️ Show Teachers Table": "👁️ إظهار جدول الأساتذة",
+    "🗑️ Delete Selected": "🗑️ حذف المحددة",
+    "🔍 HEADER SEARCH BAR QUICK OPTIONS": "🔍 خيارات الوصول السريع في شريط البحث",
+    "Manage Search Box Suggestions & Quick Access Pills": "إدارة اقتراحات وأزرار الوصول السريع في مربع البحث",
+    "➕ Add New Search Box Option": "➕ إضافة خيار جديد إلى مربع البحث"
+  });
+
+  
+  Object.assign(AR_DICT, {
+    "A0 (Kids Starter)": "A0 (بداية الأطفال - Kids Starter)",
+    "A1 (Kids 1)": "A1 (أطفال 1 - Kids 1)",
+    "A2 (Kids 2)": "A2 (أطفال 2 - Kids 2)",
+    "B1 (Kids 3)": "B1 (أطفال 3 - Kids 3)",
+    "B2 (Kids 4)": "B2 (أطفال 4 - Kids 4)",
+    "C1 (Kids 5)": "C1 (أطفال 5 - Kids 5)",
+    "A0 (T1.1)": "A0 (مراهقين T1.1)",
+    "A1 (T1)": "A1 (مراهقين T1)",
+    "A2 (T2)": "A2 (مراهقين T2)",
+    "B1 (T3)": "B1 (مراهقين T3)",
+    "B2 (T4.1)": "B2 (مراهقين T4.1)",
+    "C1 (T4)": "C1 (مراهقين T4)",
+    "Registered User Accounts & Activity Control": "إدارة حسابات الأعضاء والنشاط وسجل الدخول",
+    "Active Accounts": "الحسابات النشطة",
+    "Suspended / Closed": "الحسابات الموقوفة / المغلقة",
+    "View Student Dashboard ↗": "معاينة لوحة تحكم الطالب ↗",
+    "Suspend Account": "إيقاف الحساب",
+    "Activate Account": "تفعيل الحساب"
+  });
+
+  
+  Object.assign(AR_DICT, {
+    "🔑 Reset Password": "🔑 إعادة تعيين كلمة المرور",
+    "Account Suspended by Administration": "تم إيقاف الحساب من طرف الإدارة",
+    "Your account has been suspended by ELI Institute Administration. Please contact the administration desk to reactivate your account.": "تم إيقاف حسابك من طرف إدارة معهد إيلي. يرجى التواصل مع الإدارة لإعادة تفعيل حسابك.",
+    "🔴 CLOSED / SUSPENDED": "🔴 مغلق / موقوف",
+    "🟢 ACTIVE": "🟢 نشط",
+    "🔓 Activate Account Now": "🔓 تفعيل الحساب الآن",
+    "← Back to Admin Accounts": "→ العودة إلى حسابات الأعضاء"
+  });
+
+  
+  Object.assign(AR_DICT, {
+    "⚙️ Manage Account →": "⚙️ إدارة الحساب ←",
+    "Footer Program Requests & Student Inquiries": "طلبات البرامج واستفسارات الطلاب من تذييل الصفحة",
+    "Selected Program": "البرنامج المختار",
+    "Manage User Account · Admin": "إدارة حساب العضو · الإدارة",
+    "Status & Password Control": "التحكم في حالة الحساب وكلمة المرور",
+    "Edit Account Holder Info": "تعديل بيانات صاحب الحساب",
+    "🔑 Reset Student Password": "🔑 إعادة تعيين كلمة مرور الطالب",
+    "Update Password ✓": "تحديث كلمة المرور ✓",
+    "🔒 Suspend / Close This Account": "🔒 إيقاف / إغلاق هذا الحساب",
+    "🔓 Reactivate This Account Now": "🔓 إعادة تفعيل هذا الحساب الآن",
+    "🗑️ Permanently Delete Account": "🗑️ حذف الحساب نهائياً",
+    "← Back to Accounts Table": "→ العودة إلى جدول الحسابات"
+  });
+
+  
+  Object.assign(AR_DICT, {
+    // Profile Menu & Navigation Subtitles
+    "All students, groups & waiting list": "جميع الطلاب والأفواج وقائمة الانتظار",
+    "Design, print & email student certificates": "تصميم وطباعة وإرسال شهادات الطلاب",
+    "Add/edit group numbers & times": "إضافة وتعديل أرقام الأفواج والمواعيد",
+    "Courses, chapters & video lessons": "الدورات والفصول والدروس المرئية",
+    "Adults, Teens, Kids & custom cards": "بطاقات الكبار والمراهقين والأطفال والفئات المخصصة",
+    "Address, phones, map, FAQs & inquiries": "العنوان وأرقام الهاتف والخريطة والأسئلة الشائعة",
+    "Edit bilingual legal & privacy page": "تعديل صفحة الشروط وسياسة الخصوصية ثنائية اللغة",
+    "Edit Hero, About ELI & Footer offers": "تعديل الواجهة الرئيسية ومن نحن وبرامج التذييل",
+    "Control & edit all student notifications": "التحكم في جميع إشعارات ورسائل الطلاب",
+    "Groups, students & live links": "الأفواج والطلاب وروابط البث المباشر",
+    "Manage Contact Us & FAQs": "إدارة صفحة اتصل بنا والأسئلة الشائعة",
+    "Manage About & Site Texts": "إدارة صفحة من نحن ونصوص الموقع",
+    "Manage Automated Messages & Emails": "إدارة الرسائل والإيميلات التلقائية",
+    "Manage Course Categories": "إدارة فئات الدورات",
+    "Manage Groups & Schedules": "إدارة الأفواج والمواعيد",
+    "Manage Online Courses": "إدارة الدورات الأونلاين",
+    "Manage Placement Test Questions": "إدارة أسئلة اختبار تحديد المستوى",
+    "Manage News & Events": "إدارة الأخبار والفعاليات",
+    "Manage Student Reviews": "إدارة تقييمات الطلاب",
+    "Manage Pricing & Chargily Gateway": "إدارة الأسعار وبوابة الدفع Chargily",
+    "Edit Profile & Email": "تعديل الملف الشخصي والبريد الإلكتروني",
+    "Edit your profile & email": "عدّل بيانات ملفك الشخصي وبريدك الإلكتروني",
+    "My Student Profile": "ملفي الشخصي كطالب",
+    "Login Credentials & Password Reset": "بيانات الدخول وإعادة تعيين كلمة المرور",
+
+    // Admin Dashboard & Account Management
+    "HIERARCHICAL STUDENT & GROUP MANAGEMENT": "الإدارة الهرمية للطلاب والأفواج",
+    "Full Admin Controls": "أدوات تحكم الإدارة الكاملة",
+    "Account Holder": "صاحب الحساب",
+    "Account Created": "تاريخ إنشاء الحساب",
+    "Last Website / Account Login": "آخر دخول للموقع / الحساب",
+    "1. ACCOUNT STATUS & SECURITY": "1. حالة الحساب والأمان",
+    "2. PROFILE DETAILS": "2. تفاصيل الملف الشخصي",
+    "Manage User Account · Admin": "إدارة حساب العضو · الإدارة",
+    "Status & Password Control": "التحكم في حالة الحساب وكلمة المرور",
+    "Edit Account Holder Info": "تعديل بيانات صاحب الحساب",
+    "🔑 Reset Student Password": "🔑 إعادة تعيين كلمة مرور الطالب",
+    "Update Password ✓": "تحديث كلمة المرور ✓",
+    "🔒 Suspend / Close This Account": "🔒 إيقاف / إغلاق هذا الحساب",
+    "🔓 Reactivate This Account Now": "🔓 إعادة تفعيل هذا الحساب الآن",
+    "🗑️ Permanently Delete Account": "🗑️ حذف الحساب نهائياً",
+    "← Back to Accounts Table": "→ العودة إلى جدول الحسابات",
+    "Manage Account": "إدارة الحساب",
+    "Footer Program Requests & Student Inquiries": "طلبات البرامج واستفسارات الطلاب من تذييل الصفحة",
+    "Selected Program": "البرنامج المختار",
+    "Add Option →": "إضافة الخيار ←",
+    "Direct Page Path (Optional)": "مسار الصفحة المباشر (اختياري)",
+    "Button Label *": "نص الزر *",
+    "Search Keyword (English or Arabic) *": "كلمة البحث المفتاحية (عربي أو إنجليزي) *",
+    "Search Keyword *": "كلمة البحث المفتاحية *",
+    "Visible": "ظاهر",
+
+    // Placement Test & Hero Cards
+    "Engaging picture-friendly vocabulary, short stories, listening & speaking.": "مفردات مصورة ممتعة، قصص قصيرة، استماع ومحادثة.",
+    "Evaluates Reading, Grammar, Listening & Speaking": "يقيّم القراءة والقواعد والاستماع والمحادثة",
+    "Assesses Reading, Grammar, Listening & Speaking": "يقيّم القراءة والقواعد والاستماع والمحادثة",
+    "Discover your English level from A0 to C1.": "اكتشف مستواك في اللغة الإنجليزية من A0 إلى C1.",
+    "Adults, Teens & Kids English courses (Online, In-Class & Live).": "دورات اللغة الإنجليزية للكبار والمراهقين والأطفال (أونلاين، حضوري ومباشر).",
+    "Kids, Teens & Adults (A0–C1)": "أطفال، مراهقون وكبار (A0–C1)",
+    "Kids (5–9)": "أطفال (5–9 سنوات)",
+    "Teens (10–14)": "مراهقون (10–14 سنة)",
+    "Adults (15+)": "كبار (15+ سنة)",
+    "Kids / Teens / Adults": "أطفال / مراهقون / كبار",
+    "Explore ELI Institute Programs": "استكشف برامج معهد إيلي",
+    "HELP & INFO": "المساعدة والمعلومات",
+    "Help & Contact": "المساعدة والاتصال",
+    "Help & Location": "المساعدة والموقع",
+    "Find Elibiskra & contact staff": "موقع معهد إيلي بسكرة والتواصل مع الإدارة",
+    "Follow & Message Us": "تابعنا وتواصل معنا",
+    "Google Maps": "خرائط جوجل",
+    "Instagram": "إنستغرام",
+    "Biskra, Algeria": "بسكرة، الجزائر",
+    "Above Royal Furniture – 2nd Floor": "فوق الأثاث الملكي (Royal Furniture) – الطابق الثاني",
+    "Air Algérie Lines – Dhalaa Street": "خطوط الجوية الجزائرية – شارع الضلعة",
+    "9:00 AM – 8:00 PM": "من 9:00 صباحاً إلى 8:00 مساءً",
+
+    // Course Details, Pricing, Certificate Studio, Curriculum & Schedules
+    "Course Pricing & Chargily Gateway": "تسعير الدورات وبوابة الدفع Chargily",
+    "Course Star Ratings & Reviews": "تقييمات وآراء الطلاب حول الدورة",
+    "Course visibility & cover image": "حالة ظهور الدورة وصورة الغلاف",
+    "Edit Course Info & Cover Image": "تعديل معلومات الدورة وصورة الغلاف",
+    "Edit Chapters & Video Lessons →": "تعديل الفصول والدروس المرئية ←",
+    "Chapters & Videos": "الفصول والفيديوهات",
+    "Download PNG Image": "تحميل صورة PNG",
+    "Download Print-Ready PDF": "تحميل ملف PDF جاهز للطباعة",
+    "Certificate & RC #": "الشهادة ورقم RC",
+    "Certificate & Student Information": "معلومات الشهادة والطالب",
+    "Certificate Maker & Delivery Studio": "استوديو تصميم وإرسال الشهادات",
+    "Certificate Maker & Studio": "استوديو الشهادات",
+    "Level & Course": "المستوى والدورة",
+    "Level & Course on Certificate": "المستوى والدورة في الشهادة",
+    "Group # & Schedule": "رقم الفوج والموعد",
+    "Group & Schedule": "الفوج والموعد",
+    "Group / Schedule Time Slot (for In-Class & Live)": "الفوج / التوقيت الدراسي (للحضوري والمباشر)",
+    "Group Class (Custom Min & Max Seats)": "صف جماعي (حد أدنى وأقصى للمقاعد)",
+    "Days & Time": "الأيام والتوقيت",
+    "Format & Type": "النظام والنوع",
+    "Category & Level": "الفئة والمستوى",
+    "Live & In-Class bookings": "حجوزات الدورات المباشرة والحضورية",
+    "Email & Notification Settings": "إعدادات البريد الإلكتروني والإشعارات",
+    "Email & SMTP Settings": "إعدادات البريد الإلكتروني و SMTP",
+    "Edit Contact Us Channels, Address, Phones, Hours & Poster": "تعديل قنوات التواصل والعنوان والهواتف وساعات العمل والملصق",
+    "Edit Adults, Teens, Kids & custom category cards, photos, minimum levels, and starting options.": "تعديل بطاقات الكبار والمراهقين والأطفال والفئات المخصصة والصور والمستويات.",
+    "Edit Hero, About ELI & Footer offers": "تعديل الواجهة الرئيسية ومن نحن وبرامج التذييل",
+    "Edit Individual & Group Cards (In-Class & Live)": "تعديل بطاقات الفردي والمجموعات (حضوري ومباشر)",
+    "Edit Online, In-Class & Live Cards (Images & Content)": "تعديل بطاقات الأونلاين والحضوري والمباشر (الصور والمحتوى)",
+    "Edit My Profile, Telegram & Class Announcements": "تعديل ملفي الشخصي وتيليغرام وإعلانات القسم",
+    "Create Teacher Account & Enter →": "إنشاء حساب الأستاذ والدخول ←",
+    "Complete the previous lesson 100% to unlock this lesson": "أكمل الدرس السابق بنسبة 100% لفتح هذا الدرس",
+    "Click to move student to another Group": "انقر لنقل الطالب إلى فوج آخر",
+    "Click to open or close notifications drawer": "انقر لفتح أو إغلاق قائمة الإشعارات",
+    "Click to view or edit this certificate": "انقر لعرض أو تعديل هذه الشهادة",
+    "Confirm Paid (buttons will hide afterward)": "تأكيد الدفع (ستختفي الأزرار بعد التأكيد)",
+    "Confirm Not Paid (buttons will hide afterward)": "تأكيد عدم الدفع (ستختفي الأزرار بعد التأكيد)",
+
+    // Split Sentence Fragments & Small Notes
+    "All students, groups & waiting list": "جميع الطلاب والأفواج وقائمة الانتظار",
+    "Every schedule time slot is a numbered": "كل توقيت دراسي يمثل",
+    "Each course is assigned to one student category and a": "كل دورة مخصصة لفئة طلابية واحدة و",
+    "Changes saved here update both the": "التغييرات المحفوظة هنا تُحدّث كلاً من",
+    "If set to": "إذا تم ضبطه على",
+    "Level in": "مستوى في",
+    "December 1, 2026": "1 ديسمبر 2026",
+    "December 30, 2026": "30 ديسمبر 2026",
+    "0 = Default": "0 = الافتراضي",
+    "0 = Hide": "0 = إخفاء",
+    "0 = Hide monthly": "0 = إخفاء الشهري",
+    "0 = Hide per-session": "0 = إخفاء سعر الحصة",
+    "0 = No discount": "0 = بدون تخفيض",
+    "1. Course Prices & Discounts (DZD)": "1. أسعار الدورات والتخفيضات (د.ج)",
+    "1. Header Teacher Icon Visibility & Default Permissions": "1. ظهور أيقونة الأستاذ في الشريط العلوي والصلاحيات الافتراضية",
+    "1. Message Title & When to Send (Delivery Timing)": "1. عنوان الرسالة وتوقيت الإرسال",
+    "1. Online, In-Class & Live Cards ↓": "1. بطاقات الأونلاين والحضوري والمباشر ↓",
+    "2. Add Teacher Manually (Multi-Category, Multi-Group & Telegram)": "2. إضافة أستاذ يدوياً (متعدد الفئات والأفواج وتيليغرام)",
+    "2. Campus Address & Google Maps Link": "2. عنوان المعهد ورابط خرائط جوجل",
+    "2. English Version (Terms of Service & Privacy Policy)": "2. النسخة الإنجليزية (شروط الاستخدام وسياسة الخصوصية)",
+    "2. Online Default Price & Optional Visa / International Currency Display": "2. السعر الافتراضي للأونلاين وخيار عرض Visa والعملات الدولية",
+    "2. Start from Beginning & Take a Test ↓": "2. ابدأ من البداية واجتياز الاختبار ↓",
+    "2. Who Should Receive This Message? (Target Audience & Filters)": "2. من يجب أن يستلم هذه الرسالة؟ (الفئة المستهدفة والفلاتر)",
+    "3. Chargily Pay Gateway (Edahabia & CIB)": "3. بوابة الدفع Chargily Pay (الذهبية و CIB)",
+    "3. Direct Phone Numbers, Email & Instagram": "3. أرقام الهاتف المباشرة والبريد وإنستغرام",
+    "3. Email Subject, Message Content & Optional Chat Box Delivery": "3. موضوع الإيميل ومحتوى الرسالة وخيار الإرسال للدردشة",
+    "3. Individual & Group Cards ↓": "3. بطاقات الفردي والمجموعات ↓",
+    "3. Manage Footer Sections (Show / Hide & Customize Texts)": "3. إدارة أقسام تذييل الصفحة (إظهار / إخفاء وتخصيص النصوص)",
+    "4. Filter by Group / Schedule Time Slot (In-Class & Live):": "4. التصفية حسب الفوج / التوقيت الدراسي (حضوري ومباشر):",
+    "4. Opening Hours & Institute Poster Image": "4. ساعات العمل وصورة ملصق المعهد",
+    "5. Requested Group & Schedule Time Slot *": "5. الفوج والتوقيت الدراسي المطلوب *",
+
+    // Confirmation Dialogs
+    "Clear all email logs?": "هل تريد مسح جميع سجلات البريد الصادر؟",
+    "Clear all transaction logs?": "هل تريد مسح جميع سجلات المعاملات المالية؟",
+    "Clear read notifications?": "هل تريد مسح الإشعارات المقروءة؟",
+    "Delete all pending/failed transactions?": "هل تريد حذف جميع المعاملات المعلقة أو الفاشلة؟",
+    "Delete current homepage video?": "هل تريد حذف فيديو الصفحة الرئيسية الحالي؟",
+    "Delete from Waiting List?": "هل تريد الحذف من قائمة الانتظار؟",
+    "Delete notification": "حذف الإشعار",
+    "Delete search option?": "هل تريد حذف خيار البحث؟",
+    "Delete selected notifications?": "هل تريد حذف الإشعارات المحددة؟",
+    "Delete session": "حذف الدورة (Session)",
+    "Delete student from group?": "هل تريد حذف الطالب من الفوج؟",
+    "Delete this FAQ?": "هل تريد حذف هذا السؤال الشائع؟",
+    "Delete this Listening question?": "هل تريد حذف سؤال الاستماع هذا؟",
+    "Delete this audio recording?": "هل تريد حذف هذا التسجيل الصوتي؟",
+    "Delete this category?": "هل تريد حذف هذه الفئة؟",
+    "Delete this chapter?": "هل تريد حذف هذا الفصل؟",
+    "Delete this course?": "هل تريد حذف هذه الدورة؟",
+    "Delete this email log?": "هل تريد حذف سجل البريد هذا؟",
+    "Delete this email template?": "هل تريد حذف قالب البريد هذا؟",
+    "Delete this event?": "هل تريد حذف هذه الفعالية؟",
+    "Delete this footer option?": "هل تريد حذف هذا الخيار من التذييل؟",
+    "Delete this group schedule?": "هل تريد حذف موعد هذا الفوج؟",
+    "Delete this inquiry?": "هل تريد حذف هذا الاستفسار؟",
+    "Delete this lead?": "هل تريد حذف هذا الطلب؟",
+    "Delete this lesson?": "هل تريد حذف هذا الدرس؟",
+    "Delete this notification?": "هل تريد حذف هذا الإشعار؟",
+    "Delete this review?": "هل تريد حذف هذا التقييم؟",
+    "Delete this session?": "هل تريد حذف هذه الدورة (Session)؟",
+    "Delete this student registration?": "هل تريد حذف تسجيل هذا الطالب؟",
+    "Delete this teacher?": "هل تريد حذف حساب هذا الأستاذ؟",
+    "Delete this transaction?": "هل تريد حذف هذه المعاملة المالية؟"
+  });
+
+  Object.assign(AR_PLACEHOLDERS, {
+    "Email Address (for program info)": "البريد الإلكتروني (لاستلام تفاصيل البرنامج)",
+    "Email address (for Google Meet links & updates) *": "البريد الإلكتروني (لروابط Google Meet والتحديثات) *",
+    "Enter an email to test": "أدخل بريداً إلكترونياً للتجربة",
+    "Enter first name": "أدخل الاسم الأول",
+    "Enter last name": "أدخل اللقب",
+    "Enter new password (min 6 chars)": "أدخل كلمة مرور جديدة (6 أحرف على الأقل)",
+    "Enter your teacher username": "أدخل اسم مستخدم الأستاذ",
+    "Enter your username or email": "أدخل اسم المستخدم أو البريد الإلكتروني",
+    "Full Name (First Name & Last Name) in English": "الاسم الكامل (الاسم واللقب) بالإنجليزية",
+    "Full Name in English (First & Last Name for Certificate) *": "الاسم الكامل بالإنجليزية (كما سيُطبع في الشهادة) *",
+    "Leave blank to keep": "اتركه فارغاً للاحتفاظ بالحالي",
+    "Leave empty for /search, or e.g. /courses": "اتركه فارغاً للبحث الشامل، أو مثلاً /courses",
+    "Ask about schedules, fees, levels (A0–C1), or group vs. individual classes...": "اسأل عن المواعيد، الأسعار، المستويات (A0–C1)، أو الدروس الفردية والجماعية...",
+    "Add any custom session (e.g. Summer Intensive 2026 / January 2027 Session)...": "أضف أي دورة مخصصة (مثلاً: دورة صيف 2026 / جانفي 2027)...",
+    "Auto-generated from name/phone if blank": "يُنشأ تلقائياً من الاسم/الهاتف إذا تُرك فارغاً",
+    "Auto-numbered (e.g. 1, 2, 3...)": "ترقيم تلقائي (مثلاً 1، 2، 3...)",
+    "Additional groups (e.g. Group 07, Group 08)": "أفواج إضافية (مثلاً Group 07, Group 08)",
+    "Extra groups (e.g. Group 07, Group 08)": "أفواج إضافية (مثلاً Group 07, Group 08)",
+    "Default: eli123456": "الافتراضي: eli123456"
+  });
+
+  
+  Object.assign(AR_DICT, {
+    "🎧 Instant Audio Preview — Listen Before Saving": "🎧 معاينة صوتية فورية — استمع للتسجيل قبل الحفظ",
+    "Choose an audio file (MP3 / WAV / M4A / OGG) to preview it before saving.": "اختر ملفاً صوتياً (MP3 / WAV / M4A / OGG) للاستماع إليه مسبقاً قبل الحفظ.",
+    "✓ Ready! Press Play above to listen before clicking Save Audio ✓.": "✓ جاهز! اضغط على زر التشغيل أعلاه للاستماع قبل الضغط على حفظ الصوت ✓.",
+    "Save Audio ✓": "حفظ الصوت ✓"
+  });
+
+  // Normalize curly apostrophes/quotes & extra spaces for 100% reliable dictionary matching
+  function normalizeLookupKey(str) {
+    return String(str || '')
+      .replace(/[\u2018\u2019\u02BC]/g, "'")
+      .replace(/[\u201C\u201D]/g, '"')
+      .replace(/\s+/g, ' ')
+      .trim();
+  }
+
+  // Also pre-index normalized keys in AR_DICT so curly vs straight quotes never fail
+  Object.keys(AR_DICT).forEach(k => {
+    const nk = normalizeLookupKey(k);
+    if (nk && !AR_DICT[nk]) AR_DICT[nk] = AR_DICT[k];
+  });
+
+  const AR_DICT_LOWER = Object.create(null);
+  function rebuildLowerDict() {
+    for (const k of Object.keys(AR_DICT)) {
+      AR_DICT_LOWER[normalizeLookupKey(k).toLowerCase()] = AR_DICT[k];
+    }
+  }
+
+  function translateDynamicText(trimmed) {
+    const norm = String(trimmed || '').replace(/\s+/g, ' ').trim();
+    if (!norm) return null;
+    if (AR_DICT[norm]) return AR_DICT[norm];
+    const normQuotes = normalizeLookupKey(norm);
+    if (AR_DICT[normQuotes]) return AR_DICT[normQuotes];
+    const normLower = normQuotes.toLowerCase();
+    if (AR_DICT_LOWER[normLower]) return AR_DICT_LOWER[normLower];
+
+    for (const [regex, replacement] of DYNAMIC_PATTERNS) {
+      if (regex.test(norm)) {
+        return norm.replace(regex, replacement);
+      }
+    }
+    const stripped = norm
+      .replace(/^([✦🎓👩‍🎓👨‍🏫⏳💳📍🏛️✉️🔔🔍📥🖨️💾➕✏️✓✕●🗓️🏫🎥💻👥🗂️📋📄🖼️🚪📝🔐🎛️🗣️🏆📅🎬📣❓🌐✈️🔊📲📩📘🔢🖨️])+\s*/g, '')
+      .replace(/\s*([→←↗↓▼▲✓★])+$/g, '')
+      .trim();
+    if (stripped) {
+      if (AR_DICT[stripped]) return norm.replace(stripped, AR_DICT[stripped]);
+      const strippedNorm = normalizeLookupKey(stripped);
+      if (AR_DICT[strippedNorm]) return norm.replace(stripped, AR_DICT[strippedNorm]);
+    }
+
+    let out = norm;
+    let changed = false;
+    for (const [rx, rep] of PHRASE_REPLACEMENTS) {
+      rx.lastIndex = 0;
+      if (rx.test(out)) {
+        rx.lastIndex = 0;
+        out = out.replace(rx, rep);
+        changed = true;
+      }
+    }
+    return changed ? out : null;
+  }
+
+  const EN_RESTORE = new WeakMap();
+  const EN_PLACEHOLDER_RESTORE = new WeakMap();
+  const EN_VALUE_RESTORE = new WeakMap();
+
+  function syncLangPillUI(lang) {
+    document.querySelectorAll('#eli-lang-toggle .lang-seg').forEach(btn => {
+      const isMatch = btn.getAttribute('data-set-lang') === lang;
+      btn.classList.toggle('is-active', isMatch);
+      btn.setAttribute('aria-pressed', isMatch ? 'true' : 'false');
+    });
+  }
+
+  function applySiteLanguage(lang) {
+    const htmlEl = document.documentElement;
+    if (lang === 'ar') {
+      htmlEl.setAttribute('lang', 'ar');
+    } else {
+      htmlEl.setAttribute('lang', 'en');
+      htmlEl.removeAttribute('dir');
+    }
+    syncLangPillUI(lang);
+
+    if (!document.body) return;
+    const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT, null, false);
+    const nodes = [];
+    let current;
+    while ((current = walker.nextNode())) {
+      const parentEl = current.parentElement;
+      if (!parentEl) continue;
+      const parentTag = parentEl.tagName;
+      if (['SCRIPT', 'STYLE', 'NOSCRIPT', 'CODE'].includes(parentTag)) continue;
+      if (parentEl.closest('.brand, #eli-lang-toggle')) continue;
+      nodes.push(current);
+    }
+
+    nodes.forEach(node => {
+      const raw = node.nodeValue;
+      const trimmed = (raw || '').trim();
+      if (!trimmed) return;
+      if (lang === 'ar') {
+        if (!EN_RESTORE.has(node)) {
+          EN_RESTORE.set(node, raw);
+        }
+        const origRaw = EN_RESTORE.get(node) || raw;
+        const origTrimmed = origRaw.trim();
+        const arText = translateDynamicText(origTrimmed);
+        if (arText) {
+          const nextVal = origRaw.replace(origTrimmed, arText);
+          if (node.nodeValue !== nextVal) node.nodeValue = nextVal;
+        }
+      } else if (EN_RESTORE.has(node)) {
+        const origVal = EN_RESTORE.get(node);
+        if (node.nodeValue !== origVal) node.nodeValue = origVal;
+      }
+    });
+
+    document.querySelectorAll('input[placeholder], textarea[placeholder]').forEach(el => {
+      if (lang === 'ar') {
+        if (!EN_PLACEHOLDER_RESTORE.has(el)) {
+          EN_PLACEHOLDER_RESTORE.set(el, el.getAttribute('placeholder') || '');
+        }
+        const origPh = (EN_PLACEHOLDER_RESTORE.get(el) || '').trim();
+        const arPh = AR_PLACEHOLDERS[origPh] || translateDynamicText(origPh);
+        if (arPh && el.getAttribute('placeholder') !== arPh) {
+          el.setAttribute('placeholder', arPh);
+        }
+      } else if (EN_PLACEHOLDER_RESTORE.has(el)) {
+        const origPh = EN_PLACEHOLDER_RESTORE.get(el);
+        if (el.getAttribute('placeholder') !== origPh) {
+          el.setAttribute('placeholder', origPh);
+        }
+      }
+    });
+
+    document.querySelectorAll('input[type="submit"], input[type="button"]').forEach(el => {
+      if (lang === 'ar') {
+        if (!EN_VALUE_RESTORE.has(el)) {
+          EN_VALUE_RESTORE.set(el, el.value || '');
+        }
+        const origVal = (EN_VALUE_RESTORE.get(el) || '').trim();
+        const arVal = translateDynamicText(origVal);
+        if (arVal && el.value !== arVal) el.value = arVal;
+      } else if (EN_VALUE_RESTORE.has(el)) {
+        el.value = EN_VALUE_RESTORE.get(el);
+      }
+    });
+
+    // Also translate title tooltips across the page
+    document.querySelectorAll('[title]').forEach(el => {
+      if (el.closest('#eli-lang-toggle')) return;
+      if (lang === 'ar') {
+        if (!el.dataset.eliOrigTitle) el.dataset.eliOrigTitle = el.getAttribute('title') || '';
+        const arTitle = translateDynamicText(el.dataset.eliOrigTitle);
+        if (arTitle && el.getAttribute('title') !== arTitle) el.setAttribute('title', arTitle);
+      } else if (el.dataset.eliOrigTitle) {
+        el.setAttribute('title', el.dataset.eliOrigTitle);
+      }
+    });
+  }
+
+  let currentLang = 'en';
+  try {
+    currentLang = (localStorage.getItem('eli_site_lang') === 'ar') ? 'ar' : 'en';
+  } catch (e) {}
+
+  
+  window.eliShowSmoothAdminToast = function(msg, tone = 'success') {
+    let stack = document.getElementById('eli-smooth-admin-toast-stack');
+    if (!stack) {
+      stack = document.createElement('div');
+      stack.id = 'eli-smooth-admin-toast-stack';
+      stack.style.cssText = 'position:fixed;top:78px;left:50%;transform:translateX(-50%);z-index:99999;display:grid;gap:8px;width:min(92vw,540px);pointer-events:none;';
+      document.body.appendChild(stack);
+    }
+    stack.innerHTML = '';
+    const isErr = tone === 'delete' || tone === 'error';
+    const card = document.createElement('div');
+    card.style.cssText = `pointer-events:auto;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 16px;border-radius:14px;background:${isErr ? '#fff5f7' : '#ffffff'};border:1.5px solid ${isErr ? '#fda4af' : '#ffde00'};border-left:5px solid ${isErr ? '#e11d48' : '#16a34a'};color:#28104f;font-size:13.5px;font-weight:750;box-shadow:0 16px 38px rgba(28,10,54,0.22);transition:opacity .25s ease,transform .25s ease;`;
+    card.innerHTML = `<span>${isErr ? '⚠️' : '✓'} ${String(msg || '')}</span><button type="button" style="border:0;background:transparent;color:#6c5882;font-size:18px;font-weight:900;cursor:pointer;line-height:1" aria-label="Close">×</button>`;
+    card.querySelector('button').onclick = () => card.remove();
+    stack.appendChild(card);
+    clearTimeout(window._eliSmoothToastTimer);
+    window._eliSmoothToastTimer = setTimeout(() => {
+      card.style.opacity = '0';
+      card.style.transform = 'translateY(-8px)';
+      setTimeout(() => card.remove(), 260);
+    }, 3600);
+  };
+
+  window.eliSetLanguage = function(targetLang, ev) {
+    if (ev && typeof ev.stopPropagation === 'function') ev.stopPropagation();
+    currentLang = (targetLang === 'ar') ? 'ar' : 'en';
+    try { localStorage.setItem('eli_site_lang', currentLang); } catch (e) {}
+    rebuildLowerDict();
+    applySiteLanguage(currentLang);
+  };
+
+  window.eliToggleLanguage = function(ev) {
+    if (ev && typeof ev.stopPropagation === 'function') ev.stopPropagation();
+    const nextLang = (currentLang === 'ar') ? 'en' : 'ar';
+    window.eliSetLanguage(nextLang);
+  };
+
+  window.eliApplySavedLanguage = function() {
+    let saved = 'en';
+    try { saved = (localStorage.getItem('eli_site_lang') === 'ar') ? 'ar' : 'en'; } catch (e) {}
+    currentLang = saved;
+    applySiteLanguage(currentLang);
+  };
+
+
+  Object.assign(AR_DICT, {
+    "EXPLORE ELI INSTITUTE PROGRAMS": "اكتشف برامج معهد إيلي",
+    "Choose Your English Program at ELI": "اختر برنامجك لتعلم الإنجليزية في معهد إيلي",
+    "Select your program below and enter your contact details to receive program information and schedule guidance.": "اختر برنامجك أدناه وأدخل بيانات التواصل الخاصة بك للحصول على تفاصيل البرنامج والمواعيد المتاحة.",
+    "Send Request →": "إرسال الطلب ←",
+    "Send Request": "إرسال الطلب",
+    "Adults Program (15+)": "برنامج الكبار (15+ سنة)",
+    "Teens Program (10–14)": "برنامج المراهقين (10–14 سنة)",
+    "Kids Program (5–9)": "برنامج الأطفال (5–9 سنوات)",
+    "Your Program Inquiry is Confirmed!": "تم استلام طلب البرنامج بنجاح!",
+    "Start Free Placement Test →": "ابدأ اختبار تحديد المستوى مجاناً ←"
+  });
+  Object.assign(AR_PLACEHOLDERS, {
+    "Email Address (for program info)": "البريد الإلكتروني *",
+    "Your Full Name *": "الاسم الكامل *",
+    "Phone Number (06 59...)": "رقم الهاتف (06 59...)"
+  });
+  rebuildLowerDict();
+
+
+  Object.assign(AR_DICT, {
+    "Manage News, Workshops & Scheduled Events": "إدارة الأخبار وورش العمل والفعاليات المجدولة",
+    "Add New Event / Scheduled Event": "إضافة فعالية جديدة أو فعالية مجدولة",
+    "Edit Event Details": "تعديل تفاصيل الفعالية",
+    "Event Category / Type": "نوع / تصنيف الفعالية",
+    "Scheduled Event": "فعالية مجدولة",
+    "Speaking Club": "نادي المحادثة (Speaking Club)",
+    "Workshop": "ورشة عمل (Workshop)",
+    "Academic Announcement": "إعلان أكاديمي",
+    "Student Celebration": "احتفالية طلابية",
+    "Open Day / Registration": "يوم مفتوح / تسجيلات",
+    "📅 Event Date": "📅 تاريخ الفعالية",
+    "⏰ Event Time / Hours": "⏰ توقيت / ساعات الفعالية",
+    "📍 Location / Venue": "📍 مكان / مقر الفعالية",
+    "Event Description & Program Details *": "وصف الفعالية وتفاصيل البرنامج *",
+    "🏷️ Custom Action Button Text (Optional)": "🏷️ نص زر الإجراء المخصص (اختياري)",
+    "⭐ Pin as Featured Highlight Event (Appears first at the top of Events)": "⭐ تثبيت كفعالية مميزة (تظهر في أعلى صفحة الفعاليات)",
+    "⏰ Schedule Auto-Publish Date & Time (Optional)": "⏰ جدولة النشر التلقائي (التاريخ والوقت)",
+    "🚀 Publish Event Now": "🚀 نشر الفعالية الآن",
+    "🚀 Save & Publish Now": "🚀 حفظ ونشر الآن",
+    "⏰ Schedule Event": "⏰ جدولة الفعالية",
+    "📥 Save as Draft": "📥 حفظ كمسودة",
+    "All Events, Scheduled Events & Drafts": "جميع الفعاليات والفعاليات المجدولة والمسودات",
+    "👁️ Hide / Draft": "👁️ إخفاء / مسودة",
+    "🚀 Publish Now": "🚀 نشر الآن",
+    "⭐ FEATURED EVENT": "⭐ فعالية مميزة"
+  });
+
+
+  Object.assign(AR_DICT, {
+    "Speed & Accent Controls Ready": "أدوات التحكم بالسرعة واللهجة جاهزة",
+    "🇬🇧 British": "🇬🇧 بريطاني",
+    "🇺🇸 American": "🇺🇸 أمريكي",
+    "🇦🇺 Australian": "🇦🇺 أسترالي",
+    "🎯 PLACEMENT TEST SCORING & POINTS SYSTEM": "🎯 نظام التنقيط وتوزيع النقاط لاختبار تحديد المستوى",
+    "🏆 FULL EXAM TOTAL": "🏆 المجموع الكلي للامتحان",
+    "📊 Level Thresholds:": "📊 سلم المستويات بالنقاط:",
+    "🎨 FULL EVENTS PAGE CUSTOMIZATION (STUDENT VIEW)": "🎨 تخصيص كامل لصفحة الفعاليات (عرض الطلاب)",
+    "Customize Events Page Hero Banner, Badges, Search Controls & Footer Banner": "تخصيص الواجهة العلوية لصفحة الفعاليات والشارات وأدوات البحث والبانر السفلي",
+    "Save Events Page Appearance & Controls ✓": "حفظ مظهر وأدوات صفحة الفعاليات ✓",
+    "🎙️ Speaker / Host / Teacher": "🎙️ المحاضر / المنظم / الأستاذ",
+    "👥 Seats / Capacity Badge": "👥 شارة المقاعد / السعة",
+    "🎟️ Entry / Registration Badge": "🎟️ شارة الدخول / التسجيل",
+    "🔢 Display Order (0 = Top)": "🔢 ترتيب الظهور (0 = الأعلى)"
+  });
+
+
+  Object.assign(AR_DICT, {
+    "⚙️ PLACEMENT TEST AGE RANGES & LEVEL THRESHOLDS": "⚙️ نطاقات الأعمار ومجالات النقاط للمستويات",
+    "Customize Age Groups & Level Point Ranges (All Categories)": "تخصيص الفئات العمرية ومجالات النقاط لكل مستوى (جميع الفئات)",
+    "Configure the age ranges for Kids, Teens, and Adults across the entire website, and set the exact minimum & maximum points required for each CEFR level (A0–C1) in every category.": "تحكم في الفئات العمرية للأطفال والمراهقين والكبار عبر الموقع بالكامل، وحدد الحد الأدنى والأقصى للنقاط المطلوبة لكل مستوى (A0–C1) في كل فئة.",
+    "1. Dynamic Age Groups (Kids · Teens · Adults)": "1. الفئات العمرية الديناميكية (أطفال · مراهقون · كبار)",
+    "1. Dynamic Age Groups (Updates Across Entire Website)": "1. الفئات العمرية الديناميكية (تُحدَّث تلقائياً في كامل الموقع)",
+    "Customize the age range labels for Kids, Teens, and Adults (e.g.,": "عدّل نطاقات الأعمار للأطفال والمراهقين والكبار (مثل:",
+    "Save Age Ranges Across Website ✓": "حفظ الفئات العمرية في كامل الموقع ✓",
+    "Save Age Ranges ✓": "حفظ الفئات العمرية ✓",
+    "Save Level Thresholds ✓": "حفظ مجالات النقاط للمستويات ✓",
+    "Editable Settings ▾": "إعدادات قابلة للتعديل ▾",
+    "Kids Name": "اسم فئة الأطفال",
+    "Kids Display Name": "اسم العرض لفئة الأطفال",
+    "Kids Age Range": "المجال العمري للأطفال",
+    "Teens Name": "اسم فئة المراهقين",
+    "Teens Display Name": "اسم العرض لفئة المراهقين",
+    "Teens Age Range": "المجال العمري للمراهقين",
+    "Adults Name": "اسم فئة الكبار",
+    "Adults Display Name": "اسم العرض لفئة الكبار",
+    "Adults Age Range": "المجال العمري للكبار",
+    "Speaking Points (1–10 pts)": "نقاط قسم التحدث (1 إلى 10 نقاط)",
+    "Every question's point value is summed automatically to determine the student's final score and CEFR level.": "يتم جمع نقاط كل سؤال تلقائياً لتحديد النتيجة النهائية للطالب ومستواه الدراسي.",
+    "Define the exact minimum and maximum points required for each CEFR level (e.g., A0: 0–13 pts, A1: 14–26 pts, etc.).": "حدد الحد الأدنى والأقصى للنقاط المطلوبة لكل مستوى (مثلاً: A0 من 0 إلى 13 نقطة، A1 من 14 إلى 26 نقطة، إلخ).",
+    "Create, edit, schedule, pin featured highlights, publish/hide, or delete any event, and customize every element of the public Events page.": "أنشئ وعدّل وجدول وثبّت الفعاليات المميزة أو انشرها وأخفها واحذفها، وخصّص كل عناصر صفحة الفعاليات للطلاب.",
+    "Every badge, heading, search/filter bar, and community banner displayed on the student": "كل شارة وعنوان وشريط بحث وتصفية وبانر مجتمعي يظهر في صفحة الطالب",
+    "Events Page Hero Subtitle": "الوصف الفرعي لواجهة صفحة الفعاليات",
+    "Main Events Page Heading": "العنوان الرئيسي لصفحة الفعاليات",
+    "Hero Feature Badge 1": "شارة الميزة الأولى",
+    "Hero Feature Badge 2": "شارة الميزة الثانية",
+    "Hero Feature Badge 3": "شارة الميزة الثالثة",
+    "Community Banner Kicker": "العنوان المصغر للبانر المجتمعي",
+    "Community Banner Heading": "العنوان الرئيسي للبانر المجتمعي",
+    "Community Banner Description": "وصف البانر المجتمعي",
+    "Community Button Text": "نص زر البانر المجتمعي",
+    "Community Button URL": "رابط زر البانر المجتمعي",
+    "Manage visibility, featured pins, dates, times, locations, or delete any event.": "تحكم في الظهور والتثبيت والتواريخ والأوقات والأماكن أو احذف أي فعالية.",
+    "No events or announcements yet. Create your first one above.": "لا توجد فعاليات أو إعلانات بعد. أنشئ أول فعالية من الأعلى.",
+    "No program requests submitted yet. Submissions from the footer program selection box will appear here automatically.": "لا توجد طلبات برامج مرسلة بعد. ستظهر الطلبات الواردة من صندوق اختيار البرامج أسفل الموقع هنا تلقائياً.",
+    "No user accounts created yet.": "لم يتم إنشاء أي حسابات مستخدمين بعد.",
+    "Manage account status, reset password, inspect personal dashboard, and review enrolled courses.": "إدارة حالة الحساب وإعادة تعيين كلمة المرور ومعاينة لوحة الطالب والدورات المسجل بها.",
+    "Manage Booking →": "إدارة الحجز ←",
+    "Manage Registration →": "إدارة التسجيل ←",
+    "Open Page →": "فتح الصفحة ←",
+    "Register a student directly from the reception desk.": "تسجيل طالب مباشرة من مكتب الاستقبال.",
+    "Registered (no login yet)": "مسجل (لم يسجل الدخول بعد)",
+    "Remove Image": "حذف الصورة",
+    "Save Account Information ✓": "حفظ معلومات الحساب ✓",
+    "Save ✓": "حفظ ✓",
+    "Schedule Event": "جدولة الفعالية",
+    "Event Title *": "عنوان الفعالية *",
+    "Media Alignment": "محاذاة الوسائط",
+    "Media Width": "عرض الوسائط",
+    "Or Paste a YouTube / Vimeo Link (optional)": "أو الصق رابط يوتيوب / فيميو (اختياري)",
+    "Placement Test for this Category": "اختبار تحديد المستوى لهذه الفئة",
+    "Please enter a valid existing email address — we send your course unlock confirmation and updates here.": "يرجى إدخال بريد إلكتروني صحيح ومفعّل — نرسل إليك تأكيد فتح الدورة والتحديثات عبره.",
+    "Please take the placement test to find your current English level before opening this course.": "يرجى اجتياز اختبار تحديد المستوى لمعرفة مستواك الحالي قبل فتح هذه الدورة.",
+    "Lessons will be published soon.": "سيتم نشر الدروس قريباً.",
+    "Enroll to Unlock": "سجّل لفتح الدورة",
+    "Not Added Yet": "لم يُضف بعد",
+    "Not set": "غير محدد",
+    "In-Class & Live topics": "محاور الحصص الحضورية والمباشرة",
+    "Advanced scoring (optional)": "إعدادات التنقيط المتقدمة (اختياري)",
+    "+ Add option": "+ إضافة خيار",
+    "+ 💬 In-App Chat": "+ 💬 محادثة داخل الموقع",
+    "Install ELI App": "تثبيت تطبيق معهد ELI",
+    "Add to Home Screen": "إضافة إلى الشاشة الرئيسية",
+    "All Rights Reserved": "جميع الحقوق محفوظة",
+    "Follow on Facebook ↗": "تابعنا على فيسبوك ↗",
+    "Follow @elibiskra ↗": "تابع @elibiskra ↗",
+    "We are preparing new workshops, speaking clubs, and course announcements at ELI Institute. Follow our Instagram and Facebook or explore our courses while you wait.": "نحن نحضّر لورشات عمل ونوادي محادثة وإعلانات دورات جديدة في معهد ELI. تابعنا على إنستغرام وفيسبوك أو تصفح دوراتنا ريثما ننشرها.",
+    "Your name, phone number, email address, and login credentials": "الاسم الكامل، رقم الهاتف، البريد الإلكتروني، وبيانات الدخول",
+    "Complete your information, email address, and login credentials below.": "أكمل معلوماتك وبريدك الإلكتروني وبيانات الدخول أدناه.",
+    "Messages submitted by students and parents through the \"Send Us a Quick Inquiry\" form on the Contact Us page.": "الرسائل المرسلة من الطلاب وأولياء الأمور عبر نموذج \"أرسل لنا استفساراً سريعاً\" في صفحة تواصل معنا.",
+    "Control how many comments appear on the Homepage (currently set to": "تحكم في عدد التعليقات التي تظهر في الصفحة الرئيسية (مضبوط حالياً على",
+    "Control which starting cards appear to students for this category. When Minimum Level is higher than A0,": "تحكم في بطاقات البداية التي تظهر للطلاب في هذه الفئة. عندما يكون الحد الأدنى للمستوى أعلى من A0،"
+  });
+
+  Object.assign(AR_PLACEHOLDERS, {
+    "e.g. 10–14 years or 15+ years": "مثال: 10–14 سنة أو 15+ سنة",
+    "e.g. 5–9 years": "مثال: 5–9 سنوات",
+    "e.g. 15+ years": "مثال: 15+ سنة",
+    "Search questions, categories, or levels...": "ابحث في الأسئلة أو الفئات أو المستويات...",
+    "Enter your email address": "أدخل بريدك الإلكتروني",
+    "Enter your phone number": "أدخل رقم هاتفك"
+  });
+
+  DYNAMIC_PATTERNS.push(
+    [/^Customize Age Group Ranges \(Kids \/ Teens \/ Adults\) & Level Point Thresholds \((.+)\)$/i, "⚙️ تخصيص الفئات العمرية ومجالات النقاط للمستويات ($1)"],
+    [/^2\. Level Point Thresholds — (.+) \((.+)\)$/i, "2. مجالات النقاط للمستويات — $1 ($2)"],
+    [/^2\. Level Point Thresholds for (.+) \(A0 – C1\)$/i, "2. مجالات النقاط للمستويات لفئة $1 (A0 – C1)"],
+    [/^Total Exam Max: (\d+) pts$/i, "المجموع الأقصى للامتحان: $1 نقطة"],
+    [/^Save (.+) Level Thresholds ✓$/i, "حفظ مجالات مستويات $1 ✓"],
+    [/^Level ([A-C][0-2])$/i, "المستوى $1"],
+    [/^([A-C][0-2]): (\d+)–(\d+) pts$/i, "$1: $2–$3 نقطة"],
+    [/^Across (\d+) questions$/i, "عبر $1 سؤال"],
+    [/^Across (\d+) audio questions$/i, "عبر $1 سؤال صوتي"],
+    [/^(\d+) total questions$/i, "$1 إجمالي الأسئلة"],
+    [/^Total Score: Out of (\d+) Points \((.+)\)$/i, "المجموع الكلي: من أصل $1 نقطة ($2)"],
+    [/^⚡ Set all (.+) questions to:$/i, "⚡ ضبط جميع أسئلة قسم $1 على:"],
+    [/^(\d+) pts?$/i, "$1 نقطة"],
+    [/^Listening audio (\d+)$/i, "التسجيل الصوتي رقم $1"],
+    [/^Question (\d+)$/i, "السؤال رقم $1"],
+    [/^Option (\d+)$/i, "الخيار $1"],
+    [/^Answer option (\d+)$/i, "خيار الإجابة $1"],
+    [/^Recent Transactions \((\d+)\)$/i, "أحدث المعاملات ($1)"]
+  );
+
+  // Run immediately AND on DOMContentLoaded so no element is ever missed
+  applySiteLanguage(currentLang);
+  let _eliLangMutating = false;
+  const startLangObserver = () => {
+    if (!document.body || typeof MutationObserver === 'undefined') return;
+    const obs = new MutationObserver(() => {
+      if (currentLang !== 'ar' || _eliLangMutating) return;
+      _eliLangMutating = true;
+      requestAnimationFrame(() => {
+        try { applySiteLanguage('ar'); } finally { _eliLangMutating = false; }
+      });
+    });
+    obs.observe(document.body, { childList: true, subtree: true });
+  };
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', () => {
+      applySiteLanguage(currentLang);
+      startLangObserver();
+    });
+  } else {
+    startLangObserver();
+  }
+  window.addEventListener('load', () => {
+    if (currentLang === 'ar') applySiteLanguage('ar');
+  });
+})();
+</script>
+
+
+<!-- MOBILE-FIRST SMOOTHNESS, PROPORTIONAL HEADINGS & TOP-OF-SCREEN PUSH BANNER -->
+<link rel="manifest" href="/manifest.webmanifest">
+<meta name="theme-color" content="#28104f">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="ELI Institute">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="apple-touch-icon" href="{{ url_for('static', filename='eli-logo.png') }}">
+<style>
+  html {
+    -webkit-text-size-adjust: 100%;
+    scroll-behavior: smooth;
+    touch-action: manipulation;
+  }
+  body {
+    overflow-x: hidden;
+    -webkit-font-smoothing: antialiased;
+  }
+  /* Original Homepage & Card Typography Preserved */
+  /* Phone-Style Top-of-Screen Sliding Push Notification Banner */
+  .eli-top-push-banner {
+    position: fixed;
+    top: 12px;
+    left: 50%;
+    transform: translate(-50%, -150%);
+    z-index: 999999;
+    width: min(94vw, 440px);
+    padding: 13px 16px;
+    border-radius: 20px;
+    background: rgba(40, 16, 79, 0.97);
+    color: #ffffff;
+    border: 2px solid #ffde00;
+    box-shadow: 0 20px 48px rgba(18, 6, 40, 0.42);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    transition: transform 0.42s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.32s ease;
+    opacity: 0;
+    pointer-events: none;
+  }
+  .eli-top-push-banner.is-visible {
+    transform: translate(-50%, 0);
+    opacity: 1;
+    pointer-events: auto;
+  }
+  .eli-top-push-icon {
+    width: 42px;
+    height: 42px;
+    flex: 0 0 42px;
+    border-radius: 13px;
+    background: #ffde00;
+    color: #28104f;
+    display: grid;
+    place-items: center;
+    font-size: 20px;
+    font-weight: 900;
+  }
+  .eli-top-push-body {
+    flex: 1;
+    min-width: 0;
+    text-decoration: none;
+    color: #fff;
+  }
+  .eli-top-push-body strong {
+    display: block;
+    font-size: 13.5px;
+    color: #ffde00;
+    margin-bottom: 2px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .eli-top-push-body span {
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+    font-size: 12.5px;
+    line-height: 1.4;
+    color: rgba(255, 255, 255, 0.94);
+  }
+  .eli-top-push-close {
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    border: 0;
+    background: rgba(255, 255, 255, 0.14);
+    color: #fff;
+    font-size: 15px;
+    cursor: pointer;
+    display: grid;
+    place-items: center;
+  }
+
+  /* Header Notification Bell & Dropdown */
+  .header-notif-wrap { position: relative; display: inline-flex; align-items: center; }
+  .header-notif-btn {
+    position: relative;
+    display: inline-grid;
+    place-items: center;
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    border: 1px solid rgba(255,255,255,.32);
+    background: linear-gradient(135deg,rgba(255,255,255,.16),rgba(255,255,255,.06));
+    color: #fff;
+    cursor: pointer;
+    transition: transform .2s ease, border-color .2s ease;
+  }
+  .header-notif-btn:hover { transform: translateY(-2px); border-color: var(--yellow); color: var(--yellow); }
+  .header-notif-badge {
+    position: absolute;
+    top: -4px;
+    right: -4px;
+    min-width: 18px;
+    height: 18px;
+    padding: 0 5px;
+    border-radius: 999px;
+    background: #f20b59;
+    color: #fff;
+    font-size: 10px;
+    font-weight: 900;
+    display: grid;
+    place-items: center;
+    border: 2px solid #28104f;
+  }
+  .header-notif-panel {
+    display: none;
+    position: absolute;
+    right: 0;
+    top: calc(100% + 12px);
+    width: min(92vw, 340px);
+    max-height: 440px;
+    overflow-y: auto;
+    padding: 14px;
+    border-radius: 20px;
+    background: #ffffff;
+    color: #28104f;
+    border: 1.5px solid #e5d8f4;
+    box-shadow: 0 24px 64px rgba(23,7,42,.34);
+    z-index: 2200;
+  }
+  .header-notif-wrap.open .header-notif-panel { display: block; }
+
+  /* Mobile Responsive Refinements — Exact Desktop Royal Purple & Gold Design, Smooth & Effortless on Phones */
+  @media (max-width: 760px) {
+    html, body {
+      max-width: 100vw;
+      overflow-x: hidden;
+    }
+    .topbar {
+      padding: 10px 4% !important;
+      flex-wrap: wrap !important;
+      gap: 8px !important;
+    }
+    .brand img { width: 46px !important; height: 46px !important; }
+    .brand-name { font-size: 18px !important; }
+    .brand-sub { font-size: 10px !important; margin-top: 2px !important; }
+    .top-nav {
+      width: 100% !important;
+      order: 3;
+      justify-content: flex-start !important;
+      overflow-x: auto !important;
+      padding: 4px 0 !important;
+      gap: 10px !important;
+      -webkit-overflow-scrolling: touch;
+      scrollbar-width: none;
+    }
+    .top-nav::-webkit-scrollbar { display: none; }
+    .top-nav .top-link {
+      flex: 0 0 auto !important;
+      font-size: 13.5px !important;
+      white-space: nowrap !important;
+    }
+    .header-actions-group {
+      margin-left: auto !important;
+      gap: 6px !important;
+    }
+    .profile-menu-panel,
+    .header-notif-panel {
+      position: fixed !important;
+      top: 66px !important;
+      right: 12px !important;
+      left: 12px !important;
+      width: auto !important;
+      max-width: none !important;
+      z-index: 3000 !important;
+    }
+    main { width: 94% !important; margin: 18px auto 36px !important; }
+    .hero-home {
+      grid-template-columns: 1fr !important;
+      gap: 20px !important;
+    }
+    .hero-home .hero-image-frame img {
+      height: auto !important;
+      max-height: 320px !important;
+    }
+    .grid, .info-grid {
+      grid-template-columns: 1fr !important;
+      gap: 16px !important;
+    }
+    input, select, textarea { font-size: 16px !important; }
+    .results-table-wrap {
+      width: 100% !important;
+      overflow-x: auto !important;
+      -webkit-overflow-scrolling: touch;
+    }
+    .eli-footer-columns {
+      grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+      gap: 20px !important;
+    }
+    .eli-footer-brand-col {
+      grid-column: 1 / -1;
+    }
+    .eli-world-inputs {
+      flex-direction: column !important;
+      width: 100% !important;
+    }
+    .eli-world-inputs input,
+    .eli-world-inputs button,
+    .eli-world-inputs .eli-intl-phone-group {
+      width: 100% !important;
+      max-width: none !important;
+    }
+    .eli-luxury-footer {
+      padding-bottom: calc(28px + env(safe-area-inset-bottom, 0px)) !important;
+    }
+  }
+  * {
+    -webkit-tap-highlight-color: rgba(255, 222, 0, 0.22);
+  }
+</style>
+
+<!-- TOP-OF-SCREEN PHONE & DESKTOP NOTIFICATION POPUP -->
+<div id="eli-top-push-banner" class="eli-top-push-banner" role="alert" aria-live="polite">
+  <div class="eli-top-push-icon" style="background:#ffffff !important;padding:3px;border:1.5px solid #ffde00"><img src="{{ url_for('static', filename='eli-logo.png') }}" alt="ELI" style="width:100%;height:100%;object-fit:contain;border-radius:10px;display:block"></div>
+  <a id="eli-top-push-link" href="#" class="eli-top-push-body">
+    <strong id="eli-top-push-title">ELI Institute Notification</strong>
+    <span id="eli-top-push-text">You have a new update.</span>
+  </a>
+  <button type="button" class="eli-top-push-close" id="eli-top-push-close" aria-label="Dismiss notification">✕</button>
+</div>
+
+<!-- LIVE PUSH NOTIFICATION ENGINE + HEADER BELL INJECTION -->
+<script>
+(() => {
+  const csrfToken = {{ (session.get('_csrf_token') or '')|tojson }};
+  const group = document.querySelector('.header-actions-group');
+  if (group && !document.getElementById('eli-header-notif-wrap')) {
+    const wrap = document.createElement('div');
+    wrap.className = 'header-notif-wrap';
+    wrap.id = 'eli-header-notif-wrap';
+    wrap.innerHTML = `
+      <button type="button" class="header-notif-btn" id="eli-header-notif-btn" title="Notifications & Push Alerts">
+        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"></path><path d="M13.73 21a2 2 0 0 1-3.46 0"></path></svg>
+        <span class="header-notif-badge" id="eli-header-notif-badge" hidden>0</span>
+      </button>
+      <div class="header-notif-panel" id="eli-header-notif-panel">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;padding-bottom:10px;border-bottom:1px solid #eee5f8;margin-bottom:10px">
+          <strong style="font-size:14px;color:#28104f">🔔 Live Notifications</strong>
+          <label style="display:inline-flex;align-items:center;gap:6px;font-size:11.5px;font-weight:850;color:#47257A;cursor:pointer;margin:0">
+            <input type="checkbox" id="eli-user-push-toggle" checked style="width:15px;height:15px;accent-color:#47257A">
+            <span id="eli-user-push-label">Alerts ON</span>
+          </label>
+        </div>
+        <button type="button" id="eli-enable-os-push-btn" style="display:none;width:100%;margin-bottom:10px;padding:8px 12px;border-radius:10px;border:1px solid #47257A;background:#f3ebfc;color:#47257A;font-size:12px;font-weight:850;cursor:pointer">
+          📲 Enable Phone / Desktop Top Alerts
+        </button>
+        <div id="eli-header-notif-list" style="display:grid;gap:8px;font-size:12.5px">
+          <p class="muted" style="margin:8px 0;text-align:center">Checking for updates...</p>
+        </div>
+      </div>
+    `;
+    group.insertBefore(wrap, group.firstChild);
+
+    const btn = document.getElementById('eli-header-notif-btn');
+    btn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      wrap.classList.toggle('open');
+    });
+    document.addEventListener('click', (e) => {
+      if (!wrap.contains(e.target)) wrap.classList.remove('open');
+    });
+  }
+
+  let swRegistration = null;
+  if ('serviceWorker' in navigator) {
+    navigator.serviceWorker.register('/sw.js').then(reg => { swRegistration = reg; }).catch(() => {});
+  }
+
+  const banner = document.getElementById('eli-top-push-banner');
+  const bannerTitle = document.getElementById('eli-top-push-title');
+  const bannerText = document.getElementById('eli-top-push-text');
+  const bannerLink = document.getElementById('eli-top-push-link');
+  const bannerClose = document.getElementById('eli-top-push-close');
+  let bannerTimer = null;
+
+  function playSoftChime() {
+    try {
+      const Ctx = window.AudioContext || window.webkitAudioContext;
+      if (!Ctx) return;
+      const ctx = new Ctx();
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(587.33, ctx.currentTime);
+      osc.frequency.exponentialRampToValueAtTime(880, ctx.currentTime + 0.14);
+      gain.gain.setValueAtTime(0.08, ctx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.35);
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start();
+      osc.stop(ctx.currentTime + 0.36);
+    } catch (e) {}
+  }
+
+  window.eliShowTopPushBanner = function(title, body, url, playSound = true) {
+    if (!banner) return;
+    bannerTitle.textContent = title || 'ELI Institute · Official Notice';
+    bannerText.textContent = body || '';
+    bannerLink.href = url || '#';
+    banner.classList.add('is-visible');
+    if (playSound) playSoftChime();
+    clearTimeout(bannerTimer);
+    bannerTimer = setTimeout(() => banner.classList.remove('is-visible'), 7500);
+
+    if ('Notification' in window && Notification.permission === 'granted') {
+      const opts = {
+        body: body || '',
+        icon: '/static/eli-logo.png',
+        badge: '/static/eli-logo.png',
+        tag: 'eli-institute-' + Date.now(),
+        renotify: true,
+        requireInteraction: false,
+        data: { url: url || '/' }
+      };
+      if (swRegistration && swRegistration.showNotification) {
+        swRegistration.showNotification(title || 'ELI Institute · Official Notice', opts).catch(() => {});
+      } else {
+        try {
+          const n = new Notification(title || 'ELI Institute · Official Notice', opts);
+          n.onclick = () => { window.focus(); if (url && url !== '#') window.location.href = url; n.close(); };
+        } catch (e) {}
+      }
+    }
+  };
+
+  window.eliTriggerTestPushNotification = function() {
+    if ('Notification' in window && Notification.permission === 'default') {
+      Notification.requestPermission();
+    }
+    window.eliShowTopPushBanner(
+      '🔔 ELI Institute Live Alert',
+      'Top-of-screen phone & desktop notifications are active and working!',
+      window.location.href,
+      true
+    );
+  };
+
+  bannerClose?.addEventListener('click', () => banner.classList.remove('is-visible'));
+
+  const osBtn = document.getElementById('eli-enable-os-push-btn');
+  if (osBtn && 'Notification' in window && Notification.permission === 'default') {
+    osBtn.style.display = 'block';
+    osBtn.addEventListener('click', async () => {
+      const perm = await Notification.requestPermission();
+      if (perm === 'granted') {
+        osBtn.style.display = 'none';
+        window.eliTriggerTestPushNotification();
+      }
+    });
+  }
+
+  const toggleChk = document.getElementById('eli-user-push-toggle');
+  const toggleLbl = document.getElementById('eli-user-push-label');
+  toggleChk?.addEventListener('change', async () => {
+    const enabled = toggleChk.checked ? '1' : '0';
+    try { localStorage.setItem('eli_client_push_enabled', enabled); } catch (e) {}
+    if (toggleLbl) toggleLbl.textContent = toggleChk.checked ? 'Alerts ON' : 'Alerts OFF';
+    try {
+      const fd = new FormData();
+      fd.append('_csrf_token', csrfToken);
+      fd.append('enabled', enabled);
+      await fetch('/api/toggle-push-notifications', { method: 'POST', body: fd, credentials: 'same-origin' });
+    } catch (e) {}
+  });
+
+  let seenUids = {};
+  try { seenUids = JSON.parse(sessionStorage.getItem('eli_seen_push_uids') || '{}') || {}; } catch (e) {}
+  let firstPoll = true;
+
+  async function pollLiveNotifications() {
+    try {
+      const res = await fetch('/api/live-notifications', { credentials: 'same-origin' });
+      if (!res.ok) return;
+      const data = await res.json();
+      if (!data || !data.ok) return;
+
+      const localPref = localStorage.getItem('eli_client_push_enabled');
+      const isPushActive = data.push_enabled && (localPref !== '0');
+      if (toggleChk) {
+        toggleChk.checked = isPushActive;
+        if (toggleLbl) toggleLbl.textContent = isPushActive ? 'Alerts ON' : 'Alerts OFF';
+      }
+
+      const badge = document.getElementById('eli-header-notif-badge');
+      if (badge) {
+        if (data.unread_count > 0) {
+          badge.textContent = data.unread_count;
+          badge.hidden = false;
+        } else {
+          badge.hidden = true;
+        }
+      }
+
+      const listEl = document.getElementById('eli-header-notif-list');
+      if (listEl) {
+        if (data.items && data.items.length) {
+          listEl.innerHTML = data.items.slice(0, 10).map(item => `
+            <div class="eli-bell-card ${item.is_unread ? 'is-unread' : 'is-read'}" data-uid="${item.uid}" style="display:flex;align-items:flex-start;gap:10px;padding:11px 12px;border-radius:15px;background:${item.is_unread ? 'linear-gradient(135deg,#fffdf4 0%,#f8f2ff 100%)' : '#faf7ff'};border:${item.is_unread ? '1.5px solid #ffd84d' : '1px solid #eadff4'};box-shadow:${item.is_unread ? '0 6px 16px rgba(40,16,79,0.08)' : 'none'};opacity:${item.is_unread ? '1' : '0.68'};transition:all .22s ease">
+              <div style="flex:0 0 34px;width:34px;height:34px;border-radius:10px;background:#ffffff;border:1.5px solid ${item.is_unread ? '#ffde00' : '#dfd2f0'};padding:3px;display:grid;place-items:center;box-shadow:0 3px 8px rgba(40,16,79,0.12)">
+                <img src="/static/eli-logo.png" alt="ELI" style="width:100%;height:100%;object-fit:contain;border-radius:6px">
+              </div>
+              <div style="flex:1;min-width:0">
+                <a href="${item.url}" onclick="window.eliMarkBellItemRead && window.eliMarkBellItemRead('${item.uid}', null, true)" style="display:block;text-decoration:none;color:#28104f">
+                  <div style="display:flex;align-items:center;justify-content:space-between;gap:6px;margin-bottom:2px">
+                    <strong style="font-size:12px;color:#47257A;font-family:Georgia,serif">${item.title}</strong>
+                    ${item.is_unread ? '<span style="padding:2px 7px;border-radius:999px;background:#ffde00;color:#28104f;font-size:9.5px;font-weight:900">NEW</span>' : ''}
+                  </div>
+                  <span style="display:block;font-size:12px;color:#35244a;line-height:1.45">${item.body}</span>
+                </a>
+                <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:6px">
+                  <small style="font-size:10.5px;color:#776d86;font-weight:650">${item.time}</small>
+                  ${item.is_unread ? `<button type="button" onclick="event.stopPropagation(); window.eliMarkBellItemRead('${item.uid}', this, false)" style="padding:4px 11px;border-radius:999px;border:1px solid #28104f;background:#28104f;color:#ffde00;font-size:10.5px;font-weight:900;cursor:pointer;letter-spacing:.3px">✓ Read</button>` : '<span style="font-size:10.5px;color:#176b3a;font-weight:800">✓ Read</span>'}
+                </div>
+              </div>
+            </div>
+          `).join('');
+        } else {
+          listEl.innerHTML = '<p class="muted" style="margin:8px 0;text-align:center">No new notifications.</p>'; if (localStorage.getItem('eli_site_lang') === 'ar' && window.eliSetLanguage) window.eliSetLanguage('ar');
+        }
+      }
+
+      if (data.items && data.items.length) {
+        data.items.forEach(item => {
+          if (!seenUids[item.uid]) {
+            seenUids[item.uid] = 1;
+            if (!firstPoll && isPushActive && item.is_unread) {
+              window.eliShowTopPushBanner(item.title, item.body, item.url, data.play_sound);
+            }
+          }
+        });
+        try { sessionStorage.setItem('eli_seen_push_uids', JSON.stringify(seenUids)); } catch (e) {}
+      }
+      firstPoll = false;
+    } catch (e) {}
+  }
+
+
+  window.eliMarkBellItemRead = async function(uid, btnEl, silent) {
+    if (!uid) return;
+    const card = btnEl ? btnEl.closest('.eli-bell-card') : document.querySelector(`.eli-bell-card[data-uid="${uid}"]`);
+    const badge = document.getElementById('eli-header-notif-badge');
+    if (card && card.classList.contains('is-unread')) {
+      card.classList.remove('is-unread');
+      card.classList.add('is-read');
+      card.style.opacity = '0.68';
+      card.style.background = '#faf7ff';
+      card.style.border = '1px solid #eadff4';
+      card.style.boxShadow = 'none';
+      if (btnEl) {
+        btnEl.outerHTML = '<span style="font-size:10.5px;color:#176b3a;font-weight:800">✓ Read</span>';
+      }
+      if (badge && !badge.hidden) {
+        const cur = parseInt(badge.textContent || '0', 10);
+        const nxt = Math.max(0, cur - 1);
+        if (nxt > 0) {
+          badge.textContent = String(nxt);
+        } else {
+          badge.textContent = '0';
+          badge.hidden = true;
+        }
+      }
+    }
+    try {
+      const fd = new FormData();
+      fd.append('_csrf_token', csrfToken);
+      fd.append('uid', uid);
+      await fetch('/api/notifications/mark-read', { method: 'POST', body: fd, credentials: 'same-origin' });
+    } catch (e) {}
+  };
+
+  // Preserve exact vertical scroll position when adding/editing/deleting items on the same page
+  (() => {
+    const SCROLL_KEY = 'eli_saved_scroll_state';
+    try {
+      const raw = sessionStorage.getItem(SCROLL_KEY);
+      if (raw) {
+        const st = JSON.parse(raw);
+        if (st && st.path === window.location.pathname && typeof st.y === 'number' && !window.location.hash) {
+          sessionStorage.removeItem(SCROLL_KEY);
+          requestAnimationFrame(() => {
+            window.scrollTo({ top: st.y, behavior: 'instant' in window ? 'instant' : 'auto' });
+            setTimeout(() => window.scrollTo(0, st.y), 60);
+          });
+        } else if (st && st.path !== window.location.pathname) {
+          sessionStorage.removeItem(SCROLL_KEY);
+        }
+      }
+    } catch (e) {}
+
+    document.addEventListener('submit', (e) => {
+      const form = e.target;
+      if (!form || form.tagName !== 'FORM') return;
+      // Skip if this form already manages its own scroll position (e.g. Question Editor)
+      if (form.id === 'question-form' || form.querySelector('#editor-scroll-y')) return;
+      const method = (form.getAttribute('method') || 'get').toLowerCase();
+      if (method !== 'post') return;
+      const act = form.getAttribute('action') || window.location.pathname;
+      if (act.includes('login') || act.includes('logout') || act.includes('chargily')) return;
+      try {
+        sessionStorage.setItem(SCROLL_KEY, JSON.stringify({
+          path: window.location.pathname,
+          y: Math.round(window.scrollY || window.pageYOffset || 0)
+        }));
+      } catch (err) {}
+    }, true);
+  })();
+
+  pollLiveNotifications();
+  setInterval(pollLiveNotifications, 12000);
+})();
+</script>
+
+
+  <!-- UNIVERSAL LARGE-CAPACITY TABLE MANAGER (SHOW / HIDE + INSTANT FILTER + STICKY HEADERS FOR EVERY TABLE ON THE SITE) -->
+  <style>
+    .eli-universal-table-toolbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      padding: 10px 14px;
+      margin-bottom: 10px;
+      border-radius: 14px;
+      background: linear-gradient(135deg, #f8f3ff 0%, #f1e8fc 100%);
+      border: 1.5px solid #dfd0f2;
+    }
+    html[data-theme="dark"] .eli-universal-table-toolbar {
+      background: linear-gradient(135deg, #321854 0%, #261042 100%) !important;
+      border-color: #633b99 !important;
+    }
+    .eli-universal-table-scroll {
+      width: 100%;
+      max-height: 78vh;
+      overflow: auto;
+      -webkit-overflow-scrolling: touch;
+      border-radius: 14px;
+      border: 1px solid #eadff4;
+      background: #ffffff;
+    }
+    html[data-theme="dark"] .eli-universal-table-scroll {
+      background: #24103f !important;
+      border-color: #5b358f !important;
+    }
+    .eli-universal-table-scroll table {
+      width: 100%;
+      border-collapse: collapse;
+    }
+    .eli-universal-table-scroll table thead th {
+      position: sticky;
+      top: 0;
+      z-index: 3;
+    }
+  </style>
+  <script>
+  (() => {
+    window.eliEnhanceAllSiteTables = function() {
+      const isAr = document.documentElement.getAttribute('lang') === 'ar';
+      const tables = Array.from(document.querySelectorAll('table'));
+      tables.forEach((tbl, idx) => {
+        if (tbl.dataset.eliTableEnhanced === '1') return;
+        // Skip email layout tables if any
+        if (tbl.getAttribute('role') === 'presentation') return;
+        tbl.dataset.eliTableEnhanced = '1';
+
+        const tblId = tbl.id || ('eli-auto-table-' + (idx + 1));
+        tbl.id = tblId;
+        const storageKey = 'eli_tbl_hidden_' + window.location.pathname + '_' + tblId;
+
+        // Ensure spacious scrollable wrapper
+        let wrap = tbl.closest('.results-table-wrap');
+        if (!wrap) {
+          const parentDiv = tbl.parentElement;
+          if (parentDiv && parentDiv.tagName === 'DIV' && parentDiv.children.length === 1) {
+            wrap = parentDiv;
+          } else {
+            wrap = document.createElement('div');
+            tbl.parentNode.insertBefore(wrap, tbl);
+            wrap.appendChild(tbl);
+          }
+        }
+        wrap.classList.add('eli-universal-table-scroll');
+
+        // Build clean Show / Hide + Quick Search toolbar directly above the table wrapper
+        const toolbar = document.createElement('div');
+        toolbar.className = 'eli-universal-table-toolbar';
+
+        const leftGroup = document.createElement('div');
+        leftGroup.style.cssText = 'display:flex;align-items:center;gap:8px;flex-wrap:wrap;flex:1;min-width:200px';
+
+        const totalRows = tbl.querySelectorAll('tbody tr').length;
+        const countPill = document.createElement('span');
+        countPill.className = 'pill';
+        countPill.style.cssText = 'background:#28104f;color:#ffde00;font-size:11.5px;font-weight:900';
+        countPill.textContent = isAr ? `📊 إجمالي الصفوف: ${totalRows}` : `📊 ${totalRows} Row${totalRows === 1 ? '' : 's'}`;
+        leftGroup.appendChild(countPill);
+
+        if (totalRows > 0) {
+          const filterInp = document.createElement('input');
+          filterInp.type = 'search';
+          filterInp.placeholder = isAr ? '🔍 تصفية سريعة داخل هذا الجدول...' : '🔍 Quick filter inside this table...';
+          filterInp.style.cssText = 'flex:1;min-width:180px;max-width:340px;min-height:34px;padding:5px 12px;font-size:12.5px;border-radius:10px;border:1.5px solid #d5c2ee;background:#fff;color:#28104f';
+          filterInp.addEventListener('input', () => {
+            const q = filterInp.value.trim().toLowerCase();
+            let vis = 0;
+            tbl.querySelectorAll('tbody tr').forEach(tr => {
+              const show = !q || (tr.textContent || '').toLowerCase().includes(q);
+              tr.style.display = show ? '' : 'none';
+              if (show) vis++;
+            });
+            countPill.textContent = isAr ? `📊 المعروض: ${vis} / ${totalRows}` : `📊 Showing ${vis} / ${totalRows}`;
+          });
+          leftGroup.appendChild(filterInp);
+        }
+
+        const toggleBtn = document.createElement('button');
+        toggleBtn.type = 'button';
+        toggleBtn.className = 'btn';
+        toggleBtn.style.cssText = 'padding:6px 14px;min-height:34px;font-size:12.5px;font-weight:850;border-radius:10px;border:1.5px solid #cbb6e8;box-shadow:none;cursor:pointer';
+
+        const applyVisibility = (isHidden) => {
+          wrap.hidden = isHidden;
+          wrap.style.display = isHidden ? 'none' : '';
+          const arNow = document.documentElement.getAttribute('lang') === 'ar';
+          if (isHidden) {
+            toggleBtn.textContent = arNow ? `👁️ إظهار الجدول (${totalRows})` : `👁️ Show Table (${totalRows})`;
+            toggleBtn.style.background = '#28104f';
+            toggleBtn.style.color = '#ffde00';
+          } else {
+            toggleBtn.textContent = arNow ? '🙈 إخفاء الجدول' : '👁️ Hide Table';
+            toggleBtn.style.background = '#ffffff';
+            toggleBtn.style.color = '#47257A';
+          }
+        };
+
+        let initialHidden = false;
+        try { initialHidden = (localStorage.getItem(storageKey) === '1'); } catch (e) {}
+        applyVisibility(initialHidden);
+
+        toggleBtn.addEventListener('click', () => {
+          const nextState = !wrap.hidden;
+          applyVisibility(nextState);
+          try { localStorage.setItem(storageKey, nextState ? '1' : '0'); } catch (e) {}
+        });
+
+        toolbar.appendChild(leftGroup);
+        toolbar.appendChild(toggleBtn);
+        wrap.parentNode.insertBefore(toolbar, wrap);
+      });
+    };
+
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', window.eliEnhanceAllSiteTables);
+    } else {
+      window.eliEnhanceAllSiteTables();
+    }
+    window.addEventListener('load', window.eliEnhanceAllSiteTables);
+  })();
+  </script>
+
+</body>
+</html>
+
+
+"""
+
+
+HOME = r"""
+<style>
+/* ELI homepage polish: retain the original brand, imagery and content. */
+.hero-home{
+  background-image:linear-gradient(110deg,rgba(40,16,79,.70) 0%,rgba(77,42,135,.43) 58%,rgba(77,42,135,.24) 100%),url("{{ url_for('static', filename='big-ben.jpg') }}");
+  background-position:center center;
+  background-size:cover;
+  background-repeat:no-repeat;
+  overflow:hidden;
+}
+.hero-home .hero-copy{animation:eliHeroCopyIn .8s cubic-bezier(.2,.7,.2,1) both;}
+.hero-home .hero-visual{animation:eliHeroImageIn 1s cubic-bezier(.2,.7,.2,1) .12s both;}
+.hero-home .hero-visual img{width:100%;height:clamp(360px,38vw,620px);object-fit:cover;object-position:center;}
+.eli-home-category,.eli-course-slide,.campaign-countdown-card,.take-test-section #take-test{transition:transform .28s ease,box-shadow .28s ease;}
+.eli-home-category:hover,.eli-course-slide:hover,.take-test-section #take-test:hover{transform:translateY(-5px);box-shadow:0 18px 38px rgba(43,20,65,.16);}
+.eli-home-category .eli-home-cta,.btn,.eli-carousel-arrow{transition:transform .22s ease,box-shadow .22s ease,filter .22s ease;}
+.eli-home-category:hover .eli-home-cta,.btn:hover{transform:translateY(-2px);filter:brightness(1.04);}
+.eli-reveal{opacity:1;transform:none;}
+.eli-reveal.eli-visible{opacity:1;transform:translateY(0);}
+@keyframes eliHeroCopyIn{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:translateY(0)}}
+@keyframes eliHeroImageIn{from{opacity:0;transform:translateX(22px) scale(.985)}to{opacity:1;transform:translateX(0) scale(1)}}
+@media(max-width:650px){.hero-home{background-position:center;background-size:cover;}.hero-home .hero-visual img{width:100%;height:auto;max-height:360px;object-fit:cover;}}
+@media(prefers-reduced-motion:reduce){.hero-home .hero-copy,.hero-home .hero-visual{animation:none}.eli-reveal,.eli-home-category,.eli-course-slide,.campaign-countdown-card,.take-test-section #take-test,.btn,.eli-carousel-arrow{transition:none;transform:none}.eli-reveal{opacity:1}}
+</style>
+{% if student_logged_in %}
+<div class="eli-notice-stack" id="eli-home-welcome-wrap">
+  <div class="eli-united-notice {% if student_welcome_new %}is-register{% else %}is-welcome{% endif %}" id="eli-returning-student" role="status" aria-live="polite">
+    <div class="eli-notice-icon" aria-hidden="true" style="background:#ffffff !important;padding:3px;border:1.5px solid #e5d8f4;box-shadow:0 4px 12px rgba(40,16,79,0.14)"><img src="{{ url_for('static', filename='eli-logo.png') }}" alt="ELI" style="width:100%;height:100%;object-fit:contain;border-radius:7px;display:block"></div>
+    <div class="eli-notice-body">
+      <span class="eli-notice-tag">{% if student_welcome_new %}NEW STUDENT{% else %}SIGNED IN{% endif %}</span>
+      <strong>{% if student_welcome_new %}Welcome to the ELI Family, {{ student_name.split()[0] }}!{% else %}Welcome back, {{ student_name.split()[0] }}!{% endif %}</strong>
+      <p>{% if student_welcome_new %}Your new student account is ready — start exploring your English courses today!{% else %}You are signed in — continue your English learning journey with ELI.{% endif %}</p>
+    </div>
+    <div class="eli-notice-actions">
+      <a class="eli-notice-btn" href="{{ url_for('student_account') }}">My Dashboard →</a>
+      <button type="button" class="eli-notice-close" aria-label="Dismiss message" onclick="window.eliDismissNotice(document.getElementById('eli-returning-student'))">×</button>
+    </div>
+    <span class="eli-notice-timer" aria-hidden="true"></span>
+  </div>
+</div>
+<script>
+(() => {
+  const wrap = document.getElementById('eli-home-welcome-wrap');
+  const welcome = document.getElementById('eli-returning-student');
+  if (!wrap || !welcome) return;
+  if (document.getElementById('eli-notice-stack')) {
+    wrap.remove();
+    return;
+  }
+  const welcomeType = {{ 'new' if student_welcome_new else 'returning'|tojson }};
+  const welcomeKey = 'eli-home-welcome-shown:' + welcomeType + ':' + {{ student_name|tojson }};
+  try {
+    if (sessionStorage.getItem(welcomeKey) === '1') {
+      wrap.remove();
+      return;
+    }
+    sessionStorage.setItem(welcomeKey, '1');
+  } catch (error) {}
+  window.setTimeout(() => {
+    if (window.eliDismissNotice) window.eliDismissNotice(welcome);
+  }, 12000);
+})();
+</script>
+{% endif %}
+<section class="hero hero-home">
+  <div class="hero-copy">
+    <div class="kicker">{{ site_pages_cfg.hero_kicker if site_pages_cfg is defined else 'Your English Journey Starts Here' }}</div>
+    <h1>{{ site_pages_cfg.hero_title if site_pages_cfg is defined else 'Welcome to ELI Institute.' }}</h1>
+    <p>{{ site_pages_cfg.hero_subtitle if site_pages_cfg is defined else 'Build your confidence, improve your communication, and find the English course that fits your goals.' }}</p>
+    <div class="actions"><a class="btn btn-yellow hero-cta-btn" href="#what-we-offer">{{ site_pages_cfg.hero_cta_text if site_pages_cfg is defined else 'Register Now →' }}</a></div>
+  </div>
+  <div class="hero-visual">
+    <div class="hero-image-frame">
+      <img src="{{ url_for('static', filename=(site_pages_cfg.hero_image if site_pages_cfg is defined and site_pages_cfg.hero_image else 'big-ben.jpg')) }}" alt="English learner holding a British flag and notebook" onerror="this.style.display='none'">
+    </div>
+  </div>
+</section>
+
+<style>
+  /* Clean, Sleek & Luxury Royal Purple Hero Section Animation (No Yellow Overload) */
+  .hero-home {
+    position: relative;
+    overflow: hidden;
+    background-image:
+      linear-gradient(115deg, rgba(38, 15, 76, 0.92) 0%, rgba(71, 37, 122, 0.84) 54%, rgba(58, 27, 106, 0.72) 100%),
+      url("{{ url_for('static', filename='big-ben.jpg') }}");
+    background-position: center center;
+    background-size: cover;
+    background-repeat: no-repeat;
+    box-shadow: 0 22px 52px rgba(40, 16, 79, 0.24);
+  }
+  /* Subtle animated violet & soft lavender light sweep across the hero background */
+  .hero-home::before {
+    content: "";
+    position: absolute;
+    inset: -40%;
+    background: radial-gradient(circle at 22% 35%, rgba(186, 142, 255, 0.20), transparent 45%),
+                radial-gradient(circle at 80% 70%, rgba(140, 82, 230, 0.18), transparent 48%);
+    animation: eliHeroAmbientShift 10s ease-in-out infinite alternate;
+    pointer-events: none;
+    z-index: 0;
+  }
+  @keyframes eliHeroAmbientShift {
+    0% { transform: translate3d(-2%, -2%, 0) scale(1); }
+    100% { transform: translate3d(3%, 3%, 0) scale(1.08); }
+  }
+
+  /* Staggered, Crisp Text Entrance on the Left — Royal Purple Background with Signature Yellow Accents */
+  .hero-home .hero-copy .kicker {
+    display: inline-block;
+    padding: 7px 15px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.12);
+    border: 1px solid rgba(255, 222, 0, 0.45);
+    color: var(--yellow);
+    backdrop-filter: blur(8px);
+    margin-bottom: 14px;
+    animation: eliHeroSlideLeft 0.75s cubic-bezier(0.22, 1, 0.36, 1) 0.08s both;
+  }
+  .hero-home .hero-copy h1 {
+    color: #ffffff;
+    animation: eliHeroSlideLeft 0.85s cubic-bezier(0.22, 1, 0.36, 1) 0.18s both;
+    text-shadow: 0 8px 26px rgba(20, 6, 44, 0.35);
+  }
+  .hero-home .hero-copy p {
+    color: rgba(246, 240, 255, 0.94);
+    animation: eliHeroSlideLeft 0.85s cubic-bezier(0.22, 1, 0.36, 1) 0.30s both;
+  }
+  .hero-home .hero-copy .actions {
+    margin-top: 24px;
+    animation: eliHeroSlideLeft 0.85s cubic-bezier(0.22, 1, 0.36, 1) 0.42s both;
+  }
+  .hero-home .hero-cta-btn {
+    padding: 15px 28px;
+    font-size: 16px;
+    border-radius: 14px;
+    background: var(--yellow);
+    color: #28104f !important;
+    box-shadow: 0 12px 28px rgba(255, 222, 0, 0.30);
+  }
+  .hero-home .hero-cta-btn:hover {
+    filter: brightness(1.05);
+    box-shadow: 0 16px 34px rgba(255, 222, 0, 0.45);
+  }
+
+  /* Smooth, Unobstructed Right Image Entrance + Gentle Float & Hover Zoom */
+  .hero-home .hero-image-frame {
+    position: relative;
+    width: 100%;
+    max-width: 780px;
+    border-radius: 30px;
+    overflow: hidden;
+    border: 2px solid rgba(255, 255, 255, 0.28);
+    box-shadow: 0 22px 50px rgba(18, 6, 38, 0.45);
+    animation:
+      eliHeroRightReveal 0.95s cubic-bezier(0.22, 1, 0.36, 1) 0.16s both,
+      eliHeroGentleFloat 6s ease-in-out 1.15s infinite;
+    transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.35s ease, box-shadow 0.45s ease;
+  }
+  .hero-home .hero-image-frame:hover {
+    border-color: var(--yellow);
+    box-shadow: 0 28px 60px rgba(18, 6, 38, 0.58), 0 0 28px rgba(255, 222, 0, 0.25);
+  }
+  .hero-home .hero-image-frame img {
+    display: block;
+    width: 100%;
+    height: clamp(360px, 38vw, 620px);
+    object-fit: cover;
+    object-position: center;
+    border-radius: 0;
+    filter: none;
+    transition: transform 0.7s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .hero-home .hero-image-frame:hover img {
+    transform: scale(1.035);
+  }
+
+  @keyframes eliHeroSlideLeft {
+    from { opacity: 0; transform: translate3d(-28px, 14px, 0); }
+    to { opacity: 1; transform: translate3d(0, 0, 0); }
+  }
+  @keyframes eliHeroRightReveal {
+    from { opacity: 0; transform: translate3d(34px, 12px, 0) scale(0.96); }
+    to { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
+  }
+  @keyframes eliHeroGentleFloat {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-8px); }
+  }
+</style>
+<section class="eli-home-section why-eli-section" id="why-choose-eli" aria-labelledby="why-eli-title">
+  <div class="eli-ambient-orb orb-1" aria-hidden="true"></div>
+  <div class="eli-ambient-orb orb-2" aria-hidden="true"></div>
+  <div class="eli-section-heading eli-why-heading">
+    <span class="eli-eyebrow eli-pulse-badge">✦ Learn · Grow · Belong</span>
+    <h2 id="why-eli-title" class="eli-animated-title">Why Choose ELI</h2>
+    <div class="eli-title-underline" aria-hidden="true"><span></span></div>
+    <p>Build practical English skills in a supportive, inspiring learning environment.</p>
+  </div>
+  {% set why_video = (homepage_blocks | selectattr('media_type', 'equalto', 'video') | list | first) %}
+  {% if why_video and why_video.media_url %}
+  <div class="eli-why-content">
+    {% if why_video.description %}<p class="eli-why-description">{{ why_video.description }}</p>{% endif %}
+    <div class="eli-admin-video eli-cinema-frame">
+      {% if why_video.media_url.split('?')[0].lower().endswith(('.mp4','.webm','.ogg','.mov','.m4v')) %}<video {% if why_video.auto_play_visible %}data-autoplay-when-visible="true" muted{% endif %} controls playsinline preload="metadata" src="{{ why_video.media_url }}">Your browser does not support video playback.</video>{% else %}<iframe src="{{ why_video.media_url }}" title="{{ why_video.title or 'Why Choose ELI' }}" loading="lazy" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>{% endif %}
+    </div>
+  </div>
+  {% else %}<div class="eli-video-empty eli-cinema-frame"><p>The institute introduction video will appear here soon.</p><p class="muted">The institute introduction video will be available here soon.</p></div>{% endif %}
+  <script>
+  (() => {
+    const video = document.querySelector('.eli-admin-video video[data-autoplay-when-visible="true"]');
+    if (!video) return;
+    video.muted = true;
+    const observer = new IntersectionObserver(entries => {
+      for (const entry of entries) {
+        if (entry.isIntersecting && entry.intersectionRatio >= 0.45) {
+          const playPromise = video.play();
+          if (playPromise && typeof playPromise.catch === 'function') playPromise.catch(() => {});
+        } else {
+          video.pause();
+        }
+      }
+    }, { threshold: [0, 0.45, 1] });
+    observer.observe(video);
+    document.addEventListener('visibilitychange', () => {
+      if (document.hidden) video.pause();
+    });
+  })();
+  </script>
+</section>
+
+<section class="eli-home-section what-offer-section" id="what-we-offer" style="scroll-margin-top:90px" aria-labelledby="what-we-offer-title">
+  <div class="eli-ambient-orb orb-3" aria-hidden="true"></div>
+  <div class="eli-section-heading eli-path-heading">
+    <span class="eli-eyebrow eli-pulse-badge">✦ FIND YOUR LEARNING PATH</span>
+    <h2 id="what-we-offer-title" class="eli-animated-title">Choose Your English Learning Path</h2>
+    <div class="eli-title-underline" aria-hidden="true"><span></span></div>
+    <p>Explore our courses for adults, teens, and kids, and choose the learning path that best fits your goals.</p>
+  </div>
+  <style>
+    .eli-home-category-carousel{position:relative;max-width:1510px;margin:28px auto 30px;padding:0 24px}
+    .eli-category-controls{position:absolute;z-index:5;top:50%;left:0;right:0;transform:translateY(-50%);display:flex;justify-content:space-between;align-items:center;pointer-events:none}
+    .eli-home-category-grid{display:flex;gap:22px;overflow-x:auto;overflow-y:hidden;scroll-behavior:smooth;scroll-snap-type:x mandatory;padding:8px 3px 20px;scrollbar-width:none;-ms-overflow-style:none}
+    .eli-home-category-grid::-webkit-scrollbar{display:none}
+    .eli-home-category{position:relative;display:flex;flex:0 0 calc((100% - 44px)/3);min-width:0;min-height:395px;align-items:flex-end;overflow:hidden;padding:26px;border-radius:22px;color:#fff;text-decoration:none;background:#402064;isolation:isolate;box-shadow:0 14px 32px rgba(43,20,65,.15);scroll-snap-align:start;transition:transform .3s ease,box-shadow .3s ease}
+    .eli-home-category:hover{transform:translateY(-4px);box-shadow:0 19px 38px rgba(43,20,65,.22);z-index:1}
+    .eli-home-category::before{content:"";position:absolute;inset:0;z-index:-2;background-image:var(--home-category-image,linear-gradient(135deg,#9164bd,#4b2676));background-size:cover;background-position:center 22%;transition:transform .65s cubic-bezier(.2,.8,.2,1)}
+    .eli-home-category:hover::before{transform:scale(1.05)}
+    .eli-home-category::after{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(180deg,rgba(25,10,43,.03) 0%,rgba(36,15,62,.16) 46%,rgba(25,10,43,.93) 100%)}
+    .eli-home-category>div{position:relative;width:100%;max-width:100%;transition:transform .3s ease}
+    .eli-home-category:hover>div{transform:translateY(-3px)}
+    .eli-home-category .eli-home-tag{display:inline-flex;padding:6px 10px;border-radius:99px;background:rgba(255,255,255,.18);font-size:11px;font-weight:800;letter-spacing:.05em;text-transform:uppercase}
+    .eli-home-category h3{margin:8px 0;color:#fff;font-size:clamp(20px,2vw,27px);line-height:1.2}
+    .eli-home-category p{margin:0 0 14px;color:rgba(255,255,255,.9);font-size:15px;line-height:1.5}
+    .eli-home-category .eli-home-cta{display:inline-flex;align-items:center;gap:8px;padding:10px 14px;border-radius:10px;background:#ffd84d;color:#31164e;font-weight:850;transition:transform .3s ease,box-shadow .3s ease}
+    .eli-home-category:hover .eli-home-cta{transform:translateX(4px);box-shadow:0 5px 15px rgba(0,0,0,.18)}
+    .eli-category-arrow{display:grid;width:40px;height:40px;place-items:center;border:1px solid rgba(87,48,135,.18);border-radius:50%;background:rgba(255,255,255,.10);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);color:#573087;box-shadow:0 3px 12px rgba(43,20,65,.06);cursor:pointer;pointer-events:auto;transition:background .2s,color .2s,opacity .2s,transform .2s}
+    .eli-category-arrow span{font-size:25px;line-height:1;margin-top:-3px}
+    .eli-category-arrow:hover{background:rgba(255,255,255,.72);color:#43206f;transform:scale(1.08)}
+    .eli-category-arrow:disabled{opacity:.25;cursor:default;transform:none}
+    .eli-home-category .eli-home-cta{border:0;cursor:pointer;font:inherit;font-weight:850}
+    .eli-course-detail-backdrop{position:fixed;inset:0;z-index:9999;display:grid;place-items:center;padding:20px;background:rgba(20,10,30,.62);backdrop-filter:blur(4px)}
+    .eli-course-detail-backdrop[hidden]{display:none}
+    .eli-course-detail-box{position:relative;width:min(100%,520px);padding:32px;border-radius:22px;background:#fff;color:#38204f;box-shadow:0 24px 80px rgba(0,0,0,.28);animation:eliCoursePop .18s ease-out}
+    .eli-course-detail-box h3{color:#432267;font-size:28px;margin:14px 0 10px}.eli-course-detail-box p{color:#655a70;line-height:1.7;margin:0 0 22px;white-space:pre-line}
+    .eli-course-detail-close{position:absolute;right:14px;top:10px;border:0;background:transparent;color:#5c4770;font-size:30px;cursor:pointer}
+    @keyframes eliCoursePop{from{opacity:0;transform:translateY(8px) scale(.98)}to{opacity:1;transform:none}}
+    @media(prefers-reduced-motion:reduce){.eli-course-detail-box{animation:none}}
+    @media(max-width:850px){.eli-home-category-carousel{padding:0 20px}.eli-home-category{flex-basis:calc((100% - 20px)/2);min-height:350px}.eli-category-controls{left:0;right:0}}
+    @media(max-width:560px){.eli-home-category-carousel{padding:0 10px}.eli-home-category{flex-basis:88%;min-height:330px;padding:22px}.eli-category-controls{top:50%;left:0;right:0}.eli-category-arrow{width:34px;height:34px}}
+    @media(prefers-reduced-motion:reduce){.eli-home-category-grid{scroll-behavior:auto}.eli-home-category,.eli-home-category::before,.eli-home-category>div,.eli-home-category .eli-home-cta,.eli-category-arrow{transition:none}}
+  </style>
+  <div class="eli-home-category-carousel" data-eli-category-carousel>
+    <div class="eli-category-controls" aria-label="Category navigation">
+      <button class="eli-category-arrow" type="button" aria-label="Scroll categories left" data-category-scroll="-1"><span aria-hidden="true">‹</span></button>
+      <button class="eli-category-arrow" type="button" aria-label="Scroll categories right" data-category-scroll="1"><span aria-hidden="true">›</span></button>
+    </div>
+    <div class="eli-home-category-grid" tabindex="0" aria-label="Explore ELI categories">
+      {% for card in homepage_category_cards %}
+      <article class="eli-home-category {{ card.card_key }}" style="--home-category-image:{% if card.image_path %}url('{{ url_for('static', filename=card.image_path) }}'){% else %}linear-gradient(135deg,#9164bd,#4b2676){% endif %}">
+        <div><span class="eli-home-tag">{{ card.subtitle }}</span><h3>{% if card.is_default and card.card_key == 'adults' %}English for Adults{% elif card.is_default and card.card_key == 'teens' %}English for Teens{% elif card.is_default and card.card_key == 'kids' %}English for Kids{% else %}{{ card.title }}{% endif %}</h3><p>{{ card.description }}</p><a class="eli-home-cta" style="text-decoration:none" href="{{ url_for('category_details', card_id=card.id) }}">View Details →</a></div>
+      </article>
+      {% endfor %}
+    </div>
+  </div>
+  <script>
+  (() => {
+    let activeDialog=null;
+    document.querySelectorAll('[data-course-details]').forEach(button=>button.addEventListener('click',()=>{
+      activeDialog=document.getElementById('eli-course-detail-'+button.dataset.courseDetails);
+      if(!activeDialog)return;
+      activeDialog.hidden=false;
+      activeDialog.querySelector('.eli-course-detail-close')?.focus();
+    }));
+    document.querySelectorAll('.eli-course-detail-backdrop').forEach(dialog=>{
+      const close=()=>{dialog.hidden=true;activeDialog=null;};
+      dialog.querySelector('.eli-course-detail-close')?.addEventListener('click',close);
+      dialog.addEventListener('click',event=>{if(event.target===dialog)close();});
+    });
+    document.addEventListener('keydown',event=>{if(event.key==='Escape'&&activeDialog){activeDialog.hidden=true;activeDialog=null;}});
+  })();
+  (() => {
+    document.querySelectorAll('[data-eli-category-carousel]').forEach(carousel => {
+      const track=carousel.querySelector('.eli-home-category-grid');
+      const buttons=carousel.querySelectorAll('[data-category-scroll]');
+      if(!track)return;
+      const update=()=>{const max=track.scrollWidth-track.clientWidth;buttons.forEach(button=>{button.disabled=button.dataset.categoryScroll==='-1'?track.scrollLeft<=2:track.scrollLeft>=max-2;});};
+      buttons.forEach(button=>button.addEventListener('click',()=>track.scrollBy({left:Number(button.dataset.categoryScroll)*Math.max(220,(track.querySelector('.eli-home-category')?.getBoundingClientRect().width || track.clientWidth*.82)+20),behavior:'smooth'})));
+      track.addEventListener('scroll',update,{passive:true});
+      window.addEventListener('resize',update);update();
+    });
+  })();
+  </script>
+</section>
+<section class="eli-home-section eli-home-reviews-section" id="student-reviews" aria-labelledby="home-reviews-title">
+  <div class="eli-section-heading" style="margin-bottom:18px">
+    <span class="eli-eyebrow eli-pulse-badge">★ {{ "%.1f"|format(homepage_reviews_data.avg) }} / 5.0 AVERAGE RATING · {{ homepage_reviews_data.count }} VERIFIED REVIEWS</span>
+    <h2 id="home-reviews-title" class="eli-animated-title">What Our Students Say</h2>
+    <div class="eli-title-underline" aria-hidden="true"><span></span></div>
+    <p>Real ratings and comments from learners studying Adults, Teens, Kids, and Online English programs at ELI Institute Biskra.</p>
+  </div>
+
+  <div class="eli-home-reviews-grid">
+    {% for rev in homepage_reviews_data.reviews %}
+      <article class="eli-review-item eli-home-review-card">
+        <div class="eli-review-top">
+          <div class="eli-reviewer-id">
+            <span class="eli-reviewer-avatar">{{ (rev.student_name or 'S')[0]|upper }}</span>
+            <div>
+              <strong>{{ rev.student_name }}</strong>
+              <small>{{ rev.course_label }}</small>
+            </div>
+          </div>
+          <div class="eli-review-stars" aria-label="{{ rev.rating }} out of 5 stars">{{ '★' * rev.rating }}{{ '☆' * (5 - rev.rating) }}</div>
+        </div>
+        <p>“{{ rev.comment }}”</p>
+      </article>
+    {% endfor %}
+  </div>
+
+  <div style="text-align:center;margin-top:22px">
+    <button type="button" class="btn btn-purple" onclick="const box=document.getElementById('eli-home-review-drawer'); box.hidden=!box.hidden;">★ Leave a Star Rating &amp; Comment</button>
+  </div>
+
+  <div id="eli-home-review-drawer" hidden style="max-width:680px;margin:22px auto 0">
+    <form class="eli-review-form-card" method="post" action="{{ url_for('submit_course_review') }}">
+      <input type="hidden" name="_csrf_token" value="{{ csrf_token_value }}">
+      <input type="hidden" name="target_type" value="general">
+      <input type="hidden" name="target_id" value="0">
+      <input type="hidden" name="return_url" value="{{ url_for('home') }}#student-reviews">
+      <input type="hidden" name="eli_form_ts" value="{{ review_challenge.ts }}">
+      <div style="position:absolute;left:-9999px;top:auto;width:1px;height:1px;overflow:hidden" aria-hidden="true">
+        <input type="text" name="eli_hp_website" tabindex="-1" autocomplete="off">
+      </div>
+
+      <h3 style="margin:0 0 6px;color:var(--purple)">Share Your ELI Experience</h3>
+      <p class="muted" style="margin:0 0 12px;font-size:13px">Select your star rating, choose the program you are reviewing, and complete the anti-robot check.</p>
+
+      <div class="eli-star-picker" role="radiogroup" aria-label="Choose star rating from 1 to 5">
+        {% for s in [5, 4, 3, 2, 1] %}
+          <input type="radio" id="home-star-{{ s }}" name="rating" value="{{ s }}" {% if s == 5 %}checked{% endif %}>
+          <label for="home-star-{{ s }}" title="{{ s }} stars">★</label>
+        {% endfor %}
+      </div>
+
+      <div class="grid" style="grid-template-columns:repeat(2,minmax(0,1fr));gap:12px">
+        <div class="field" style="margin-bottom:12px">
+          <label for="home-rev-name">Your Name *</label>
+          <input id="home-rev-name" type="text" name="student_name" required maxlength="80" value="{{ student_name if student_logged_in else '' }}" placeholder="e.g. Sara M.">
+        </div>
+        <div class="field" style="margin-bottom:12px">
+          <label for="home-rev-course">Program</label>
+          <select id="home-rev-course" name="course_label">
+            <option value="ELI Institute Biskra">ELI Institute (General)</option>
+            {% for card in homepage_category_cards %}
+            <option value="{{ card.title }}">{{ card.title }}{% if card.subtitle %} ({{ card.subtitle }}){% endif %}</option>
+            {% endfor %}
+            <option value="Online English Course">Online English Course</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="field" style="margin-bottom:12px">
+        <label for="home-rev-comment">Your Review *</label>
+        <textarea id="home-rev-comment" name="comment" rows="3" required minlength="5" maxlength="800" placeholder="Tell future students about your experience at ELI Institute..."></textarea>
+      </div>
+
+      <div class="eli-human-check-box">
+        <label for="home-human-check">🛡️ Anti-Robot Check: What is <strong>{{ review_challenge.question }}</strong>? *</label>
+        <input id="home-human-check" type="text" name="human_check" inputmode="numeric" required maxlength="10" placeholder="Answer">
+      </div>
+
+      <button type="submit" class="btn btn-yellow full" style="margin-top:14px">Publish Review ★</button>
+    </form>
+  </div>
+  <style>
+    .eli-home-reviews-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px;max-width:1380px;margin:0 auto}
+    .eli-home-review-card{display:flex;flex-direction:column;justify-content:space-between;border-top:4px solid var(--yellow,#ffde00)}
+    @media(max-width:860px){.eli-home-reviews-grid{grid-template-columns:1fr}}
+  </style>
+</section>
+
+<section class="campaign-countdown-card" id="eli-countdown" data-start="{{ campaign.registration_start }}" data-end="{{ campaign.discount_end }}">
+  <div class="campaign-countdown-content">
+    <span class="campaign-eyebrow">✨ ELI Institute · Next Course</span>
+    <h2 id="campaign-title">New registrations are coming soon!</h2>
+    <p id="campaign-description">Get ready for our next English course and special registration discounts.</p>
+    <div class="countdown-grid" aria-label="Countdown timer">
+      <div class="countdown-unit"><strong id="countdown-days">--</strong><span>Days</span></div>
+      <div class="countdown-unit"><strong id="countdown-hours">--</strong><span>Hours</span></div>
+      <div class="countdown-unit"><strong id="countdown-minutes">--</strong><span>Minutes</span></div>
+      <div class="countdown-unit"><strong id="countdown-seconds">--</strong><span>Seconds</span></div>
+    </div>
+    <div class="campaign-dates"><span>Registration opens: <b id="registration-date-label">December 1, 2026</b></span><span>Discount ends: <b id="discount-date-label">December 30, 2026</b></span></div>
+    <a class="btn btn-yellow campaign-cta" href="#what-we-offer">Register Now ↓</a>
+  </div>
+  <div class="campaign-decoration" aria-hidden="true"><span>ELI</span><span class="sparkle">✦</span><span class="circle-dot"></span></div>
+</section>
+<script>
+(() => {
+  const card = document.getElementById('eli-countdown');
+  if (!card) return;
+  const start = new Date(card.dataset.start + 'T00:00:00');
+  const end = new Date(card.dataset.end + 'T23:59:59');
+  const title = document.getElementById('campaign-title');
+  const description = document.getElementById('campaign-description');
+  const dateFormat = new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'long', year: 'numeric' });
+  document.getElementById('registration-date-label').textContent = dateFormat.format(start);
+  document.getElementById('discount-date-label').textContent = dateFormat.format(end);
+  const pad = value => String(value).padStart(2, '0');
+  function tick() {
+    const now = new Date();
+    let target;
+    if (now < start) {
+      target = start;
+      title.textContent = 'New registrations are coming soon!';
+      description.textContent = 'Our next course registration and special discounts will begin soon. Save the date!';
+    } else if (now <= end) {
+      target = end;
+      title.textContent = 'Special registration discounts are live!';
+      description.textContent = 'Register for the next course while the special discount is available.';
+    } else {
+      card.style.display = 'none';
+      return;
+    }
+    const remaining = Math.max(0, target.getTime() - now.getTime());
+    const seconds = Math.floor(remaining / 1000);
+    document.getElementById('countdown-days').textContent = Math.floor(seconds / 86400);
+    document.getElementById('countdown-hours').textContent = pad(Math.floor((seconds % 86400) / 3600));
+    document.getElementById('countdown-minutes').textContent = pad(Math.floor((seconds % 3600) / 60));
+    document.getElementById('countdown-seconds').textContent = pad(seconds % 60);
+  }
+  tick(); window.setInterval(tick, 1000);
+})();
+</script>
+<style>
+.campaign-countdown-card{position:relative;isolation:isolate;overflow:hidden;display:flex;align-items:center;justify-content:space-between;gap:28px;margin:26px 0 32px;padding:clamp(24px,4vw,42px);border-radius:28px;background:linear-gradient(125deg,#32145c 0%,#5a2b91 54%,#7b4bb0 100%);color:#fff;box-shadow:0 18px 42px rgba(63,28,101,.17)}
+.campaign-countdown-content{position:relative;z-index:1;max-width:760px}.campaign-eyebrow{display:inline-flex;padding:7px 12px;border:1px solid #ffffff40;background:#ffffff15;border-radius:100px;font-size:12px;font-weight:800;letter-spacing:.4px}.campaign-countdown-card h2{font-size:clamp(25px,3.5vw,38px);line-height:1.18;color:#fff;margin:17px 0 10px}.campaign-countdown-card p{color:#f0e8ff;line-height:1.7;max-width:650px;margin:0 0 20px}.countdown-grid{display:grid;grid-template-columns:repeat(4,minmax(68px,92px));gap:10px;margin:20px 0}.countdown-unit{display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:82px;padding:12px 8px;border:1px solid #ffffff38;border-radius:16px;background:#ffffff14;backdrop-filter:blur(4px)}.countdown-unit strong{font-size:clamp(24px,3vw,34px);font-variant-numeric:tabular-nums;line-height:1.2}.countdown-unit span{font-size:11px;text-transform:uppercase;letter-spacing:1px;color:#e5d7f8;margin-top:5px}.campaign-dates{display:flex;flex-wrap:wrap;gap:9px 22px;color:#eee3ff;font-size:12px;margin:14px 0 22px}.campaign-dates b{color:#fff}.campaign-cta{color:#351653!important}.campaign-decoration{position:absolute;right:5%;top:50%;transform:translateY(-50%);width:210px;height:210px;border:1px solid #ffffff22;border-radius:50%;display:grid;place-items:center;color:#ffffff12;font-size:88px;font-weight:900;letter-spacing:-5px}.campaign-decoration:before{content:'';position:absolute;inset:20px;border:1px solid #ffffff1f;border-radius:50%}.campaign-decoration .sparkle{position:absolute;top:10px;right:16px;color:#ffd85c;font-size:34px}.campaign-decoration .circle-dot{position:absolute;width:13px;height:13px;background:#ffd85c;border-radius:50%;bottom:30px;left:20px;box-shadow:0 0 0 8px #ffd85c22}
+@media(max-width:650px){.campaign-countdown-card{padding:24px 18px;border-radius:22px}.campaign-decoration{right:-85px;opacity:.55}.countdown-grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:7px}.countdown-unit{min-height:70px;padding:10px 4px;border-radius:12px}.countdown-unit strong{font-size:23px}.countdown-unit span{font-size:9px;letter-spacing:.5px}.campaign-dates{flex-direction:column;gap:7px}.campaign-cta{width:100%;text-align:center}}
+</style>
+
+<section class="eli-home-section take-test-section" aria-labelledby="take-test-heading">
+  <div class="eli-section-heading"><span class="eli-eyebrow">A starting point for everyone</span><h2 id="take-test-heading">Take the Test… Discover Your Level</h2><p>Sign in to your ELI account, choose your age group, and discover your English level.</p></div>
+  <section class="card" id="take-test" style="max-width:850px;margin:0 auto;text-align:center">
+    <div class="info-icon" style="margin:0 auto 14px">✦</div><h2>Ready to discover your level?</h2>
+    <a class="btn btn-yellow placement-test-cta" href="{{ url_for('placement_test_page') }}">Continue to Placement Test →</a>
+  </section>
+</section>
+
+<style>
+.eli-home-section{margin:34px 0;padding:clamp(22px,4vw,42px);border:1px solid #e9def5;border-radius:26px;background:linear-gradient(135deg,#ffffff 0%,#faf6ff 60%,#f3ebff 100%);box-shadow:0 14px 38px rgba(55,24,90,.07)}
+.eli-section-heading{max-width:820px;margin:0 auto 24px;text-align:center}.eli-section-heading h2{font-family:Georgia,'Times New Roman',serif;font-size:clamp(30px,4vw,44px);letter-spacing:-.6px;line-height:1.15;color:var(--purple);margin:12px 0}.eli-section-heading p{color:var(--muted);line-height:1.8;margin:0}.eli-eyebrow{display:inline-block;padding:7px 12px;border-radius:99px;background:#f0e7fb;color:#60318b;font-size:11px;font-weight:850;letter-spacing:1px;text-transform:uppercase}
+.eli-why-content{max-width:1120px;margin:0 auto}.eli-why-description{text-align:center;line-height:1.8;color:var(--muted);white-space:pre-line}.eli-admin-video{position:relative;width:100%;aspect-ratio:16/9;max-height:620px;overflow:hidden;border-radius:20px;background:#160c22;box-shadow:0 14px 34px rgba(35,12,55,.17)}.eli-admin-video video,.eli-admin-video iframe{display:block;width:100%;height:100%;border:0;object-fit:contain}.eli-video-empty{padding:36px 20px;text-align:center;border:1px dashed #cbb8e3;border-radius:18px;background:#ffffffa8}.eli-video-empty p{margin:6px}.eli-offer-grid{align-items:stretch}.eli-offer-card{display:flex;flex-direction:column;align-items:flex-start;min-width:0}.eli-offer-card .btn{margin-top:auto}.homepage-course-image{width:100%;max-height:200px;object-fit:cover;border-radius:13px;margin-bottom:12px}.take-test-section #take-test{max-width:900px;margin:0 auto}.take-test-section #take-test>h2{display:none}.take-test-section .placement-test-cta{color:#60318b!important;text-decoration:none}.take-test-section .placement-test-cta:hover,.take-test-section .placement-test-cta:focus{color:#4b2375!important}
+@media(max-width:760px){.eli-home-section{padding:20px;border-radius:20px}.eli-section-heading{text-align:left}.eli-admin-video{border-radius:13px}}
+</style>
+<style>
+  /* Signature Animations for "Why Choose ELI" & "Choose Your English Learning Path" */
+  .why-eli-section, .what-offer-section {
+    position: relative;
+    overflow: hidden;
+    isolation: isolate;
+  }
+  .eli-ambient-orb {
+    position: absolute;
+    border-radius: 50%;
+    filter: blur(55px);
+    opacity: 0.35;
+    pointer-events: none;
+    z-index: -1;
+    animation: eliOrbFloat 9s ease-in-out infinite alternate;
+  }
+  .eli-ambient-orb.orb-1 {
+    width: 280px; height: 280px;
+    top: -80px; left: -60px;
+    background: radial-gradient(circle, #b589f7, transparent 70%);
+  }
+  .eli-ambient-orb.orb-2 {
+    width: 320px; height: 320px;
+    bottom: -100px; right: -70px;
+    background: radial-gradient(circle, #ffde00, transparent 70%);
+    animation-delay: -4s;
+  }
+  .eli-ambient-orb.orb-3 {
+    width: 360px; height: 360px;
+    top: -120px; right: 8%;
+    background: radial-gradient(circle, #a875eb, rgba(255, 222, 0, 0.35), transparent 72%);
+  }
+  @keyframes eliOrbFloat {
+    0% { transform: translate3d(0, 0, 0) scale(1); }
+    100% { transform: translate3d(28px, 22px, 0) scale(1.14); }
+  }
+
+  /* Animated Gold Title Underline & Pulse Badge */
+  .eli-pulse-badge {
+    position: relative;
+    box-shadow: 0 4px 16px rgba(96, 49, 139, 0.14);
+    animation: eliBadgePulse 3.2s ease-in-out infinite;
+  }
+  @keyframes eliBadgePulse {
+    0%, 100% { transform: translateY(0); box-shadow: 0 4px 14px rgba(96, 49, 139, 0.14); }
+    50% { transform: translateY(-3px); box-shadow: 0 8px 22px rgba(96, 49, 139, 0.26); }
+  }
+  .eli-title-underline {
+    width: 96px;
+    height: 5px;
+    margin: 10px auto 16px;
+    border-radius: 99px;
+    background: rgba(77, 42, 135, 0.14);
+    overflow: hidden;
+    position: relative;
+  }
+  .eli-title-underline span {
+    display: block;
+    width: 100%;
+    height: 100%;
+    border-radius: 99px;
+    background: linear-gradient(90deg, var(--purple), var(--yellow), var(--pink), var(--purple));
+    background-size: 300% 100%;
+    animation: eliUnderlineFlow 4s linear infinite;
+  }
+  @keyframes eliUnderlineFlow {
+    0% { background-position: 0% 50%; }
+    100% { background-position: 300% 50%; }
+  }
+
+  /* 4 Feature Pillars & Cinema Frame — Always 100% Visible & Fast */
+  .eli-why-pillars {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 16px;
+    max-width: 1120px;
+    margin: 0 auto 28px;
+  }
+  .eli-why-pillar {
+    padding: 18px 16px;
+    border-radius: 20px;
+    background: rgba(255, 255, 255, 0.92);
+    border: 1px solid #e9def5;
+    text-align: center;
+    box-shadow: 0 10px 26px rgba(55, 24, 90, 0.06);
+    opacity: 1 !important;
+    transform: none;
+    transition: transform 0.25s ease, box-shadow 0.25s ease, border-color 0.25s ease;
+  }
+  .eli-why-pillar:hover {
+    transform: translateY(-5px) !important;
+    border-color: var(--yellow);
+    box-shadow: 0 16px 32px rgba(77, 42, 135, 0.14);
+  }
+  .eli-why-pillar .pillar-icon {
+    width: 50px;
+    height: 50px;
+    margin: 0 auto 10px;
+    border-radius: 16px;
+    display: grid;
+    place-items: center;
+    background: linear-gradient(135deg, #f3eafa, #fff7d1);
+    font-size: 24px;
+  }
+  .eli-why-pillar strong {
+    display: block;
+    color: var(--purple-dark);
+    font-size: 15px;
+    margin-bottom: 4px;
+  }
+  .eli-why-pillar small {
+    display: block;
+    color: var(--muted);
+    font-size: 12.5px;
+    line-height: 1.45;
+  }
+  html[data-theme="dark"] .eli-why-pillar {
+    background: #2a2137;
+    border-color: #493a5d;
+  }
+  html[data-theme="dark"] .eli-why-pillar strong { color: #f3eaff; }
+  html[data-theme="dark"] .eli-why-pillar small { color: #c9bdd8; }
+  html[data-theme="dark"] .eli-why-pillar .pillar-icon { background: #44305b; }
+
+  /* Cinema Video Frame — Always Visible Immediately */
+  .eli-cinema-frame {
+    opacity: 1 !important;
+    transform: none !important;
+    border: 2px solid rgba(255, 222, 0, 0.35);
+    box-shadow: 0 18px 44px rgba(45, 16, 84, 0.18);
+    transition: box-shadow 0.3s ease;
+  }
+  .eli-cinema-frame:hover {
+    box-shadow: 0 24px 56px rgba(45, 16, 84, 0.28);
+  }
+
+  /* "Choose Your English Learning Path" Cards — Always Visible Immediately */
+  .eli-home-category {
+    opacity: 1 !important;
+    transform: none;
+    border: 2px solid rgba(255, 255, 255, 0.16);
+    transition: transform 0.28s ease, box-shadow 0.28s ease, border-color 0.28s ease !important;
+  }
+  .eli-home-category:hover {
+    transform: translateY(-6px) !important;
+    border-color: var(--yellow) !important;
+    box-shadow: 0 22px 46px rgba(32, 10, 58, 0.28) !important;
+  }
+  .eli-home-category .eli-home-tag {
+    backdrop-filter: blur(8px);
+    border: 1px solid rgba(255, 255, 255, 0.28);
+    transition: background 0.25s ease, color 0.25s ease;
+  }
+  .eli-home-category:hover .eli-home-tag {
+    background: var(--yellow);
+    color: #28104f;
+  }
+  .eli-home-category .eli-home-cta {
+    transition: transform 0.25s ease, background 0.25s ease !important;
+  }
+  .eli-home-category:hover .eli-home-cta {
+    transform: translateX(4px) !important;
+    background: #ffffff;
+    color: #28104f;
+  }
+
+  @media (max-width: 850px) {
+    .eli-why-pillars { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
+  @media (max-width: 520px) {
+    .eli-why-pillars { grid-template-columns: 1fr; }
+  }
+</style>
+"""
