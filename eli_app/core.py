@@ -2010,6 +2010,13 @@ def init_db():
             student_columns.add("contact_email")
         # Email confirmation is disabled: activate any accounts left pending by the previous flow.
         conn.execute("UPDATE student_accounts SET email_verified=1, email_verification_token='', email_verification_sent_at=''")
+        booking_columns = {row[1] for row in conn.execute("PRAGMA table_info(course_bookings)").fetchall()}
+        if "student_account_id" not in booking_columns:
+            conn.execute("ALTER TABLE course_bookings ADD COLUMN student_account_id INTEGER")
+        if "username" not in booking_columns:
+            conn.execute("ALTER TABLE course_bookings ADD COLUMN username TEXT NOT NULL DEFAULT ''")
+        if "session_name" not in booking_columns:
+            conn.execute("ALTER TABLE course_bookings ADD COLUMN session_name TEXT NOT NULL DEFAULT ''")
         conn.execute("""
             UPDATE course_bookings
             SET student_account_id = (
@@ -2020,13 +2027,6 @@ def init_db():
             )
             WHERE student_account_id IS NULL
         """)
-        booking_columns = {row[1] for row in conn.execute("PRAGMA table_info(course_bookings)").fetchall()}
-        if "student_account_id" not in booking_columns:
-            conn.execute("ALTER TABLE course_bookings ADD COLUMN student_account_id INTEGER")
-        if "username" not in booking_columns:
-            conn.execute("ALTER TABLE course_bookings ADD COLUMN username TEXT NOT NULL DEFAULT ''")
-        if "session_name" not in booking_columns:
-            conn.execute("ALTER TABLE course_bookings ADD COLUMN session_name TEXT NOT NULL DEFAULT ''")
 
         conn.execute("""CREATE TABLE IF NOT EXISTS online_course_registrations (
             id INTEGER PRIMARY KEY AUTOINCREMENT,
