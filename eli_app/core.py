@@ -1022,9 +1022,170 @@ LISTENING_SCRIPTS = {
 }
 
 
+class _PgDictRow(dict):
+    """Row wrapper supporting both dict key lookup row['col'] and index lookup row[0]."""
+    def __init__(self, cols, vals):
+        super().__init__(zip(cols, vals))
+        self._vals = tuple(vals)
+
+    def __getitem__(self, key):
+        if isinstance(key, int):
+            return self._vals[key]
+        return super().__getitem__(key)
+
+
+class _PgCursorWrapper:
+    def __init__(self, cur, lastrowid=None):
+        self._cur = cur
+        self.lastrowid = lastrowid
+        self.rowcount = cur.rowcount
+
+    def _wrap(self, row):
+        if row is None:
+            return None
+        cols = [d[0] for d in (self._cur.description or [])]
+        return _PgDictRow(cols, row)
+
+    def fetchone(self):
+        return self._wrap(self._cur.fetchone())
+
+    def fetchall(self):
+        if not self._cur.description:
+            return []
+        cols = [d[0] for d in self._cur.description]
+        return [_PgDictRow(cols, r) for r in self._cur.fetchall()]
+
+    def __iter__(self):
+        return iter(self.fetchall())
+
+
+def _translate_sql_for_pg(sql):
+    s = sql.strip()
+    # Replace ? placeholders outside single-quoted strings with %s
+    out = []
+    in_str = False
+    i = 0
+    while i < len(s):
+        ch = s[i]
+        if ch == "'":
+            if in_str and i + 1 < len(s) and s[i + 1] == "'":
+                out.append("''")
+                i += 2
+                continue
+            in_str = not in_str
+            out.append(ch)
+        elif ch == "?" and not in_str:
+            out.append("%s")
+        else:
+            out.append(ch)
+        i += 1
+    s = "".join(out)
+
+    # Translate SQLite PRAGMA table_info(table_name) to PostgreSQL information_schema
+    m_pragma = re.match(r"^PRAGMA\s+table_info\(\s*['\"]?([a-zA-Z0-9_]+)['\"]?\s*\)\s*;?$", s, flags=re.I)
+    if m_pragma:
+        tbl_name = m_pragma.group(1).lower()
+        return (
+            "SELECT ordinal_position - 1 AS cid, column_name AS name, data_type AS type, "
+            "CASE WHEN is_nullable = 'NO' THEN 1 ELSE 0 END AS notnull, "
+            "column_default AS dflt_value, 0 AS pk "
+            f"FROM information_schema.columns WHERE table_schema = 'public' AND table_name = '{tbl_name}' "
+            "ORDER BY ordinal_position"
+        )
+
+    # Escape literal % signs (not followed by s) so psycopg2 does not treat e.g. "100%" as a placeholder
+    s = re.sub(r"%(?!s)", "%%", s)
+
+    # DDL & SQLite-specific syntax translations
+    s = re.sub(r"INTEGER\s+PRIMARY\s+KEY\s+AUTOINCREMENT", "SERIAL PRIMARY KEY", s, flags=re.I)
+    s = re.sub(r"AUTOINCREMENT", "", s, flags=re.I)
+    s = re.sub(r"\bCOLLATE\s+NOCASE\b", "", s, flags=re.I)
+    s = re.sub(r"^ALTER\s+TABLE\s+([a-zA-Z0-9_]+)\s+ADD\s+COLUMN\s+(?!IF\s+NOT\s+EXISTS)", r"ALTER TABLE \1 ADD COLUMN IF NOT EXISTS ", s, flags=re.I)
+    if re.match(r"^INSERT\s+OR\s+IGNORE\s+INTO\s+", s, flags=re.I):
+        s = re.sub(r"^INSERT\s+OR\s+IGNORE\s+INTO\s+", "INSERT INTO ", s, flags=re.I)
+        if "ON CONFLICT" not in s.upper():
+            s = s.rstrip(";") + " ON CONFLICT DO NOTHING"
+    elif re.match(r"^INSERT\s+OR\s+REPLACE\s+INTO\s+app_metadata\s*", s, flags=re.I):
+        s = re.sub(r"^INSERT\s+OR\s+REPLACE\s+INTO\s+", "INSERT INTO ", s, flags=re.I)
+        if "ON CONFLICT" not in s.upper():
+            s = s.rstrip(";") + " ON CONFLICT (key) DO UPDATE SET value = EXCLUDED.value"
+    elif re.match(r"^INSERT\s+OR\s+REPLACE\s+INTO\s+", s, flags=re.I):
+        s = re.sub(r"^INSERT\s+OR\s+REPLACE\s+INTO\s+", "INSERT INTO ", s, flags=re.I)
+        if "ON CONFLICT" not in s.upper():
+            s = s.rstrip(";") + " ON CONFLICT DO NOTHING"
+    return s
+
+
+class _PgConnectionWrapper:
+    def __init__(self, raw_conn):
+        self._conn = raw_conn
+
+    def execute(self, sql, params=()):
+        pg_sql = _translate_sql_for_pg(sql)
+        cur = self._conn.cursor()
+        is_insert = bool(re.match(r"^INSERT\s+INTO\s+", pg_sql.strip(), flags=re.I))
+        has_returning = "RETURNING" in pg_sql.upper()
+        lastrowid = None
+
+        if is_insert and not has_returning and "ON CONFLICT" not in pg_sql.upper():
+            try:
+                cur.execute(pg_sql.rstrip(";") + " RETURNING id", tuple(params))
+                row = cur.fetchone()
+                if row:
+                    lastrowid = row[0]
+                return _PgCursorWrapper(cur, lastrowid=lastrowid)
+            except Exception:
+                self._conn.rollback()
+                cur = self._conn.cursor()
+
+        if params:
+            cur.execute(pg_sql, tuple(params))
+        else:
+            cur.execute(pg_sql)
+        return _PgCursorWrapper(cur, lastrowid=lastrowid)
+
+    def executemany(self, sql, seq_of_params):
+        pg_sql = _translate_sql_for_pg(sql)
+        cur = self._conn.cursor()
+        cur.executemany(pg_sql, [tuple(p) for p in seq_of_params])
+        return _PgCursorWrapper(cur)
+
+    def executescript(self, script_sql):
+        for stmt in script_sql.split(";"):
+            clean = stmt.strip()
+            if clean:
+                self.execute(clean)
+
+    def commit(self):
+        self._conn.commit()
+
+    def rollback(self):
+        self._conn.rollback()
+
+    def close(self):
+        self._conn.close()
+
+
 @contextmanager
 def get_db():
-    """Open, commit/rollback, and always close a SQLite connection."""
+    """Open, commit/rollback, and close a PostgreSQL (if DATABASE_URL set) or SQLite connection."""
+    db_url = (os.environ.get("DATABASE_URL") or "").strip()
+    if db_url.startswith(("postgres://", "postgresql://")):
+        import psycopg2
+        if db_url.startswith("postgres://"):
+            db_url = "postgresql://" + db_url[len("postgres://"):]
+        raw_conn = psycopg2.connect(db_url)
+        conn = _PgConnectionWrapper(raw_conn)
+        try:
+            yield conn
+            conn.commit()
+        except Exception:
+            conn.rollback()
+            raise
+        finally:
+            conn.close()
+        return
+
     conn = sqlite3.connect(DB_PATH, timeout=15)
     conn.row_factory = sqlite3.Row
     try:
@@ -1179,6 +1340,23 @@ def seed_or_restore_category_questions(conn, category, force_reset=False):
 def init_db():
     """Create required tables without deleting existing student results."""
     with get_db() as conn:
+
+        
+
+
+        conn.execute("""CREATE TABLE IF NOT EXISTS managed_courses (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            title TEXT NOT NULL,
+            description TEXT NOT NULL DEFAULT '',
+            category TEXT NOT NULL,
+            course_type TEXT NOT NULL,
+            required_level TEXT NOT NULL DEFAULT '',
+            image_path TEXT NOT NULL DEFAULT '',
+            active INTEGER NOT NULL DEFAULT 1,
+            created_at TEXT NOT NULL
+        )""")
+        
+
         conn.execute("""CREATE TABLE IF NOT EXISTS course_chapters (
             id INTEGER PRIMARY KEY AUTOINCREMENT,
             course_id INTEGER NOT NULL,
@@ -1662,21 +1840,6 @@ def init_db():
                     (g_num, lbl, s_row["id"]),
                 )
             conn.execute("INSERT OR REPLACE INTO app_metadata (key, value) VALUES ('schedule_group_numbers_seeded_v1', '1')")
-
-        
-
-
-        conn.execute("""CREATE TABLE IF NOT EXISTS managed_courses (
-            id INTEGER PRIMARY KEY AUTOINCREMENT,
-            title TEXT NOT NULL,
-            description TEXT NOT NULL DEFAULT '',
-            category TEXT NOT NULL,
-            course_type TEXT NOT NULL,
-            required_level TEXT NOT NULL DEFAULT '',
-            image_path TEXT NOT NULL DEFAULT '',
-            active INTEGER NOT NULL DEFAULT 1,
-            created_at TEXT NOT NULL
-        )""")
         conn.execute("""CREATE TABLE IF NOT EXISTS journey_option_cards (
             card_key TEXT PRIMARY KEY,
             section_group TEXT NOT NULL DEFAULT 'format',
