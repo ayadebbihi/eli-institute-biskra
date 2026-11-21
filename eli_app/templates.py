@@ -644,6 +644,17 @@ html.dark [class*="rating"] span, html.dark [class*="rating"] i, html.dark [clas
         linear-gradient(120deg, rgba(45, 20, 95, 0.84) 0%, rgba(72, 30, 145, 0.78) 50%, rgba(55, 20, 115, 0.86) 100%),
         url("/static/big-ben.jpg") center right / cover no-repeat !important;
 }
+
+/* Full-width Big Ben architectural background behind Welcome section */
+.hero-section, .hero-banner, .hero-card {
+    background-color: #2e1363 !important;
+    background-image:
+        linear-gradient(120deg, rgba(43, 18, 92, 0.84) 0%, rgba(74, 31, 148, 0.78) 52%, rgba(55, 20, 115, 0.86) 100%),
+        url("/static/big-ben.jpg") !important;
+    background-size: cover !important;
+    background-position: center right !important;
+    background-repeat: no-repeat !important;
+}
 </style>
 </head>
 <body>
