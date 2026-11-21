@@ -6196,7 +6196,7 @@ body.dark [class*="eyebrow"], body.dark [class*="kicker"], body.dark [class*="ta
   );
   rebuildLowerDict();
 
-  // --- BIDIRECTIONAL AUTOMATIC TRANSLATOR FOR STUDENT COMMENTS (AR <-> EN) ---
+  // --- FAST BIDIRECTIONAL TRANSLATOR FOR STUDENT COMMENTS (AR <-> EN) ---
   const ELI_REVIEW_CACHE_KEY = 'eli_bidirectional_review_cache_v2';
   let eliReviewCache = {};
   try {
@@ -6238,9 +6238,9 @@ body.dark [class*="eyebrow"], body.dark [class*="kicker"], body.dark [class*="ta
     return null;
   }
 
-  async function translateStudentComments(siteLang) {
-    const commentEls = Array.from(document.querySelectorAll('.eli-review-item > p, .eli-home-review-card > p'));
-    await Promise.all(commentEls.map(async (pEl) => {
+  function translateStudentComments(siteLang) {
+    const commentEls = document.querySelectorAll('.eli-review-item > p, .eli-home-review-card > p');
+    commentEls.forEach(async (pEl) => {
       if (!pEl.dataset.eliOrigCommentHtml) {
         pEl.dataset.eliOrigCommentHtml = pEl.innerHTML;
         const rawTxt = (pEl.textContent || '').replace(/^[“"«]+|[”"»]+$/g, '').trim();
@@ -6250,26 +6250,21 @@ body.dark [class*="eyebrow"], body.dark [class*="kicker"], body.dark [class*="ta
 
       const origText = pEl.dataset.eliOrigCommentText || '';
       const origLang = pEl.dataset.eliOrigLang || 'unknown';
-      if (!origText || origLang === 'unknown') continue;
+      if (!origText || origLang === 'unknown') return;
 
       let toggleBtn = pEl.parentElement ? pEl.parentElement.querySelector('.eli-comment-lang-toggle') : null;
 
       if (origLang === siteLang) {
-        _eliLangMutating = true;
-        try {
-          pEl.innerHTML = pEl.dataset.eliOrigCommentHtml;
-          if (origLang === 'ar') {
-            pEl.setAttribute('dir', 'rtl');
-          } else {
-            pEl.removeAttribute('dir');
-          }
-          pEl.dataset.eliShowingTranslated = '0';
-          pEl.dataset.eliUserForcedOrig = '0';
-          if (toggleBtn) toggleBtn.style.display = 'none';
-        } finally {
-          _eliLangMutating = false;
+        pEl.innerHTML = pEl.dataset.eliOrigCommentHtml;
+        if (origLang === 'ar') {
+          pEl.setAttribute('dir', 'rtl');
+        } else {
+          pEl.removeAttribute('dir');
         }
-        continue;
+        pEl.dataset.eliShowingTranslated = '0';
+        pEl.dataset.eliUserForcedOrig = '0';
+        if (toggleBtn) toggleBtn.style.display = 'none';
+        return;
       }
 
       if (pEl.dataset.eliLastSiteLang !== siteLang) {
@@ -6277,72 +6272,60 @@ body.dark [class*="eyebrow"], body.dark [class*="kicker"], body.dark [class*="ta
         pEl.dataset.eliUserForcedOrig = '0';
       }
 
-      if (pEl.dataset.eliUserForcedOrig === '1') {
-        continue;
-      }
+      if (pEl.dataset.eliUserForcedOrig === '1') return;
 
       const translatedText = await fetchCommentTranslation(origText, siteLang);
-      if (!translatedText || currentLang !== siteLang || pEl.dataset.eliUserForcedOrig === '1') continue;
+      if (!translatedText || currentLang !== siteLang || pEl.dataset.eliUserForcedOrig === '1') return;
 
       const labelShowOrig = (siteLang === 'ar') ? 'عرض النص الأصلي' : 'Show Original';
       const labelShowTrans = (siteLang === 'ar') ? 'عرض الترجمة العربية' : 'Show English Translation';
 
-      _eliLangMutating = true;
-      try {
-        pEl.textContent = '“' + translatedText + '”';
-        if (siteLang === 'ar') {
-          pEl.setAttribute('dir', 'rtl');
-        } else {
-          pEl.removeAttribute('dir');
-        }
-        pEl.dataset.eliShowingTranslated = '1';
-
-        if (!toggleBtn && pEl.parentElement) {
-          toggleBtn = document.createElement('button');
-          toggleBtn.type = 'button';
-          toggleBtn.className = 'eli-comment-lang-toggle';
-          toggleBtn.style.cssText = 'align-self:flex-start;margin-top:6px;padding:3px 10px;border-radius:999px;border:1px solid #dfd2f0;background:#faf6ff;color:#47257A;font-size:11px;font-weight:750;cursor:pointer;';
-          pEl.parentElement.appendChild(toggleBtn);
-        }
-
-        if (toggleBtn) {
-          toggleBtn.style.display = 'inline-block';
-          toggleBtn.textContent = labelShowOrig;
-          toggleBtn.onclick = (ev) => {
-            ev.preventDefault();
-            ev.stopPropagation();
-            _eliLangMutating = true;
-            try {
-              if (pEl.dataset.eliShowingTranslated === '1') {
-                pEl.innerHTML = pEl.dataset.eliOrigCommentHtml;
-                if (origLang === 'ar') {
-                  pEl.setAttribute('dir', 'rtl');
-                } else {
-                  pEl.removeAttribute('dir');
-                }
-                pEl.dataset.eliShowingTranslated = '0';
-                pEl.dataset.eliUserForcedOrig = '1';
-                toggleBtn.textContent = labelShowTrans;
-              } else {
-                pEl.textContent = '“' + translatedText + '”';
-                if (siteLang === 'ar') {
-                  pEl.setAttribute('dir', 'rtl');
-                } else {
-                  pEl.removeAttribute('dir');
-                }
-                pEl.dataset.eliShowingTranslated = '1';
-                pEl.dataset.eliUserForcedOrig = '0';
-                toggleBtn.textContent = labelShowOrig;
-              }
-            } finally {
-              _eliLangMutating = false;
-            }
-          };
-        }
-      } finally {
-        _eliLangMutating = false;
+      pEl.textContent = '“' + translatedText + '”';
+      if (siteLang === 'ar') {
+        pEl.setAttribute('dir', 'rtl');
+      } else {
+        pEl.removeAttribute('dir');
       }
-    }));
+      pEl.dataset.eliShowingTranslated = '1';
+
+      if (!toggleBtn && pEl.parentElement) {
+        toggleBtn = document.createElement('button');
+        toggleBtn.type = 'button';
+        toggleBtn.className = 'eli-comment-lang-toggle';
+        toggleBtn.style.cssText = 'align-self:flex-start;margin-top:6px;padding:3px 10px;border-radius:999px;border:1px solid #dfd2f0;background:#faf6ff;color:#47257A;font-size:11px;font-weight:750;cursor:pointer;';
+        pEl.parentElement.appendChild(toggleBtn);
+      }
+
+      if (toggleBtn) {
+        toggleBtn.style.display = 'inline-block';
+        toggleBtn.textContent = labelShowOrig;
+        toggleBtn.onclick = (ev) => {
+          ev.preventDefault();
+          ev.stopPropagation();
+          if (pEl.dataset.eliShowingTranslated === '1') {
+            pEl.innerHTML = pEl.dataset.eliOrigCommentHtml;
+            if (origLang === 'ar') {
+              pEl.setAttribute('dir', 'rtl');
+            } else {
+              pEl.removeAttribute('dir');
+            }
+            pEl.dataset.eliShowingTranslated = '0';
+            pEl.dataset.eliUserForcedOrig = '1';
+            toggleBtn.textContent = labelShowTrans;
+          } else {
+            pEl.textContent = '“' + translatedText + '”';
+            if (siteLang === 'ar') {
+              pEl.setAttribute('dir', 'rtl');
+            } else {
+              pEl.removeAttribute('dir');
+            }
+            pEl.dataset.eliShowingTranslated = '1';
+            pEl.dataset.eliUserForcedOrig = '0';
+            toggleBtn.textContent = labelShowOrig;
+          }
+        };
+      }
+    });
   }
 
   function applySiteLanguage(lang) {
