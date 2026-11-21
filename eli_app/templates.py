@@ -5,7 +5,7 @@ BASE = r"""
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=1280">
+<meta name="viewport" content="width=980">
 <title>{{ title }} | Eli Institute</title>
 <style>
 :root {
@@ -597,7 +597,7 @@ html[data-theme="dark"] .eli-review-item p {
 
 
 /* Force desktop horizontal layout on mobile viewports */
-html, body { min-width: 1280px !important; overflow-x: auto !important; }
+html, body { min-width: 980px !important; overflow-x: auto !important; }
 header, nav, .navbar, .topbar { flex-wrap: nowrap !important; white-space: nowrap !important; }
 .profile-dropdown, .dropdown-menu, [class*="profile"] [class*="menu"], [class*="dropdown"] {
     min-width: max-content !important;
@@ -606,7 +606,7 @@ header, nav, .navbar, .topbar { flex-wrap: nowrap !important; white-space: nowra
 }
 
 /* Force desktop horizontal layout on mobile viewports */
-html, body { min-width: 1280px !important; overflow-x: auto !important; }
+html, body { min-width: 980px !important; overflow-x: auto !important; }
 header, nav, .navbar, .topbar { flex-wrap: nowrap !important; white-space: nowrap !important; }
 .profile-dropdown, .dropdown-menu, [class*="profile"] [class*="menu"], [class*="dropdown"] {
     min-width: max-content !important;
@@ -641,7 +641,7 @@ html.dark [class*="rating"] span, html.dark [class*="rating"] i, html.dark [clas
 .hero-wrap, .hero-card, .welcome-hero {
     position: relative !important;
     background:
-        linear-gradient(120deg, rgba(45, 20, 95, 0.84) 0%, rgba(72, 30, 145, 0.78) 50%, rgba(55, 20, 115, 0.86) 100%),
+        linear-gradient(120deg, rgba(45, 20, 95, 0.62) 0%, rgba(72, 30, 145, 0.54) 50%, rgba(55, 20, 115, 0.65) 100%),
         url("/static/big-ben.jpg") center right / cover no-repeat !important;
 }
 
@@ -649,7 +649,7 @@ html.dark [class*="rating"] span, html.dark [class*="rating"] i, html.dark [clas
 .hero-section, .hero-banner, .hero-card {
     background-color: #2e1363 !important;
     background-image:
-        linear-gradient(120deg, rgba(43, 18, 92, 0.84) 0%, rgba(74, 31, 148, 0.78) 52%, rgba(55, 20, 115, 0.86) 100%),
+        linear-gradient(120deg, rgba(43, 18, 92, 0.62) 0%, rgba(74, 31, 148, 0.54) 52%, rgba(55, 20, 115, 0.65) 100%),
         url("/static/big-ben.jpg") !important;
     background-size: cover !important;
     background-position: center right !important;

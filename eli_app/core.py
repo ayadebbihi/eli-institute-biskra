@@ -62,7 +62,7 @@ def require_student_account_for_student_actions():
 <html lang="en">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=1280">
+  <meta name="viewport" content="width=980">
   <title>{{ m_cfg.title }} · ELI Institute</title>
   <style>
     *{box-sizing:border-box}
