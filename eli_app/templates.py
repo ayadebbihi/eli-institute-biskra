@@ -6149,6 +6149,146 @@ body.dark [class*="eyebrow"], body.dark [class*="kicker"], body.dark [class*="ta
     });
   }
 
+
+  // --- EXPANDED ARABIC DICTIONARY FOR ALL PUBLIC & REVIEW SECTIONS ---
+  Object.assign(AR_DICT, {
+    "Leave a Star Rating & Comment": "أضف تقييمك وتعليقك بالنجوم",
+    "Share Your ELI Experience": "شاركنا تجربتك في معهد ELI",
+    "Select your star rating, choose the program you are reviewing, and complete the anti-robot check.": "اختر عدد النجوم، وحدد البرنامج الذي تقيّمه، ثم أجب عن سؤال التحقق البسيط.",
+    "Your Name *": "اسمك الكامل *",
+    "Program": "البرنامج",
+    "Your Review *": "تعليقك وتقييمك *",
+    "Publish Review ★": "نشر التقييم ★",
+    "ELI Institute (General)": "معهد ELI (عام)",
+    "Online English Course": "دورة لغة إنجليزية أونلاين",
+    "Ratings & Comments": "التقييمات والتعليقات",
+    "Share your experience or see how other learners rated this online course.": "شاركنا تجربتك أو اطّلع على آراء وتقييمات الطلاب الآخرين لهذه الدورة.",
+    "What Our Students Say": "ماذا يقول طلابنا وأولياء الأمور",
+    "Real ratings and comments from learners studying Adults, Teens, Kids, and Online English programs at ELI Institute Biskra.": "تقييمات وتعليقات حقيقية من طلابنا في برامج الكبار والمراهقين والأطفال والدورات الأونلاين في معهد ELI بسكرة.",
+    "Anti-Robot Check: What is": "التحقق الأمني: كم يساوي",
+    "NEW STUDENT": "طالب جديد",
+    "SIGNED IN": "تم تسجيل الدخول",
+    "Your new student account is ready — start exploring your English courses today!": "حسابك الطلابي الجديد جاهز — ابدأ باستكشاف دورات اللغة الإنجليزية اليوم!",
+    "You are signed in — continue your English learning journey with ELI.": "أنت مسجّل الدخول حالياً — واصل رحلتك في تعلم اللغة الإنجليزية مع معهد ELI.",
+    "Search": "بحث",
+    "Menu": "القائمة",
+    "Close": "إغلاق",
+    "Submit": "إرسال",
+    "Next": "التالي",
+    "Previous": "السابق",
+    "Loading...": "جاري التحميل...",
+    "Show Original": "عرض النص الأصلي",
+    "Show Arabic Translation": "عرض الترجمة العربية",
+    "Translating comment...": "جاري ترجمة التعليق..."
+  });
+
+  Object.assign(AR_PLACEHOLDERS, {
+    "e.g. Sara M.": "مثال: سارة م.",
+    "Tell future students about your experience at ELI Institute...": "أخبر الطلاب وأولياء الأمور عن تجربتك في معهد ELI...",
+    "Write your comment here...": "اكتب تعليقك هنا...",
+    "Search...": "ابحث..."
+  });
+
+  PHRASE_REPLACEMENTS.unshift(
+    [/^★?\s*([\d.]+)\s*\/\s*5\.0\s*AVERAGE RATING\s*·\s*(\d+)\s*VERIFIED REVIEWS?$/i, "★ $1 / 5.0 متوسط التقييم · $2 تقييم موثق"],
+    [/^(.+?)\s*—\s*Ratings\s*&\s*Comments$/i, "$1 — التقييمات والتعليقات"],
+    [/^(\d+)\s*out of\s*5\s*stars$/i, "$1 من 5 نجوم"]
+  );
+  rebuildLowerDict();
+
+  // --- AUTOMATIC TRANSLATOR FOR DYNAMIC STUDENT COMMENTS / REVIEWS ---
+  const ELI_REVIEW_CACHE_KEY = 'eli_ar_review_translations_v1';
+  let eliReviewCache = {};
+  try {
+    eliReviewCache = JSON.parse(localStorage.getItem(ELI_REVIEW_CACHE_KEY) || '{}') || {};
+  } catch (e) {}
+
+  function saveEliReviewCache() {
+    try {
+      localStorage.setItem(ELI_REVIEW_CACHE_KEY, JSON.stringify(eliReviewCache));
+    } catch (e) {}
+  }
+
+  function isAlreadyArabic(str) {
+    const arChars = (str.match(/[\u0600-\u06FF]/g) || []).length;
+    const latinChars = (str.match(/[A-Za-z]/g) || []).length;
+    return arChars > latinChars;
+  }
+
+  async function fetchArabicCommentTranslation(text) {
+    const clean = String(text || '').trim();
+    if (!clean || isAlreadyArabic(clean)) return clean;
+    if (eliReviewCache[clean]) return eliReviewCache[clean];
+    try {
+      const url = 'https://translate.googleapis.com/translate_a/single?client=gtx&sl=auto&tl=ar&dt=t&q=' + encodeURIComponent(clean);
+      const res = await fetch(url);
+      if (!res.ok) return null;
+      const data = await res.json();
+      if (Array.isArray(data) && Array.isArray(data[0])) {
+        const translated = data[0].map(part => (Array.isArray(part) ? (part[0] || '') : '')).join('').trim();
+        if (translated) {
+          eliReviewCache[clean] = translated;
+          saveEliReviewCache();
+          return translated;
+        }
+      }
+    } catch (e) {}
+    return null;
+  }
+
+  async function translateStudentComments(lang) {
+    const commentEls = document.querySelectorAll('.eli-review-item > p, .eli-home-review-card > p');
+    for (const pEl of commentEls) {
+      if (!pEl.dataset.eliOrigCommentHtml) {
+        pEl.dataset.eliOrigCommentHtml = pEl.innerHTML;
+        const rawTxt = (pEl.textContent || '').replace(/^[“"«]+|[”"»]+$/g, '').trim();
+        pEl.dataset.eliOrigCommentText = rawTxt;
+      }
+      const origText = pEl.dataset.eliOrigCommentText || '';
+      if (!origText || isAlreadyArabic(origText)) continue;
+
+      let toggleBtn = pEl.parentElement ? pEl.parentElement.querySelector('.eli-comment-lang-toggle') : null;
+
+      if (lang === 'ar') {
+        pEl.dataset.eliShowingAr = '1';
+        const arText = await fetchArabicCommentTranslation(origText);
+        if (arText && currentLang === 'ar') {
+          pEl.textContent = '“' + arText + '”';
+          pEl.setAttribute('dir', 'rtl');
+          if (!toggleBtn && pEl.parentElement) {
+            toggleBtn = document.createElement('button');
+            toggleBtn.type = 'button';
+            toggleBtn.className = 'eli-comment-lang-toggle';
+            toggleBtn.style.cssText = 'align-self:flex-start;margin-top:6px;padding:3px 9px;border-radius:999px;border:1px solid #dfd2f0;background:#faf6ff;color:#47257A;font-size:11px;font-weight:750;cursor:pointer;';
+            toggleBtn.addEventListener('click', () => {
+              if (pEl.dataset.eliShowingAr === '1') {
+                pEl.innerHTML = pEl.dataset.eliOrigCommentHtml;
+                pEl.removeAttribute('dir');
+                pEl.dataset.eliShowingAr = '0';
+                toggleBtn.textContent = 'عرض الترجمة العربية';
+              } else {
+                pEl.textContent = '“' + arText + '”';
+                pEl.setAttribute('dir', 'rtl');
+                pEl.dataset.eliShowingAr = '1';
+                toggleBtn.textContent = 'عرض النص الأصلي';
+              }
+            });
+            pEl.parentElement.appendChild(toggleBtn);
+          }
+          if (toggleBtn) {
+            toggleBtn.style.display = 'inline-block';
+            toggleBtn.textContent = 'عرض النص الأصلي';
+          }
+        }
+      } else {
+        pEl.innerHTML = pEl.dataset.eliOrigCommentHtml;
+        pEl.removeAttribute('dir');
+        pEl.dataset.eliShowingAr = '0';
+        if (toggleBtn) toggleBtn.style.display = 'none';
+      }
+    }
+  }
+
   function applySiteLanguage(lang) {
     const htmlEl = document.documentElement;
     if (lang === 'ar') {
@@ -6158,6 +6298,7 @@ body.dark [class*="eyebrow"], body.dark [class*="kicker"], body.dark [class*="ta
       htmlEl.removeAttribute('dir');
     }
     syncLangPillUI(lang);
+    translateStudentComments(lang);
 
     if (!document.body) return;
     const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT, null, false);
