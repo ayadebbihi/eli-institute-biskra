@@ -613,6 +613,29 @@ header, nav, .navbar, .topbar { flex-wrap: nowrap !important; white-space: nowra
     max-height: none !important;
     overflow: visible !important;
 }
+
+/* 1. Keep rating stars gold/yellow in Dark Mode */
+html.dark .star, html.dark .stars, html.dark [class*="star"], html.dark [class*="rating"],
+[data-theme="dark"] .star, [data-theme="dark"] .stars, [data-theme="dark"] [class*="star"], [data-theme="dark"] [class*="rating"] {
+    color: #facc15 !important;
+    -webkit-text-fill-color: #facc15 !important;
+}
+html.dark [class*="rating"] span, html.dark [class*="rating"] i, html.dark [class*="rating"] svg,
+[data-theme="dark"] [class*="rating"] span, [data-theme="dark"] [class*="rating"] i, [data-theme="dark"] [class*="rating"] svg {
+    color: #facc15 !important;
+    fill: #facc15 !important;
+}
+
+/* 2. Restore subtle Big Ben architecture watermark across the entire Welcome hero background */
+.hero, .hero-section, .hero-banner, section.hero {
+    position: relative !important;
+    background-image:
+        linear-gradient(125deg, rgba(43, 18, 92, 0.86) 0%, rgba(74, 31, 148, 0.80) 55%, rgba(58, 22, 118, 0.88) 100%),
+        url("/static/big-ben.jpg") !important;
+    background-size: cover !important;
+    background-position: center right !important;
+    background-repeat: no-repeat !important;
+}
 </style>
 </head>
 <body>
