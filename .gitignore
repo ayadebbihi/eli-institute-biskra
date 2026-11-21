@@ -5,6 +5,5 @@ __pycache__/
 .eli_secret_key
 *.zip
 *.tar.gz
-*.mp4
 *.wav
 static/uploads/
