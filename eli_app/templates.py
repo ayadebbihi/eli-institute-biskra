@@ -785,6 +785,17 @@ body.dark [style*="#000"], body.dark [style*="rgb(0, 0, 0)"], body.dark .btn-yel
     -webkit-text-fill-color: #111827 !important;
 }
 </style>
+
+<style id="eli-profile-panel-scroll">
+#eli-profile-menu .profile-menu-panel {
+    max-height: min(72vh, 460px) !important;
+    overflow-y: auto !important;
+    overflow-x: hidden !important;
+    overscroll-behavior: contain !important;
+    -webkit-overflow-scrolling: touch !important;
+    scrollbar-width: thin;
+}
+</style>
 </head>
 <body>
 <div class="eli-scroll-progress" id="eli-scroll-progress" aria-hidden="true"></div>
