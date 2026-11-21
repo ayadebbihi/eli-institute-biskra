@@ -685,6 +685,31 @@ body.dark .hero-eyebrow, body.dark .hero-badge, body.dark .hero-kicker, body.dar
     color: #facc15 !important;
     -webkit-text-fill-color: #facc15 !important;
 }
+
+/* Preserve ALL yellow text, scripts, badges, and accents in Dark Mode */
+html.dark, body.dark, [data-theme="dark"] {
+    --yellow: #facc15 !important;
+    --gold: #facc15 !important;
+    --accent-yellow: #facc15 !important;
+    --brand-yellow: #facc15 !important;
+}
+html.dark [style*="#facc15"], html.dark [style*="#eab308"], html.dark [style*="#fbbf24"],
+html.dark [style*="#ffd700"], html.dark [style*="#ffe600"], html.dark [style*="#f59e0b"],
+html.dark [style*="250, 204, 21"], html.dark [style*="234, 179, 8"], html.dark [style*="251, 191, 36"],
+html.dark .text-yellow, html.dark .yellow-text, html.dark .gold-text, html.dark .accent-yellow,
+html.dark .hero-eyebrow, html.dark .hero-badge, html.dark .hero-kicker, html.dark .hero-pill,
+html.dark .eyebrow, html.dark .section-eyebrow, html.dark .badge-yellow, html.dark .kicker,
+body.dark [style*="#facc15"], body.dark [style*="#eab308"], body.dark [style*="#fbbf24"],
+body.dark .text-yellow, body.dark .yellow-text, body.dark .gold-text, body.dark .accent-yellow,
+body.dark .hero-eyebrow, body.dark .hero-badge, body.dark .hero-kicker, body.dark .hero-pill,
+body.dark .eyebrow, body.dark .section-eyebrow, body.dark .badge-yellow, body.dark .kicker,
+[data-theme="dark"] [style*="#facc15"], [data-theme="dark"] [style*="#eab308"], [data-theme="dark"] [style*="#fbbf24"],
+[data-theme="dark"] .text-yellow, [data-theme="dark"] .yellow-text, [data-theme="dark"] .gold-text, [data-theme="dark"] .accent-yellow,
+[data-theme="dark"] .hero-eyebrow, [data-theme="dark"] .hero-badge, [data-theme="dark"] .hero-kicker, [data-theme="dark"] .hero-pill,
+[data-theme="dark"] .eyebrow, [data-theme="dark"] .section-eyebrow, [data-theme="dark"] .badge-yellow, [data-theme="dark"] .kicker {
+    color: #facc15 !important;
+    -webkit-text-fill-color: #facc15 !important;
+}
 </style>
 </head>
 <body>
