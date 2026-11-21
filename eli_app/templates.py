@@ -705,58 +705,7 @@ body.dark [data-eli-lock-color],
     -webkit-text-fill-color: var(--eli-locked-color) !important;
 }
 
-/* Independent internal scroll for Profile dropdown menu without scrolling the background page */
-.profile-menu, .profile-dropdown, .user-menu, .user-dropdown,
-[class*="profile"] [class*="menu"], [class*="profile"] [class*="dropdown"],
-[id*="profile"] [class*="menu"], [id*="profile"] [class*="dropdown"],
-[data-profile-menu] {
-    max-height: min(72vh, 460px) !important;
-    overflow-y: auto !important;
-    overflow-x: hidden !important;
-    overscroll-behavior: contain !important;
-    -webkit-overflow-scrolling: touch !important;
-    scrollbar-width: thin;
-}
-</style>
-<script>
-(function() {
-  function bindProfileDropdownScroll() {
-    const candidates = document.querySelectorAll(
-      '.profile-menu, .profile-dropdown, .user-menu, .user-dropdown, ' +
-      '[class*="profile"] [class*="menu"], [class*="profile"] [class*="dropdown"], ' +
-      '[id*="profile"] [class*="menu"], [id*="profile"] [class*="dropdown"]'
-    );
-    candidates.forEach(menu => {
-      if (menu.dataset.scrollBound) return;
-      menu.dataset.scrollBound = '1';
-      menu.style.maxHeight = 'min(72vh, 460px)';
-      menu.style.overflowY = 'auto';
-      menu.style.overscrollBehavior = 'contain';
-      menu.addEventListener('wheel', function(e) {
-        const atTop = menu.scrollTop === 0 && e.deltaY < 0;
-        const atBottom = Math.ceil(menu.scrollTop + menu.clientHeight) >= menu.scrollHeight && e.deltaY > 0;
-        if (atTop || atBottom || menu.scrollHeight > menu.clientHeight) {
-          e.stopPropagation();
-          if (atTop || atBottom) e.preventDefault();
-        }
-      }, { passive: false });
-      menu.addEventListener('touchmove', function(e) {
-        e.stopPropagation();
-      }, { passive: true });
-    });
-  }
-  if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', bindProfileDropdownScroll);
-  } else {
-    bindProfileDropdownScroll();
-  }
-  new MutationObserver(bindProfileDropdownScroll).observe(document.body || document.documentElement, {
-    childList: true,
-    subtree: true,
-    attributes: true
-  });
-})();
-</script>
+
 <script>
 (function() {
   function isYellowRGB(r, g, b) {
@@ -2316,7 +2265,56 @@ html[data-theme="dark"] main .eli-step-pill.is-current {
     }
 
     @media(max-width:760px){.header-actions-group{width:100%;display:flex;justify-content:space-between;grid-column:1/-1}.profile-menu{flex:1}.profile-menu-trigger{width:100%;justify-content:center}.profile-menu-panel{left:0;right:auto;width:min(100%,320px)}}
-  </style>
+  
+/* Keep all yellow text/badges/eyebrows in page headers & hero sections yellow in Dark Mode */
+html.dark header [style*="#facc15"], html.dark header [style*="#eab308"], html.dark header [style*="#fbbf24"],
+html.dark header [style*="#ffd700"], html.dark header [style*="#ffe600"], html.dark header [style*="#f59e0b"],
+html.dark header [style*="yellow"], html.dark header [style*="gold"],
+html.dark section:first-of-type [style*="#facc15"], html.dark section:first-of-type [style*="#eab308"],
+html.dark section:first-of-type [style*="#fbbf24"], html.dark section:first-of-type [style*="yellow"],
+html.dark [class*="hero"] [style*="#facc15"], html.dark [class*="hero"] [style*="#eab308"],
+html.dark [class*="hero"] [style*="#fbbf24"], html.dark [class*="hero"] [style*="yellow"],
+html.dark [class*="banner"] [style*="#facc15"], html.dark [class*="banner"] [style*="#eab308"],
+html.dark [class*="page-header"] [style*="#facc15"], html.dark [class*="page-header"] [style*="#eab308"],
+html.dark .hero-eyebrow, html.dark .hero-badge, html.dark .hero-kicker, html.dark .hero-pill,
+html.dark .page-eyebrow, html.dark .section-eyebrow, html.dark .eyebrow, html.dark .kicker,
+html.dark [class*="eyebrow"], html.dark [class*="kicker"], html.dark [class*="tagline"],
+body.dark [class*="eyebrow"], body.dark [class*="kicker"], body.dark [class*="tagline"],
+[data-theme="dark"] [class*="eyebrow"], [data-theme="dark"] [class*="kicker"], [data-theme="dark"] [class*="tagline"] {
+    color: #facc15 !important;
+    -webkit-text-fill-color: #facc15 !important;
+}
+</style>
+<script>
+(function() {
+  function lockHeaderYellows() {
+    // Capture any element with yellow/gold color in top headers/hero sections before dark mode overrides it
+    const isDark = document.documentElement.classList.contains('dark') ||
+                   document.body.classList.contains('dark') ||
+                   document.documentElement.getAttribute('data-theme') === 'dark';
+    if (isDark) return;
+    document.querySelectorAll('header *, section:first-of-type *, [class*="hero"] *, [class*="banner"] *, [class*="header"] *').forEach(el => {
+      const c = getComputedStyle(el).color;
+      const m = c && c.match(/rgba?\((\d+),\s*(\d+),\s*(\d+)/);
+      if (m) {
+        const r = +m[1], g = +m[2], b = +m[3];
+        if (r >= 180 && g >= 140 && b <= 110 && (r - b) >= 85) {
+          el.classList.add('eli-keep-yellow');
+          el.style.setProperty('--eli-orig-yellow', c);
+        }
+      }
+    });
+  }
+  const styleEl = document.createElement('style');
+  styleEl.textContent = 'html.dark .eli-keep-yellow, body.dark .eli-keep-yellow, [data-theme="dark"] .eli-keep-yellow { color: var(--eli-orig-yellow, #facc15) !important; -webkit-text-fill-color: var(--eli-orig-yellow, #facc15) !important; }';
+  document.head.appendChild(styleEl);
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', lockHeaderYellows);
+  } else {
+    lockHeaderYellows();
+  }
+})();
+</script>
 </header>
 <main>
   {% with messages = get_flashed_messages(with_categories=true) %}
