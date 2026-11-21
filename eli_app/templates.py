@@ -636,6 +636,14 @@ html.dark [class*="rating"] span, html.dark [class*="rating"] i, html.dark [clas
     background-position: center right !important;
     background-repeat: no-repeat !important;
 }
+
+/* Full-width subtle Big Ben background behind Welcome section */
+.hero-wrap, .hero-card, .welcome-hero {
+    position: relative !important;
+    background:
+        linear-gradient(120deg, rgba(45, 20, 95, 0.84) 0%, rgba(72, 30, 145, 0.78) 50%, rgba(55, 20, 115, 0.86) 100%),
+        url("/static/big-ben.jpg") center right / cover no-repeat !important;
+}
 </style>
 </head>
 <body>
