@@ -669,30 +669,19 @@ html.dark [class*="rating"] span, html.dark [class*="rating"] i, html.dark [clas
     background-repeat: no-repeat !important;
 }
 
-/* Keep the yellow subtitle badge above Welcome yellow in Dark Mode */
-html.dark .hero-eyebrow, html.dark .hero-badge, html.dark .hero-tag, html.dark .hero-kicker,
-html.dark [class*="hero"] [class*="badge"], html.dark [class*="hero"] [class*="eyebrow"], html.dark [class*="hero"] [class*="subtitle"],
-[data-theme="dark"] .hero-eyebrow, [data-theme="dark"] .hero-badge, [data-theme="dark"] .hero-tag, [data-theme="dark"] .hero-kicker,
-[data-theme="dark"] [class*="hero"] [class*="badge"], [data-theme="dark"] [class*="hero"] [class*="eyebrow"], [data-theme="dark"] [class*="hero"] [class*="subtitle"] {
-    color: #facc15 !important;
-    -webkit-text-fill-color: #facc15 !important;
+
+/* Lock all black & yellow text colors across Dark Mode */
+html.dark [style*="#000"], html.dark [style*="rgb(0, 0, 0)"],
+html.dark [style*="#111"], html.dark [style*="#0f172a"], html.dark [style*="#1e1b4b"],
+html.dark .btn-yellow, html.dark [class*="yellow"] *, html.dark button[style*="yellow"],
+body.dark [style*="#000"], body.dark [style*="rgb(0, 0, 0)"],
+body.dark .btn-yellow, body.dark [class*="yellow"] *,
+[data-theme="dark"] [style*="#000"], [data-theme="dark"] [style*="rgb(0, 0, 0)"],
+[data-theme="dark"] .btn-yellow, [data-theme="dark"] [class*="yellow"] * {
+    color: #111827 !important;
+    -webkit-text-fill-color: #111827 !important;
 }
 
-/* Keep Welcome yellow tagline yellow in Dark Mode */
-html.dark .hero-eyebrow, html.dark .hero-badge, html.dark .hero-kicker, html.dark .hero-pill,
-body.dark .hero-eyebrow, body.dark .hero-badge, body.dark .hero-kicker, body.dark .hero-pill,
-[data-theme="dark"] .hero-eyebrow, [data-theme="dark"] .hero-badge, [data-theme="dark"] .hero-kicker, [data-theme="dark"] .hero-pill, html.dark .kicker, [data-theme="dark"] .kicker, body.dark .kicker {
-    color: #facc15 !important;
-    -webkit-text-fill-color: #facc15 !important;
-}
-
-/* Preserve ALL yellow text, scripts, badges, and accents in Dark Mode */
-html.dark, body.dark, [data-theme="dark"] {
-    --yellow: #facc15 !important;
-    --gold: #facc15 !important;
-    --accent-yellow: #facc15 !important;
-    --brand-yellow: #facc15 !important;
-}
 html.dark [style*="#facc15"], html.dark [style*="#eab308"], html.dark [style*="#fbbf24"],
 html.dark [style*="#ffd700"], html.dark [style*="#ffe600"], html.dark [style*="#f59e0b"],
 html.dark [style*="250, 204, 21"], html.dark [style*="234, 179, 8"], html.dark [style*="251, 191, 36"],
@@ -702,40 +691,72 @@ html.dark .eyebrow, html.dark .section-eyebrow, html.dark .badge-yellow, html.da
 body.dark [style*="#facc15"], body.dark [style*="#eab308"], body.dark [style*="#fbbf24"],
 body.dark .text-yellow, body.dark .yellow-text, body.dark .gold-text, body.dark .accent-yellow,
 body.dark .hero-eyebrow, body.dark .hero-badge, body.dark .hero-kicker, body.dark .hero-pill,
-body.dark .eyebrow, body.dark .section-eyebrow, body.dark .badge-yellow, body.dark .kicker,
 [data-theme="dark"] [style*="#facc15"], [data-theme="dark"] [style*="#eab308"], [data-theme="dark"] [style*="#fbbf24"],
 [data-theme="dark"] .text-yellow, [data-theme="dark"] .yellow-text, [data-theme="dark"] .gold-text, [data-theme="dark"] .accent-yellow,
-[data-theme="dark"] .hero-eyebrow, [data-theme="dark"] .hero-badge, [data-theme="dark"] .hero-kicker, [data-theme="dark"] .hero-pill,
-[data-theme="dark"] .eyebrow, [data-theme="dark"] .section-eyebrow, [data-theme="dark"] .badge-yellow, [data-theme="dark"] .kicker {
+[data-theme="dark"] .hero-eyebrow, [data-theme="dark"] .hero-badge, [data-theme="dark"] .hero-kicker, [data-theme="dark"] .hero-pill {
     color: #facc15 !important;
     -webkit-text-fill-color: #facc15 !important;
 }
 
-/* Force EVERY yellow script, text, badge, and accent to stay yellow in Dark Mode */
-html.dark, body.dark, [data-theme="dark"] {
-    --yellow: #facc15 !important;
-    --gold: #facc15 !important;
-    --accent-yellow: #facc15 !important;
-    --brand-yellow: #facc15 !important;
-}
-html.dark [style*="#facc15"], html.dark [style*="#eab308"], html.dark [style*="#fbbf24"],
-html.dark [style*="#ffd700"], html.dark [style*="#ffe600"], html.dark [style*="#f59e0b"],
-html.dark [style*="250, 204, 21"], html.dark [style*="234, 179, 8"], html.dark [style*="251, 191, 36"],
-html.dark .text-yellow, html.dark .yellow-text, html.dark .gold-text, html.dark .accent-yellow,
-html.dark .hero-eyebrow, html.dark .hero-badge, html.dark .hero-kicker, html.dark .hero-pill,
-html.dark .eyebrow, html.dark .section-eyebrow, html.dark .badge-yellow, html.dark .kicker,
-body.dark [style*="#facc15"], body.dark [style*="#eab308"], body.dark [style*="#fbbf24"],
-body.dark .text-yellow, body.dark .yellow-text, body.dark .gold-text, body.dark .accent-yellow,
-body.dark .hero-eyebrow, body.dark .hero-badge, body.dark .hero-kicker, body.dark .hero-pill,
-body.dark .eyebrow, body.dark .section-eyebrow, body.dark .badge-yellow, body.dark .kicker,
-[data-theme="dark"] [style*="#facc15"], [data-theme="dark"] [style*="#eab308"], [data-theme="dark"] [style*="#fbbf24"],
-[data-theme="dark"] .text-yellow, [data-theme="dark"] .yellow-text, [data-theme="dark"] .gold-text, [data-theme="dark"] .accent-yellow,
-[data-theme="dark"] .hero-eyebrow, [data-theme="dark"] .hero-badge, [data-theme="dark"] .hero-kicker, [data-theme="dark"] .hero-pill,
-[data-theme="dark"] .eyebrow, [data-theme="dark"] .section-eyebrow, [data-theme="dark"] .badge-yellow, [data-theme="dark"] .kicker {
-    color: #facc15 !important;
-    -webkit-text-fill-color: #facc15 !important;
+html.dark [data-eli-lock-color],
+body.dark [data-eli-lock-color],
+[data-theme="dark"] [data-eli-lock-color] {
+    color: var(--eli-locked-color) !important;
+    -webkit-text-fill-color: var(--eli-locked-color) !important;
 }
 </style>
+<script>
+(function() {
+  function isYellowRGB(r, g, b) {
+    return r >= 180 && g >= 140 && b <= 110 && (r - b) >= 90;
+  }
+  function isBlackOrPureDark(r, g, b) {
+    return r <= 35 && g <= 35 && b <= 45;
+  }
+  function isLightBackground(el) {
+    let cur = el;
+    while (cur && cur !== document.documentElement) {
+      const bg = getComputedStyle(cur).backgroundColor;
+      const m = bg && bg.match(/rgba?\((\d+),\s*(\d+),\s*(\d+)(?:,\s*([\d.]+))?/);
+      if (m && (m[4] === undefined || parseFloat(m[4]) > 0.4)) {
+        const r = +m[1], g = +m[2], b = +m[3];
+        // Yellow or white surface
+        if ((r >= 200 && g >= 170) || (r >= 235 && g >= 235 && b >= 235)) return true;
+        return false;
+      }
+      cur = cur.parentElement;
+    }
+    return false;
+  }
+  function snapshotOriginalColors() {
+    const html = document.documentElement;
+    const body = document.body;
+    const wasDark = html.classList.contains('dark') || body.classList.contains('dark') || html.getAttribute('data-theme') === 'dark';
+    if (wasDark) return; // Only snapshot in light mode
+    document.querySelectorAll('h1,h2,h3,h4,h5,h6,p,span,a,button,label,li,div,strong,em,small').forEach(el => {
+      if (el.children.length > 0 && !el.textContent.trim()) return;
+      const cs = getComputedStyle(el);
+      const m = cs.color && cs.color.match(/rgba?\((\d+),\s*(\d+),\s*(\d+)/);
+      if (!m) return;
+      const r = +m[1], g = +m[2], b = +m[3];
+      if (isYellowRGB(r, g, b)) {
+        el.setAttribute('data-eli-lock-color', 'yellow');
+        el.style.setProperty('--eli-locked-color', cs.color);
+      } else if (isBlackOrPureDark(r, g, b) || (r <= 60 && g <= 60 && b <= 75 && isLightBackground(el))) {
+        el.setAttribute('data-eli-lock-color', 'black');
+        el.style.setProperty('--eli-locked-color', cs.color);
+      }
+    });
+  }
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', snapshotOriginalColors);
+  } else {
+    snapshotOriginalColors();
+  }
+  // Also re-snapshot whenever light mode is restored
+  new MutationObserver(() => snapshotOriginalColors()).observe(document.documentElement, { attributes: true, attributeFilter: ['class', 'data-theme'] });
+})();
+</script>
 </head>
 <body>
 <div class="eli-scroll-progress" id="eli-scroll-progress" aria-hidden="true"></div>
