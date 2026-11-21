@@ -6196,8 +6196,8 @@ body.dark [class*="eyebrow"], body.dark [class*="kicker"], body.dark [class*="ta
   );
   rebuildLowerDict();
 
-  // --- AUTOMATIC TRANSLATOR FOR DYNAMIC STUDENT COMMENTS / REVIEWS ---
-  const ELI_REVIEW_CACHE_KEY = 'eli_ar_review_translations_v1';
+  // --- BIDIRECTIONAL AUTOMATIC TRANSLATOR FOR STUDENT COMMENTS (AR <-> EN) ---
+  const ELI_REVIEW_CACHE_KEY = 'eli_bidirectional_review_cache_v2';
   let eliReviewCache = {};
   try {
     eliReviewCache = JSON.parse(localStorage.getItem(ELI_REVIEW_CACHE_KEY) || '{}') || {};
@@ -6209,25 +6209,27 @@ body.dark [class*="eyebrow"], body.dark [class*="kicker"], body.dark [class*="ta
     } catch (e) {}
   }
 
-  function isAlreadyArabic(str) {
+  function detectTextLanguage(str) {
     const arChars = (str.match(/[\u0600-\u06FF]/g) || []).length;
     const latinChars = (str.match(/[A-Za-z]/g) || []).length;
-    return arChars > latinChars;
+    if (arChars === 0 && latinChars === 0) return 'unknown';
+    return arChars >= latinChars ? 'ar' : 'en';
   }
 
-  async function fetchArabicCommentTranslation(text) {
+  async function fetchCommentTranslation(text, targetLang) {
     const clean = String(text || '').trim();
-    if (!clean || isAlreadyArabic(clean)) return clean;
-    if (eliReviewCache[clean]) return eliReviewCache[clean];
+    if (!clean) return null;
+    const cacheKey = targetLang + '::' + clean;
+    if (eliReviewCache[cacheKey]) return eliReviewCache[cacheKey];
     try {
-      const url = 'https://translate.googleapis.com/translate_a/single?client=gtx&sl=auto&tl=ar&dt=t&q=' + encodeURIComponent(clean);
+      const url = 'https://translate.googleapis.com/translate_a/single?client=gtx&sl=auto&tl=' + encodeURIComponent(targetLang) + '&dt=t&q=' + encodeURIComponent(clean);
       const res = await fetch(url);
       if (!res.ok) return null;
       const data = await res.json();
       if (Array.isArray(data) && Array.isArray(data[0])) {
         const translated = data[0].map(part => (Array.isArray(part) ? (part[0] || '') : '')).join('').trim();
         if (translated) {
-          eliReviewCache[clean] = translated;
+          eliReviewCache[cacheKey] = translated;
           saveEliReviewCache();
           return translated;
         }
@@ -6236,55 +6238,109 @@ body.dark [class*="eyebrow"], body.dark [class*="kicker"], body.dark [class*="ta
     return null;
   }
 
-  async function translateStudentComments(lang) {
+  async function translateStudentComments(siteLang) {
     const commentEls = document.querySelectorAll('.eli-review-item > p, .eli-home-review-card > p');
     for (const pEl of commentEls) {
       if (!pEl.dataset.eliOrigCommentHtml) {
         pEl.dataset.eliOrigCommentHtml = pEl.innerHTML;
         const rawTxt = (pEl.textContent || '').replace(/^[“"«]+|[”"»]+$/g, '').trim();
         pEl.dataset.eliOrigCommentText = rawTxt;
+        pEl.dataset.eliOrigLang = detectTextLanguage(rawTxt);
       }
+
       const origText = pEl.dataset.eliOrigCommentText || '';
-      if (!origText || isAlreadyArabic(origText)) continue;
+      const origLang = pEl.dataset.eliOrigLang || 'unknown';
+      if (!origText || origLang === 'unknown') continue;
 
       let toggleBtn = pEl.parentElement ? pEl.parentElement.querySelector('.eli-comment-lang-toggle') : null;
 
-      if (lang === 'ar') {
-        pEl.dataset.eliShowingAr = '1';
-        const arText = await fetchArabicCommentTranslation(origText);
-        if (arText && currentLang === 'ar') {
-          pEl.textContent = '“' + arText + '”';
-          pEl.setAttribute('dir', 'rtl');
-          if (!toggleBtn && pEl.parentElement) {
-            toggleBtn = document.createElement('button');
-            toggleBtn.type = 'button';
-            toggleBtn.className = 'eli-comment-lang-toggle';
-            toggleBtn.style.cssText = 'align-self:flex-start;margin-top:6px;padding:3px 9px;border-radius:999px;border:1px solid #dfd2f0;background:#faf6ff;color:#47257A;font-size:11px;font-weight:750;cursor:pointer;';
-            toggleBtn.addEventListener('click', () => {
-              if (pEl.dataset.eliShowingAr === '1') {
-                pEl.innerHTML = pEl.dataset.eliOrigCommentHtml;
-                pEl.removeAttribute('dir');
-                pEl.dataset.eliShowingAr = '0';
-                toggleBtn.textContent = 'عرض الترجمة العربية';
-              } else {
-                pEl.textContent = '“' + arText + '”';
-                pEl.setAttribute('dir', 'rtl');
-                pEl.dataset.eliShowingAr = '1';
-                toggleBtn.textContent = 'عرض النص الأصلي';
-              }
-            });
-            pEl.parentElement.appendChild(toggleBtn);
+      if (origLang === siteLang) {
+        _eliLangMutating = true;
+        try {
+          pEl.innerHTML = pEl.dataset.eliOrigCommentHtml;
+          if (origLang === 'ar') {
+            pEl.setAttribute('dir', 'rtl');
+          } else {
+            pEl.removeAttribute('dir');
           }
-          if (toggleBtn) {
-            toggleBtn.style.display = 'inline-block';
-            toggleBtn.textContent = 'عرض النص الأصلي';
-          }
+          pEl.dataset.eliShowingTranslated = '0';
+          pEl.dataset.eliUserForcedOrig = '0';
+          if (toggleBtn) toggleBtn.style.display = 'none';
+        } finally {
+          _eliLangMutating = false;
         }
-      } else {
-        pEl.innerHTML = pEl.dataset.eliOrigCommentHtml;
-        pEl.removeAttribute('dir');
-        pEl.dataset.eliShowingAr = '0';
-        if (toggleBtn) toggleBtn.style.display = 'none';
+        continue;
+      }
+
+      if (pEl.dataset.eliLastSiteLang !== siteLang) {
+        pEl.dataset.eliLastSiteLang = siteLang;
+        pEl.dataset.eliUserForcedOrig = '0';
+      }
+
+      if (pEl.dataset.eliUserForcedOrig === '1') {
+        continue;
+      }
+
+      const translatedText = await fetchCommentTranslation(origText, siteLang);
+      if (!translatedText || currentLang !== siteLang || pEl.dataset.eliUserForcedOrig === '1') continue;
+
+      const labelShowOrig = (siteLang === 'ar') ? 'عرض النص الأصلي' : 'Show Original';
+      const labelShowTrans = (siteLang === 'ar') ? 'عرض الترجمة العربية' : 'Show English Translation';
+
+      _eliLangMutating = true;
+      try {
+        pEl.textContent = '“' + translatedText + '”';
+        if (siteLang === 'ar') {
+          pEl.setAttribute('dir', 'rtl');
+        } else {
+          pEl.removeAttribute('dir');
+        }
+        pEl.dataset.eliShowingTranslated = '1';
+
+        if (!toggleBtn && pEl.parentElement) {
+          toggleBtn = document.createElement('button');
+          toggleBtn.type = 'button';
+          toggleBtn.className = 'eli-comment-lang-toggle';
+          toggleBtn.style.cssText = 'align-self:flex-start;margin-top:6px;padding:3px 10px;border-radius:999px;border:1px solid #dfd2f0;background:#faf6ff;color:#47257A;font-size:11px;font-weight:750;cursor:pointer;';
+          pEl.parentElement.appendChild(toggleBtn);
+        }
+
+        if (toggleBtn) {
+          toggleBtn.style.display = 'inline-block';
+          toggleBtn.textContent = labelShowOrig;
+          toggleBtn.onclick = (ev) => {
+            ev.preventDefault();
+            ev.stopPropagation();
+            _eliLangMutating = true;
+            try {
+              if (pEl.dataset.eliShowingTranslated === '1') {
+                pEl.innerHTML = pEl.dataset.eliOrigCommentHtml;
+                if (origLang === 'ar') {
+                  pEl.setAttribute('dir', 'rtl');
+                } else {
+                  pEl.removeAttribute('dir');
+                }
+                pEl.dataset.eliShowingTranslated = '0';
+                pEl.dataset.eliUserForcedOrig = '1';
+                toggleBtn.textContent = labelShowTrans;
+              } else {
+                pEl.textContent = '“' + translatedText + '”';
+                if (siteLang === 'ar') {
+                  pEl.setAttribute('dir', 'rtl');
+                } else {
+                  pEl.removeAttribute('dir');
+                }
+                pEl.dataset.eliShowingTranslated = '1';
+                pEl.dataset.eliUserForcedOrig = '0';
+                toggleBtn.textContent = labelShowOrig;
+              }
+            } finally {
+              _eliLangMutating = false;
+            }
+          };
+        }
+      } finally {
+        _eliLangMutating = false;
       }
     }
   }
