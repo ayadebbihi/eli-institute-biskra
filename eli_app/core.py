@@ -820,7 +820,7 @@ QUESTION_BANK_VERSION = "6"
 QUESTIONS = {
     "kids": [
         ('[Speaking] Tell us your name and how old you are.', ['Speaking response', 'Not applicable'], 0),
-        ('[Vocabulary] [IMG:/static/question_images/kids_q1_banana.png] Look at the picture. What is this?', ['An apple', 'A banana', 'An orange'], 1),
+        ('[Vocabulary] [IMG:/static/test-kids.png] Look at the picture. What is this?', ['An apple', 'A banana', 'An orange'], 1),
         ('[Vocabulary] [IMG:/static/question_images/kids_q2_blue.png] Look at the picture. What colour is this?', ['Red', 'Green', 'Blue'], 2),
         ('[Vocabulary] [IMG:/static/question_images/kids_q3_cat.png] Look at the picture. What animal is this?', ['A cat', 'A dog', 'A bird'], 0),
         ('[Vocabulary] [IMG:/static/question_images/kids_q4_apple.png] Look at the picture. What is this?', ['A book', 'An apple', 'A pencil'], 1),

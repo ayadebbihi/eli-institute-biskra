@@ -677,6 +677,14 @@ html.dark [class*="hero"] [class*="badge"], html.dark [class*="hero"] [class*="e
     color: #facc15 !important;
     -webkit-text-fill-color: #facc15 !important;
 }
+
+/* Keep Welcome yellow tagline yellow in Dark Mode */
+html.dark .hero-eyebrow, html.dark .hero-badge, html.dark .hero-kicker, html.dark .hero-pill,
+body.dark .hero-eyebrow, body.dark .hero-badge, body.dark .hero-kicker, body.dark .hero-pill,
+[data-theme="dark"] .hero-eyebrow, [data-theme="dark"] .hero-badge, [data-theme="dark"] .hero-kicker, [data-theme="dark"] .hero-pill, html.dark .kicker, [data-theme="dark"] .kicker, body.dark .kicker {
+    color: #facc15 !important;
+    -webkit-text-fill-color: #facc15 !important;
+}
 </style>
 </head>
 <body>
