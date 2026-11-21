@@ -758,6 +758,33 @@ body.dark [data-eli-lock-color],
   new MutationObserver(() => snapshotOriginalColors()).observe(document.documentElement, { attributes: true, attributeFilter: ['class', 'data-theme'] });
 })();
 </script>
+
+<style id="eli-dark-mode-color-lock">
+/* Preserve yellow eyebrows/titles/accents & black button/card text in Dark Mode without touching layout */
+html.dark [style*="#facc15"], html.dark [style*="#eab308"], html.dark [style*="#fbbf24"],
+html.dark [style*="#ffd700"], html.dark [style*="#ffe600"], html.dark [style*="#f59e0b"],
+html.dark [style*="250, 204, 21"], html.dark [style*="234, 179, 8"], html.dark [style*="251, 191, 36"],
+html.dark .hero-eyebrow, html.dark .hero-badge, html.dark .hero-kicker, html.dark .hero-pill,
+html.dark .page-eyebrow, html.dark .section-eyebrow, html.dark .eyebrow, html.dark .kicker,
+html.dark [class*="eyebrow"], html.dark [class*="kicker"], html.dark [class*="tagline"],
+html.dark .text-yellow, html.dark .yellow-text, html.dark .gold-text, html.dark .accent-yellow,
+body.dark [style*="#facc15"], body.dark [style*="#eab308"], body.dark [style*="#fbbf24"],
+body.dark [class*="eyebrow"], body.dark [class*="kicker"], body.dark [class*="tagline"],
+[data-theme="dark"] [style*="#facc15"], [data-theme="dark"] [style*="#eab308"], [data-theme="dark"] [style*="#fbbf24"],
+[data-theme="dark"] [class*="eyebrow"], [data-theme="dark"] [class*="kicker"], [data-theme="dark"] [class*="tagline"] {
+    color: #facc15 !important;
+    -webkit-text-fill-color: #facc15 !important;
+}
+
+html.dark [style*="#000"], html.dark [style*="rgb(0, 0, 0)"],
+html.dark [style*="#111"], html.dark [style*="#0f172a"], html.dark [style*="#1e1b4b"],
+html.dark .btn-yellow, html.dark [class*="yellow"] *,
+body.dark [style*="#000"], body.dark [style*="rgb(0, 0, 0)"], body.dark .btn-yellow,
+[data-theme="dark"] [style*="#000"], [data-theme="dark"] [style*="rgb(0, 0, 0)"], [data-theme="dark"] .btn-yellow {
+    color: #111827 !important;
+    -webkit-text-fill-color: #111827 !important;
+}
+</style>
 </head>
 <body>
 <div class="eli-scroll-progress" id="eli-scroll-progress" aria-hidden="true"></div>
