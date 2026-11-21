@@ -2924,6 +2924,10 @@ def init_db():
         conn.commit()
 
 
+    from .saas_migration import ensure_multi_tenant_schema
+    with get_db() as saas_conn:
+        ensure_multi_tenant_schema(saas_conn, is_pg=(saas_conn.__class__.__name__ == "_PgConnectionWrapper"))
+
 def check_and_notify_waitlist_seat_opened(conn, schedule_id):
     """If a schedule has open seats AND has waiting students in `schedule_waiting_list`,
     create an Admin Dashboard notification alerting Admin to go to the Waiting List and send the seat-available email.
