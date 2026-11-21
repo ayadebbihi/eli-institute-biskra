@@ -704,7 +704,59 @@ body.dark [data-eli-lock-color],
     color: var(--eli-locked-color) !important;
     -webkit-text-fill-color: var(--eli-locked-color) !important;
 }
+
+/* Independent internal scroll for Profile dropdown menu without scrolling the background page */
+.profile-menu, .profile-dropdown, .user-menu, .user-dropdown,
+[class*="profile"] [class*="menu"], [class*="profile"] [class*="dropdown"],
+[id*="profile"] [class*="menu"], [id*="profile"] [class*="dropdown"],
+[data-profile-menu] {
+    max-height: min(72vh, 460px) !important;
+    overflow-y: auto !important;
+    overflow-x: hidden !important;
+    overscroll-behavior: contain !important;
+    -webkit-overflow-scrolling: touch !important;
+    scrollbar-width: thin;
+}
 </style>
+<script>
+(function() {
+  function bindProfileDropdownScroll() {
+    const candidates = document.querySelectorAll(
+      '.profile-menu, .profile-dropdown, .user-menu, .user-dropdown, ' +
+      '[class*="profile"] [class*="menu"], [class*="profile"] [class*="dropdown"], ' +
+      '[id*="profile"] [class*="menu"], [id*="profile"] [class*="dropdown"]'
+    );
+    candidates.forEach(menu => {
+      if (menu.dataset.scrollBound) return;
+      menu.dataset.scrollBound = '1';
+      menu.style.maxHeight = 'min(72vh, 460px)';
+      menu.style.overflowY = 'auto';
+      menu.style.overscrollBehavior = 'contain';
+      menu.addEventListener('wheel', function(e) {
+        const atTop = menu.scrollTop === 0 && e.deltaY < 0;
+        const atBottom = Math.ceil(menu.scrollTop + menu.clientHeight) >= menu.scrollHeight && e.deltaY > 0;
+        if (atTop || atBottom || menu.scrollHeight > menu.clientHeight) {
+          e.stopPropagation();
+          if (atTop || atBottom) e.preventDefault();
+        }
+      }, { passive: false });
+      menu.addEventListener('touchmove', function(e) {
+        e.stopPropagation();
+      }, { passive: true });
+    });
+  }
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', bindProfileDropdownScroll);
+  } else {
+    bindProfileDropdownScroll();
+  }
+  new MutationObserver(bindProfileDropdownScroll).observe(document.body || document.documentElement, {
+    childList: true,
+    subtree: true,
+    attributes: true
+  });
+})();
+</script>
 <script>
 (function() {
   function isYellowRGB(r, g, b) {
