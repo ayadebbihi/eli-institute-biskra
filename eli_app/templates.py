@@ -6239,8 +6239,8 @@ body.dark [class*="eyebrow"], body.dark [class*="kicker"], body.dark [class*="ta
   }
 
   async function translateStudentComments(siteLang) {
-    const commentEls = document.querySelectorAll('.eli-review-item > p, .eli-home-review-card > p');
-    for (const pEl of commentEls) {
+    const commentEls = Array.from(document.querySelectorAll('.eli-review-item > p, .eli-home-review-card > p'));
+    await Promise.all(commentEls.map(async (pEl) => {
       if (!pEl.dataset.eliOrigCommentHtml) {
         pEl.dataset.eliOrigCommentHtml = pEl.innerHTML;
         const rawTxt = (pEl.textContent || '').replace(/^[“"«]+|[”"»]+$/g, '').trim();
@@ -6342,7 +6342,7 @@ body.dark [class*="eyebrow"], body.dark [class*="kicker"], body.dark [class*="ta
       } finally {
         _eliLangMutating = false;
       }
-    }
+    }));
   }
 
   function applySiteLanguage(lang) {
@@ -6662,14 +6662,30 @@ body.dark [class*="eyebrow"], body.dark [class*="kicker"], body.dark [class*="ta
   // Run immediately AND on DOMContentLoaded so no element is ever missed
   applySiteLanguage(currentLang);
   let _eliLangMutating = false;
+  let _eliObsTimer = null;
   const startLangObserver = () => {
     if (!document.body || typeof MutationObserver === 'undefined') return;
-    const obs = new MutationObserver(() => {
+    const obs = new MutationObserver((mutations) => {
       if (currentLang !== 'ar' || _eliLangMutating) return;
-      _eliLangMutating = true;
-      requestAnimationFrame(() => {
+      let hasAddedNodes = false;
+      for (const m of mutations) {
+        if (m.addedNodes && m.addedNodes.length > 0) {
+          for (const n of m.addedNodes) {
+            if (n.nodeType === 1 && n.id !== 'eli-countdown') {
+              hasAddedNodes = true;
+              break;
+            }
+          }
+        }
+        if (hasAddedNodes) break;
+      }
+      if (!hasAddedNodes) return;
+      clearTimeout(_eliObsTimer);
+      _eliObsTimer = setTimeout(() => {
+        if (currentLang !== 'ar' || _eliLangMutating) return;
+        _eliLangMutating = true;
         try { applySiteLanguage('ar'); } finally { _eliLangMutating = false; }
-      });
+      }, 180);
     });
     obs.observe(document.body, { childList: true, subtree: true });
   };
@@ -7220,7 +7236,7 @@ body.dark [class*="eyebrow"], body.dark [class*="kicker"], body.dark [class*="ta
   })();
 
   pollLiveNotifications();
-  setInterval(pollLiveNotifications, 12000);
+  setInterval(() => { if (!document.hidden) pollLiveNotifications(); }, 30000);
 })();
 </script>
 
