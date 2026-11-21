@@ -655,6 +655,34 @@ html.dark [class*="rating"] span, html.dark [class*="rating"] i, html.dark [clas
     background-position: center right !important;
     background-repeat: no-repeat !important;
 }
+
+/* Clear, visible Big Ben architecture across the entire Welcome hero background matching the card */
+.hero, .hero-home {
+    position: relative !important;
+    overflow: hidden !important;
+    background: linear-gradient(125deg, #2d125e 0%, #4b1e96 55%, #371573 100%) !important;
+}
+.hero, .hero-home::before {
+    content: "" !important;
+    position: absolute !important;
+    inset: 0 !important;
+    background-image: url("/static/big-ben.jpg") !important;
+    background-size: cover !important;
+    background-position: left center !important;
+    background-repeat: no-repeat !important;
+    opacity: 0.34 !important;
+    mix-blend-mode: luminosity !important;
+    pointer-events: none !important;
+    z-index: 0 !important;
+}
+.hero, .hero-home > * {
+    position: relative !important;
+    z-index: 1 !important;
+}
+.hero-copy, .hero-left {
+    background: transparent !important;
+    background-color: transparent !important;
+}
 </style>
 </head>
 <body>
