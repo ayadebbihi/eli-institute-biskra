@@ -2648,10 +2648,16 @@ def admin():
                                     <button class="btn" type="submit" name="payment_status" value="rejected" style="padding:7px 10px;min-height:34px;font-size:12px;background:#fff0f2;color:#a20a3b;border:1px solid #ffd8df;box-shadow:none" title="Confirm Not Paid (buttons will hide afterward)">✕ Not Paid</button>
                                 </form>
                                 {% endif %}
-                                <a class="btn btn-yellow" href="{{ url_for('admin_certificates', source_table=s.source_table, record_id=s.record_id) }}" style="padding:7px 10px;min-height:34px;font-size:12px;color:#28104f;box-shadow:none" title="Open Certificate Maker for this student">🎓 Certificate</a>
+                                {% if s.has_certificate %}
+                                <a class="btn" href="{{ url_for('admin_certificates', edit_id=s.cert_id) }}#certificate-studio-editor" style="padding:7px 10px;min-height:34px;font-size:12px;background:#f3ebfc;color:#47257A;border:1px solid #d9c6f2;box-shadow:none" title="View or edit issued RC Certificate (n: {{ s.cert_serial }})">🎓 Edit RC</a>
+                                {% else %}
+                                <a class="btn btn-yellow" href="{{ url_for('admin_certificates', source_table=s.source_table, record_id=s.record_id) }}#certificate-studio-editor" style="padding:7px 10px;min-height:34px;font-size:12px;color:#28104f;box-shadow:none" title="Issue new RC Certificate for this student">🎓 Issue RC</a>
+                                {% endif %}
+                                <a class="btn" href="{{ url_for('admin_edit_student', source_table=s.source_table, record_id=s.record_id) }}#student-chat-section" style="padding:7px 10px;min-height:34px;font-size:12px;{{ 'background:#ffde00;color:#28104f;border:1px solid #eab308;font-weight:850;' if s.unread_msgs else 'background:#eef2ff;color:#3730a3;border:1px solid #c7d2fe;' }}box-shadow:none" title="Open direct student chat thread">
+                                    💬 Chat{% if s.unread_msgs %} <span style="margin-left:4px;padding:1px 6px;border-radius:99px;background:#28104f;color:#ffde00;font-weight:900">{{ s.unread_msgs }}</span>{% endif %}
+                                </a>
                                 <a class="btn btn-purple" href="{{ url_for('admin_edit_student', source_table=s.source_table, record_id=s.record_id) }}" style="padding:7px 11px;min-height:34px;font-size:12px;box-shadow:none" title="Open student profile to edit details or change payment status">
                                     {{ 'Manage / Meet' if s.course_type == 'Live' else 'Manage / Edit' }}
-                                    {% if s.unread_msgs %}<span style="margin-left:5px;padding:2px 7px;border-radius:99px;background:#ffde00;color:#28104f;font-weight:900">{{ s.unread_msgs }}</span>{% endif %}
                                 </a>
                                 <form class="delete-form" method="post" action="{{ url_for('admin_delete_student_registration') }}" data-confirm-title="Delete this student registration?" data-confirm-message="This registration record will be removed from the dashboard.">
                                     <input type="hidden" name="_csrf_token" value="{{ csrf_token_value }}">
@@ -2716,7 +2722,9 @@ def admin():
                                 </td>
                                 <td>
                                   <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center">
-                                    <a class="btn btn-purple" style="padding:6px 11px;min-height:32px;font-size:12px" href="{{ url_for('admin_edit_student', source_table='booking', record_id=gst.record_id) }}">💬 Manage / Edit</a>
+                                    <a class="btn btn-yellow" style="padding:6px 10px;min-height:32px;font-size:12px;color:#28104f;box-shadow:none" href="{{ url_for('admin_certificates', source_table='booking', record_id=gst.record_id) }}#certificate-studio-editor" title="Issue or view RC Certificate">🎓 RC Cert</a>
+                                    <a class="btn" style="padding:6px 10px;min-height:32px;font-size:12px;background:#eef2ff;color:#3730a3;border:1px solid #c7d2fe;box-shadow:none" href="{{ url_for('admin_edit_student', source_table='booking', record_id=gst.record_id) }}#student-chat-section" title="Open direct chat with student">💬 Chat</a>
+                                    <a class="btn btn-purple" style="padding:6px 11px;min-height:32px;font-size:12px;box-shadow:none" href="{{ url_for('admin_edit_student', source_table='booking', record_id=gst.record_id) }}">✏️ Manage</a>
                                     <form class="delete-form" method="post" action="{{ url_for('admin_delete_student_registration') }}" style="margin:0" data-confirm-title="Delete student from group?" data-confirm-message="Permanently delete '{{ gst.full_name }}' from this group and database?">
                                       <input type="hidden" name="_csrf_token" value="{{ csrf_token_value }}">
                                       <input type="hidden" name="source_table" value="booking">

@@ -1093,6 +1093,14 @@ def _translate_sql_for_pg(sql):
             "ORDER BY ordinal_position"
         )
 
+    # Translate SQLite printf('%02d', expr) -> PostgreSQL LPAD(CAST((expr) AS TEXT), 2, '0')
+    s = re.sub(
+        r"printf\(\s*'%02d'\s*,\s*([^()]+(?:\([^()]*\)[^()]*)*)\)",
+        r"LPAD(CAST((\1) AS TEXT), 2, '0')",
+        s,
+        flags=re.I,
+    )
+
     # Escape literal % signs (not followed by s) so psycopg2 does not treat e.g. "100%" as a placeholder
     s = re.sub(r"%(?!s)", "%%", s)
 
