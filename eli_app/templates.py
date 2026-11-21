@@ -662,11 +662,20 @@ html.dark [class*="rating"] span, html.dark [class*="rating"] i, html.dark [clas
     position: relative !important;
     background-color: #361672 !important;
     background-image:
-        linear-gradient(125deg, rgba(43, 18, 92, 0.76) 0%, rgba(74, 31, 148, 0.68) 50%, rgba(54, 22, 114, 0.78) 100%),
+        linear-gradient(125deg, rgba(43, 18, 92, 0.58) 0%, rgba(74, 31, 148, 0.48) 50%, rgba(54, 22, 114, 0.60) 100%),
         url("/static/big-ben.jpg") !important;
     background-size: cover !important;
     background-position: left center !important;
     background-repeat: no-repeat !important;
+}
+
+/* Keep the yellow subtitle badge above Welcome yellow in Dark Mode */
+html.dark .hero-eyebrow, html.dark .hero-badge, html.dark .hero-tag, html.dark .hero-kicker,
+html.dark [class*="hero"] [class*="badge"], html.dark [class*="hero"] [class*="eyebrow"], html.dark [class*="hero"] [class*="subtitle"],
+[data-theme="dark"] .hero-eyebrow, [data-theme="dark"] .hero-badge, [data-theme="dark"] .hero-tag, [data-theme="dark"] .hero-kicker,
+[data-theme="dark"] [class*="hero"] [class*="badge"], [data-theme="dark"] [class*="hero"] [class*="eyebrow"], [data-theme="dark"] [class*="hero"] [class*="subtitle"] {
+    color: #facc15 !important;
+    -webkit-text-fill-color: #facc15 !important;
 }
 </style>
 </head>
