@@ -662,7 +662,7 @@ html.dark [class*="rating"] span, html.dark [class*="rating"] i, html.dark [clas
     position: relative !important;
     background-color: #361672 !important;
     background-image:
-        linear-gradient(125deg, rgba(43, 18, 92, 0.58) 0%, rgba(74, 31, 148, 0.48) 50%, rgba(54, 22, 114, 0.60) 100%),
+        linear-gradient(125deg, rgba(43, 18, 92, 0.48) 0%, rgba(74, 31, 148, 0.38) 50%, rgba(54, 22, 114, 0.46) 100%),
         url("/static/big-ben.jpg") !important;
     background-size: cover !important;
     background-position: left center !important;
