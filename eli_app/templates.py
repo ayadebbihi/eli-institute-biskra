@@ -5,7 +5,7 @@ BASE = r"""
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=1280">
 <title>{{ title }} | Eli Institute</title>
 <style>
 :root {
@@ -595,6 +595,24 @@ html[data-theme="dark"] .eli-review-item p {
     color: #ffde00 !important;
   }
 
+
+/* Force desktop horizontal layout on mobile viewports */
+html, body { min-width: 1280px !important; overflow-x: auto !important; }
+header, nav, .navbar, .topbar { flex-wrap: nowrap !important; white-space: nowrap !important; }
+.profile-dropdown, .dropdown-menu, [class*="profile"] [class*="menu"], [class*="dropdown"] {
+    min-width: max-content !important;
+    max-height: none !important;
+    overflow: visible !important;
+}
+
+/* Force desktop horizontal layout on mobile viewports */
+html, body { min-width: 1280px !important; overflow-x: auto !important; }
+header, nav, .navbar, .topbar { flex-wrap: nowrap !important; white-space: nowrap !important; }
+.profile-dropdown, .dropdown-menu, [class*="profile"] [class*="menu"], [class*="dropdown"] {
+    min-width: max-content !important;
+    max-height: none !important;
+    overflow: visible !important;
+}
 </style>
 </head>
 <body>
