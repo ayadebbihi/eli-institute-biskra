@@ -5,7 +5,7 @@ BASE = r"""
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=1150, initial-scale=0.85">
+<meta name="viewport" content="width=1160">
 <title>{{ title }} | Eli Institute</title>
 <style>
 :root {
