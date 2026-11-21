@@ -9,5 +9,4 @@ __pycache__/
 *.tar.gz
 *.mp4
 *.wav
-*.mp3
 static/uploads/
