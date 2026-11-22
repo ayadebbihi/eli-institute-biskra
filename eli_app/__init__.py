@@ -1,6 +1,8 @@
 """ELI Institute placement-test application package."""
 
-from .core import app, init_db, reset_admin_password_from_terminal
+from .core import app, get_db, init_db, reset_admin_password_from_terminal
+from .tenant_context import init_tenant_middleware
+init_tenant_middleware(app, get_db)
 
 # Import route modules to register their views on the shared Flask app.
 from . import public_routes  # noqa: F401

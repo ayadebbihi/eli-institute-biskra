@@ -1185,6 +1185,9 @@ def get_db():
         raw_conn = psycopg2.connect(db_url)
         conn = _PgConnectionWrapper(raw_conn)
         try:
+            if conn.__class__.__name__ == "_PgConnectionWrapper":
+                from .tenant_context import get_current_institute_id
+                conn.execute("SELECT set_config('app.current_institute_id', %s, true)", (str(get_current_institute_id()),))
             yield conn
             conn.commit()
         except Exception:
