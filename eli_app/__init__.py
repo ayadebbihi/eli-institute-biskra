@@ -10,6 +10,7 @@ from . import course_routes  # noqa: F401
 from . import test_routes  # noqa: F401
 from . import admin_auth_routes  # noqa: F401
 from . import admin_routes  # noqa: F401
+from . import superadmin_routes  # noqa: F401
 
 # Initialize or migrate the existing database after all routes are registered.
 init_db()
