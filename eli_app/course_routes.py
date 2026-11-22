@@ -4366,6 +4366,8 @@ def book_schedule(schedule_id):
             first_name = (full_name or "Student").strip().split()[0]
             if student_id:
                 session["student_account_id"] = student_id
+                from .tenant_context import get_current_institute_id
+                session["student_institute_id"] = get_current_institute_id()
             session["recent_reg_token"] = f"booking:{new_booking_id}"
 
             if not was_existing_account and student_id:

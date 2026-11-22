@@ -47,6 +47,8 @@ def admin_setup():
                 session.clear()
                 session.permanent = True
                 session["admin_logged_in"] = True
+                from .tenant_context import get_current_institute_id
+                session["admin_institute_id"] = get_current_institute_id()
                 session["admin_session_version"] = version
                 flash("Admin account created successfully.")
                 return redirect(url_for("admin"))

@@ -1174,7 +1174,26 @@ class _PgConnectionWrapper:
         self._conn.close()
 
 
+def _apply_sqlite_tenant_scope(sql: str, inst_id: int) -> str:
+    """Automatically inject institute_id on SQLite INSERTs when testing non-default tenants locally."""
+    if inst_id == 1:
+        return sql
+    from .saas_migration import TENANT_TABLES
+    m = re.match(r"^(\s*INSERT\s+(?:OR\s+\w+\s+)?INTO\s+)([a-zA-Z0-9_]+)\s*\(([^)]+)\)\s*VALUES\s*\(", sql, re.I)
+    if m:
+        tbl = m.group(2).lower()
+        cols_str = m.group(3)
+        if tbl in TENANT_TABLES and "institute_id" not in cols_str.lower():
+            prefix = m.group(1) + m.group(2) + f" ({cols_str}, institute_id) VALUES ("
+            rest = sql[m.end():]
+            last_paren = rest.rfind(")")
+            if last_paren != -1:
+                return prefix + rest[:last_paren] + f", {int(inst_id)}" + rest[last_paren:]
+    return sql
+
+
 @contextmanager
+
 def get_db():
     """Open, commit/rollback, and close a PostgreSQL (if DATABASE_URL set) or SQLite connection."""
     db_url = (os.environ.get("DATABASE_URL") or "").strip()

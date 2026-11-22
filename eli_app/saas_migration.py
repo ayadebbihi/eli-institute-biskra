@@ -162,4 +162,28 @@ def ensure_multi_tenant_schema(conn, is_pg: bool = False) -> None:
                 f"CREATE INDEX IF NOT EXISTS {idx_name} ON {tbl} ({cols_sql})"
             )
 
+    if is_pg:
+        apply_postgres_rls_policies(conn)
+
+    conn.commit()
+
+
+def apply_postgres_rls_policies(conn) -> None:
+    """Enforce PostgreSQL Row-Level Security and dynamic institute_id defaults across all 53 tenant tables."""
+    tenant_expr = "COALESCE(NULLIF(current_setting('app.current_institute_id', true), '')::int, 1)"
+    for tbl in TENANT_TABLES:
+        # Ensure new rows inserted without explicit institute_id inherit the active session tenant ID
+        conn.execute(
+            f'ALTER TABLE "{tbl}" ALTER COLUMN institute_id SET DEFAULT ({tenant_expr})'
+        )
+        # Enable and force Row-Level Security so queries never cross tenant boundaries
+        conn.execute(f'ALTER TABLE "{tbl}" ENABLE ROW LEVEL SECURITY')
+        conn.execute(f'ALTER TABLE "{tbl}" FORCE ROW LEVEL SECURITY')
+        policy_name = f"rls_tenant_isolation_{tbl}"
+        conn.execute(f'DROP POLICY IF EXISTS "{policy_name}" ON "{tbl}"')
+        conn.execute(
+            f'CREATE POLICY "{policy_name}" ON "{tbl}" '
+            f'USING (institute_id = {tenant_expr}) '
+            f'WITH CHECK (institute_id = {tenant_expr})'
+        )
     conn.commit()
