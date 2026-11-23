@@ -4353,7 +4353,7 @@ body.dark [class*="eyebrow"], body.dark [class*="kicker"], body.dark [class*="ta
     "1. Message Title & When to Send (Delivery Timing)": "1. اسم الرسالة وتوقيت الإرسال (متى تُرسل؟)",
     "Campaign / Message Name (For Admin Reference) *": "اسم الحملة / عنوان الرسالة (للمرجع في الإدارة) *",
     "⏰ When Should This Email Be Sent? *": "⏰ متى يجب إرسال هذا الإيميل؟ *",
-    "🚀 Send Immediately Now (Upon Clicking Save)": "🚀 إرسال فوري الآن (بمجرد الضغط على حفظ)",
+    "🚀 Send Immediately Now (When Clicking Save)": "🚀 إرسال فوري الآن (بمجرد الضغط على حفظ)",
     "📅 Schedule for a Specific Date & Time": "📅 جدولة الإرسال في تاريخ وساعة محددين",
     "⚡ Automatic Event Rule (When Student Registers / Pays / etc.)": "⚡ قاعدة حدث تلقائية (عند تسجيل طالب / تأكيد دفع / إلخ)",
     "⚡ Choose Automatic Website Event *": "⚡ اختر الحدث التلقائي في الموقع *",

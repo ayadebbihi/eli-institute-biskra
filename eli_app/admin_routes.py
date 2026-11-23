@@ -6950,7 +6950,7 @@ def admin_notification_templates():
             <div class="field" style="margin:0">
               <label>⏰ When Should This Email Be Sent? *</label>
               <select name="trigger_type" id="camp-trigger-type" onchange="window.eliSyncCampaignFormUI && window.eliSyncCampaignFormUI()" required>
-                <option value="immediate" {% if not editing_campaign or editing_campaign.trigger_type == 'immediate' %}selected{% endif %}>🚀 Send Immediately Now (Upon Clicking Save)</option>
+                <option value="immediate" {% if not editing_campaign or editing_campaign.trigger_type == 'immediate' %}selected{% endif %}>🚀 Send Immediately Now (When Clicking Save)</option>
                 <option value="scheduled" {% if editing_campaign and editing_campaign.trigger_type == 'scheduled' %}selected{% endif %}>📅 Schedule for a Specific Date &amp; Time</option>
                 <option value="event" {% if editing_campaign and editing_campaign.trigger_type == 'event' %}selected{% endif %}>⚡ Automatic Event Rule (When Student Registers / Pays / etc.)</option>
               </select>
