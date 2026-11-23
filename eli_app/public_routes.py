@@ -2814,3 +2814,37 @@ def terms_privacy():
     </script>
     """, cfg=cfg, legal=legal, admin_logged_in=bool(session.get("admin_logged_in")))
     return page("Terms of Service & Privacy Policy", content)
+
+
+@app.route("/qr")
+def site_qr_code():
+    """Dynamically generate a branded PNG QR code for whichever deployment URL is serving the app."""
+    import io
+    import qrcode
+    from flask import request, send_file
+
+    target_url = (request.args.get("url") or request.host_url or "").strip()
+    if not target_url.startswith(("http://", "https://")):
+        target_url = request.host_url
+
+    qr = qrcode.QRCode(
+        version=None,
+        error_correction=qrcode.constants.ERROR_CORRECT_M,
+        box_size=10,
+        border=2,
+    )
+    qr.add_data(target_url)
+    qr.make(fit=True)
+
+    img = qr.make_image(fill_color="#28104f", back_color="#ffffff")
+    buf = io.BytesIO()
+    img.save(buf, format="PNG")
+    buf.seek(0)
+
+    as_attachment = request.args.get("download") == "1"
+    return send_file(
+        buf,
+        mimetype="image/png",
+        as_attachment=as_attachment,
+        download_name="eli_institute_qr.png",
+    )
