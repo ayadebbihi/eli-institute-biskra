@@ -6383,6 +6383,19 @@ def admin_site_content():
 
         cur_cfg = get_site_pages_settings()
         old_hero_image = cur_cfg.get("hero_image") or "big-ben.jpg"
+
+        current_about_cfg = get_site_pages_settings()
+        about_image = current_about_cfg.get("about_image") or "eli-skills.png"
+        if request.form.get("remove_about_image") == "1":
+            about_image = "eli-skills.png"
+        about_file = request.files.get("about_image_file")
+        if about_file and about_file.filename:
+            ext = os.path.splitext(secure_filename(about_file.filename))[1].lower()
+            if ext in {".png", ".jpg", ".jpeg", ".webp", ".gif"}:
+                os.makedirs(STATIC_DIR, exist_ok=True)
+                saved_about_name = f"about_custom_{int(datetime.now().timestamp())}{ext}"
+                about_file.save(os.path.join(STATIC_DIR, saved_about_name))
+                about_image = saved_about_name
         hero_image = old_hero_image
         if request.form.get("remove_hero_image") == "1":
             hero_image = "big-ben.jpg"
@@ -6406,7 +6419,7 @@ def admin_site_content():
             conn.execute(
                 """UPDATE site_pages_settings
                    SET hero_kicker=?, hero_title=?, hero_subtitle=?, hero_cta_text=?, hero_image=?,
-                       about_kicker=?, about_title=?, about_subtitle=?, about_section_title=?, about_cta_title=?, about_cta_text=?, about_skill_1_title=?, about_skill_1_desc=?, about_skill_2_title=?, about_skill_2_desc=?, about_skill_3_title=?, about_skill_3_desc=?, about_skill_4_title=?, about_skill_4_desc=?, about_kids_levels=?, about_teens_levels=?, about_adults_levels=?, about_section_text=?,
+                       about_kicker=?, about_title=?, about_subtitle=?, about_section_title=?, about_cta_title=?, about_cta_text=?, about_skill_1_title=?, about_skill_1_desc=?, about_skill_2_title=?, about_skill_2_desc=?, about_skill_3_title=?, about_skill_3_desc=?, about_skill_4_title=?, about_skill_4_desc=?, about_kids_levels=?, about_teens_levels=?, about_adults_levels=?, about_section_text=?, about_image=?, show_about_highlights=?, show_about_image=?, show_about_skills=?, show_about_tracks=?, show_about_cta=?, about_kids_desc=?, about_teens_desc=?, about_adults_desc=?,
                        footer_offer_badge=?, footer_offer_title=?, footer_offer_subtitle=?,
                        footer_brand_tagline=?, footer_brand_bio=?, footer_copyright=?,
                        show_footer_offers=?, show_footer_columns=?, show_footer_socials=?,
@@ -6436,6 +6449,15 @@ def admin_site_content():
                     request.form.get("about_teens_levels", "").strip()[:120] or "A0 (T1.1) → C1 (T4)",
                     request.form.get("about_adults_levels", "").strip()[:120] or "PreA1 (A0) → C2",
                     request.form.get("about_section_text", "").strip()[:800],
+                    about_image,
+                    1 if request.form.get("show_about_highlights") == "1" else 0,
+                    1 if request.form.get("show_about_image") == "1" else 0,
+                    1 if request.form.get("show_about_skills") == "1" else 0,
+                    1 if request.form.get("show_about_tracks") == "1" else 0,
+                    1 if request.form.get("show_about_cta") == "1" else 0,
+                    request.form.get("about_kids_desc", "").strip()[:280] or "Interactive foundations building natural pronunciation and confidence early.",
+                    request.form.get("about_teens_desc", "").strip()[:280] or "Structured speaking, listening, and grammar supporting school excellence.",
+                    request.form.get("about_adults_desc", "").strip()[:280] or "General and intensive courses for university, career growth, and communication.",
                     request.form.get("footer_offer_badge", "").strip()[:140] or "✦ EXPLORE ELI INSTITUTE PROGRAMS",
                     request.form.get("footer_offer_title", "").strip()[:180] or "Choose Your English Program at ELI",
                     request.form.get("footer_offer_subtitle", "").strip()[:500],
@@ -6674,6 +6696,46 @@ def admin_site_content():
             <textarea name="about_section_text" rows="2" maxlength="800">{{ cfg.about_section_text }}</textarea>
           </div>
         <div style="margin-top:16px;padding:16px;border-radius:16px;background:#faf7ff;border:1.5px solid #e4d8f8">
+          
+        <div style="margin-top:16px;padding:18px;border-radius:16px;background:#f4effc;border:1.5px solid #d8c7f5">
+          <h3 style="color:var(--purple);margin-top:0;margin-bottom:10px">🖼️ About Page Image &amp; Section Visibility (Show / Hide)</h3>
+          <div class="field" style="margin-bottom:14px">
+            <label>About Illustration Image (Upload PNG/JPG/WEBP to replace default illustration)</label>
+            <input type="file" name="about_image_file" accept="image/png,image/jpeg,image/webp,image/gif" style="padding:10px;border:1px solid #d9d0e9;border-radius:12px;background:#fff;width:100%">
+            <input type="hidden" name="remove_about_image" id="remove-about-img-flag" value="0">
+            {% if cfg.about_image and cfg.about_image != 'eli-skills.png' %}
+              <div style="display:flex;align-items:center;gap:10px;margin-top:8px;padding:8px 12px;border:1.5px solid #bfe6ce;border-radius:12px;background:#f0fbf4">
+                <img src="{{ url_for('static', filename=cfg.about_image) }}" alt="" style="width:60px;height:42px;object-fit:cover;border-radius:6px">
+                <small style="flex:1;color:#176b3a;font-weight:800">Custom About Image Active ({{ cfg.about_image }})</small>
+                <button type="button" class="btn" onclick="document.getElementById('remove-about-img-flag').value='1';this.closest('form').submit();" style="padding:5px 10px;min-height:30px;font-size:11px;background:#fff0f2;color:#a20a3b">Restore Default Image</button>
+              </div>
+            {% endif %}
+          </div>
+
+          <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px">
+            <label style="display:flex;align-items:center;gap:8px;background:#fff;padding:10px 12px;border-radius:12px;border:1px solid #e0d3f5;cursor:pointer">
+              <input type="checkbox" name="show_about_highlights" value="1" {% if cfg.show_about_highlights is not defined or cfg.show_about_highlights %}checked{% endif %}>
+              <span>Show 4 Highlights Strip</span>
+            </label>
+            <label style="display:flex;align-items:center;gap:8px;background:#fff;padding:10px 12px;border-radius:12px;border:1px solid #e0d3f5;cursor:pointer">
+              <input type="checkbox" name="show_about_image" value="1" {% if cfg.show_about_image is not defined or cfg.show_about_image %}checked{% endif %}>
+              <span>Show Illustration Image</span>
+            </label>
+            <label style="display:flex;align-items:center;gap:8px;background:#fff;padding:10px 12px;border-radius:12px;border:1px solid #e0d3f5;cursor:pointer">
+              <input type="checkbox" name="show_about_skills" value="1" {% if cfg.show_about_skills is not defined or cfg.show_about_skills %}checked{% endif %}>
+              <span>Show 4 Skills Cards</span>
+            </label>
+            <label style="display:flex;align-items:center;gap:8px;background:#fff;padding:10px 12px;border-radius:12px;border:1px solid #e0d3f5;cursor:pointer">
+              <input type="checkbox" name="show_about_tracks" value="1" {% if cfg.show_about_tracks is not defined or cfg.show_about_tracks %}checked{% endif %}>
+              <span>Show Age Programs (Kids/Teens/Adults)</span>
+            </label>
+            <label style="display:flex;align-items:center;gap:8px;background:#fff;padding:10px 12px;border-radius:12px;border:1px solid #e0d3f5;cursor:pointer">
+              <input type="checkbox" name="show_about_cta" value="1" {% if cfg.show_about_cta is not defined or cfg.show_about_cta %}checked{% endif %}>
+              <span>Show Bottom Start-Test Banner</span>
+            </label>
+          </div>
+        </div>
+    
           <h3 style="color:var(--purple);margin-bottom:10px">🎯 About Page: 4 Skills, Age Levels &amp; Bottom CTA</h3>
           <div class="grid-2" style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
             <div><label>Skill 1 Title</label><input type="text" name="about_skill_1_title" value="{{ cfg.about_skill_1_title or 'Reading' }}"></div>
@@ -6689,6 +6751,9 @@ def admin_site_content():
             <div><label>🧸 Kids Levels Badge</label><input type="text" name="about_kids_levels" value="{{ cfg.about_kids_levels or 'A0 (Kids Starter) → C1 (Kids 5)' }}"></div>
             <div><label>🎒 Teens Levels Badge</label><input type="text" name="about_teens_levels" value="{{ cfg.about_teens_levels or 'A0 (T1.1) → C1 (T4)' }}"></div>
             <div><label>💼 Adults Levels Badge</label><input type="text" name="about_adults_levels" value="{{ cfg.about_adults_levels or 'PreA1 (A0) → C2' }}"></div>
+            <div><label>🧸 Kids Description</label><input type="text" name="about_kids_desc" value="{{ cfg.about_kids_desc or 'Interactive foundations building natural pronunciation and confidence early.' }}"></div>
+            <div><label>🎒 Teens Description</label><input type="text" name="about_teens_desc" value="{{ cfg.about_teens_desc or 'Structured speaking, listening, and grammar supporting school excellence.' }}"></div>
+            <div><label>💼 Adults Description</label><input type="text" name="about_adults_desc" value="{{ cfg.about_adults_desc or 'General and intensive courses for university, career growth, and communication.' }}"></div>
           </div>
           <div style="margin-top:12px">
             <label>Bottom Call-to-Action Title</label>
@@ -10381,6 +10446,9 @@ def admin_legal_settings():
                        en_privacy_heading=?, en_privacy_body=?,
                        ar_terms_heading=?, ar_terms_body=?,
                        ar_privacy_heading=?, ar_privacy_body=?,
+                       show_legal_id_box=?, show_legal_en=?, show_legal_ar=?,
+                       en_id_institution=?, en_id_address=?, en_id_phones=?, en_id_email=?,
+                       ar_id_institution=?, ar_id_address=?, ar_id_phones=?, ar_id_email=?,
                        updated_at=?
                    WHERE id = 1""",
                 (
@@ -10395,6 +10463,17 @@ def admin_legal_settings():
                     (request.form.get("ar_terms_body") or "").strip()[:12000],
                     (request.form.get("ar_privacy_heading") or "").strip()[:200],
                     (request.form.get("ar_privacy_body") or "").strip()[:12000],
+                    1 if request.form.get("show_legal_id_box") == "1" else 0,
+                    1 if request.form.get("show_legal_en") == "1" else 0,
+                    1 if request.form.get("show_legal_ar") == "1" else 0,
+                    (request.form.get("en_id_institution") or "").strip()[:220],
+                    (request.form.get("en_id_address") or "").strip()[:260],
+                    (request.form.get("en_id_phones") or "").strip()[:140],
+                    (request.form.get("en_id_email") or "").strip()[:160],
+                    (request.form.get("ar_id_institution") or "").strip()[:220],
+                    (request.form.get("ar_id_address") or "").strip()[:260],
+                    (request.form.get("ar_id_phones") or "").strip()[:140],
+                    (request.form.get("ar_id_email") or "").strip()[:160],
                     now_str,
                 ),
             )
@@ -10436,6 +10515,36 @@ def admin_legal_settings():
 
         <hr style="border:0;border-top:1px solid #eadff4;margin:24px 0">
 
+        
+        <div style="margin-top:18px;padding:18px;border-radius:16px;background:#faf7ff;border:1.5px solid #e4d8f8">
+          <h3 style="color:var(--purple);margin-top:0">👁️ Section Visibility &amp; Institution Identification Box</h3>
+          <p class="muted" style="font-size:13px;margin-bottom:12px">Leave identification fields blank to automatically pull live values from <strong>Contact Settings</strong>, or enter custom overrides below.</p>
+          <div style="display:flex;flex-wrap:wrap;gap:12px;margin-bottom:14px">
+            <label style="display:flex;align-items:center;gap:8px;background:#fff;padding:9px 14px;border-radius:12px;border:1px solid #e0d3f5;cursor:pointer">
+              <input type="checkbox" name="show_legal_id_box" value="1" {% if legal.show_legal_id_box is not defined or legal.show_legal_id_box %}checked{% endif %}>
+              <span>Show Service Provider Identification Box</span>
+            </label>
+            <label style="display:flex;align-items:center;gap:8px;background:#fff;padding:9px 14px;border-radius:12px;border:1px solid #e0d3f5;cursor:pointer">
+              <input type="checkbox" name="show_legal_en" value="1" {% if legal.show_legal_en is not defined or legal.show_legal_en %}checked{% endif %}>
+              <span>Show English Legal Section</span>
+            </label>
+            <label style="display:flex;align-items:center;gap:8px;background:#fff;padding:9px 14px;border-radius:12px;border:1px solid #e0d3f5;cursor:pointer">
+              <input type="checkbox" name="show_legal_ar" value="1" {% if legal.show_legal_ar is not defined or legal.show_legal_ar %}checked{% endif %}>
+              <span>Show Arabic Legal Section</span>
+            </label>
+          </div>
+          <div class="grid" style="grid-template-columns:repeat(2,minmax(0,1fr));gap:12px">
+            <div class="field"><label>English Institution Name (Optional Override)</label><input type="text" name="en_id_institution" value="{{ legal.en_id_institution or '' }}" placeholder="ELI Institute (English Language Institute — Elibiskra)"></div>
+            <div class="field"><label>English Address (Optional Override)</label><input type="text" name="en_id_address" value="{{ legal.en_id_address or '' }}" placeholder="Auto-synced from Contact Settings"></div>
+            <div class="field"><label>English Phones (Optional Override)</label><input type="text" name="en_id_phones" value="{{ legal.en_id_phones or '' }}" placeholder="Auto-synced from Contact Settings"></div>
+            <div class="field"><label>English Official Email (Optional Override)</label><input type="text" name="en_id_email" value="{{ legal.en_id_email or '' }}" placeholder="Auto-synced from Contact Settings"></div>
+            <div class="field" style="direction:rtl;text-align:right"><label>اسم المؤسسة بالعربية (اختياري)</label><input type="text" name="ar_id_institution" value="{{ legal.ar_id_institution or '' }}" placeholder="معهد إيلي لتعليم اللغة الإنجليزية"></div>
+            <div class="field" style="direction:rtl;text-align:right"><label>العنوان بالعربية (اختياري)</label><input type="text" name="ar_id_address" value="{{ legal.ar_id_address or '' }}" placeholder="يُجلب تلقائياً من إعدادات التواصل"></div>
+            <div class="field" style="direction:rtl;text-align:right"><label>أرقام الهاتف بالعربية (اختياري)</label><input type="text" name="ar_id_phones" value="{{ legal.ar_id_phones or '' }}" placeholder="يُجلب تلقائياً من إعدادات التواصل"></div>
+            <div class="field" style="direction:rtl;text-align:right"><label>البريد الإلكتروني الرسمي (اختياري)</label><input type="text" name="ar_id_email" value="{{ legal.ar_id_email or '' }}" placeholder="يُجلب تلقائياً من إعدادات التواصل"></div>
+          </div>
+        </div>
+    
         <h2 style="color:var(--purple)">2. English Version (Terms of Service &amp; Privacy Policy)</h2>
         <div class="field">
           <label>English Terms of Service Heading</label>

@@ -518,12 +518,14 @@ def about_eli():
       </div>
     </section>
 
+    {% if site_cfg.show_about_highlights is not defined or site_cfg.show_about_highlights %}
     <div class="about-highlights">
       <div class="about-highlight-pill"><strong>CEFR A0–C2</strong><span>Structured Level Progression</span></div>
       <div class="about-highlight-pill"><strong>3 Study Formats</strong><span>In-Class • Live Online • Online</span></div>
       <div class="about-highlight-pill"><strong>Kids, Teens &amp; Adults</strong><span>Age-Tailored Programs</span></div>
       <div class="about-highlight-pill"><strong>Official Certificates</strong><span>RC-Registered &amp; Verifiable</span></div>
     </div>
+    {% endif %}
 
     <section class="card about-journey-card">
       <div class="about-journey-split">
@@ -532,37 +534,44 @@ def about_eli():
           <p>{{ site_cfg.about_section_text }}</p>
           <p class="muted" style="margin-top:12px">These are key areas of English learning; the online placement test itself may not assess every skill.</p>
         </div>
+        {% if site_cfg.show_about_image is not defined or site_cfg.show_about_image %}
         <div class="about-art-frame">
-          <img class="feature-image" src="{{ url_for('static', filename='eli-skills.png') }}" alt="ELI Institute English learning skills illustration" onerror="this.style.display='none'">
+          <img class="feature-image" src="{{ url_for('static', filename=site_cfg.about_image or 'eli-skills.png') }}" alt="ELI Institute English learning skills illustration" onerror="this.style.display='none'">
         </div>
+        {% endif %}
       </div>
 
+      {% if site_cfg.show_about_skills is not defined or site_cfg.show_about_skills %}
       <div class="about-skills-4">
         <article class="info-card about-skill-box"><div class="info-icon">📖</div><h3>{{ site_cfg.about_skill_1_title or 'Reading' }}</h3><p>{{ site_cfg.about_skill_1_desc or 'Understand texts, identify main ideas, and grow useful vocabulary.' }}</p></article>
         <article class="info-card about-skill-box"><div class="info-icon">✍️</div><h3>{{ site_cfg.about_skill_2_title or 'Writing' }}</h3><p>{{ site_cfg.about_skill_2_desc or 'Express information and ideas clearly in written English.' }}</p></article>
         <article class="info-card about-skill-box"><div class="info-icon">🎧</div><h3>{{ site_cfg.about_skill_3_title or 'Listening' }}</h3><p>{{ site_cfg.about_skill_3_desc or 'Practise understanding spoken English in different situations.' }}</p></article>
         <article class="info-card about-skill-box"><div class="info-icon">💬</div><h3>{{ site_cfg.about_skill_4_title or 'Speaking' }}</h3><p>{{ site_cfg.about_skill_4_desc or 'Build confidence communicating ideas and joining conversations.' }}</p></article>
       </div>
+      {% endif %}
 
+      {% if site_cfg.show_about_tracks is not defined or site_cfg.show_about_tracks %}
       <div class="about-tracks-row">
         <div class="about-track-pill">
           <h4>🧸 Kids Program</h4>
           <span class="lvl-badge">{{ site_cfg.about_kids_levels or 'A0 (Kids Starter) → C1 (Kids 5)' }}</span>
-          <p class="muted" style="margin:0">Interactive foundations building natural pronunciation and confidence early.</p>
+          <p class="muted" style="margin:0">{{ site_cfg.about_kids_desc or 'Interactive foundations building natural pronunciation and confidence early.' }}</p>
         </div>
         <div class="about-track-pill">
           <h4>🎒 Teens Program</h4>
           <span class="lvl-badge">{{ site_cfg.about_teens_levels or 'A0 (T1.1) → C1 (T4)' }}</span>
-          <p class="muted" style="margin:0">Structured speaking, listening, and grammar supporting school excellence.</p>
+          <p class="muted" style="margin:0">{{ site_cfg.about_teens_desc or 'Structured speaking, listening, and grammar supporting school excellence.' }}</p>
         </div>
         <div class="about-track-pill">
           <h4>💼 Adults Program</h4>
           <span class="lvl-badge">{{ site_cfg.about_adults_levels or 'PreA1 (A0) → C2' }}</span>
-          <p class="muted" style="margin:0">General and intensive courses for university, career growth, and communication.</p>
+          <p class="muted" style="margin:0">{{ site_cfg.about_adults_desc or 'General and intensive courses for university, career growth, and communication.' }}</p>
         </div>
       </div>
+      {% endif %}
     </section>
 
+    {% if site_cfg.show_about_cta is not defined or site_cfg.show_about_cta %}
     <section class="card about-cta-pro">
       <div>
         <h2>{{ site_cfg.about_cta_title or 'Find your starting point' }}</h2>
@@ -573,6 +582,7 @@ def about_eli():
         <a class="btn" style="background:rgba(255,255,255,0.14);color:#fff;border:1.5px solid rgba(255,255,255,0.4)" href="{{ url_for('contact') }}">Contact ELI</a>
       </div>
     </section>
+    {% endif %}
     """, site_cfg=site_cfg, admin_logged_in=bool(session.get("admin_logged_in")))
     return page("About ELI", content)
 
@@ -1081,6 +1091,7 @@ def test_info():
         <a class="btn" style="background:rgba(255,255,255,0.14);color:#fff;border:1.5px solid rgba(255,255,255,0.4)" href="{{ url_for('contact') }}">Contact ELI</a>
       </div>
     </section>
+    {% endif %}
     """)
     return page("About the Test", content)
 
@@ -3230,15 +3241,18 @@ def terms_privacy():
 
     <div class="eli-legal-grid">
       <!-- ENGLISH VERSION -->
+      {% if legal.show_legal_en is not defined or legal.show_legal_en %}
       <section class="eli-legal-card" id="legal-en-block">
         <h2>{{ legal.en_terms_heading }}</h2>
+        {% if legal.show_legal_id_box is not defined or legal.show_legal_id_box %}
         <div class="eli-legal-id-box">
           <strong>Service Provider Identification:</strong><br>
-          • <strong>Institution:</strong> ELI Institute (English Language Institute — Elibiskra)<br>
-          • <strong>Address:</strong> {{ cfg.address_line1 }}{% if cfg.address_line2 %}, {{ cfg.address_line2 }}{% endif %}, {{ cfg.city_country }}<br>
-          • <strong>Direct Phone:</strong> {{ cfg.phone1 }}{% if cfg.phone2 %} / {{ cfg.phone2 }}{% endif %}<br>
-          • <strong>Official Email:</strong> {{ cfg.contact_email or 'contact@elibiskra.dz' }}
+          • <strong>Institution:</strong> {{ legal.en_id_institution or 'ELI Institute (English Language Institute — Elibiskra)' }}<br>
+          • <strong>Address:</strong> {{ legal.en_id_address or (cfg.address_line1 ~ (', ' ~ cfg.address_line2 if cfg.address_line2 else '') ~ ', ' ~ cfg.city_country) }}<br>
+          • <strong>Direct Phone:</strong> {{ legal.en_id_phones or (cfg.phone1 ~ (' / ' ~ cfg.phone2 if cfg.phone2 else '')) }}<br>
+          • <strong>Official Email:</strong> {{ legal.en_id_email or cfg.contact_email or 'contact@elibiskra.dz' }}
         </div>
+        {% endif %}
         <div class="eli-legal-body">{{ legal.en_terms_body }}</div>
 
         <hr style="border:0;border-top:1px solid #eadff4;margin:26px 0">
@@ -3246,17 +3260,21 @@ def terms_privacy():
         <h2>{{ legal.en_privacy_heading }}</h2>
         <div class="eli-legal-body">{{ legal.en_privacy_body }}</div>
       </section>
+      {% endif %}
 
       <!-- ARABIC VERSION -->
+      {% if legal.show_legal_ar is not defined or legal.show_legal_ar %}
       <section class="eli-legal-card eli-legal-ar" id="legal-ar-block">
         <h2>{{ legal.ar_terms_heading }}</h2>
+        {% if legal.show_legal_id_box is not defined or legal.show_legal_id_box %}
         <div class="eli-legal-id-box">
           <strong>التعريف بالمؤسسة المقدمة للخدمة:</strong><br>
-          • <strong>المؤسسة:</strong> معهد إيلي لتعليم اللغة الإنجليزية (ELI Institute — Elibiskra)<br>
-          • <strong>العنوان:</strong> {{ cfg.address_line1 }}{% if cfg.address_line2 %}، {{ cfg.address_line2 }}{% endif %}، {{ cfg.city_country }}<br>
-          • <strong>أرقام الهاتف المباشرة:</strong> {{ cfg.phone1 }}{% if cfg.phone2 %} / {{ cfg.phone2 }}{% endif %}<br>
-          • <strong>البريد الإلكتروني الرسمي:</strong> {{ cfg.contact_email or 'contact@elibiskra.dz' }}
+          • <strong>المؤسسة:</strong> {{ legal.ar_id_institution or 'معهد إيلي لتعليم اللغة الإنجليزية (ELI Institute — Elibiskra)' }}<br>
+          • <strong>العنوان:</strong> {{ legal.ar_id_address or (cfg.address_line1 ~ ('، ' ~ cfg.address_line2 if cfg.address_line2 else '') ~ '، ' ~ cfg.city_country) }}<br>
+          • <strong>أرقام الهاتف المباشرة:</strong> {{ legal.ar_id_phones or (cfg.phone1 ~ (' / ' ~ cfg.phone2 if cfg.phone2 else '')) }}<br>
+          • <strong>البريد الإلكتروني الرسمي:</strong> {{ legal.ar_id_email or cfg.contact_email or 'contact@elibiskra.dz' }}
         </div>
+        {% endif %}
         <div class="eli-legal-body">{{ legal.ar_terms_body }}</div>
 
         <hr style="border:0;border-top:1px solid #eadff4;margin:26px 0">
@@ -3264,6 +3282,7 @@ def terms_privacy():
         <h2>{{ legal.ar_privacy_heading }}</h2>
         <div class="eli-legal-body">{{ legal.ar_privacy_body }}</div>
       </section>
+      {% endif %}
     </div>
 
     <div style="text-align:center;margin-bottom:32px">
