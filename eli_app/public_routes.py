@@ -509,7 +509,7 @@ def about_eli():
       <p>{{ site_cfg.about_subtitle }}</p>
       <div class="actions" style="margin-top:20px">
         <a class="btn btn-yellow" href="{{ url_for('placement_test_page') }}">Start the Test →</a>
-        <a class="btn" style="background:rgba(255,255,255,0.14);color:#fff;border:1.5px solid rgba(255,255,255,0.35)" href="{{ url_for('courses_page') }}">All Courses</a>
+        <a class="btn" style="background:rgba(255,255,255,0.14);color:#fff;border:1.5px solid rgba(255,255,255,0.35)" href="/courses">All Courses</a>
         {% if admin_logged_in %}
           <a class="btn btn-yellow" href="{{ url_for('admin_site_content') }}">✏️ Edit About Page in Admin →</a>
         {% endif %}
