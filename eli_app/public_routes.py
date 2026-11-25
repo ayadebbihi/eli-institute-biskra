@@ -311,7 +311,7 @@ def about_eli():
         border-radius: 50%;
         background: radial-gradient(circle, rgba(255, 222, 0, 0.18) 0%, transparent 70%);
         top: -80px;
-        right: -60px;
+        inset-inline-end: -60px;
         pointer-events: none;
       }
       .about-hero-pro .kicker {
@@ -355,7 +355,7 @@ def about_eli():
       .about-highlight-pill strong {
         display: block;
         color: var(--purple, #28104f);
-        font-size: 1.05rem;
+        font-size: 1.02rem;
         font-weight: 900;
       }
       .about-highlight-pill span {
@@ -459,6 +459,8 @@ def about_eli():
       }
       .about-track-pill .lvl-badge {
         display: inline-block;
+        direction: ltr;
+        unicode-bidi: isolate;
         background: #fff8cc;
         color: #28104f;
         border: 1px solid #ffe45e;
@@ -520,7 +522,7 @@ def about_eli():
       <div class="about-highlight-pill"><strong>CEFR A0–C2</strong><span>Structured Level Progression</span></div>
       <div class="about-highlight-pill"><strong>3 Study Formats</strong><span>In-Class • Live Online • Online</span></div>
       <div class="about-highlight-pill"><strong>Kids, Teens &amp; Adults</strong><span>Age-Tailored Programs</span></div>
-      <div class="about-highlight-pill"><strong>Eldhalaa, Biskra</strong><span>&amp; Live Online Nationwide</span></div>
+      <div class="about-highlight-pill"><strong>Official Certificates</strong><span>RC-Registered &amp; Verifiable</span></div>
     </div>
 
     <section class="card about-journey-card">
@@ -536,26 +538,26 @@ def about_eli():
       </div>
 
       <div class="about-skills-4">
-        <article class="info-card about-skill-box"><div class="info-icon">📖</div><h3>Reading</h3><p>Understand texts, identify main ideas, and grow useful vocabulary.</p></article>
-        <article class="info-card about-skill-box"><div class="info-icon">✍️</div><h3>Writing</h3><p>Express information and ideas clearly in written English.</p></article>
-        <article class="info-card about-skill-box"><div class="info-icon">🎧</div><h3>Listening</h3><p>Practise understanding spoken English in different situations.</p></article>
-        <article class="info-card about-skill-box"><div class="info-icon">💬</div><h3>Speaking</h3><p>Build confidence communicating ideas and joining conversations.</p></article>
+        <article class="info-card about-skill-box"><div class="info-icon">📖</div><h3>{{ site_cfg.about_skill_1_title or 'Reading' }}</h3><p>{{ site_cfg.about_skill_1_desc or 'Understand texts, identify main ideas, and grow useful vocabulary.' }}</p></article>
+        <article class="info-card about-skill-box"><div class="info-icon">✍️</div><h3>{{ site_cfg.about_skill_2_title or 'Writing' }}</h3><p>{{ site_cfg.about_skill_2_desc or 'Express information and ideas clearly in written English.' }}</p></article>
+        <article class="info-card about-skill-box"><div class="info-icon">🎧</div><h3>{{ site_cfg.about_skill_3_title or 'Listening' }}</h3><p>{{ site_cfg.about_skill_3_desc or 'Practise understanding spoken English in different situations.' }}</p></article>
+        <article class="info-card about-skill-box"><div class="info-icon">💬</div><h3>{{ site_cfg.about_skill_4_title or 'Speaking' }}</h3><p>{{ site_cfg.about_skill_4_desc or 'Build confidence communicating ideas and joining conversations.' }}</p></article>
       </div>
 
       <div class="about-tracks-row">
         <div class="about-track-pill">
           <h4>🧸 Kids Program</h4>
-          <span class="lvl-badge">A0 (Kids Starter) → C1 (Kids 5)</span>
+          <span class="lvl-badge">{{ site_cfg.about_kids_levels or 'A0 (Kids Starter) → C1 (Kids 5)' }}</span>
           <p class="muted" style="margin:0">Interactive foundations building natural pronunciation and confidence early.</p>
         </div>
         <div class="about-track-pill">
           <h4>🎒 Teens Program</h4>
-          <span class="lvl-badge">A0 (T1.1) → C1 (T4)</span>
+          <span class="lvl-badge">{{ site_cfg.about_teens_levels or 'A0 (T1.1) → C1 (T4)' }}</span>
           <p class="muted" style="margin:0">Structured speaking, listening, and grammar supporting school excellence.</p>
         </div>
         <div class="about-track-pill">
           <h4>💼 Adults Program</h4>
-          <span class="lvl-badge">PreA1 (A0) → C2</span>
+          <span class="lvl-badge">{{ site_cfg.about_adults_levels or 'PreA1 (A0) → C2' }}</span>
           <p class="muted" style="margin:0">General and intensive courses for university, career growth, and communication.</p>
         </div>
       </div>
@@ -563,8 +565,8 @@ def about_eli():
 
     <section class="card about-cta-pro">
       <div>
-        <h2>Find your starting point</h2>
-        <p>Take the placement test to receive a preliminary recommendation based on your selected age group and answers. Your result guides you to the right ELI starting level.</p>
+        <h2>{{ site_cfg.about_cta_title or 'Find your starting point' }}</h2>
+        <p>{{ site_cfg.about_cta_text or 'Take the placement test to receive a preliminary recommendation based on your selected age group and answers. Your result guides you to the right ELI starting level.' }}</p>
       </div>
       <div class="actions">
         <a class="btn btn-yellow" href="{{ url_for('placement_test_page') }}">Start the Test →</a>

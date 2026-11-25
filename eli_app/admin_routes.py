@@ -6406,7 +6406,7 @@ def admin_site_content():
             conn.execute(
                 """UPDATE site_pages_settings
                    SET hero_kicker=?, hero_title=?, hero_subtitle=?, hero_cta_text=?, hero_image=?,
-                       about_kicker=?, about_title=?, about_subtitle=?, about_section_title=?, about_section_text=?,
+                       about_kicker=?, about_title=?, about_subtitle=?, about_section_title=?, about_cta_title=?, about_cta_text=?, about_skill_1_title=?, about_skill_1_desc=?, about_skill_2_title=?, about_skill_2_desc=?, about_skill_3_title=?, about_skill_3_desc=?, about_skill_4_title=?, about_skill_4_desc=?, about_kids_levels=?, about_teens_levels=?, about_adults_levels=?, about_section_text=?,
                        footer_offer_badge=?, footer_offer_title=?, footer_offer_subtitle=?,
                        footer_brand_tagline=?, footer_brand_bio=?, footer_copyright=?,
                        show_footer_offers=?, show_footer_columns=?, show_footer_socials=?,
@@ -6422,6 +6422,19 @@ def admin_site_content():
                     request.form.get("about_title", "").strip()[:180] or "About ELI Institute",
                     request.form.get("about_subtitle", "").strip()[:600],
                     request.form.get("about_section_title", "").strip()[:180] or "Four skills. One learning journey.",
+                    request.form.get("about_cta_title", "").strip()[:180] or "Find your starting point",
+                    request.form.get("about_cta_text", "").strip()[:600] or "Take the placement test to receive a preliminary recommendation based on your selected age group and answers. Your result guides you to the right ELI starting level.",
+                    request.form.get("about_skill_1_title", "").strip()[:80] or "Reading",
+                    request.form.get("about_skill_1_desc", "").strip()[:260] or "Understand texts, identify main ideas, and grow useful vocabulary.",
+                    request.form.get("about_skill_2_title", "").strip()[:80] or "Writing",
+                    request.form.get("about_skill_2_desc", "").strip()[:260] or "Express information and ideas clearly in written English.",
+                    request.form.get("about_skill_3_title", "").strip()[:80] or "Listening",
+                    request.form.get("about_skill_3_desc", "").strip()[:260] or "Practise understanding spoken English in different situations.",
+                    request.form.get("about_skill_4_title", "").strip()[:80] or "Speaking",
+                    request.form.get("about_skill_4_desc", "").strip()[:260] or "Build confidence communicating ideas and joining conversations.",
+                    request.form.get("about_kids_levels", "").strip()[:120] or "A0 (Kids Starter) → C1 (Kids 5)",
+                    request.form.get("about_teens_levels", "").strip()[:120] or "A0 (T1.1) → C1 (T4)",
+                    request.form.get("about_adults_levels", "").strip()[:120] or "PreA1 (A0) → C2",
                     request.form.get("about_section_text", "").strip()[:800],
                     request.form.get("footer_offer_badge", "").strip()[:140] or "✦ EXPLORE ELI INSTITUTE PROGRAMS",
                     request.form.get("footer_offer_title", "").strip()[:180] or "Choose Your English Program at ELI",
@@ -6660,6 +6673,33 @@ def admin_site_content():
             <label>Skills Section Description</label>
             <textarea name="about_section_text" rows="2" maxlength="800">{{ cfg.about_section_text }}</textarea>
           </div>
+        <div style="margin-top:16px;padding:16px;border-radius:16px;background:#faf7ff;border:1.5px solid #e4d8f8">
+          <h3 style="color:var(--purple);margin-bottom:10px">🎯 About Page: 4 Skills, Age Levels &amp; Bottom CTA</h3>
+          <div class="grid-2" style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
+            <div><label>Skill 1 Title</label><input type="text" name="about_skill_1_title" value="{{ cfg.about_skill_1_title or 'Reading' }}"></div>
+            <div><label>Skill 1 Description</label><input type="text" name="about_skill_1_desc" value="{{ cfg.about_skill_1_desc or 'Understand texts, identify main ideas, and grow useful vocabulary.' }}"></div>
+            <div><label>Skill 2 Title</label><input type="text" name="about_skill_2_title" value="{{ cfg.about_skill_2_title or 'Writing' }}"></div>
+            <div><label>Skill 2 Description</label><input type="text" name="about_skill_2_desc" value="{{ cfg.about_skill_2_desc or 'Express information and ideas clearly in written English.' }}"></div>
+            <div><label>Skill 3 Title</label><input type="text" name="about_skill_3_title" value="{{ cfg.about_skill_3_title or 'Listening' }}"></div>
+            <div><label>Skill 3 Description</label><input type="text" name="about_skill_3_desc" value="{{ cfg.about_skill_3_desc or 'Practise understanding spoken English in different situations.' }}"></div>
+            <div><label>Skill 4 Title</label><input type="text" name="about_skill_4_title" value="{{ cfg.about_skill_4_title or 'Speaking' }}"></div>
+            <div><label>Skill 4 Description</label><input type="text" name="about_skill_4_desc" value="{{ cfg.about_skill_4_desc or 'Build confidence communicating ideas and joining conversations.' }}"></div>
+          </div>
+          <div class="grid-3" style="display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:12px">
+            <div><label>🧸 Kids Levels Badge</label><input type="text" name="about_kids_levels" value="{{ cfg.about_kids_levels or 'A0 (Kids Starter) → C1 (Kids 5)' }}"></div>
+            <div><label>🎒 Teens Levels Badge</label><input type="text" name="about_teens_levels" value="{{ cfg.about_teens_levels or 'A0 (T1.1) → C1 (T4)' }}"></div>
+            <div><label>💼 Adults Levels Badge</label><input type="text" name="about_adults_levels" value="{{ cfg.about_adults_levels or 'PreA1 (A0) → C2' }}"></div>
+          </div>
+          <div style="margin-top:12px">
+            <label>Bottom Call-to-Action Title</label>
+            <input type="text" name="about_cta_title" value="{{ cfg.about_cta_title or 'Find your starting point' }}">
+          </div>
+          <div style="margin-top:10px">
+            <label>Bottom Call-to-Action Description</label>
+            <textarea name="about_cta_text" rows="2">{{ cfg.about_cta_text or 'Take the placement test to receive a preliminary recommendation based on your selected age group and answers. Your result guides you to the right ELI starting level.' }}</textarea>
+          </div>
+        </div>
+    
         </div>
 
         <hr style="border:0;border-top:1px solid #eadff4;margin:24px 0">
