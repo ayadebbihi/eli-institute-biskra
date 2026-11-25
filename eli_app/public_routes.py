@@ -3153,7 +3153,6 @@ def registration_success_page(source_table, record_id):
     return page("Registration Confirmed · ELI Institute", content)
 
 
-@app.route("/terms-and-privacy")
 def _apply_dynamic_contact(text, cfg):
     """Replace hardcoded legacy contact details or placeholders with live Contact Settings from Admin."""
     if not text:
@@ -3185,6 +3184,7 @@ def _apply_dynamic_contact(text, cfg):
     return out
 
 
+@app.route("/terms-and-privacy")
 def terms_privacy():
     """Bilingual (English & Arabic) Terms of Service & Privacy Policy editable from Admin Dashboard."""
     cfg = get_contact_settings()
