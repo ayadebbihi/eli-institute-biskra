@@ -1091,7 +1091,6 @@ def test_info():
         <a class="btn" style="background:rgba(255,255,255,0.14);color:#fff;border:1.5px solid rgba(255,255,255,0.4)" href="{{ url_for('contact') }}">Contact ELI</a>
       </div>
     </section>
-    {% endif %}
     """)
     return page("About the Test", content)
 
