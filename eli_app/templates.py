@@ -4983,6 +4983,9 @@ body.dark [class*="eyebrow"], body.dark [class*="kicker"], body.dark [class*="ta
     "Reserve your seat now and pay cash at ELI reception.": "احجز مقعدك الآن وادفع نقداً في مكتب استقبال معهد ELI بسكرة.",
     "Register now and pay cash at ELI reception.": "سجّل الآن وادفع نقداً في مكتب استقبال معهد ELI بسكرة.",
     "About ELI Institute": "حول معهد إيلي (ELI Institute)",
+    "ELI Institute supports learners as they build English skills and confidence. Our placement test helps students identify a suitable starting point for their learning journey.": "يدعم معهد إيلي (ELI Institute) المتعلمين لبناء مهاراتهم في اللغة الإنجليزية وتعزيز ثقتهم بأنفسهم. يساعد اختبار تحديد المستوى الطلاب على اكتشاف نقطة البداية الأنسب لرحلتهم التعليمية.",
+    "At ELI Institute, learners build confidence and develop their English step by step through reading, writing, listening, and speaking practice.": "في معهد إيلي، يبني المتعلمون ثقتهم ويطورون لغتهم الإنجليزية خطوة بخطوة من خلال التدريب العملي على القراءة والكتابة والاستماع والمحادثة.",
+
     "Four skills. One learning journey.": "أربع مهارات.. في رحلة تعليمية واحدة.",
     "Start the Test →": "ابدأ الاختبار الآن ←",
     "All Courses": "جميع الدورات",
