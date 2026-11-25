@@ -866,22 +866,194 @@ def contact():
 @app.route("/test-info")
 def test_info():
     content = render_template_string("""
-    <section class="hero page-intro">
+    <style>
+      .tinfo-hero {
+        position: relative;
+        overflow: hidden;
+        padding: 44px 36px;
+        border-radius: 26px;
+        background: linear-gradient(135deg, var(--purple, #28104f) 0%, #3d1975 60%, #4e2294 100%);
+        color: #ffffff;
+        box-shadow: 0 20px 45px rgba(40, 16, 79, 0.22);
+        border: 1.5px solid rgba(255, 222, 0, 0.35);
+      }
+      .tinfo-hero::after {
+        content: "";
+        position: absolute;
+        width: 280px;
+        height: 280px;
+        border-radius: 50%;
+        background: radial-gradient(circle, rgba(255, 222, 0, 0.18) 0%, transparent 70%);
+        top: -70px;
+        inset-inline-end: -50px;
+        pointer-events: none;
+      }
+      .tinfo-hero .kicker {
+        display: inline-block;
+        background: rgba(255, 222, 0, 0.16);
+        color: var(--yellow, #ffde00);
+        border: 1px solid rgba(255, 222, 0, 0.45);
+        padding: 6px 14px;
+        border-radius: 999px;
+        font-weight: 800;
+        font-size: 0.82rem;
+        margin-bottom: 14px;
+      }
+      .tinfo-hero h1 {
+        color: #ffffff;
+        font-size: clamp(1.9rem, 3.2vw, 2.6rem);
+        margin-bottom: 12px;
+      }
+      .tinfo-hero p {
+        color: #efe8fb;
+        max-width: 720px;
+        font-size: 1.05rem;
+        line-height: 1.7;
+      }
+      .tinfo-card {
+        border-radius: 24px;
+        padding: 32px;
+        border: 1.5px solid #e6dcf7;
+        box-shadow: 0 12px 32px rgba(40, 16, 79, 0.06);
+      }
+      .tinfo-card h2 {
+        color: var(--purple, #28104f);
+        font-size: clamp(1.45rem, 2.4vw, 1.95rem);
+        margin-bottom: 18px;
+      }
+      .tinfo-steps-3 {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 18px;
+      }
+      .tinfo-step-box {
+        background: #fcfaff;
+        border: 1.5px solid #e4d8f8;
+        border-radius: 20px;
+        padding: 24px 20px;
+        transition: transform 0.22s ease, border-color 0.22s ease, box-shadow 0.22s ease;
+      }
+      .tinfo-step-box:hover {
+        transform: translateY(-4px);
+        border-color: var(--purple, #28104f);
+        box-shadow: 0 14px 28px rgba(40, 16, 79, 0.1);
+      }
+      .tinfo-step-badge {
+        width: 44px;
+        height: 44px;
+        border-radius: 14px;
+        background: var(--purple, #28104f);
+        color: var(--yellow, #ffde00);
+        font-weight: 900;
+        font-size: 1.15rem;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin-bottom: 14px;
+      }
+      .tinfo-step-box h3 {
+        color: var(--purple, #28104f);
+        margin-bottom: 8px;
+        font-size: 1.15rem;
+      }
+      .tinfo-step-box p {
+        color: #4f4266;
+        font-size: 0.95rem;
+        line-height: 1.62;
+        margin: 0;
+      }
+      .tinfo-checklist {
+        list-style: none;
+        padding: 0;
+        margin: 0 0 22px;
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 14px;
+      }
+      .tinfo-checklist li {
+        background: #faf7ff;
+        border: 1.5px solid #e6dcf7;
+        border-radius: 16px;
+        padding: 15px 18px;
+        color: #36294d;
+        font-size: 0.96rem;
+        line-height: 1.6;
+        display: flex;
+        align-items: flex-start;
+        gap: 10px;
+      }
+      .tinfo-checklist li::before {
+        content: "✔";
+        color: var(--purple, #28104f);
+        background: var(--yellow, #ffde00);
+        font-weight: 900;
+        min-width: 24px;
+        height: 24px;
+        border-radius: 50%;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 0.8rem;
+        margin-top: 2px;
+      }
+      .tinfo-preview-2 {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 18px;
+        margin-top: 18px;
+      }
+      .tinfo-cta-strip {
+        background: linear-gradient(135deg, var(--purple, #28104f) 0%, #3d1975 100%);
+        color: #ffffff;
+        border-radius: 24px;
+        padding: 32px 36px;
+        border: 2px solid var(--yellow, #ffde00);
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 20px;
+        box-shadow: 0 18px 40px rgba(40, 16, 79, 0.18);
+      }
+      .tinfo-cta-strip h2 {
+        color: var(--yellow, #ffde00);
+        margin-bottom: 6px;
+      }
+      .tinfo-cta-strip p {
+        color: #efe8fb;
+        margin: 0;
+        max-width: 600px;
+      }
+      @media (max-width: 900px) {
+        .tinfo-steps-3, .tinfo-checklist, .tinfo-preview-2 { grid-template-columns: 1fr; }
+      }
+      @media (max-width: 560px) {
+        .tinfo-hero, .tinfo-card, .tinfo-cta-strip { padding: 24px 18px; }
+      }
+    </style>
+
+    <section class="hero page-intro tinfo-hero">
       <div class="kicker">Know before you begin</div>
       <h1>About the Placement Test</h1>
       <p>A short online test that gives you a preliminary idea of the English level to start from.</p>
-    </section>
-    <section class="card">
-      <h2>What to expect</h2>
-      <div class="info-grid">
-        <article class="info-card"><div class="info-icon">①</div><h3>Register</h3><p>Enter your name, phone number, education level, and age group.</p></article>
-        <article class="info-card"><div class="info-icon">②</div><h3>Answer questions</h3><p>Answer 10 multiple-choice questions selected for Kids, Teens, or Adults.</p></article>
-        <article class="info-card"><div class="info-icon">③</div><h3>View your result</h3><p>After submitting all answers, see your score and suggested starting level.</p></article>
+      <div class="actions" style="margin-top:20px">
+        <a class="btn btn-yellow" href="{{ url_for('register_student') }}">Register and Start →</a>
+        <a class="btn" style="background:rgba(255,255,255,0.14);color:#fff;border:1.5px solid rgba(255,255,255,0.35)" href="{{ url_for('about_eli') }}">About ELI Institute</a>
       </div>
     </section>
-    <section class="card">
+
+    <section class="card tinfo-card">
+      <h2>What to expect</h2>
+      <div class="tinfo-steps-3">
+        <article class="info-card tinfo-step-box"><div class="tinfo-step-badge">1</div><h3>Register</h3><p>Enter your name, phone number, education level, and age group.</p></article>
+        <article class="info-card tinfo-step-box"><div class="tinfo-step-badge">2</div><h3>Answer questions</h3><p>Answer 10 multiple-choice questions selected for Kids, Teens, or Adults.</p></article>
+        <article class="info-card tinfo-step-box"><div class="tinfo-step-badge">3</div><h3>View your result</h3><p>After submitting all answers, see your score and suggested starting level.</p></article>
+      </div>
+    </section>
+
+    <section class="card tinfo-card">
       <h2>Before you start</h2>
-      <ul style="line-height:1.9;color:var(--muted);padding-left:22px">
+      <ul class="tinfo-checklist">
         <li>Choose the age group that applies to you.</li>
         <li>Answer every question; choose the best answer for each one.</li>
         <li>Try to complete the test independently and without looking up answers.</li>
@@ -889,12 +1061,24 @@ def test_info():
       </ul>
       <a class="btn btn-yellow" href="{{ url_for('register_student') }}">Register and Start →</a>
     </section>
-    <section class="card">
+
+    <section class="card tinfo-card">
       <h2>How the test looks</h2>
       <p class="muted">The test opens after registration. It shows your selected age group, a progress bar, and one question at a time in a clear list. Choose an answer for every question and select “Submit My Answers” to see your result.</p>
-      <div class="info-grid">
-        <article class="info-card"><div class="info-icon">📝</div><h3>Question page</h3><p>Questions and answer choices are displayed in a simple, mobile-friendly format.</p></article>
-        <article class="info-card"><div class="info-icon">📊</div><h3>Result page</h3><p>Your score, percentage, and recommended starting level appear after submission.</p></article>
+      <div class="tinfo-preview-2">
+        <article class="info-card tinfo-step-box"><div class="info-icon">📝</div><h3>Question page</h3><p>Questions and answer choices are displayed in a simple, mobile-friendly format.</p></article>
+        <article class="info-card tinfo-step-box"><div class="info-icon">📊</div><h3>Result page</h3><p>Your score, percentage, and recommended starting level appear after submission.</p></article>
+      </div>
+    </section>
+
+    <section class="card tinfo-cta-strip">
+      <div>
+        <h2>Find your starting point</h2>
+        <p>Take the placement test to receive a preliminary recommendation based on your selected age group and answers. Your result guides you to the right ELI starting level.</p>
+      </div>
+      <div class="actions">
+        <a class="btn btn-yellow" href="{{ url_for('register_student') }}">Start the Test →</a>
+        <a class="btn" style="background:rgba(255,255,255,0.14);color:#fff;border:1.5px solid rgba(255,255,255,0.4)" href="{{ url_for('contact') }}">Contact ELI</a>
       </div>
     </section>
     """)
@@ -3012,6 +3196,11 @@ def terms_privacy():
     <div class="eli-legal-grid">
       <!-- ENGLISH VERSION -->
       <section class="eli-legal-card" id="legal-en-block">
+        {% if session.get('admin_logged_in') %}
+          <div style="margin-bottom:18px;text-align:end">
+            <a class="btn btn-yellow" href="/admin">✏️ Edit Terms &amp; Privacy in Admin →</a>
+          </div>
+        {% endif %}
         <h2>{{ legal.en_terms_heading }}</h2>
         <div class="eli-legal-id-box">
           <strong>Service Provider Identification:</strong><br>
