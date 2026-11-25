@@ -292,36 +292,284 @@ def register_student():
 def about_eli():
     site_cfg = get_site_pages_settings()
     content = render_template_string("""
-    <section class="hero page-intro">
+    <style>
+      .about-hero-pro {
+        position: relative;
+        overflow: hidden;
+        padding: 44px 36px;
+        border-radius: 26px;
+        background: linear-gradient(135deg, var(--purple, #28104f) 0%, #3d1975 60%, #4e2294 100%);
+        color: #ffffff;
+        box-shadow: 0 20px 45px rgba(40, 16, 79, 0.22);
+        border: 1.5px solid rgba(255, 222, 0, 0.35);
+      }
+      .about-hero-pro::after {
+        content: "";
+        position: absolute;
+        width: 300px;
+        height: 300px;
+        border-radius: 50%;
+        background: radial-gradient(circle, rgba(255, 222, 0, 0.18) 0%, transparent 70%);
+        top: -80px;
+        right: -60px;
+        pointer-events: none;
+      }
+      .about-hero-pro .kicker {
+        display: inline-block;
+        background: rgba(255, 222, 0, 0.16);
+        color: var(--yellow, #ffde00);
+        border: 1px solid rgba(255, 222, 0, 0.45);
+        padding: 6px 14px;
+        border-radius: 999px;
+        font-weight: 800;
+        font-size: 0.82rem;
+        margin-bottom: 14px;
+      }
+      .about-hero-pro h1 {
+        color: #ffffff;
+        font-size: clamp(1.9rem, 3.2vw, 2.65rem);
+        margin-bottom: 12px;
+      }
+      .about-hero-pro p {
+        color: #efe8fb;
+        max-width: 720px;
+        font-size: 1.05rem;
+        line-height: 1.7;
+      }
+      .about-highlights {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 14px;
+        margin: -18px 18px 22px;
+        position: relative;
+        z-index: 2;
+      }
+      .about-highlight-pill {
+        background: #ffffff;
+        border: 1.5px solid #e4d8f8;
+        border-radius: 18px;
+        padding: 16px 14px;
+        text-align: center;
+        box-shadow: 0 10px 26px rgba(40, 16, 79, 0.08);
+      }
+      .about-highlight-pill strong {
+        display: block;
+        color: var(--purple, #28104f);
+        font-size: 1.05rem;
+        font-weight: 900;
+      }
+      .about-highlight-pill span {
+        display: block;
+        color: #5b4d73;
+        font-size: 0.84rem;
+        margin-top: 3px;
+      }
+      .about-journey-card {
+        border-radius: 24px;
+        padding: 32px;
+        border: 1.5px solid #e6dcf7;
+        box-shadow: 0 12px 32px rgba(40, 16, 79, 0.06);
+      }
+      .about-journey-split {
+        display: grid;
+        grid-template-columns: 1.15fr 0.85fr;
+        gap: 28px;
+        align-items: center;
+        margin-bottom: 22px;
+      }
+      .about-journey-split h2 {
+        color: var(--purple, #28104f);
+        font-size: clamp(1.55rem, 2.5vw, 2.1rem);
+        margin-bottom: 12px;
+      }
+      .about-journey-split p {
+        font-size: 1.02rem;
+        line-height: 1.72;
+        color: #4a3d61;
+      }
+      .about-art-frame {
+        background: #faf7ff;
+        border: 2px solid #e5d8fa;
+        border-radius: 22px;
+        padding: 14px;
+        box-shadow: 0 12px 28px rgba(40, 16, 79, 0.08);
+      }
+      .about-art-frame img {
+        width: 100%;
+        height: auto;
+        border-radius: 14px;
+        display: block;
+      }
+      .about-skills-4 {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 16px;
+        margin-top: 18px;
+      }
+      .about-skill-box {
+        background: #fcfaff;
+        border: 1.5px solid #e4d8f8;
+        border-radius: 20px;
+        padding: 22px 18px;
+        transition: transform 0.22s ease, border-color 0.22s ease, box-shadow 0.22s ease;
+      }
+      .about-skill-box:hover {
+        transform: translateY(-4px);
+        border-color: var(--purple, #28104f);
+        box-shadow: 0 14px 28px rgba(40, 16, 79, 0.1);
+      }
+      .about-skill-box .info-icon {
+        width: 48px;
+        height: 48px;
+        border-radius: 14px;
+        background: #f2eaff;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.4rem;
+        margin-bottom: 12px;
+      }
+      .about-skill-box h3 {
+        color: var(--purple, #28104f);
+        margin-bottom: 6px;
+        font-size: 1.15rem;
+      }
+      .about-skill-box p {
+        font-size: 0.93rem;
+        line-height: 1.6;
+        color: #4f4266;
+        margin: 0;
+      }
+      .about-tracks-row {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 16px;
+        margin-top: 22px;
+      }
+      .about-track-pill {
+        background: linear-gradient(180deg, #faf7ff 0%, #ffffff 100%);
+        border: 1.5px solid #e4d8f8;
+        border-radius: 18px;
+        padding: 18px 20px;
+      }
+      .about-track-pill h4 {
+        color: var(--purple, #28104f);
+        margin: 0 0 6px;
+        font-size: 1.05rem;
+      }
+      .about-track-pill .lvl-badge {
+        display: inline-block;
+        background: #fff8cc;
+        color: #28104f;
+        border: 1px solid #ffe45e;
+        font-weight: 800;
+        font-size: 0.8rem;
+        padding: 3px 10px;
+        border-radius: 999px;
+        margin-bottom: 8px;
+      }
+      .about-cta-pro {
+        background: linear-gradient(135deg, var(--purple, #28104f) 0%, #3d1975 100%);
+        color: #ffffff;
+        border-radius: 24px;
+        padding: 34px 36px;
+        border: 2px solid var(--yellow, #ffde00);
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 20px;
+        box-shadow: 0 18px 40px rgba(40, 16, 79, 0.18);
+      }
+      .about-cta-pro h2 {
+        color: var(--yellow, #ffde00);
+        margin-bottom: 8px;
+        font-size: clamp(1.5rem, 2.4vw, 2rem);
+      }
+      .about-cta-pro p {
+        color: #efe8fb;
+        max-width: 620px;
+        margin: 0;
+        line-height: 1.65;
+      }
+      @media (max-width: 960px) {
+        .about-journey-split { grid-template-columns: 1fr; }
+        .about-skills-4, .about-highlights { grid-template-columns: repeat(2, 1fr); }
+        .about-tracks-row { grid-template-columns: 1fr; }
+      }
+      @media (max-width: 560px) {
+        .about-skills-4, .about-highlights { grid-template-columns: 1fr; }
+        .about-hero-pro, .about-cta-pro { padding: 26px 20px; }
+      }
+    </style>
+
+    <section class="hero page-intro about-hero-pro">
       <div class="kicker">{{ site_cfg.about_kicker }}</div>
       <h1>{{ site_cfg.about_title }}</h1>
       <p>{{ site_cfg.about_subtitle }}</p>
-      {% if admin_logged_in %}
-        <div class="actions" style="margin-top:14px">
+      <div class="actions" style="margin-top:20px">
+        <a class="btn btn-yellow" href="{{ url_for('placement_test_page') }}">Start the Test →</a>
+        <a class="btn" style="background:rgba(255,255,255,0.14);color:#fff;border:1.5px solid rgba(255,255,255,0.35)" href="{{ url_for('courses_page') }}">All Courses</a>
+        {% if admin_logged_in %}
           <a class="btn btn-yellow" href="{{ url_for('admin_site_content') }}">✏️ Edit About Page in Admin →</a>
-        </div>
-      {% endif %}
+        {% endif %}
+      </div>
     </section>
-    <section class="card">
-      <div class="image-panel">
+
+    <div class="about-highlights">
+      <div class="about-highlight-pill"><strong>CEFR A0–C2</strong><span>Structured Level Progression</span></div>
+      <div class="about-highlight-pill"><strong>3 Study Formats</strong><span>In-Class • Live Online • Online</span></div>
+      <div class="about-highlight-pill"><strong>Kids, Teens &amp; Adults</strong><span>Age-Tailored Programs</span></div>
+      <div class="about-highlight-pill"><strong>Eldhalaa, Biskra</strong><span>&amp; Live Online Nationwide</span></div>
+    </div>
+
+    <section class="card about-journey-card">
+      <div class="about-journey-split">
         <div>
           <h2>{{ site_cfg.about_section_title }}</h2>
           <p>{{ site_cfg.about_section_text }}</p>
+          <p class="muted" style="margin-top:12px">These are key areas of English learning; the online placement test itself may not assess every skill.</p>
         </div>
-        <img class="feature-image" src="{{ url_for('static', filename='eli-skills.png') }}" alt="ELI Institute English learning skills illustration" onerror="this.style.display='none'">
+        <div class="about-art-frame">
+          <img class="feature-image" src="{{ url_for('static', filename='eli-skills.png') }}" alt="ELI Institute English learning skills illustration" onerror="this.style.display='none'">
+        </div>
       </div>
-      <p class="muted">These are key areas of English learning; the online placement test itself may not assess every skill.</p>
-      <div class="info-grid">
-        <article class="info-card"><div class="info-icon">📖</div><h3>Reading</h3><p>Understand texts, identify main ideas, and grow useful vocabulary.</p></article>
-        <article class="info-card"><div class="info-icon">✍️</div><h3>Writing</h3><p>Express information and ideas clearly in written English.</p></article>
-        <article class="info-card"><div class="info-icon">🎧</div><h3>Listening</h3><p>Practise understanding spoken English in different situations.</p></article>
-        <article class="info-card"><div class="info-icon">💬</div><h3>Speaking</h3><p>Build confidence communicating ideas and joining conversations.</p></article>
+
+      <div class="about-skills-4">
+        <article class="info-card about-skill-box"><div class="info-icon">📖</div><h3>Reading</h3><p>Understand texts, identify main ideas, and grow useful vocabulary.</p></article>
+        <article class="info-card about-skill-box"><div class="info-icon">✍️</div><h3>Writing</h3><p>Express information and ideas clearly in written English.</p></article>
+        <article class="info-card about-skill-box"><div class="info-icon">🎧</div><h3>Listening</h3><p>Practise understanding spoken English in different situations.</p></article>
+        <article class="info-card about-skill-box"><div class="info-icon">💬</div><h3>Speaking</h3><p>Build confidence communicating ideas and joining conversations.</p></article>
+      </div>
+
+      <div class="about-tracks-row">
+        <div class="about-track-pill">
+          <h4>🧸 Kids Program</h4>
+          <span class="lvl-badge">A0 (Kids Starter) → C1 (Kids 5)</span>
+          <p class="muted" style="margin:0">Interactive foundations building natural pronunciation and confidence early.</p>
+        </div>
+        <div class="about-track-pill">
+          <h4>🎒 Teens Program</h4>
+          <span class="lvl-badge">A0 (T1.1) → C1 (T4)</span>
+          <p class="muted" style="margin:0">Structured speaking, listening, and grammar supporting school excellence.</p>
+        </div>
+        <div class="about-track-pill">
+          <h4>💼 Adults Program</h4>
+          <span class="lvl-badge">PreA1 (A0) → C2</span>
+          <p class="muted" style="margin:0">General and intensive courses for university, career growth, and communication.</p>
+        </div>
       </div>
     </section>
-    <section class="card">
-      <h2>Find your starting point</h2>
-      <p class="muted">Take the placement test to receive a preliminary recommendation based on your selected age group and answers. Your result guides you to the right ELI starting level.</p>
-      <div class="actions"><a class="btn btn-yellow" href="{{ url_for('home') }}">Start the Test →</a><a class="btn btn-purple" href="{{ url_for('contact') }}">Contact ELI</a></div>
+
+    <section class="card about-cta-pro">
+      <div>
+        <h2>Find your starting point</h2>
+        <p>Take the placement test to receive a preliminary recommendation based on your selected age group and answers. Your result guides you to the right ELI starting level.</p>
+      </div>
+      <div class="actions">
+        <a class="btn btn-yellow" href="{{ url_for('placement_test_page') }}">Start the Test →</a>
+        <a class="btn" style="background:rgba(255,255,255,0.14);color:#fff;border:1.5px solid rgba(255,255,255,0.4)" href="{{ url_for('contact') }}">Contact ELI</a>
+      </div>
     </section>
     """, site_cfg=site_cfg, admin_logged_in=bool(session.get("admin_logged_in")))
     return page("About ELI", content)
