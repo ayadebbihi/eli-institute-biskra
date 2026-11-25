@@ -3154,10 +3154,44 @@ def registration_success_page(source_table, record_id):
 
 
 @app.route("/terms-and-privacy")
+def _apply_dynamic_contact(text, cfg):
+    """Replace hardcoded legacy contact details or placeholders with live Contact Settings from Admin."""
+    if not text:
+        return ""
+    p1 = (cfg.get("phone1") or "").strip()
+    p2 = (cfg.get("phone2") or "").strip()
+    phones_en = f"{p1} / {p2}" if (p1 and p2) else (p1 or p2)
+    phones_ar = f"{p1} / {p2}" if (p1 and p2) else (p1 or p2)
+    email = (cfg.get("contact_email") or "contact@elibiskra.dz").strip()
+    addr_parts = [cfg.get("address_line1") or "", cfg.get("address_line2") or "", cfg.get("city_country") or ""]
+    addr = ", ".join([a.strip() for a in addr_parts if a and a.strip()])
+
+    replacements = {
+        "{phone1}": p1,
+        "{phone2}": p2,
+        "{phones}": phones_en,
+        "{email}": email,
+        "{address}": addr,
+        "06 59 72 08 21 / 05 55 07 55 30": phones_en,
+        "06 59 72 08 21": p1 or "06 59 72 08 21",
+        "05 55 07 55 30": p2 or p1 or "05 55 07 55 30",
+        "contact@elibiskra.dz": email,
+        "Eldhalaa, Biskra, Algeria": addr or "Eldhalaa, Biskra, Algeria",
+    }
+    out = str(text)
+    for k, v in replacements.items():
+        if v:
+            out = out.replace(k, v)
+    return out
+
+
 def terms_privacy():
     """Bilingual (English & Arabic) Terms of Service & Privacy Policy editable from Admin Dashboard."""
     cfg = get_contact_settings()
-    legal = get_legal_pages_settings()
+    raw_legal = dict(get_legal_pages_settings())
+    for k in ("en_terms_body", "en_privacy_body", "ar_terms_body", "ar_privacy_body", "hero_subtitle"):
+        raw_legal[k] = _apply_dynamic_contact(raw_legal.get(k, ""), cfg)
+    legal = raw_legal
     content = render_template_string("""
     <style>
       .eli-legal-hero{position:relative;overflow:hidden;padding:clamp(34px,4.5vw,56px) clamp(22px,4vw,48px)!important;background:linear-gradient(125deg,#240d47 0%,#47257A 58%,#673ab7 100%);border-radius:26px;text-align:center;box-shadow:0 20px 50px rgba(40,16,79,.22)}
@@ -3183,6 +3217,7 @@ def terms_privacy():
       {% if admin_logged_in %}
         <div class="actions" style="margin-top:16px;justify-content:center">
           <a class="btn btn-yellow" href="{{ url_for('admin_legal_settings') }}" style="color:#28104f">✏️ Edit Terms &amp; Privacy Policy in Admin →</a>
+          <a class="btn" href="/admin/contact" style="background:rgba(255,255,255,0.16);color:#fff;border:1.5px solid rgba(255,255,255,0.45)">📞 Edit Phone, Email &amp; Address →</a>
         </div>
       {% endif %}
     </section>
@@ -3196,11 +3231,6 @@ def terms_privacy():
     <div class="eli-legal-grid">
       <!-- ENGLISH VERSION -->
       <section class="eli-legal-card" id="legal-en-block">
-        {% if session.get('admin_logged_in') %}
-          <div style="margin-bottom:18px;text-align:end">
-            <a class="btn btn-yellow" href="/admin">✏️ Edit Terms &amp; Privacy in Admin →</a>
-          </div>
-        {% endif %}
         <h2>{{ legal.en_terms_heading }}</h2>
         <div class="eli-legal-id-box">
           <strong>Service Provider Identification:</strong><br>
