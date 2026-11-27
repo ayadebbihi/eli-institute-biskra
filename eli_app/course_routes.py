@@ -4178,7 +4178,7 @@ def book_schedule(schedule_id):
             flash("Password and Confirm Password do not match. Please enter the same password twice.", "error")
         else:
             with get_db() as conn:
-                conn.execute("BEGIN IMMEDIATE")
+                if conn.__class__.__name__ != "_PgConnectionWrapper": conn.execute("BEGIN IMMEDIATE")
                 current = conn.execute("SELECT COUNT(*) FROM course_bookings WHERE schedule_id=?", (schedule_id,)).fetchone()[0]
                 if current >= schedule["capacity"]:
                     conn.rollback()
@@ -4239,7 +4239,10 @@ def book_schedule(schedule_id):
                             now_str,
                         ),
                     )
-                    student_id = cursor.lastrowid
+                    student_id = getattr(cursor, "lastrowid", None)
+                    if not student_id:
+                        r_st = conn.execute("SELECT id FROM student_accounts WHERE username=? ORDER BY id DESC LIMIT 1", (username[:120],)).fetchone()
+                        student_id = r_st[0] if r_st else None
                     saved_username = username[:120]
                     account = {"id": student_id, "full_name": full_name[:120], "username": saved_username}
                     was_existing_account = False
@@ -4281,7 +4284,10 @@ def book_schedule(schedule_id):
                         sched_session_name,
                     ),
                 )
-                new_booking_id = booking_cursor.lastrowid
+                new_booking_id = getattr(booking_cursor, "lastrowid", None)
+                if not new_booking_id:
+                    r_bk = conn.execute("SELECT id FROM course_bookings WHERE schedule_id=? AND phone=? ORDER BY id DESC LIMIT 1", (schedule_id, phone[:40])).fetchone()
+                    new_booking_id = r_bk[0] if r_bk else None
 
                 # Create automatic welcome message in the built-in course chat box (controlled by Admin Notification Templates)
                 tpl_sched = render_notification_template(
@@ -4303,7 +4309,7 @@ def book_schedule(schedule_id):
                            VALUES (?, 0, ?, 'admin', 'ELI Administration', ?, 1, 0, ?)""",
                         (
                             new_booking_id,
-                            student_id,
+                            student_id or 0,
                             tpl_sched["chat_message"],
                             now_booking_str,
                         ),
@@ -4338,8 +4344,9 @@ def book_schedule(schedule_id):
                     )
                 conn.commit()
 
-            # Send automatic confirmation email if email is provided and enabled in Admin Notification Templates
-            if final_email and "@" in final_email and tpl_sched["send_email"]:
+            # Send automatic confirmation email safely (never fail booking on transient SMTP error)
+            try:
+              if final_email and "@" in final_email and tpl_sched["send_email"]:
                 send_eli_email(
                     to_email=final_email,
                     subject=tpl_sched["email_subject"],
@@ -4362,6 +4369,9 @@ def book_schedule(schedule_id):
             ):
                 if final_email and "@" in final_email:
                     send_eli_email(to_email=final_email, subject=c_ev["email_subject"], html_body=c_ev["email_html"], plain_body=c_ev["email_plain"])
+
+            except Exception as _mail_err:
+                app.logger.warning("Booking email dispatch warning: %s", _mail_err)
 
             first_name = (full_name or "Student").strip().split()[0]
             if student_id:
