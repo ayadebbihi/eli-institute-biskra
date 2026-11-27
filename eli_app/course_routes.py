@@ -4178,7 +4178,7 @@ def book_schedule(schedule_id):
             flash("Password and Confirm Password do not match. Please enter the same password twice.", "error")
         else:
             with get_db() as conn:
-                if conn.__class__.__name__ != "_PgConnectionWrapper": conn.execute("BEGIN IMMEDIATE")
+                if conn.__class__.__name__ != "_PgConnectionWrapper": if conn.__class__.__name__ != "_PgConnectionWrapper": conn.execute("BEGIN IMMEDIATE")
                 current = conn.execute("SELECT COUNT(*) FROM course_bookings WHERE schedule_id=?", (schedule_id,)).fetchone()[0]
                 if current >= schedule["capacity"]:
                     conn.rollback()
@@ -5153,7 +5153,7 @@ def online_course_register(course_id):
                             now,
                         ),
                     )
-                    student_id = cursor.lastrowid
+                    student_id = getattr(cursor, "lastrowid", None) or (conn.execute("SELECT id FROM student_accounts WHERE username=? ORDER BY id DESC LIMIT 1", (username[:120],)).fetchone() or [None])[0]
                     session["student_account_id"] = student_id
                 else:
                     was_existing_account = True
