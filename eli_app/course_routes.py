@@ -4148,7 +4148,7 @@ def book_schedule(schedule_id):
         """, schedule=schedule, info=get_category_info(schedule["category"]), csrf_token_value=get_csrf_token())
         return page("Group Full · Join Waiting List", waitlist_html)
 
-    needs_account = schedule["course_type"] in {"live", "online"}
+    needs_account = True
     account = None
     if session.get("student_account_id"):
         with get_db() as conn:
@@ -4410,7 +4410,7 @@ def book_schedule(schedule_id):
       <p><span class='pill' style='background:#ffde00;color:#28104f;margin-right:6px'>👥 Group {{ '%02d'|format(schedule.group_number or 1) }}</span> {{ schedule.schedule_label }} · {{ schedule.days }} · {{ schedule.start_time }}{% if schedule.end_time %}–{{ schedule.end_time }}{% endif %}</p>
     </section>
     <section class="card" style="max-width:850px;margin:24px auto">
-      <h2>{{ 'Student Account & Live Course Registration' if needs_account else 'In-Class Student Registration Form' }}</h2>
+      <h2>{{ 'Student Account & Course Registration' if needs_account else 'In-Class Student Registration Form' }}</h2>
       <p class="muted">
         {% if needs_account %}
           Complete your details, email address, and login credentials below. Once your payment is confirmed, your <strong>Google Meet Live Link</strong> will appear inside your Course Details page (with direct Admin Chat) and will also be sent to your email.
