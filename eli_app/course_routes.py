@@ -4372,6 +4372,8 @@ def book_schedule(schedule_id):
 
             if not was_existing_account and student_id:
                 session["student_welcome_new"] = True
+            else:
+                session.pop("student_welcome_new", None)
 
             # If student selected Edahabia or Visa Card AND Chargily Pay is enabled in Admin Settings, redirect straight to Chargily Checkout!
             ch_cfg = get_chargily_settings()
@@ -5790,7 +5792,7 @@ def student_account():
         {% if test_results %}{% for r in test_results %}<article class="student-item"><div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap"><h3>{{ CATEGORIES[r.category].name if r.category in CATEGORIES else r.category|title }} · Level {{ r.recommended_level }}</h3><span class="pill">{{ r.score }}/{{ r.total }} · {{ ((r.score / r.total)*100)|round|int if r.total else 0 }}%</span></div><p>Completed {{ r.created_at }}</p></article>{% endfor %}{% else %}<div class="student-empty"><p>You have not completed a placement test yet.</p><a class="btn btn-purple" href="{{ url_for('placement_test_page') }}">Start Placement Test</a></div>{% endif %}
       </section>
     </div>
-    """,account=account,bookings=bookings,online=online,test_results=test_results,is_new_student=bool(session.pop("student_welcome_new", False)),CATEGORIES=get_all_categories(),csrf_token_value=get_csrf_token())
+    """,account=account,bookings=bookings,online=online,test_results=test_results,is_new_student=bool(session.get("student_welcome_new", False)),CATEGORIES=get_all_categories(),csrf_token_value=get_csrf_token())
     return page("My Student Profile",content)
 
 

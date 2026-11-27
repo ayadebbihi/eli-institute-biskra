@@ -61,7 +61,7 @@ def home():
         selected_course_type=session.get("course_type", "in-class"),
         student_logged_in=bool(session.get("student_account_id")),
         student_name=get_student_display_name(),
-        student_welcome_new=bool(session.pop("student_welcome_new", False))
+        student_welcome_new=bool(session.get("student_welcome_new", False))
     )
     return page("Student Registration", content)
 
