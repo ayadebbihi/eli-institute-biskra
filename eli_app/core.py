@@ -446,22 +446,12 @@ def resolve_or_validate_student_account(
     needs_account=False,
     logged_in_account=None,
 ):
-    """
-    Family-Friendly Account Resolver:
-    - Allows multiple different students (e.g. siblings / family members with DIFFERENT Full Names)
-      to share the SAME email address, while each having their own unique Full Name and Username.
-    - Prevents duplicate accounts with the SAME Full Name: if the same Full Name already exists,
-      links the new course to their existing account when logged in or when their password matches,
-      and blocks creating a duplicate student record with the same Full Name.
-    Returns: (ok: bool, error_banner_message: str, existing_account_dict_or_None)
-    """
     if logged_in_account:
         return True, "", dict(logged_in_account)
 
     fn_clean = " ".join((full_name or "").strip().split()).lower()
     un_clean = (username or "").strip().lower()
 
-    # 1. Check if username is taken by a teacher account
     if un_clean:
         tch_u = conn.execute(
             "SELECT id, full_name FROM teacher_accounts WHERE LOWER(TRIM(username)) = ?",
@@ -474,7 +464,6 @@ def resolve_or_validate_student_account(
                 None,
             )
 
-    # 2. Look up existing student account by Username OR by Full Name (shared emails across different names are allowed!)
     by_user = None
     if un_clean:
         by_user = conn.execute(
@@ -484,14 +473,11 @@ def resolve_or_validate_student_account(
 
     by_name = None
     if fn_clean:
-        all_accts = conn.execute("SELECT * FROM student_accounts").fetchall()
-        for r in all_accts:
-            r_fn = " ".join((r["full_name"] or "").strip().split()).lower()
-            if r_fn == fn_clean:
+        for r in conn.execute("SELECT * FROM student_accounts").fetchall():
+            if " ".join((r["full_name"] or "").strip().split()).lower() == fn_clean:
                 by_name = r
                 break
 
-    # If Username belongs to one student and Full Name belongs to a different student -> conflict
     if by_user and by_name and by_user["id"] != by_name["id"]:
         return (
             False,
@@ -503,31 +489,21 @@ def resolve_or_validate_student_account(
     if target_acct:
         target_dict = dict(target_acct)
         acct_user = (target_dict.get("username") or target_dict.get("email") or "").strip()
-        acct_name_clean = " ".join((target_dict.get("full_name") or "").strip().split()).lower()
-
         if needs_account:
-            # Same student (same Full Name) entering their existing password -> link seamlessly to their account
             if by_name and password and check_password_hash(target_dict["password_hash"], password):
                 return True, "", target_dict
-
             if by_name:
                 return (
                     False,
                     f"Student Name Already Registered!||A student named '{target_dict.get('full_name') or full_name.strip()}' already has an account (@{acct_user}). Please Log In with '@{acct_user}' (or enter your existing password) to add this course, or use a different Full Name.",
                     None,
                 )
-
-            # Username matched another student whose Full Name is different
             return (
                 False,
                 f"Username Already Taken!||The username '@{username.strip()}' is already taken by another student. Please choose a different username.",
                 None,
             )
-
-        # When needs_account is False (e.g. In-Class registration without online account):
-        if by_name:
-            return True, "", target_dict
-        return True, "", None
+        return (True, "", target_dict) if by_name else (True, "", None)
 
     return True, "", None
 
@@ -541,78 +517,29 @@ def check_already_enrolled_in_course(
     schedule_id=None,
     online_course_id=None,
 ):
-    """
-    Prevent the SAME student (by account ID or Full Name) from registering twice in the EXACT SAME
-    course (`online_course_id`) or group schedule (`schedule_id`), while allowing different students
-    (different Full Names) to share the same email address!
-    Returns: (is_already_enrolled: bool, unified_error_message: str)
-    """
     fn_clean = " ".join((full_name or "").strip().split()).lower()
 
     if online_course_id:
         c_row = conn.execute("SELECT title FROM managed_courses WHERE id=?", (online_course_id,)).fetchone()
         c_title = c_row["title"] if c_row else "this Online Course"
-
         if student_account_id:
-            ex = conn.execute(
-                "SELECT id FROM online_course_registrations WHERE student_account_id=? AND course_id=?",
-                (student_account_id, online_course_id),
-            ).fetchone()
-            if ex:
-                return (
-                    True,
-                    f"Already Registered in This Course!||'{full_name.strip() or 'This student'}' is already registered in '{c_title}'. You can open this course from your Student Dashboard or register for any other course!",
-                )
-
+            if conn.execute("SELECT id FROM online_course_registrations WHERE student_account_id=? AND course_id=?", (student_account_id, online_course_id)).fetchone():
+                return True, f"Already Registered in This Course!||'{full_name.strip() or 'This student'}' is already registered in '{c_title}'."
         if fn_clean:
-            ex_rows = conn.execute(
-                """SELECT a.full_name FROM online_course_registrations r
-                   JOIN student_accounts a ON a.id = r.student_account_id
-                   WHERE r.course_id = ?""",
-                (online_course_id,),
-            ).fetchall()
-            for r in ex_rows:
-                r_name = " ".join((r["full_name"] or "").strip().split()).lower()
-                if r_name == fn_clean:
-                    return (
-                        True,
-                        f"Already Registered in This Course!||A student named '{full_name.strip()}' is already registered in '{c_title}'. Different students can share the same email, but each student must have a unique Full Name.",
-                    )
+            for r in conn.execute("SELECT a.full_name FROM online_course_registrations r JOIN student_accounts a ON a.id = r.student_account_id WHERE r.course_id = ?", (online_course_id,)).fetchall():
+                if " ".join((r["full_name"] or "").strip().split()).lower() == fn_clean:
+                    return True, f"Already Registered in This Course!||A student named '{full_name.strip()}' is already registered in '{c_title}'."
 
     if schedule_id:
-        s_row = conn.execute(
-            "SELECT group_number, schedule_label, course_title FROM course_schedules WHERE id=?",
-            (schedule_id,),
-        ).fetchone()
-        s_title = (
-            f"Group {int(s_row['group_number'] or 1):02d} — {s_row['schedule_label']}"
-            if s_row
-            else "this Group Schedule"
-        )
-
+        s_row = conn.execute("SELECT group_number, schedule_label FROM course_schedules WHERE id=?", (schedule_id,)).fetchone()
+        s_title = f"Group {int(s_row['group_number'] or 1):02d} — {s_row['schedule_label']}" if s_row else "this Group Schedule"
         if student_account_id:
-            ex_b = conn.execute(
-                "SELECT id FROM course_bookings WHERE schedule_id=? AND student_account_id=?",
-                (schedule_id, student_account_id),
-            ).fetchone()
-            if ex_b:
-                return (
-                    True,
-                    f"Already Registered in This Course!||'{full_name.strip() or 'This student'}' is already registered in '{s_title}'. You can register for any other course or group schedule!",
-                )
-
+            if conn.execute("SELECT id FROM course_bookings WHERE schedule_id=? AND student_account_id=?", (schedule_id, student_account_id)).fetchone():
+                return True, f"Already Registered in This Course!||'{full_name.strip() or 'This student'}' is already registered in '{s_title}'."
         if fn_clean:
-            b_rows = conn.execute(
-                "SELECT full_name FROM course_bookings WHERE schedule_id=?",
-                (schedule_id,),
-            ).fetchall()
-            for r in b_rows:
-                r_name = " ".join((r["full_name"] or "").strip().split()).lower()
-                if r_name == fn_clean:
-                    return (
-                        True,
-                        f"Already Registered in This Course!||A student named '{full_name.strip()}' is already registered in '{s_title}'. Different students can use the same email address, but the same student name cannot register twice in the same group.",
-                    )
+            for r in conn.execute("SELECT full_name FROM course_bookings WHERE schedule_id=?", (schedule_id,)).fetchall():
+                if " ".join((r["full_name"] or "").strip().split()).lower() == fn_clean:
+                    return True, f"Already Registered in This Course!||A student named '{full_name.strip()}' is already registered in '{s_title}'."
 
     return False, ""
 
