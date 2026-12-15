@@ -5,6 +5,7 @@ Handlers use shared configuration and helpers from :mod:`eli_app.core`.
 
 from .core import *  # noqa: F401,F403 - shared Flask app and helpers
 
+
 @app.route("/start", methods=["POST"])
 def start_test():
     student_id = session.get("student_account_id")
@@ -58,7 +59,6 @@ def start_test():
 @app.route("/test", methods=["GET"])
 def test():
     student_token = session.get("student_token")
-    student_id = session.get("student_account_id")
     if not student_token:
         flash("Please choose your test category to begin.")
         return redirect(url_for("placement_test_page", category=session.get("course_category", "")))
@@ -256,9 +256,6 @@ def test():
     updateProgress();
     showPage(0);
 
-    // Limit each Listening recording to two playback starts. Pausing and resuming
-    // mid-recording does not consume an extra listen; replaying from the beginning does.
-    
     // Real-time Speed (0.75x - 1.5x) & 3-Accent Acoustic Filter (British UK / American US / Australian AU)
     const eliAudioPipelines = new WeakMap();
     function ensureAccentPipeline(audioEl) {
@@ -363,7 +360,6 @@ def test():
     });
 
     const eliAdminUnlimitedAudio = {{ 'true' if admin_unlimited else 'false' }};
-    // Clear any legacy localStorage playback locks so completed exams never lock future attempts
     try {
       Object.keys(localStorage).forEach(k => {
         if (k.startsWith('eli-listening-plays-')) localStorage.removeItem(k);
@@ -474,7 +470,6 @@ def test():
         };
       }
     }
-
     </script>
     """, student=student, info=info, questions=questions,
         csrf_token_value=get_csrf_token(),
@@ -488,7 +483,6 @@ def test():
 @app.route("/submit", methods=["POST"])
 def submit_test():
     student_token = session.get("student_token")
-    student_id = session.get("student_account_id")
     if not student_token:
         flash("Your session expired. Please register again.")
         return redirect(url_for("placement_test_page", category=session.get("course_category", "")))
@@ -536,18 +530,20 @@ def submit_test():
 
     score = 0
     max_score = 0
-    sp_weight = max(1, min(10, int(get_speaking_settings(category).get("points", 1))))
+    pts_map = get_question_points_map(category)
+    sp_weight = max(1, min(100, int(get_speaking_settings(category).get("points", 4))))
     for i, question in enumerate(questions):
         qtext = question[0]
         if qtext.startswith("[Speaking]"):
             weight = sp_weight
             max_score += weight
-            score += speaking_score
+            score += min(weight, speaking_score)
         else:
-            weight = get_question_points(category, qtext)
+            weight = pts_map.get(qtext, _default_question_weight(qtext))
             max_score += weight
             if answers[i] == question[2]:
                 score += weight
+
     level, description = calculate_level(category, score, max_score)
     session["placement_level"] = level
     session["course_category"] = session.get("selected_course_category_key") or category
@@ -556,21 +552,27 @@ def submit_test():
     total = max_score
     result_time = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
 
-    # A write lock and deletion of the pending token prevent double submissions.
+    # Use SQLite BEGIN IMMEDIATE only on SQLite; PostgreSQL manages transactions automatically via get_db().
     with get_db() as conn:
-        conn.execute("BEGIN IMMEDIATE")
+        is_pg = (conn.__class__.__name__ == "_PgConnectionWrapper")
+        if not is_pg:
+            conn.execute("BEGIN IMMEDIATE")
+
         existing_attempts = get_user_test_attempts(conn, category=category)
         if not is_admin_tester() and len(existing_attempts) >= MAX_TEST_ATTEMPTS:
-            conn.rollback()
+            if not is_pg:
+                conn.rollback()
             session.pop("student_token", None)
             return redirect(url_for("placement_test_page", category=category))
+
         still_pending = conn.execute("""
             SELECT token FROM pending_students
             WHERE token = ? AND created_at >= ?
         """, (student_token, expired_before)).fetchone()
 
         if not still_pending:
-            conn.rollback()
+            if not is_pg:
+                conn.rollback()
             session.pop("student_token", None)
             flash("This test has already been submitted or has expired.")
             return redirect(url_for("placement_test_page", category=session.get("course_category", "")))
@@ -593,15 +595,24 @@ def submit_test():
             speaking_response,
             student.get("student_account_id"),
         ))
-        result_id = cursor.lastrowid
-        session['last_result_id'] = result_id
+        result_id = getattr(cursor, "lastrowid", None)
+        if not result_id:
+            last_row = conn.execute(
+                "SELECT id FROM results WHERE created_at = ? AND full_name = ? ORDER BY id DESC LIMIT 1",
+                (result_time, student["full_name"]),
+            ).fetchone()
+            result_id = last_row["id"] if last_row else 0
+
+        session["last_result_id"] = result_id
         tracked_ids = [int(x) for x in session.get("test_result_ids", []) if str(x).isdigit()]
-        if result_id not in tracked_ids:
+        if result_id and result_id not in tracked_ids:
             tracked_ids.append(result_id)
         session["test_result_ids"] = tracked_ids[-20:]
         attempts_used = 1 if is_admin_tester() else (len(existing_attempts) + 1)
+
         if student.get("student_account_id"):
             conn.execute("UPDATE student_accounts SET category=? WHERE id=?", (category, student["student_account_id"]))
+
         conn.execute(
             "DELETE FROM pending_students WHERE token = ?",
             (student_token,)
