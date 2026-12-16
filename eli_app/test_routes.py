@@ -490,6 +490,12 @@ def submit_test():
         print("SUBMIT_ERROR:", tb)
         return f"<pre style='padding:20px;background:#fee;color:#900;font-family:monospace'>Submit Error: {exc}\n\n{tb}</pre>", 500
 
+def _default_question_weight(qtext):
+    text = (qtext or "").strip()
+    if text.startswith("[Speaking]"):
+        return max(1, min(10, int(get_speaking_settings(category).get("points", 1)))) if "category" in globals() or "category" in locals() else 1
+    return 1
+
 def _submit_test_inner():
     student_token = session.get("student_token")
     if not student_token:
