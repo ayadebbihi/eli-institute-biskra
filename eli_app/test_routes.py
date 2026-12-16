@@ -482,6 +482,15 @@ def test():
 
 @app.route("/submit", methods=["POST"])
 def submit_test():
+    try:
+        return _submit_test_inner()
+    except Exception as exc:
+        import traceback
+        tb = traceback.format_exc()
+        print("SUBMIT_ERROR:", tb)
+        return f"<pre style='padding:20px;background:#fee;color:#900;font-family:monospace'>Submit Error: {exc}\n\n{tb}</pre>", 500
+
+def _submit_test_inner():
     student_token = session.get("student_token")
     if not student_token:
         flash("Your session expired. Please register again.")
@@ -561,7 +570,9 @@ def submit_test():
         existing_attempts = get_user_test_attempts(conn, category=category)
         if not is_admin_tester() and len(existing_attempts) >= MAX_TEST_ATTEMPTS:
             if not is_pg:
-                conn.rollback()
+                if not is_pg:
+                    conn.rollback()
+                    conn.rollback()
             session.pop("student_token", None)
             return redirect(url_for("placement_test_page", category=category))
 
@@ -572,7 +583,9 @@ def submit_test():
 
         if not still_pending:
             if not is_pg:
-                conn.rollback()
+                if not is_pg:
+                    conn.rollback()
+                    conn.rollback()
             session.pop("student_token", None)
             flash("This test has already been submitted or has expired.")
             return redirect(url_for("placement_test_page", category=session.get("course_category", "")))
