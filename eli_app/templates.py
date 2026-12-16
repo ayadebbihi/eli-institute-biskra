@@ -7874,9 +7874,27 @@ HOME = r"""
 
 <section class="eli-home-section take-test-section" aria-labelledby="take-test-heading">
   <div class="eli-section-heading"><span class="eli-eyebrow">A starting point for everyone</span><h2 id="take-test-heading">Take the Test… Discover Your Level</h2><p>Sign in to your ELI account, choose your age group, and discover your English level.</p></div>
-  <section class="card" id="take-test" style="max-width:850px;margin:0 auto;text-align:center">
-    <div class="info-icon" style="margin:0 auto 14px">✦</div><h2>Ready to discover your level?</h2>
-    <a class="btn btn-yellow placement-test-cta" href="{{ url_for('placement_test_page') }}">Continue to Placement Test →</a>
+  <section class="card" id="take-test" style="max-width:940px;margin:0 auto;padding:clamp(22px,3.5vw,34px);border-radius:24px;background:#ffffff;border:1px solid #e7daf6;box-shadow:0 16px 38px rgba(55,24,90,0.08);text-align:left">
+    <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:28px">
+      <div style="flex:1 1 360px">
+        <span style="display:inline-flex;align-items:center;gap:6px;padding:6px 13px;border-radius:999px;background:#f3e8ff;color:#60318b;font-size:11px;font-weight:850;letter-spacing:0.6px;text-transform:uppercase;margin-bottom:14px">✦ Free Online Assessment · 10–15 Min</span>
+        <h3 style="margin:0 0 10px;font-family:Georgia,'Times New Roman',serif;font-size:clamp(22px,2.6vw,28px);line-height:1.25;color:var(--purple)">Find Your Exact CEFR Level (A0–C1)</h3>
+        <p style="margin:0 0 16px;font-size:15px;line-height:1.65;color:var(--muted)">Complete a short interactive placement check tailored to your age group and get an instant level recommendation.</p>
+        <ul style="list-style:none;padding:0;margin:0 0 22px;display:grid;gap:9px;font-size:14px;color:#3b2d4d">
+          <li style="display:flex;align-items:center;gap:9px"><span style="color:#60318b;font-weight:900">✓</span> Dedicated tracks for <strong>Kids, Teens &amp; Adults</strong></li>
+          <li style="display:flex;align-items:center;gap:9px"><span style="color:#60318b;font-weight:900">✓</span> Covers <strong>Grammar, Reading, Listening &amp; Speaking</strong></li>
+          <li style="display:flex;align-items:center;gap:9px"><span style="color:#60318b;font-weight:900">✓</span> Instant score breakdown &amp; recommended ELI course</li>
+        </ul>
+        <a class="btn btn-yellow placement-test-cta" href="{{ url_for('placement_test_page') }}" style="display:inline-flex;align-items:center;gap:8px;padding:14px 26px;border-radius:14px;font-weight:800;font-size:15px;box-shadow:0 8px 20px rgba(250,204,21,0.35)">Continue to Placement Test →</a>
+      </div>
+      <div style="flex:0 1 330px;position:relative">
+        <img src="/static/course-options/take-a-test.jpg" alt="Student taking the ELI English placement test" style="width:100%;height:235px;object-fit:cover;border-radius:18px;display:block;box-shadow:0 10px 24px rgba(46,16,101,0.12)" />
+        <div style="position:absolute;bottom:12px;left:12px;right:12px;background:rgba(255,255,255,0.95);backdrop-filter:blur(6px);padding:10px 14px;border-radius:12px;display:flex;align-items:center;justify-content:space-between;box-shadow:0 4px 12px rgba(0,0,0,0.08)">
+          <span style="font-size:12px;font-weight:800;color:#2e1065">CEFR Level Check</span>
+          <span style="font-size:12px;font-weight:850;color:#60318b;background:#f3e8ff;padding:3px 10px;border-radius:999px">A0 → C1</span>
+        </div>
+      </div>
+    </div>
   </section>
 </section>
 
