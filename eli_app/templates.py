@@ -7660,6 +7660,121 @@ body.dark [class*="eyebrow"], body.dark [class*="kicker"], body.dark [class*="ta
   else mountButton();
 })();
 </script>
+
+<script>
+/* ELI: Translate campaign countdown section to Arabic + replace "ELI" emblem text with actual logo */
+(function(){
+  var map = [
+    ['ELI Institute · Next Course', 'معهد ELI · الدورة القادمة'],
+    ['ELI Institute • Next Course', 'معهد ELI · الدورة القادمة'],
+    ['Special registration discounts are live!', 'تخفيضات التسجيل الخاصة متاحة الآن!'],
+    ['Register for the next course while the special discount is available.', 'سجّل في الدورة القادمة بينما لا يزال الخصم الخاص متاحاً.'],
+    ['DAYS', 'أيام'],
+    ['HOURS', 'ساعات'],
+    ['MINUTES', 'دقائق'],
+    ['SECONDS', 'ثوانٍ'],
+    ['Registration opens:', 'يبدأ التسجيل:'],
+    ['Discount ends:', 'ينتهي الخصم:'],
+    ['December', 'ديسمبر'],
+    ['November', 'نوفمبر'],
+    ['January', 'جانفي'],
+    ['February', 'فيفري'],
+    ['March', 'مارس'],
+    ['April', 'أفريل'],
+    ['May', 'ماي'],
+    ['June', 'جوان'],
+    ['July', 'جويلية'],
+    ['August', 'أوت'],
+    ['September', 'سبتمبر'],
+    ['October', 'أكتوبر'],
+    ['Register Now ↓', 'سجّل الآن ↓'],
+    ['Register Now', 'سجّل الآن']
+  ];
+
+  function isArabic(){
+    var htmlLang = (document.documentElement.getAttribute('lang') || '').toLowerCase();
+    var htmlDir = (document.documentElement.getAttribute('dir') || '').toLowerCase();
+    var saved = '';
+    try { saved = (localStorage.getItem('eli_lang') || localStorage.getItem('lang') || '').toLowerCase(); } catch(e){}
+    return htmlLang.startsWith('ar') || htmlDir === 'rtl' || saved.startsWith('ar');
+  }
+
+  function findCampaignSection(){
+    var sections = document.querySelectorAll('section, div');
+    for (var i = 0; i < sections.length; i++) {
+      var t = sections[i].textContent || '';
+      if ((t.indexOf('Special registration discounts are live!') !== -1 || t.indexOf('تخفيضات التسجيل الخاصة متاحة الآن!') !== -1) &&
+          sections[i].tagName === 'SECTION') {
+        return sections[i];
+      }
+    }
+    return null;
+  }
+
+  function applyLogoEmblem(sec){
+    if (!sec || sec.dataset.eliLogoSwapped === '1') return;
+    var headerLogo = document.querySelector('header img[src*="logo" i], .brand img, .site-logo img, .eli-logo img');
+    var logoSrc = headerLogo ? headerLogo.getAttribute('src') : '';
+    if (!logoSrc) return;
+
+    // البحث عن العنصر الذي يحتوي فقط على كلمة ELI داخل الدائرة
+    sec.querySelectorAll('div, span, h1, h2, h3, strong').forEach(function(el){
+      if (el.children.length === 0 && (el.textContent || '').trim() === 'ELI') {
+        var img = document.createElement('img');
+        img.src = logoSrc;
+        img.alt = 'ELI Institute';
+        img.className = 'eli-campaign-logo-img';
+        el.textContent = '';
+        el.style.display = 'flex';
+        el.style.alignItems = 'center';
+        el.style.justifyContent = 'center';
+        el.appendChild(img);
+        sec.dataset.eliLogoSwapped = '1';
+      }
+    });
+  }
+
+  function translateTextNode(node, toAr){
+    var orig = node._eliOrigText;
+    if (orig === undefined) {
+      node._eliOrigText = node.nodeValue;
+      orig = node.nodeValue;
+    }
+    if (!toAr) {
+      node.nodeValue = orig;
+      return;
+    }
+    var updated = orig;
+    for (var i = 0; i < map.length; i++) {
+      if (updated.indexOf(map[i][0]) !== -1) {
+        updated = updated.split(map[i][0]).join(map[i][1]);
+      }
+    }
+    node.nodeValue = updated;
+  }
+
+  function runCampaignFix(){
+    var sec = findCampaignSection();
+    if (!sec) return;
+    applyLogoEmblem(sec);
+
+    var toAr = isArabic();
+    sec.setAttribute('dir', toAr ? 'rtl' : 'ltr');
+
+    var walker = document.createTreeWalker(sec, NodeFilter.SHOW_TEXT, null, false);
+    var n;
+    while ((n = walker.nextNode())) {
+      if (n.nodeValue && n.nodeValue.trim()) {
+        translateTextNode(n, toAr);
+      }
+    }
+  }
+
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', runCampaignFix);
+  else runCampaignFix();
+  setInterval(runCampaignFix, 600);
+})();
+</script>
 </body>
 </html>
 
@@ -9350,5 +9465,19 @@ html[data-theme="dark"] #eliThemeFloat .eli-theme-icon {
   }
 }
 /* === End ELI Floating Dark Mode Pill === */
+
+/* === ELI Campaign Arabic Translation & Logo Emblem === */
+.eli-campaign-logo-img {
+  width: 68% !important;
+  height: 68% !important;
+  object-fit: contain !important;
+  background: transparent !important;
+  border: 0 !important;
+  box-shadow: none !important;
+  display: block !important;
+  margin: auto !important;
+  filter: drop-shadow(0 6px 18px rgba(0, 0, 0, 0.25)) !important;
+}
+/* === End ELI Campaign Arabic Translation & Logo Emblem === */
 </style>
 """
