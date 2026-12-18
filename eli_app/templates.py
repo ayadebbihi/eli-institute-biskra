@@ -784,6 +784,26 @@ body.dark [style*="#000"], body.dark [style*="rgb(0, 0, 0)"], body.dark .btn-yel
     color: #111827 !important;
     -webkit-text-fill-color: #111827 !important;
 }
+
+/* === ELI Seamless Header & Logo Merge === */
+main, .container, .page-shell, .content-wrap {
+  padding-top: 0 !important;
+  margin-top: 0 !important;
+}
+.hero, .hero-home, section.hero {
+  margin-top: 0 !important;
+  border-top-left-radius: 0 !important;
+  border-top-right-radius: 0 !important;
+  border-top: none !important;
+}
+.brand img {
+  background: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+  padding: 0 !important;
+  border-radius: 0 !important;
+}
+/* === End ELI Seamless Header & Logo Merge === */
 </style>
 
 <style id="eli-profile-panel-scroll">
