@@ -8451,6 +8451,61 @@ body.dark [class*="eyebrow"], body.dark [class*="kicker"], body.dark [class*="ta
   obs.observe(document.documentElement, { childList: true, subtree: true });
 })();
 </script>
+
+<script>
+/* ELI: Add Pin/Unpin toggle + pause gentle float while dragging */
+(function(){
+  function enhancePromoBubble(){
+    var bubble = document.getElementById('eliPromoBubble');
+    if (!bubble || bubble.querySelector('.eli-promo-pin')) return;
+
+    var pinBtn = document.createElement('button');
+    pinBtn.type = 'button';
+    pinBtn.className = 'eli-promo-pin';
+    pinBtn.title = 'Pin / Unpin';
+    pinBtn.setAttribute('aria-label', 'Pin or unpin promo bubble');
+    pinBtn.textContent = '📌';
+    bubble.appendChild(pinBtn);
+
+    function applyPinState(pinned){
+      bubble.classList.toggle('is-pinned', pinned);
+      pinBtn.style.opacity = pinned ? '1' : '0.9';
+    }
+
+    try {
+      applyPinState(localStorage.getItem('eli_promo_pinned') === '1');
+    } catch (e) {}
+
+    pinBtn.addEventListener('click', function(e){
+      e.stopPropagation();
+      var next = !bubble.classList.contains('is-pinned');
+      applyPinState(next);
+      try { localStorage.setItem('eli_promo_pinned', next ? '1' : '0'); } catch (err) {}
+    });
+
+    bubble.addEventListener('mousedown', function(e){
+      if (e.target.closest('.eli-promo-pin') || e.target.closest('.eli-promo-close')) return;
+      bubble.classList.add('is-dragging');
+    });
+    window.addEventListener('mouseup', function(){
+      bubble.classList.remove('is-dragging');
+    });
+    bubble.addEventListener('touchstart', function(e){
+      if (e.target.closest('.eli-promo-pin') || e.target.closest('.eli-promo-close')) return;
+      bubble.classList.add('is-dragging');
+    }, { passive: true });
+    window.addEventListener('touchend', function(){
+      bubble.classList.remove('is-dragging');
+    });
+  }
+
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', enhancePromoBubble);
+  else enhancePromoBubble();
+
+  var obs = new MutationObserver(enhancePromoBubble);
+  obs.observe(document.body || document.documentElement, { childList: true, subtree: true });
+})();
+</script>
 </body>
 </html>
 
@@ -10638,5 +10693,55 @@ header .eli-lang-pro-btn {
   display: none !important;
 }
 /* === End ELI Deduplicate Header Globe Language Button === */
+
+/* === ELI Gentle Float + Pin for Promo Bubble === */
+@keyframes eliPromoGentleFloat {
+  0%, 100% { transform: translateY(0px) rotate(0deg); }
+  50%      { transform: translateY(-7px) rotate(3deg); }
+}
+
+#eliPromoBubble {
+  animation: eliPromoGentleFloat 4.2s ease-in-out infinite, eliPromoPulse 3.2s infinite !important;
+}
+
+/* إيقاف الحركة عند تمرير الفأرة أو السحب أو التثبيت */
+#eliPromoBubble:hover,
+#eliPromoBubble.is-dragging,
+#eliPromoBubble.is-pinned {
+  animation: none !important;
+}
+
+/* زر التثبيت الصغير (Pin) */
+#eliPromoBubble .eli-promo-pin {
+  position: absolute;
+  bottom: -6px;
+  right: -6px;
+  width: 22px;
+  height: 22px;
+  border-radius: 999px;
+  border: 1px solid rgba(250, 204, 21, 0.55);
+  background: #2e1065;
+  color: #facc15;
+  font-size: 11px;
+  line-height: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  padding: 0;
+  box-shadow: 0 3px 8px rgba(0, 0, 0, 0.25);
+  transition: background 0.2s ease, transform 0.2s ease;
+}
+
+#eliPromoBubble .eli-promo-pin:hover {
+  transform: scale(1.1);
+}
+
+#eliPromoBubble.is-pinned .eli-promo-pin {
+  background: #facc15;
+  color: #2e1065;
+  border-color: #2e1065;
+}
+/* === End ELI Gentle Float + Pin for Promo Bubble === */
 </style>
 """
