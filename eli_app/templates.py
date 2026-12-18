@@ -8182,17 +8182,43 @@ body.dark [class*="eyebrow"], body.dark [class*="kicker"], body.dark [class*="ta
     var wantAr = (targetLang === 'ar');
     if (currentlyAr === wantAr) return;
 
-    // إذا كان الزر الأصلي رابط <a> أو زر تبديل، نضغطه للحفاظ على منطق الموقع بالكامل
-    if (origBtn) {
-      origBtn.click();
-    } else {
-      document.documentElement.setAttribute('lang', wantAr ? 'ar' : 'en');
-      document.documentElement.setAttribute('dir', wantAr ? 'rtl' : 'ltr');
-      try {
-        localStorage.setItem('eli_lang', wantAr ? 'ar' : 'en');
-        localStorage.setItem('lang', wantAr ? 'ar' : 'en');
-      } catch(e){}
+    var code = wantAr ? 'ar' : 'en';
+    var dir  = wantAr ? 'rtl' : 'ltr';
+
+    // 1) حفظ اللغة في localStorage و Cookies وتحديث html
+    try {
+      localStorage.setItem('eli_lang', code);
+      localStorage.setItem('lang', code);
+    } catch(e){}
+    document.cookie = 'lang=' + code + '; path=/; max-age=31536000';
+    document.cookie = 'eli_lang=' + code + '; path=/; max-age=31536000';
+    document.documentElement.setAttribute('lang', code);
+    document.documentElement.setAttribute('dir', dir);
+
+    // 2) إن كان الزر الأصلي رابط <a> مباشر (href) ننتقل إليه فوراً
+    if (origBtn && origBtn.tagName === 'A' && origBtn.getAttribute('href') && origBtn.getAttribute('href') !== '#') {
+      window.location.href = origBtn.getAttribute('href');
+      return;
     }
+
+    // 3) محاولة الضغط على الزر الأصلي
+    if (origBtn) {
+      var prevDisplay = origBtn.style.display;
+      origBtn.style.display = 'inline-block';
+      try { origBtn.click(); } catch(e){}
+      origBtn.style.display = prevDisplay || 'none';
+    }
+
+    // 4) تأكيد التغيير بعد لحظة؛ إن لم تتغير الصفحة نُعيد التحميل بالبارامتر ?lang=
+    setTimeout(function(){
+      var nowAr = (document.documentElement.getAttribute('lang') || '').toLowerCase().startsWith('ar') ||
+                  (document.documentElement.getAttribute('dir') || '').toLowerCase() === 'rtl';
+      if (nowAr !== wantAr) {
+        var url = new URL(window.location.href);
+        url.searchParams.set('lang', code);
+        window.location.href = url.toString();
+      }
+    }, 180);
   }
 
   function mountGlobeDropdown(){
