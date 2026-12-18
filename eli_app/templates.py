@@ -8283,5 +8283,77 @@ HOME = r"""
   @media (max-width: 520px) {
     .eli-why-pillars { grid-template-columns: 1fr; }
   }
+
+/* === ELI Visual Polish v2 === */
+/* 1. موازنة القسم الأول (Hero) وسحب المحتوى قليلاً لليمين بعيداً عن الحافة */
+.hero, .hero-home, section.hero {
+  padding-left: clamp(32px, 7vw, 110px) !important;
+  padding-right: clamp(28px, 5vw, 80px) !important;
+  box-sizing: border-box !important;
+}
+.hero-home .hero-copy {
+  padding-left: clamp(8px, 2vw, 28px) !important;
+}
+
+/* 2. توحيد لون القسم التالي باللون البنفسجي المعتمد في الموقع */
+.hero + section,
+.hero-home + section,
+.placement-banner,
+.placement-promo,
+.eli-placement-banner {
+  background: linear-gradient(120deg, #28104f 0%, #4d2a87 100%) !important;
+  color: #ffffff !important;
+}
+
+/* 3. تكبير صور الأساتذة وإعطاء قسم الـ Instructors مساحة أوسع يميناً ويساراً */
+.eli-instructors-section,
+.instructors-section,
+.eli-teachers-section {
+  width: 100% !important;
+  max-width: 100% !important;
+  padding-left: clamp(16px, 3vw, 48px) !important;
+  padding-right: clamp(16px, 3vw, 48px) !important;
+  box-sizing: border-box !important;
+}
+.eli-teacher-card,
+.instructor-card {
+  padding: clamp(18px, 2vw, 28px) !important;
+}
+.eli-teacher-card img,
+.eli-teacher-avatar,
+.instructor-card img {
+  width: clamp(130px, 12vw, 175px) !important;
+  height: clamp(130px, 12vw, 175px) !important;
+  object-fit: cover !important;
+  border-radius: 50% !important;
+  box-shadow: 0 12px 28px rgba(21, 7, 38, 0.28) !important;
+}
+
+/* 4. تكبير فيديو Why Choose ELI ليملأ المساحة العرضية بشكل أفضل */
+.why-choose video,
+.why-choose iframe,
+.video-wrap,
+.video-wrap video,
+.video-wrap iframe,
+.eli-video-wrap,
+.eli-video-wrap video,
+.eli-video-wrap iframe {
+  width: 100% !important;
+  max-width: 1200px !important;
+  margin-left: auto !important;
+  margin-right: auto !important;
+  border-radius: 20px !important;
+  box-shadow: 0 20px 48px rgba(21, 7, 38, 0.25) !important;
+}
+.why-choose video,
+.why-choose iframe,
+.video-wrap video,
+.video-wrap iframe,
+.eli-video-wrap video,
+.eli-video-wrap iframe {
+  min-height: clamp(320px, 42vw, 580px) !important;
+  object-fit: cover !important;
+}
+/* === End ELI Visual Polish v2 === */
 </style>
 """
