@@ -9044,5 +9044,34 @@ html[data-theme="dark"] a:not(.btn):not(.eli-home-cta) {
   color: #fde68a;
 }
 /* === End ELI Default Dark Mode & Contrast Polish === */
+
+/* === ELI Fix Yellow Text on Center Instructor Card === */
+html[data-theme="dark"] .eli-teacher-card,
+html[data-theme="dark"] .eli-teacher-card a,
+html[data-theme="dark"] .eli-teacher-card a:visited,
+html[data-theme="dark"] .eli-teacher-card a:hover {
+  color: #e2d9f3 !important;
+  text-decoration: none !important;
+}
+
+html[data-theme="dark"] .eli-teacher-card h3,
+html[data-theme="dark"] .eli-teacher-card h4,
+html[data-theme="dark"] .eli-teacher-card a h3,
+html[data-theme="dark"] .eli-teacher-card a h4 {
+  color: #ffffff !important;
+}
+
+html[data-theme="dark"] .eli-teacher-card p,
+html[data-theme="dark"] .eli-teacher-card a p {
+  color: #d8ccee !important;
+}
+
+/* Keep the experience pill text dark and legible on its light yellow background */
+html[data-theme="dark"] .eli-teacher-card span[class*="exp"],
+html[data-theme="dark"] .eli-teacher-card .eli-exp-badge,
+html[data-theme="dark"] .eli-teacher-card .badge {
+  color: #2e1065 !important;
+}
+/* === End ELI Fix Yellow Text on Center Instructor Card === */
 </style>
 """
