@@ -7591,6 +7591,75 @@ body.dark [class*="eyebrow"], body.dark [class*="kicker"], body.dark [class*="ta
   setInterval(syncCards, 400);
 })();
 </script>
+
+<script>
+/* ELI: Floating Dark Mode Pill */
+(function(){
+  var moonSVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>';
+  var sunSVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>';
+
+  function isDarkNow(){
+    return document.documentElement.getAttribute('data-theme') === 'dark' || document.documentElement.classList.contains('dark');
+  }
+
+  function applyTheme(dark, manual){
+    if (dark) {
+      document.documentElement.setAttribute('data-theme', 'dark');
+      document.documentElement.classList.add('dark', 'dark-mode');
+      if (document.body) {
+        document.body.setAttribute('data-theme', 'dark');
+        document.body.classList.add('dark', 'dark-mode');
+      }
+    } else {
+      document.documentElement.removeAttribute('data-theme');
+      document.documentElement.classList.remove('dark', 'dark-mode');
+      if (document.body) {
+        document.body.removeAttribute('data-theme');
+        document.body.classList.remove('dark', 'dark-mode');
+      }
+    }
+    try {
+      localStorage.setItem('eli_theme', dark ? 'dark' : 'light');
+      localStorage.setItem('theme', dark ? 'dark' : 'light');
+      if (manual) localStorage.setItem('eli_theme_manual', '1');
+    } catch (e) {}
+    updateButton();
+  }
+
+  function updateButton(){
+    var btn = document.getElementById('eliThemeFloat');
+    if (!btn) return;
+    var dark = isDarkNow();
+    btn.querySelector('.eli-theme-icon').innerHTML = dark ? sunSVG : moonSVG;
+    btn.querySelector('.eli-theme-label').textContent = dark ? 'Light' : 'Dark';
+    btn.setAttribute('aria-label', dark ? 'Switch to light mode' : 'Switch to dark mode');
+  }
+
+  function mountButton(){
+    if (document.getElementById('eliThemeFloat')) return;
+    // تطبيق التفضيل المحفوظ إن كان المستخدم قد اختاره يدوياً
+    try {
+      if (localStorage.getItem('eli_theme_manual')) {
+        var saved = localStorage.getItem('eli_theme') || localStorage.getItem('theme');
+        if (saved === 'dark') applyTheme(true, false);
+      }
+    } catch (e) {}
+
+    var btn = document.createElement('button');
+    btn.id = 'eliThemeFloat';
+    btn.type = 'button';
+    btn.innerHTML = '<span class="eli-theme-icon"></span><span class="eli-theme-label"></span>';
+    btn.addEventListener('click', function(){
+      applyTheme(!isDarkNow(), true);
+    });
+    document.body.appendChild(btn);
+    updateButton();
+  }
+
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', mountButton);
+  else mountButton();
+})();
+</script>
 </body>
 </html>
 
@@ -9209,5 +9278,77 @@ html[data-theme="dark"] #eliOrbitStage .eli-teacher-card .badge {
   color: #2e1065 !important;
 }
 /* === End ELI Clean Instructor Card Colors (Light & Dark) === */
+
+/* === ELI Floating Dark Mode Pill === */
+#eliThemeFloat {
+  position: fixed;
+  right: 22px;
+  bottom: 22px;
+  z-index: 9999;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: 44px;
+  padding: 0 16px 0 12px;
+  border-radius: 999px;
+  border: 1px solid rgba(76, 29, 149, 0.22);
+  background: rgba(255, 255, 255, 0.88);
+  color: #2e1065;
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  box-shadow: 0 10px 28px rgba(46, 16, 101, 0.16);
+  transition: transform 0.22s ease, background 0.25s ease, color 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease;
+}
+
+#eliThemeFloat:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 14px 34px rgba(46, 16, 101, 0.24);
+}
+
+#eliThemeFloat .eli-theme-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  border-radius: 999px;
+  background: #f3e8ff;
+  color: #4c1d95;
+  transition: transform 0.4s cubic-bezier(0.22, 1, 0.36, 1), background 0.25s ease, color 0.25s ease;
+}
+
+#eliThemeFloat .eli-theme-icon svg {
+  width: 15px;
+  height: 15px;
+}
+
+/* Dark Mode Appearance */
+html[data-theme="dark"] #eliThemeFloat {
+  background: rgba(29, 12, 54, 0.88);
+  color: #f8f6fc;
+  border-color: rgba(250, 204, 21, 0.42);
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.42), 0 0 16px rgba(250, 204, 21, 0.12);
+}
+
+html[data-theme="dark"] #eliThemeFloat .eli-theme-icon {
+  background: rgba(250, 204, 21, 0.18);
+  color: #facc15;
+  transform: rotate(180deg);
+}
+
+@media (max-width: 640px) {
+  #eliThemeFloat {
+    right: 14px;
+    bottom: 14px;
+    height: 40px;
+    padding: 0 12px 0 9px;
+    font-size: 12px;
+  }
+}
+/* === End ELI Floating Dark Mode Pill === */
 </style>
 """
