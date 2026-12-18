@@ -8767,7 +8767,7 @@ section:has(#take-test) {
   background:
     radial-gradient(600px circle at 50% 88%, rgba(250, 204, 21, 0.16), transparent 65%),
     radial-gradient(700px circle at 15% 15%, rgba(168, 85, 247, 0.24), transparent 60%),
-    linear-gradient(125deg, #1b0a36 0%, #311262 52%, #522191 100%) !important;
+    linear-gradient(125deg, #2e1065 0%, #4c1d95 52%, #6b21a8 100%) !important;
 }
 
 .take-test-section::before,
