@@ -7661,9 +7661,36 @@ body.dark [class*="eyebrow"], body.dark [class*="kicker"], body.dark [class*="ta
 })();
 </script>
 
+
+
 <script>
-/* ELI: Translate campaign countdown section to Arabic + replace "ELI" emblem text with actual logo */
+/* ELI Final Polish: Light Mode default + Flicker-free Arabic campaign + RTL logo move */
 (function(){
+  // أ) ضمان أن Light Mode هو الافتراضي ما لم يضغط المستخدم على زر Dark يدوياً بعد هذا التحديث
+  try {
+    if (localStorage.getItem('eli_theme_v2') !== 'dark') {
+      document.documentElement.removeAttribute('data-theme');
+      document.documentElement.classList.remove('dark', 'dark-mode');
+      if (document.body) {
+        document.body.removeAttribute('data-theme');
+        document.body.classList.remove('dark', 'dark-mode');
+      }
+      localStorage.setItem('eli_theme', 'light');
+      localStorage.setItem('theme', 'light');
+    }
+  } catch (e) {}
+
+  // ربط زر التبديل العائم بمفتاح eli_theme_v2
+  document.addEventListener('click', function(e){
+    var btn = e.target && e.target.closest ? e.target.closest('#eliThemeFloat') : null;
+    if (!btn) return;
+    setTimeout(function(){
+      var isDark = document.documentElement.getAttribute('data-theme') === 'dark' || document.documentElement.classList.contains('dark');
+      try { localStorage.setItem('eli_theme_v2', isDark ? 'dark' : 'light'); } catch(err){}
+    }, 50);
+  });
+
+  // ب) ترجمة قسم التخفيضات بدون وميض + نقل دائرة الشعار لليسار في العربية
   var map = [
     ['ELI Institute · Next Course', 'معهد ELI · الدورة القادمة'],
     ['ELI Institute • Next Course', 'معهد ELI · الدورة القادمة'],
@@ -7700,24 +7727,44 @@ body.dark [class*="eyebrow"], body.dark [class*="kicker"], body.dark [class*="ta
   }
 
   function findCampaignSection(){
-    var sections = document.querySelectorAll('section, div');
+    var sections = document.querySelectorAll('section');
     for (var i = 0; i < sections.length; i++) {
       var t = sections[i].textContent || '';
-      if ((t.indexOf('Special registration discounts are live!') !== -1 || t.indexOf('تخفيضات التسجيل الخاصة متاحة الآن!') !== -1) &&
-          sections[i].tagName === 'SECTION') {
+      if (t.indexOf('Special registration discounts are live!') !== -1 ||
+          t.indexOf('تخفيضات التسجيل الخاصة متاحة الآن!') !== -1) {
         return sections[i];
       }
     }
     return null;
   }
 
+  function positionLogoForDir(sec, toAr){
+    var img = sec.querySelector('.eli-campaign-logo-img');
+    if (!img) return;
+    // الصعود للحاوية المتموضعة بشكل absolute داخل القسم
+    var wrap = img.parentElement;
+    while (wrap && wrap !== sec) {
+      var cs = window.getComputedStyle(wrap);
+      if (cs.position === 'absolute') {
+        wrap.classList.add('eli-campaign-logo-wrap');
+        if (toAr) {
+          wrap.style.setProperty('right', 'auto', 'important');
+          wrap.style.setProperty('left', '5%', 'important');
+        } else {
+          wrap.style.setProperty('left', 'auto', 'important');
+          wrap.style.setProperty('right', '5%', 'important');
+        }
+        break;
+      }
+      wrap = wrap.parentElement;
+    }
+  }
+
   function applyLogoEmblem(sec){
-    if (!sec || sec.dataset.eliLogoSwapped === '1') return;
+    if (sec.dataset.eliLogoSwapped === '1') return;
     var headerLogo = document.querySelector('header img[src*="logo" i], .brand img, .site-logo img, .eli-logo img');
     var logoSrc = headerLogo ? headerLogo.getAttribute('src') : '';
     if (!logoSrc) return;
-
-    // البحث عن العنصر الذي يحتوي فقط على كلمة ELI داخل الدائرة
     sec.querySelectorAll('div, span, h1, h2, h3, strong').forEach(function(el){
       if (el.children.length === 0 && (el.textContent || '').trim() === 'ELI') {
         var img = document.createElement('img');
@@ -7734,45 +7781,47 @@ body.dark [class*="eyebrow"], body.dark [class*="kicker"], body.dark [class*="ta
     });
   }
 
-  function translateTextNode(node, toAr){
-    var orig = node._eliOrigText;
-    if (orig === undefined) {
-      node._eliOrigText = node.nodeValue;
-      orig = node.nodeValue;
-    }
-    if (!toAr) {
-      node.nodeValue = orig;
-      return;
-    }
-    var updated = orig;
-    for (var i = 0; i < map.length; i++) {
-      if (updated.indexOf(map[i][0]) !== -1) {
-        updated = updated.split(map[i][0]).join(map[i][1]);
-      }
-    }
-    node.nodeValue = updated;
-  }
-
-  function runCampaignFix(){
+  var lastLang = null;
+  function applyCampaignOnce(force){
     var sec = findCampaignSection();
     if (!sec) return;
     applyLogoEmblem(sec);
-
     var toAr = isArabic();
+    if (!force && lastLang === toAr) return;
+    lastLang = toAr;
+
     sec.setAttribute('dir', toAr ? 'rtl' : 'ltr');
+    positionLogoForDir(sec, toAr);
 
     var walker = document.createTreeWalker(sec, NodeFilter.SHOW_TEXT, null, false);
     var n;
     while ((n = walker.nextNode())) {
-      if (n.nodeValue && n.nodeValue.trim()) {
-        translateTextNode(n, toAr);
+      var val = n.nodeValue;
+      if (!val || !val.trim()) continue;
+      if (n._eliOrigText === undefined) n._eliOrigText = val;
+      if (!toAr) {
+        if (n.nodeValue !== n._eliOrigText) n.nodeValue = n._eliOrigText;
+      } else {
+        var updated = n._eliOrigText;
+        for (var i = 0; i < map.length; i++) {
+          if (updated.indexOf(map[i][0]) !== -1) {
+            updated = updated.split(map[i][0]).join(map[i][1]);
+          }
+        }
+        if (n.nodeValue !== updated) n.nodeValue = updated;
       }
     }
   }
 
-  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', runCampaignFix);
-  else runCampaignFix();
-  setInterval(runCampaignFix, 600);
+  function init(){
+    applyCampaignOnce(true);
+    // مراقبة تغير سمة اللغة lang أو dir فقط بدلاً من setInterval المزعج
+    var obs = new MutationObserver(function(){ applyCampaignOnce(false); });
+    obs.observe(document.documentElement, { attributes: true, attributeFilter: ['lang', 'dir'] });
+  }
+
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
+  else init();
 })();
 </script>
 </body>
@@ -9513,5 +9562,31 @@ section:has(#take-test) {
   box-shadow: none !important;
 }
 /* === End ELI Placement Banner Color Match === */
+
+/* === ELI Final Polish: No Text Bars + RTL Logo Flip === */
+/* إزالة أي خلفية أو إطار خلف نصوص بطاقات الأساتذة في الوضعين الفاتح والداكن */
+#eliOrbitStage .eli-teacher-card p,
+#eliOrbitStage .eli-teacher-card .eli-teacher-role,
+#eliOrbitStage .eli-teacher-card .eli-teacher-bio,
+#eliOrbitStage .eli-teacher-card .role,
+#eliOrbitStage .eli-teacher-card .bio,
+html[data-theme="dark"] #eliOrbitStage .eli-teacher-card p,
+html[data-theme="dark"] #eliOrbitStage .eli-teacher-card .eli-teacher-role,
+html[data-theme="dark"] #eliOrbitStage .eli-teacher-card .eli-teacher-bio,
+html[data-theme="dark"] #eliOrbitStage .eli-teacher-card .role,
+html[data-theme="dark"] #eliOrbitStage .eli-teacher-card .bio {
+  background: transparent !important;
+  background-color: transparent !important;
+  box-shadow: none !important;
+  border: 0 !important;
+}
+
+/* تحريك دائرة شعار معهد ELI إلى الجهة اليسرى عند تفعيل اللغة العربية */
+section[dir="rtl"] .eli-campaign-logo-wrap,
+html[dir="rtl"] .eli-campaign-logo-wrap {
+  right: auto !important;
+  left: 5% !important;
+}
+/* === End ELI Final Polish === */
 </style>
 """
