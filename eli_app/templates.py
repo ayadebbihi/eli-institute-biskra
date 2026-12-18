@@ -8486,6 +8486,121 @@ body.dark [class*="eyebrow"], body.dark [class*="kicker"], body.dark [class*="ta
   else init();
 })();
 </script>
+
+<script>
+/* ELI: Minimal Globe Icon Language Dropdown (34px) */
+(function(){
+  var globeSVG = '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>';
+
+  function isArabic(){
+    var l = (document.documentElement.getAttribute('lang') || '').toLowerCase();
+    var d = (document.documentElement.getAttribute('dir') || '').toLowerCase();
+    var s = '';
+    try { s = (localStorage.getItem('eli_lang') || localStorage.getItem('lang') || '').toLowerCase(); } catch(e){}
+    return l.startsWith('ar') || d === 'rtl' || s.startsWith('ar');
+  }
+
+  function switchLanguage(origBtn, targetLang){
+    var currentlyAr = isArabic();
+    var wantAr = (targetLang === 'ar');
+    if (currentlyAr === wantAr) return;
+
+    // إذا كان الزر الأصلي رابط <a> أو زر تبديل، نضغطه للحفاظ على منطق الموقع بالكامل
+    if (origBtn) {
+      origBtn.click();
+    } else {
+      document.documentElement.setAttribute('lang', wantAr ? 'ar' : 'en');
+      document.documentElement.setAttribute('dir', wantAr ? 'rtl' : 'ltr');
+      try {
+        localStorage.setItem('eli_lang', wantAr ? 'ar' : 'en');
+        localStorage.setItem('lang', wantAr ? 'ar' : 'en');
+      } catch(e){}
+    }
+  }
+
+  function mountGlobeDropdown(){
+    var header = document.querySelector('header');
+    if (!header || header.querySelector('.eli-globe-wrap')) return;
+
+    var origBtn = null;
+    header.querySelectorAll('a, button').forEach(function(el){
+      if (origBtn) return;
+      if (el.classList.contains('eli-lang-pro-btn')) {
+        origBtn = el;
+        return;
+      }
+      var txt = (el.textContent || '').replace(/\s+/g, ' ').trim();
+      if (/^(EN\s*\/\s*عربي|عربي\s*\/\s*EN|EN\s*\|\s*AR|AR\s*\|\s*EN|عربي|العربية|EN|English)$/i.test(txt) && txt.length <= 12) {
+        origBtn = el;
+      }
+    });
+    if (!origBtn) return;
+
+    // إخفاء الزر القديم مع بقائه في الـ DOM لتنفيذ الحدث الأصلي عند الاختيار
+    origBtn.style.setProperty('display', 'none', 'important');
+
+    var wrap = document.createElement('div');
+    wrap.className = 'eli-globe-wrap';
+    wrap.innerHTML =
+      '<button type="button" class="eli-globe-btn" aria-label="Change language" aria-haspopup="true" aria-expanded="false">' +
+        globeSVG +
+      '</button>' +
+      '<div class="eli-globe-menu" role="menu">' +
+        '<button type="button" class="eli-globe-item" data-lang="en" role="menuitem">' +
+          '<span>English</span><span class="eli-globe-check">✓</span>' +
+        '</button>' +
+        '<button type="button" class="eli-globe-item" data-lang="ar" role="menuitem">' +
+          '<span>العربية</span><span class="eli-globe-check">✓</span>' +
+        '</button>' +
+      '</div>';
+
+    origBtn.parentNode.insertBefore(wrap, origBtn);
+
+    var trigger = wrap.querySelector('.eli-globe-btn');
+    var items = wrap.querySelectorAll('.eli-globe-item');
+
+    function syncActive(){
+      var ar = isArabic();
+      items.forEach(function(it){
+        var isActive = (it.getAttribute('data-lang') === (ar ? 'ar' : 'en'));
+        it.classList.toggle('is-active', isActive);
+      });
+    }
+    syncActive();
+
+    trigger.addEventListener('click', function(e){
+      e.stopPropagation();
+      var open = wrap.classList.toggle('is-open');
+      trigger.setAttribute('aria-expanded', open ? 'true' : 'false');
+      syncActive();
+    });
+
+    items.forEach(function(it){
+      it.addEventListener('click', function(e){
+        e.stopPropagation();
+        var lang = it.getAttribute('data-lang');
+        wrap.classList.remove('is-open');
+        trigger.setAttribute('aria-expanded', 'false');
+        switchLanguage(origBtn, lang);
+        setTimeout(syncActive, 100);
+      });
+    });
+
+    document.addEventListener('click', function(e){
+      if (!wrap.contains(e.target)) {
+        wrap.classList.remove('is-open');
+        trigger.setAttribute('aria-expanded', 'false');
+      }
+    });
+
+    var obs = new MutationObserver(syncActive);
+    obs.observe(document.documentElement, { attributes: true, attributeFilter: ['lang', 'dir'] });
+  }
+
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', mountGlobeDropdown);
+  else mountGlobeDropdown();
+})();
+</script>
 </body>
 </html>
 
@@ -10505,69 +10620,7 @@ html[data-theme="dark"] .eli-head-badge {
 }
 /* === End ELI Unified Course Curriculum Cards === */
 
-/* === ELI Pro Header Language Switcher === */
-.eli-lang-pro-btn {
-  display: inline-flex !important;
-  align-items: center !important;
-  justify-content: center !important;
-  gap: 4px !important;
-  height: 38px !important;
-  padding: 3px !important;
-  border-radius: 999px !important;
-  border: 1px solid rgba(76, 29, 149, 0.22) !important;
-  background: rgba(255, 255, 255, 0.85) !important;
-  backdrop-filter: blur(10px) !important;
-  -webkit-backdrop-filter: blur(10px) !important;
-  box-shadow: 0 4px 14px rgba(46, 16, 101, 0.08) !important;
-  cursor: pointer !important;
-  text-decoration: none !important;
-  transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease !important;
-}
 
-.eli-lang-pro-btn:hover {
-  transform: translateY(-1px) !important;
-  box-shadow: 0 6px 18px rgba(46, 16, 101, 0.14) !important;
-  border-color: rgba(76, 29, 149, 0.4) !important;
-}
-
-.eli-lang-seg {
-  display: inline-flex !important;
-  align-items: center !important;
-  justify-content: center !important;
-  height: 30px !important;
-  padding: 0 11px !important;
-  border-radius: 999px !important;
-  font-size: 12px !important;
-  font-weight: 700 !important;
-  line-height: 1 !important;
-  color: #4c1d95 !important;
-  background: transparent !important;
-  transition: background 0.25s ease, color 0.25s ease, box-shadow 0.25s ease !important;
-}
-
-.eli-lang-seg.is-active {
-  background: linear-gradient(135deg, #4c1d95 0%, #6d28d9 100%) !important;
-  color: #ffffff !important;
-  box-shadow: 0 3px 10px rgba(76, 29, 149, 0.28) !important;
-}
-
-/* Dark Mode for Pro Language Switcher */
-html[data-theme="dark"] .eli-lang-pro-btn {
-  background: rgba(29, 12, 54, 0.85) !important;
-  border-color: rgba(250, 204, 21, 0.32) !important;
-  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.32) !important;
-}
-
-html[data-theme="dark"] .eli-lang-seg {
-  color: rgba(248, 250, 252, 0.78) !important;
-}
-
-html[data-theme="dark"] .eli-lang-seg.is-active {
-  background: linear-gradient(135deg, #facc15 0%, #eab308 100%) !important;
-  color: #2e1065 !important;
-  box-shadow: 0 3px 12px rgba(250, 204, 21, 0.35) !important;
-}
-/* === End ELI Pro Header Language Switcher === */
 
 /* === ELI Fix Oversized Curriculum SVG Icons === */
 #eliCourseCurriculumCards svg {
@@ -10592,5 +10645,143 @@ html[data-theme="dark"] .eli-lang-seg.is-active {
   max-height: 16px !important;
 }
 /* === End ELI Fix Oversized Curriculum SVG Icons === */
+
+/* === ELI Minimal Globe Language Dropdown === */
+.eli-globe-wrap {
+  position: relative !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+}
+
+.eli-globe-btn {
+  width: 34px !important;
+  height: 34px !important;
+  padding: 0 !important;
+  border-radius: 999px !important;
+  border: 1px solid rgba(76, 29, 149, 0.2) !important;
+  background: rgba(255, 255, 255, 0.85) !important;
+  color: #4c1d95 !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  cursor: pointer !important;
+  backdrop-filter: blur(8px) !important;
+  -webkit-backdrop-filter: blur(8px) !important;
+  transition: transform 0.2s ease, background 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease !important;
+}
+
+.eli-globe-btn:hover {
+  transform: translateY(-1px) !important;
+  border-color: rgba(76, 29, 149, 0.42) !important;
+  box-shadow: 0 4px 12px rgba(46, 16, 101, 0.12) !important;
+}
+
+.eli-globe-btn svg {
+  width: 17px !important;
+  height: 17px !important;
+  display: block !important;
+  pointer-events: none !important;
+}
+
+.eli-globe-menu {
+  position: absolute !important;
+  top: calc(100% + 8px) !important;
+  right: 0 !important;
+  min-width: 142px !important;
+  padding: 5px !important;
+  border-radius: 12px !important;
+  background: rgba(255, 255, 255, 0.96) !important;
+  border: 1px solid rgba(76, 29, 149, 0.16) !important;
+  box-shadow: 0 12px 30px rgba(46, 16, 101, 0.16) !important;
+  backdrop-filter: blur(12px) !important;
+  -webkit-backdrop-filter: blur(12px) !important;
+  display: none !important;
+  flex-direction: column !important;
+  gap: 2px !important;
+  z-index: 10000 !important;
+}
+
+html[dir="rtl"] .eli-globe-menu {
+  right: auto !important;
+  left: 0 !important;
+}
+
+.eli-globe-wrap.is-open .eli-globe-menu {
+  display: flex !important;
+  animation: eliGlobeMenuIn 0.18s cubic-bezier(0.22, 1, 0.36, 1) !important;
+}
+
+@keyframes eliGlobeMenuIn {
+  from { opacity: 0; transform: translateY(-4px) scale(0.97); }
+  to   { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+.eli-globe-item {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  gap: 10px !important;
+  width: 100% !important;
+  padding: 7px 10px !important;
+  border: 0 !important;
+  border-radius: 8px !important;
+  background: transparent !important;
+  color: #1e1b4b !important;
+  font-size: 13px !important;
+  font-weight: 600 !important;
+  cursor: pointer !important;
+  text-align: start !important;
+  transition: background 0.15s ease, color 0.15s ease !important;
+}
+
+.eli-globe-item:hover {
+  background: #f3e8ff !important;
+  color: #4c1d95 !important;
+}
+
+.eli-globe-item.is-active {
+  background: #f3e8ff !important;
+  color: #4c1d95 !important;
+  font-weight: 700 !important;
+}
+
+.eli-globe-check {
+  font-size: 12px !important;
+  opacity: 0 !important;
+  color: #7c3aed !important;
+}
+
+.eli-globe-item.is-active .eli-globe-check {
+  opacity: 1 !important;
+}
+
+/* Dark Mode */
+html[data-theme="dark"] .eli-globe-btn {
+  background: rgba(29, 12, 54, 0.85) !important;
+  border-color: rgba(250, 204, 21, 0.3) !important;
+  color: #facc15 !important;
+}
+
+html[data-theme="dark"] .eli-globe-menu {
+  background: rgba(29, 12, 54, 0.96) !important;
+  border-color: rgba(250, 204, 21, 0.28) !important;
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45) !important;
+}
+
+html[data-theme="dark"] .eli-globe-item {
+  color: #f8fafc !important;
+}
+
+html[data-theme="dark"] .eli-globe-item:hover,
+html[data-theme="dark"] .eli-globe-item.is-active {
+  background: rgba(250, 204, 21, 0.15) !important;
+  color: #facc15 !important;
+}
+
+html[data-theme="dark"] .eli-globe-check {
+  color: #facc15 !important;
+}
+/* === End ELI Minimal Globe Language Dropdown === */
 </style>
 """
