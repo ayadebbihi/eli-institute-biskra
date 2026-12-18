@@ -7993,6 +7993,8 @@ HOME = r"""
 </style>
 <script>
 (function(){
+  if (window.__eliOrbitInit) return;
+  window.__eliOrbitInit = true;
   const cards = Array.from(document.querySelectorAll('#eliOrbitStage .eli-teacher-card'));
   const dotsWrap = document.getElementById('eliOrbitDots');
   const wrap = document.getElementById('eliOrbitWrap');
@@ -8060,6 +8062,8 @@ HOME = r"""
 </style>
 <script>
 (function(){
+  if (window.__eliOrbitInit) return;
+  window.__eliOrbitInit = true;
   const cards = Array.from(document.querySelectorAll('#eliOrbitStage .eli-teacher-card'));
   const dotsWrap = document.getElementById('eliOrbitDots');
   const wrap = document.getElementById('eliOrbitWrap');
