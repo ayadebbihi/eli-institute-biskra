@@ -8034,7 +8034,7 @@ HOME = r"""
     Array.from(dotsWrap.children).forEach((d, i) => d.classList.toggle('active', i === active));
   }
   window.eliOrbitStep = function(step){ active = (active + step + cards.length) % cards.length; render(); };
-  function start(){ timer = setInterval(() => window.eliOrbitStep(1), 4000); }
+  function start(){ timer = setInterval(() => window.eliOrbitStep(1), 10000); }
   function stop(){ if (timer) clearInterval(timer); }
   wrap.addEventListener('mouseenter', stop);
   wrap.addEventListener('mouseleave', start);
@@ -8101,7 +8101,7 @@ HOME = r"""
     Array.from(dotsWrap.children).forEach((d, i) => d.classList.toggle('active', i === active));
   }
   window.eliOrbitStep = function(step){ active = (active + step + cards.length) % cards.length; render(); };
-  function start(){ timer = setInterval(() => window.eliOrbitStep(1), 4000); }
+  function start(){ timer = setInterval(() => window.eliOrbitStep(1), 10000); }
   function stop(){ if (timer) clearInterval(timer); }
   wrap.addEventListener('mouseenter', stop);
   wrap.addEventListener('mouseleave', start);
@@ -8554,5 +8554,38 @@ HOME = r"""
   line-height: 1.1 !important;
 }
 /* === End ELI Beyond Imagination Tagline Font === */
+
+/* === ELI Wider Why Choose ELI Video === */
+.why-choose .video-wrap,
+.why-choose-video,
+.eli-why-video,
+.eli-video-wrap,
+section:has(video) .video-wrap,
+section:has(iframe) .video-wrap {
+  width: 100% !important;
+  max-width: 1380px !important;
+  margin-left: auto !important;
+  margin-right: auto !important;
+  padding-left: clamp(12px, 2.5vw, 32px) !important;
+  padding-right: clamp(12px, 2.5vw, 32px) !important;
+  box-sizing: border-box !important;
+}
+.why-choose video,
+.why-choose iframe,
+.eli-video-wrap video,
+.eli-video-wrap iframe,
+.eli-why-video video,
+.eli-why-video iframe {
+  width: 100% !important;
+  max-width: 1360px !important;
+  aspect-ratio: 16 / 9 !important;
+  height: auto !important;
+  min-height: clamp(360px, 48vw, 680px) !important;
+  border-radius: 22px !important;
+  display: block !important;
+  margin-left: auto !important;
+  margin-right: auto !important;
+}
+/* === End ELI Wider Why Choose ELI Video === */
 </style>
 """
