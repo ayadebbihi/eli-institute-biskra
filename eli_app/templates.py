@@ -8114,6 +8114,51 @@ body.dark [class*="eyebrow"], body.dark [class*="kicker"], body.dark [class*="ta
   else init();
 })();
 </script>
+
+<script>
+/* ELI: fix ONLY campaign title & subtitle Arabic translation */
+(function(){
+  var TITLE_EN = 'Special registration discounts are live!';
+  var TITLE_AR = 'تخفيضات التسجيل الخاصة متاحة الآن!';
+  var SUB_EN   = 'Register for the next course while the special discount is available.';
+  var SUB_AR   = 'سجّل في الدورة القادمة بينما لا يزال الخصم الخاص متاحاً.';
+
+  function isArabic(){
+    var htmlLang = (document.documentElement.getAttribute('lang') || '').toLowerCase();
+    var htmlDir  = (document.documentElement.getAttribute('dir') || '').toLowerCase();
+    var saved = '';
+    try { saved = (localStorage.getItem('eli_lang') || localStorage.getItem('lang') || '').toLowerCase(); } catch(e){}
+    return htmlLang.startsWith('ar') || htmlDir === 'rtl' || saved.startsWith('ar');
+  }
+
+  function norm(s){ return (s || '').replace(/\s+/g, ' ').trim(); }
+
+  function fixCampaignTitleAndSub(){
+    var toAr = isArabic();
+    document.querySelectorAll('h1, h2, h3, p').forEach(function(el){
+      var txt = norm(el.textContent);
+      if (txt === TITLE_EN || txt === TITLE_AR || txt.indexOf('Special registration discounts') !== -1) {
+        if (el.dataset.eliCapOrig === undefined) el.dataset.eliCapOrig = TITLE_EN;
+        var target = toAr ? TITLE_AR : el.dataset.eliCapOrig;
+        if (norm(el.textContent) !== target) el.textContent = target;
+      } else if (txt === SUB_EN || txt === SUB_AR || txt.indexOf('Register for the next course') !== -1) {
+        if (el.dataset.eliCapOrig === undefined) el.dataset.eliCapOrig = SUB_EN;
+        var targetSub = toAr ? SUB_AR : el.dataset.eliCapOrig;
+        if (norm(el.textContent) !== targetSub) el.textContent = targetSub;
+      }
+    });
+  }
+
+  function init(){
+    fixCampaignTitleAndSub();
+    var obs = new MutationObserver(fixCampaignTitleAndSub);
+    obs.observe(document.documentElement, { attributes: true, attributeFilter: ['lang', 'dir'] });
+  }
+
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
+  else init();
+})();
+</script>
 </body>
 </html>
 
