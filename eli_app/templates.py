@@ -9072,28 +9072,33 @@ html[data-theme="dark"] a:not(.btn):not(.eli-home-cta) {
 }
 /* === End ELI Default Dark Mode & Contrast Polish === */
 
-/* === ELI Fix Yellow Text on Center Instructor Card === */
-html[data-theme="dark"] .eli-teacher-card,
-html[data-theme="dark"] .eli-teacher-card a,
-html[data-theme="dark"] .eli-teacher-card a:visited,
-html[data-theme="dark"] .eli-teacher-card a:hover {
-  color: #e2d9f3 !important;
-  text-decoration: none !important;
-}
 
+
+/* === ELI Fix Yellow Text on Center Instructor Card === */
+/* Name -> Yellow */
 html[data-theme="dark"] .eli-teacher-card h3,
 html[data-theme="dark"] .eli-teacher-card h4,
 html[data-theme="dark"] .eli-teacher-card a h3,
 html[data-theme="dark"] .eli-teacher-card a h4 {
-  color: #ffffff !important;
+  color: #facc15 !important;
 }
 
+/* Details (role & bio) -> White */
+html[data-theme="dark"] .eli-teacher-card,
+html[data-theme="dark"] .eli-teacher-card a,
+html[data-theme="dark"] .eli-teacher-card a:visited,
+html[data-theme="dark"] .eli-teacher-card a:hover,
 html[data-theme="dark"] .eli-teacher-card p,
-html[data-theme="dark"] .eli-teacher-card a p {
-  color: #d8ccee !important;
+html[data-theme="dark"] .eli-teacher-card a p,
+html[data-theme="dark"] .eli-teacher-card .eli-teacher-role,
+html[data-theme="dark"] .eli-teacher-card .eli-teacher-bio,
+html[data-theme="dark"] .eli-teacher-card div:not([class*="exp"]):not([class*="badge"]) {
+  color: #ffffff !important;
+  text-decoration: none !important;
 }
 
-/* Keep the experience pill text dark and legible on its light yellow background */
+/* Experience badge -> Dark Purple */
+html[data-theme="dark"] .eli-teacher-card span,
 html[data-theme="dark"] .eli-teacher-card span[class*="exp"],
 html[data-theme="dark"] .eli-teacher-card .eli-exp-badge,
 html[data-theme="dark"] .eli-teacher-card .badge {
