@@ -836,26 +836,7 @@ main, .container, .page-shell, .content-wrap, .wrap, .hero, .hero-home, section.
 }
 </style>
 
-<script>
-/* ELI: set dark mode as default unless user explicitly chose light */
-(function(){
-  try {
-    var saved = localStorage.getItem('eli_theme') || localStorage.getItem('theme');
-    if (saved !== 'light') {
-      document.documentElement.setAttribute('data-theme', 'dark');
-      document.documentElement.classList.add('dark', 'dark-mode');
-      if (document.body) {
-        document.body.setAttribute('data-theme', 'dark');
-        document.body.classList.add('dark', 'dark-mode');
-      }
-      if (!saved) {
-        localStorage.setItem('eli_theme', 'dark');
-        localStorage.setItem('theme', 'dark');
-      }
-    }
-  } catch (e) {}
-})();
-</script>
+
 </head>
 <body>
 <div class="eli-scroll-progress" id="eli-scroll-progress" aria-hidden="true"></div>
@@ -7544,71 +7525,70 @@ body.dark [class*="eyebrow"], body.dark [class*="kicker"], body.dark [class*="ta
 
 
 
+
+
 <script>
-/* ELI: force unified colors + keep frontmost/largest card sharp */
+/* ELI: clean light default + proper card colors + sharp front card */
 (function(){
-  function applyUnifiedCards(){
+  try {
+    if (!localStorage.getItem('eli_theme_manual')) {
+      document.documentElement.removeAttribute('data-theme');
+      document.documentElement.classList.remove('dark', 'dark-mode');
+      if (document.body) {
+        document.body.removeAttribute('data-theme');
+        document.body.classList.remove('dark', 'dark-mode');
+      }
+      localStorage.setItem('eli_theme', 'light');
+      localStorage.setItem('theme', 'light');
+    }
+  } catch (e) {}
+
+  function syncCards(){
     var stage = document.getElementById('eliOrbitStage');
     if (!stage) return;
     var cards = Array.from(stage.querySelectorAll('.eli-teacher-card'));
     if (!cards.length) return;
 
-    // 1) Unified text colors on all cards
+    var isDark = document.documentElement.getAttribute('data-theme') === 'dark' || document.documentElement.classList.contains('dark');
     cards.forEach(function(card){
       card.querySelectorAll('h3, h4').forEach(function(el){
-        el.style.setProperty('color', '#facc15', 'important');
+        el.style.setProperty('color', isDark ? '#facc15' : '#2e1065', 'important');
+      });
+      card.querySelectorAll('p, .eli-teacher-role, .eli-teacher-bio, .role, .bio').forEach(function(el){
+        el.style.setProperty('color', isDark ? '#ffffff' : '#475569', 'important');
       });
       card.querySelectorAll('span, .badge, .eli-exp-badge, [class*="exp"]').forEach(function(el){
         if (el.children.length === 0 && /year|exp/i.test(el.textContent || '')) {
           el.style.setProperty('color', '#2e1065', 'important');
         }
       });
-      card.querySelectorAll('p, div, strong, small').forEach(function(el){
-        if (el.querySelector('h3, h4')) return;
-        if (el.className && /exp|badge/i.test(String(el.className))) return;
-        if (el.children.length === 0 && el.textContent.trim()) {
-          if (/\d+\+?\s*Years?\s*Experience/i.test(el.textContent)) {
-            el.style.setProperty('color', '#2e1065', 'important');
-          } else {
-            el.style.setProperty('color', '#ffffff', 'important');
-          }
-        }
-      });
     });
 
-    // 2) Keep frontmost / largest card sharp, blur and dim the rest
-    var bestCard = cards[0];
-    var bestScore = -1;
-
+    // إبقاء البطاقة الأمامية واضحة والجانبيتين مضببتين
+    var bestCard = cards[0], bestScore = -1;
     cards.forEach(function(card){
       var cs = window.getComputedStyle(card);
-      var z = parseInt(cs.zIndex, 10);
-      if (isNaN(z)) z = 0;
+      var z = parseInt(cs.zIndex, 10) || 0;
       var r = card.getBoundingClientRect();
-      var area = r.width * r.height;
       var isMarked = card.classList.contains('is-active') || card.classList.contains('active') || card.getAttribute('data-pos') === '0';
-      var score = (isMarked ? 1000000 : 0) + (z * 10000) + area;
-      if (score > bestScore) {
-        bestScore = score;
-        bestCard = card;
-      }
+      var score = (isMarked ? 1000000 : 0) + (z * 10000) + (r.width * r.height);
+      if (score > bestScore) { bestScore = score; bestCard = card; }
     });
-
     cards.forEach(function(card){
       if (card === bestCard) {
         card.style.setProperty('opacity', '1', 'important');
         card.style.setProperty('filter', 'none', 'important');
         card.style.setProperty('-webkit-filter', 'none', 'important');
       } else {
-        card.style.setProperty('opacity', '0.36', 'important');
-        card.style.setProperty('filter', 'blur(2.2px)', 'important');
-        card.style.setProperty('-webkit-filter', 'blur(2.2px)', 'important');
+        card.style.setProperty('opacity', '0.42', 'important');
+        card.style.setProperty('filter', 'blur(2px)', 'important');
+        card.style.setProperty('-webkit-filter', 'blur(2px)', 'important');
       }
     });
   }
-  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', applyUnifiedCards);
-  else applyUnifiedCards();
-  setInterval(applyUnifiedCards, 400);
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', syncCards);
+  else syncCards();
+  setInterval(syncCards, 400);
 })();
 </script>
 </body>
@@ -9188,50 +9168,46 @@ html[data-theme="dark"] a:not(.btn):not(.eli-home-cta) {
 }
 /* === End ELI Unified Section Accent Line === */
 
-/* === ELI Unified Instructor Cards & Dimmed Blurred Sides === */
-/* 1) توحيد الألوان لكل البطاقات (بما فيها بطاقة المنتصف) */
+
+
+/* === ELI Clean Instructor Card Colors (Light & Dark) === */
+/* الوضع العادي (الفاتح - الافتراضي) */
 #eliOrbitStage .eli-teacher-card h3,
-#eliOrbitStage .eli-teacher-card h4,
-#eliOrbitStage .eli-teacher-card a h3,
-#eliOrbitStage .eli-teacher-card a h4 {
-  color: #facc15 !important; /* الاسم أصفر */
+#eliOrbitStage .eli-teacher-card h4 {
+  color: #2e1065 !important;
 }
-
-#eliOrbitStage .eli-teacher-card,
-#eliOrbitStage .eli-teacher-card a,
-#eliOrbitStage .eli-teacher-card p,
 #eliOrbitStage .eli-teacher-card .eli-teacher-role,
-#eliOrbitStage .eli-teacher-card .eli-teacher-bio,
-#eliOrbitStage .eli-teacher-card div:not([class*="exp"]):not([class*="badge"]) {
-  color: #ffffff !important; /* التفاصيل أبيض */
-  text-decoration: none !important;
+#eliOrbitStage .eli-teacher-card .role {
+  color: #4c1d95 !important;
 }
-
-#eliOrbitStage .eli-teacher-card span,
+#eliOrbitStage .eli-teacher-card p,
+#eliOrbitStage .eli-teacher-card .eli-teacher-bio,
+#eliOrbitStage .eli-teacher-card .bio {
+  color: #475569 !important;
+}
 #eliOrbitStage .eli-teacher-card span[class*="exp"],
 #eliOrbitStage .eli-teacher-card .eli-exp-badge,
 #eliOrbitStage .eli-teacher-card .badge {
-  color: #2e1065 !important; /* الخبرة بنفسجي داكن */
+  color: #2e1065 !important;
 }
 
-/* 2) البطاقة الوسطى (النشطة): واضحة وحادة 100% */
-#eliOrbitStage .eli-teacher-card.is-active,
-#eliOrbitStage .eli-teacher-card.active,
-#eliOrbitStage .eli-teacher-card[data-pos="0"],
-#eliOrbitStage .eli-teacher-card[style*="scale(1)"] {
-  opacity: 1 !important;
-  filter: none !important;
-  -webkit-filter: none !important;
-  transition: opacity 0.45s ease, filter 0.45s ease, transform 0.55s ease !important;
+/* الوضع الداكن (فقط عند تفعيله يدوياً) */
+html[data-theme="dark"] #eliOrbitStage .eli-teacher-card h3,
+html[data-theme="dark"] #eliOrbitStage .eli-teacher-card h4 {
+  color: #facc15 !important;
 }
-
-/* 3) البطاقتان الجانبيتان (اليمين واليسار): شفافتين قليلاً ومضببتين */
-#eliOrbitStage .eli-teacher-card:not(.is-active):not(.active):not([data-pos="0"]):not([style*="scale(1)"]) {
-  opacity: 0.38 !important;
-  filter: blur(2.2px) !important;
-  -webkit-filter: blur(2.2px) !important;
-  transition: opacity 0.45s ease, filter 0.45s ease, transform 0.55s ease !important;
+html[data-theme="dark"] #eliOrbitStage .eli-teacher-card p,
+html[data-theme="dark"] #eliOrbitStage .eli-teacher-card .eli-teacher-role,
+html[data-theme="dark"] #eliOrbitStage .eli-teacher-card .eli-teacher-bio,
+html[data-theme="dark"] #eliOrbitStage .eli-teacher-card .role,
+html[data-theme="dark"] #eliOrbitStage .eli-teacher-card .bio {
+  color: #ffffff !important;
 }
-/* === End ELI Unified Instructor Cards & Dimmed Blurred Sides === */
+html[data-theme="dark"] #eliOrbitStage .eli-teacher-card span[class*="exp"],
+html[data-theme="dark"] #eliOrbitStage .eli-teacher-card .eli-exp-badge,
+html[data-theme="dark"] #eliOrbitStage .eli-teacher-card .badge {
+  color: #2e1065 !important;
+}
+/* === End ELI Clean Instructor Card Colors (Light & Dark) === */
 </style>
 """
