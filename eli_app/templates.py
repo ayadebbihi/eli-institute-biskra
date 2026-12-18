@@ -8012,16 +8012,18 @@ HOME = r"""
       let diff = (i - active + n) % n;
       if (diff > n / 2) diff -= n;
       if (diff === 0) {
-        card.style.transform = 'translateX(0px) scale(1) rotateY(0deg)';
+        card.style.transform = 'perspective(1200px) translateX(0px) translateZ(45px) scale(1.10) rotateY(0deg)';
         card.style.opacity = '1';
-        card.style.filter = 'blur(0px)';
+        card.style.filter = 'blur(0.6px)';
         card.style.zIndex = '10';
+        card.style.boxShadow = '0 32px 68px rgba(46,16,101,0.28), 0 0 0 2px #facc15';
       } else if (diff === 1 || diff === -1) {
         const dir = diff;
-        const spread = Math.min(460, Math.max(260, Math.round(window.innerWidth * 0.30))); card.style.transform = `translateX(${dir * spread}px) scale(0.88) rotateY(${-dir * 14}deg)`;
-        card.style.opacity = '0.82';
-        card.style.filter = 'blur(0px)';
+        const spread = Math.min(500, Math.max(360, Math.round(window.innerWidth * 0.34))); card.style.transform = `perspective(1200px) translateX(${dir * spread}px) translateZ(-60px) scale(0.84) rotateY(${-dir * 16}deg)`;
+        card.style.opacity = '0.40';
+        card.style.filter = 'blur(0.6px)';
         card.style.zIndex = '5';
+        card.style.boxShadow = '0 14px 30px rgba(46,16,101,0.10)';
       } else {
         card.style.transform = 'translateX(0px) scale(0.65)';
         card.style.opacity = '0.16';
@@ -8077,16 +8079,18 @@ HOME = r"""
       let diff = (i - active + n) % n;
       if (diff > n / 2) diff -= n;
       if (diff === 0) {
-        card.style.transform = 'translateX(0px) scale(1) rotateY(0deg)';
+        card.style.transform = 'perspective(1200px) translateX(0px) translateZ(45px) scale(1.10) rotateY(0deg)';
         card.style.opacity = '1';
-        card.style.filter = 'blur(0px)';
+        card.style.filter = 'blur(0.6px)';
         card.style.zIndex = '10';
+        card.style.boxShadow = '0 32px 68px rgba(46,16,101,0.28), 0 0 0 2px #facc15';
       } else if (diff === 1 || diff === -1) {
         const dir = diff;
-        const spread = Math.min(460, Math.max(260, Math.round(window.innerWidth * 0.30))); card.style.transform = `translateX(${dir * spread}px) scale(0.88) rotateY(${-dir * 14}deg)`;
-        card.style.opacity = '0.82';
-        card.style.filter = 'blur(0px)';
+        const spread = Math.min(500, Math.max(360, Math.round(window.innerWidth * 0.34))); card.style.transform = `perspective(1200px) translateX(${dir * spread}px) translateZ(-60px) scale(0.84) rotateY(${-dir * 16}deg)`;
+        card.style.opacity = '0.40';
+        card.style.filter = 'blur(0.6px)';
         card.style.zIndex = '5';
+        card.style.boxShadow = '0 14px 30px rgba(46,16,101,0.10)';
       } else {
         card.style.transform = 'translateX(0px) scale(0.65)';
         card.style.opacity = '0.16';
@@ -8479,5 +8483,27 @@ HOME = r"""
   margin: 0 auto !important;
 }
 /* === End ELI Orbit Stage Wide Override === */
+
+/* === ELI Orbit 3D Polish === */
+#eliOrbitWrap {
+  position: relative !important;
+  width: 100% !important;
+  max-width: 1480px !important;
+  margin: 0 auto !important;
+  padding: 36px 56px 16px !important;
+  box-sizing: border-box !important;
+}
+#eliOrbitStage {
+  perspective: 1400px !important;
+  transform-style: preserve-3d !important;
+  overflow: visible !important;
+}
+#eliOrbitWrap .eli-orbit-arrow,
+#eliOrbitWrap button[onclick*="eliOrbitStep"] {
+  z-index: 25 !important;
+  top: 50% !important;
+  transform: translateY(-50%) !important;
+}
+/* === End ELI Orbit 3D Polish === */
 </style>
 """
