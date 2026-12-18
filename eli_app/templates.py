@@ -8505,5 +8505,15 @@ HOME = r"""
   transform: translateY(-50%) !important;
 }
 /* === End ELI Orbit 3D Polish === */
+
+/* === ELI Campaign Countdown Spacing Fix === */
+.campaign-countdown-card,
+.campaign-countdown-section,
+.eli-campaign-section {
+  padding-left: clamp(32px, 7vw, 110px) !important;
+  padding-right: clamp(28px, 5vw, 80px) !important;
+  box-sizing: border-box !important;
+}
+/* === End ELI Campaign Countdown Spacing Fix === */
 </style>
 """
