@@ -7545,13 +7545,15 @@ body.dark [class*="eyebrow"], body.dark [class*="kicker"], body.dark [class*="ta
 
 
 <script>
-/* ELI: force unified colors + blurred/transparent side cards */
+/* ELI: force unified colors + keep frontmost/largest card sharp */
 (function(){
   function applyUnifiedCards(){
-    var cards = Array.from(document.querySelectorAll('#eliOrbitStage .eli-teacher-card'));
+    var stage = document.getElementById('eliOrbitStage');
+    if (!stage) return;
+    var cards = Array.from(stage.querySelectorAll('.eli-teacher-card'));
     if (!cards.length) return;
 
-    // توحيد ألوان النصوص في كل البطاقات (بما فيها الوسطى)
+    // 1) Unified text colors on all cards
     cards.forEach(function(card){
       card.querySelectorAll('h3, h4').forEach(function(el){
         el.style.setProperty('color', '#facc15', 'important');
@@ -7574,18 +7576,22 @@ body.dark [class*="eyebrow"], body.dark [class*="kicker"], body.dark [class*="ta
       });
     });
 
-    // تحديد البطاقة الأقرب لمنتصف الشاشة لتبقى واضحة والبقية شفافة ومضببة
-    var stage = document.getElementById('eliOrbitStage');
-    var stageRect = stage.getBoundingClientRect();
-    var centerX = stageRect.left + stageRect.width / 2;
-    var bestCard = null;
-    var bestDist = Infinity;
+    // 2) Keep frontmost / largest card sharp, blur and dim the rest
+    var bestCard = cards[0];
+    var bestScore = -1;
 
     cards.forEach(function(card){
+      var cs = window.getComputedStyle(card);
+      var z = parseInt(cs.zIndex, 10);
+      if (isNaN(z)) z = 0;
       var r = card.getBoundingClientRect();
-      var cx = r.left + r.width / 2;
-      var d = Math.abs(cx - centerX);
-      if (d < bestDist) { bestDist = d; bestCard = card; }
+      var area = r.width * r.height;
+      var isMarked = card.classList.contains('is-active') || card.classList.contains('active') || card.getAttribute('data-pos') === '0';
+      var score = (isMarked ? 1000000 : 0) + (z * 10000) + area;
+      if (score > bestScore) {
+        bestScore = score;
+        bestCard = card;
+      }
     });
 
     cards.forEach(function(card){
@@ -7594,7 +7600,7 @@ body.dark [class*="eyebrow"], body.dark [class*="kicker"], body.dark [class*="ta
         card.style.setProperty('filter', 'none', 'important');
         card.style.setProperty('-webkit-filter', 'none', 'important');
       } else {
-        card.style.setProperty('opacity', '0.38', 'important');
+        card.style.setProperty('opacity', '0.36', 'important');
         card.style.setProperty('filter', 'blur(2.2px)', 'important');
         card.style.setProperty('-webkit-filter', 'blur(2.2px)', 'important');
       }
@@ -7602,7 +7608,7 @@ body.dark [class*="eyebrow"], body.dark [class*="kicker"], body.dark [class*="ta
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', applyUnifiedCards);
   else applyUnifiedCards();
-  setInterval(applyUnifiedCards, 600);
+  setInterval(applyUnifiedCards, 400);
 })();
 </script>
 </body>
