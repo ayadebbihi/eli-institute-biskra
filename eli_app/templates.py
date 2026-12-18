@@ -9011,5 +9011,37 @@ a:not(.btn):not(.eli-home-cta) {
   color: #fde68a;
 }
 /* === End ELI Default Dark Mode & Contrast Polish === */
+
+/* === ELI Logo Pure Dark Mode Override === */
+html[data-theme="dark"] .brand,
+html[data-theme="dark"] .brand a,
+html[data-theme="dark"] .brand img,
+html[data-theme="dark"] .site-logo,
+html[data-theme="dark"] .site-logo img,
+html[data-theme="dark"] .eli-logo,
+html[data-theme="dark"] .eli-logo img,
+html.dark .brand,
+html.dark .brand img,
+html.dark img[src*="logo" i],
+body.dark-mode .brand,
+body.dark-mode .brand img,
+body.dark-mode img[src*="logo" i],
+header .brand,
+header .brand a,
+header .brand img,
+header .brand-mark,
+header .brand-logo,
+header img[src*="logo" i] {
+  background: transparent !important;
+  background-color: transparent !important;
+  background-image: none !important;
+  box-shadow: none !important;
+  border: 0 !important;
+  padding: 0 !important;
+  filter: none !important;
+  -webkit-filter: none !important;
+  mix-blend-mode: normal !important;
+}
+/* === End ELI Logo Pure Dark Mode Override === */
 </style>
 """
