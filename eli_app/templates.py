@@ -7857,6 +7857,96 @@ body.dark [class*="eyebrow"], body.dark [class*="kicker"], body.dark [class*="ta
   obs.observe(document.documentElement, { childList: true, subtree: true });
 })();
 </script>
+
+<script>
+/* ELI: Restore Logo inside campaign circle + match exact purple on next section */
+(function(){
+  function isArabic(){
+    var htmlLang = (document.documentElement.getAttribute('lang') || '').toLowerCase();
+    var htmlDir = (document.documentElement.getAttribute('dir') || '').toLowerCase();
+    var saved = '';
+    try { saved = (localStorage.getItem('eli_lang') || localStorage.getItem('lang') || '').toLowerCase(); } catch(e){}
+    return htmlLang.startsWith('ar') || htmlDir === 'rtl' || saved.startsWith('ar');
+  }
+
+  function findSectionByText(keywords){
+    var sections = document.querySelectorAll('section');
+    for (var i = 0; i < sections.length; i++) {
+      var t = sections[i].textContent || '';
+      for (var k = 0; k < keywords.length; k++) {
+        if (t.indexOf(keywords[k]) !== -1) return sections[i];
+      }
+    }
+    return null;
+  }
+
+  function applyLogoAndPurple(){
+    var campaignSec = findSectionByText(['Special registration discounts', 'تخفيضات التسجيل الخاصة', 'Registration opens', 'بداية التسجيلات']);
+    var headerLogo = document.querySelector('header img[src*="logo" i], .brand img, .site-logo img, .eli-logo img');
+    var logoSrc = headerLogo ? headerLogo.getAttribute('src') : '';
+
+    // 1) إعادة وضع اللوجو داخل دائرة ELI
+    if (campaignSec && logoSrc && !campaignSec.querySelector('.eli-campaign-logo-img')) {
+      campaignSec.querySelectorAll('div, span, h1, h2, h3, strong').forEach(function(el){
+        if (el.children.length === 0 && (el.textContent || '').trim() === 'ELI') {
+          var img = document.createElement('img');
+          img.src = logoSrc;
+          img.alt = 'ELI Institute';
+          img.className = 'eli-campaign-logo-img';
+          el.textContent = '';
+          el.style.display = 'flex';
+          el.style.alignItems = 'center';
+          el.style.justifyContent = 'center';
+          el.appendChild(img);
+        }
+      });
+    }
+
+    // 2) تحريك دائرة اللوجو لليسار في العربية ولليمين في الإنجليزية
+    if (campaignSec) {
+      var img = campaignSec.querySelector('.eli-campaign-logo-img');
+      if (img) {
+        var toAr = isArabic();
+        var wrap = img.parentElement;
+        while (wrap && wrap !== campaignSec) {
+          if (window.getComputedStyle(wrap).position === 'absolute') {
+            wrap.style.setProperty(toAr ? 'right' : 'left', 'auto', 'important');
+            wrap.style.setProperty(toAr ? 'left' : 'right', '5%', 'important');
+            break;
+          }
+          wrap = wrap.parentElement;
+        }
+      }
+    }
+
+    // 3) نسخ نفس الخلفية البنفسجية من قسم التخفيضات إلى قسم Take the Test
+    var nextSec = findSectionByText(['Take the Test', 'Discover Your Level', 'اكتشف مستواك', 'اختبار تحديد المستوى']);
+    if (campaignSec && nextSec) {
+      var cs = window.getComputedStyle(campaignSec);
+      if (cs.backgroundImage && cs.backgroundImage !== 'none') {
+        nextSec.style.setProperty('background-image', cs.backgroundImage, 'important');
+      }
+      if (cs.backgroundColor && cs.backgroundColor !== 'rgba(0, 0, 0, 0)') {
+        nextSec.style.setProperty('background-color', cs.backgroundColor, 'important');
+      }
+      nextSec.classList.add('eli-matched-purple-section');
+      nextSec.querySelectorAll('h1, h2, .take-test-inner').forEach(function(h){
+        h.style.setProperty('background', 'transparent', 'important');
+        h.style.setProperty('box-shadow', 'none', 'important');
+      });
+    }
+  }
+
+  function init(){
+    applyLogoAndPurple();
+    var obs = new MutationObserver(applyLogoAndPurple);
+    obs.observe(document.documentElement, { attributes: true, attributeFilter: ['lang', 'dir'] });
+  }
+
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
+  else init();
+})();
+</script>
 </body>
 </html>
 
@@ -9668,5 +9758,31 @@ html.eli-theme-animating .track-card {
   display: none !important;
 }
 /* === End ELI Smooth Theme Animation === */
+
+/* === ELI Restore Campaign Logo & Exact Purple Match === */
+.eli-campaign-logo-img {
+  width: 68% !important;
+  height: 68% !important;
+  object-fit: contain !important;
+  background: transparent !important;
+  border: 0 !important;
+  box-shadow: none !important;
+  display: block !important;
+  margin: auto !important;
+  filter: drop-shadow(0 6px 18px rgba(0, 0, 0, 0.25)) !important;
+}
+
+/* توحيد درجة البنفسجي مع باقي الموقع */
+.eli-matched-purple-section {
+  background: linear-gradient(125deg, #3b1373 0%, #5b21b6 55%, #7e22ce 100%) !important;
+}
+.eli-matched-purple-section h1,
+.eli-matched-purple-section h2,
+.eli-matched-purple-section .take-test-inner {
+  background: transparent !important;
+  background-color: transparent !important;
+  box-shadow: none !important;
+}
+/* === End ELI Restore Campaign Logo & Exact Purple Match === */
 </style>
 """
