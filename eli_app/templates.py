@@ -9492,5 +9492,26 @@ html[data-theme="dark"] #eliThemeFloat .eli-theme-icon {
   box-shadow: none !important;
 }
 /* === End ELI Remove Dark Background Bars Inside Instructor Cards === */
+
+/* === ELI Placement Banner Color Match === */
+.take-test-section,
+#take-test-banner,
+section:has(#take-test) {
+  background:
+    radial-gradient(650px circle at 50% 88%, rgba(250, 204, 21, 0.16), transparent 65%),
+    radial-gradient(800px circle at 85% 20%, rgba(168, 85, 247, 0.35), transparent 60%),
+    linear-gradient(125deg, #3b1373 0%, #5b21b6 55%, #7e22ce 100%) !important;
+}
+
+/* إزالة المستطيل البنفسجي الغامق خلف عنوان Take the Test */
+.take-test-section h1,
+.take-test-section h2,
+.take-test-section #take-test h2,
+.take-test-section .take-test-inner {
+  background: transparent !important;
+  background-color: transparent !important;
+  box-shadow: none !important;
+}
+/* === End ELI Placement Banner Color Match === */
 </style>
 """
