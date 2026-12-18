@@ -10588,3 +10588,126 @@ def admin_legal_settings():
     </section>
     """, legal=legal, csrf_token_value=get_csrf_token())
     return page("Manage Terms & Privacy Policy", content)
+
+
+
+@app.route("/admin/instructors", methods=["GET", "POST"])
+def admin_instructors():
+    if not session.get("admin_logged_in"):
+        return redirect(url_for("admin_login"))
+    conn = get_db()
+    if request.method == "POST":
+        action = request.form.get("action", "save")
+        if action == "delete":
+            inst_id = request.form.get("id")
+            if inst_id:
+                conn.execute("DELETE FROM instructors WHERE id = %s", (inst_id,))
+                conn.commit()
+            return redirect(url_for("admin_instructors"))
+
+        inst_id = request.form.get("id", "").strip()
+        name = request.form.get("name", "").strip()
+        experience = request.form.get("experience", "").strip()
+        role = request.form.get("role", "").strip()
+        bio = request.form.get("bio", "").strip()
+        image_url = request.form.get("image_url", "/static/student-man.jpg").strip() or "/static/student-man.jpg"
+        sort_order = int(request.form.get("sort_order", "0") or 0)
+
+        if "image_file" in request.files and request.files["image_file"].filename:
+            f = request.files["image_file"]
+            import os, time
+            from werkzeug.utils import secure_filename
+            fname = f"inst_{int(time.time())}_{secure_filename(f.filename)}"
+            save_dir = os.path.join("static", "instructors")
+            os.makedirs(save_dir, exist_ok=True)
+            f.save(os.path.join(save_dir, fname))
+            image_url = f"/static/instructors/{fname}"
+
+        if name:
+            if inst_id:
+                conn.execute(
+                    "UPDATE instructors SET name=%s, experience=%s, role=%s, bio=%s, image_url=%s, sort_order=%s WHERE id=%s",
+                    (name, experience, role, bio, image_url, sort_order, inst_id),
+                )
+            else:
+                conn.execute(
+                    "INSERT INTO instructors (name, experience, role, bio, image_url, sort_order) VALUES (%s, %s, %s, %s, %s, %s)",
+                    (name, experience, role, bio, image_url, sort_order),
+                )
+            conn.commit()
+        return redirect(url_for("admin_instructors"))
+
+    rows = conn.execute("SELECT id, name, experience, role, bio, image_url, sort_order FROM instructors ORDER BY sort_order ASC, id ASC").fetchall()
+    return render_template_string("""
+    <!doctype html>
+    <html lang="en">
+    <head>
+      <meta charset="utf-8">
+      <title>Manage Instructors | ELI Admin</title>
+      <style>
+        body{font-family:system-ui,sans-serif;background:#f7f4fc;color:#2e1065;margin:0;padding:28px}
+        .wrap{max-width:1080px;margin:0 auto}
+        .card{background:#fff;border:1px solid #e6d8f7;border-radius:18px;padding:22px;margin-bottom:20px;box-shadow:0 8px 24px rgba(46,16,101,.06)}
+        h1{margin:0 0 16px}
+        .grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+        label{display:block;font-size:12px;font-weight:700;margin-bottom:4px}
+        input,textarea{width:100%;box-sizing:border-box;padding:9px 11px;border:1px solid #d8c7ef;border-radius:10px;font-size:14px}
+        .btn{background:#60318b;color:#fff;border:none;padding:10px 18px;border-radius:10px;font-weight:700;cursor:pointer}
+        .btn-del{background:#fff0f2;color:#a20a3b;border:1px solid #ffd8df}
+        table{width:100%;border-collapse:collapse}
+        th,td{padding:10px;border-bottom:1px solid #efe7fa;text-align:left;vertical-align:middle}
+        img.thumb{width:48px;height:48px;border-radius:50%;object-fit:cover}
+      </style>
+    </head>
+    <body>
+      <div class="wrap">
+        <a href="/admin" style="color:#60318b;font-weight:700;text-decoration:none">&larr; Back to Admin Dashboard</a>
+        <h1>Manage Instructors</h1>
+
+        <div class="card">
+          <h3>Add New Instructor</h3>
+          <form method="post" enctype="multipart/form-data">
+            <input type="hidden" name="action" value="save">
+            <div class="grid">
+              <div><label>Name</label><input name="name" required placeholder="Mr. Yacine Benali"></div>
+              <div><label>Experience</label><input name="experience" required placeholder="8+ Years Experience"></div>
+              <div><label>Role / Specialty</label><input name="role" required placeholder="Senior IELTS & Academic English Lead"></div>
+              <div><label>Sort Order</label><input type="number" name="sort_order" value="0"></div>
+              <div><label>Image URL (optional)</label><input name="image_url" value="/static/student-man.jpg"></div>
+              <div><label>Or Upload Image</label><input type="file" name="image_file" accept="image/*"></div>
+            </div>
+            <div style="margin-top:12px"><label>Short Bio</label><textarea name="bio" rows="2" required></textarea></div>
+            <div style="margin-top:14px"><button class="btn" type="submit">Add Instructor</button></div>
+          </form>
+        </div>
+
+        <div class="card">
+          <h3>Current Instructors ({{ rows|length }})</h3>
+          <table>
+            <thead><tr><th>Photo</th><th>Name</th><th>Experience</th><th>Role</th><th>Order</th><th>Actions</th></tr></thead>
+            <tbody>
+            {% for r in rows %}
+              <tr>
+                <td><img class="thumb" src="{{ r[5] }}" alt="{{ r[1] }}"></td>
+                <td><strong>{{ r[1] }}</strong><br><small>{{ r[4] }}</small></td>
+                <td>{{ r[2] }}</td>
+                <td>{{ r[3] }}</td>
+                <td>{{ r[6] }}</td>
+                <td>
+                  <form method="post" style="display:inline" onsubmit="return confirm('Delete this instructor?')">
+                    <input type="hidden" name="action" value="delete">
+                    <input type="hidden" name="id" value="{{ r[0] }}">
+                    <button class="btn btn-del" type="submit">Delete</button>
+                  </form>
+                </td>
+              </tr>
+            {% else %}
+              <tr><td colspan="6">No instructors added yet.</td></tr>
+            {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </body>
+    </html>
+    """, rows=rows)

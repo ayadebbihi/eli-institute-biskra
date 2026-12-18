@@ -1569,6 +1569,20 @@ def init_db():
         if not full_30_marker:
             conn.execute("INSERT OR REPLACE INTO app_metadata (key, value) VALUES ('question_bank_full_30_restored_v1', '1')")
 
+        
+        conn.execute("""
+            CREATE TABLE IF NOT EXISTS instructors (
+                id SERIAL PRIMARY KEY,
+                name TEXT NOT NULL,
+                experience TEXT NOT NULL DEFAULT '',
+                role TEXT NOT NULL DEFAULT '',
+                bio TEXT NOT NULL DEFAULT '',
+                image_url TEXT NOT NULL DEFAULT '/static/student-man.jpg',
+                sort_order INTEGER NOT NULL DEFAULT 0,
+                is_active INTEGER NOT NULL DEFAULT 1
+            )
+        """)
+
         conn.execute("""CREATE TABLE IF NOT EXISTS course_schedules (
             id INTEGER PRIMARY KEY AUTOINCREMENT,
             category TEXT NOT NULL,

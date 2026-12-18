@@ -7977,8 +7977,8 @@ HOME = r"""
 <style>
   .eli-orbit-wrap{position:relative;max-width:1040px;margin:18px auto 0;height:400px;display:flex;align-items:center;justify-content:center;perspective:1200px;overflow:hidden}
   .eli-orbit-stage{position:relative;width:100%;height:100%;display:flex;align-items:center;justify-content:center}
-  .eli-teacher-card{position:absolute;width:min(330px,82vw);padding:26px 22px;border-radius:24px;background:#ffffff;border:1.5px solid #e6d8f7;box-shadow:0 18px 40px rgba(46,16,101,0.12);text-align:center;transition:transform 0.65s cubic-bezier(0.22,1,0.36,1),opacity 0.65s ease,filter 0.65s ease;cursor:pointer;user-select:none}
-  .eli-teacher-avatar-ring{width:96px;height:96px;margin:0 auto 14px;padding:4px;border-radius:50%;background:linear-gradient(135deg,#60318b,#facc15);box-shadow:0 8px 20px rgba(96,49,139,0.22)}
+  .eli-teacher-card{position:absolute;width:min(370px,84vw);padding:30px 26px;border-radius:24px;background:#ffffff;border:1.5px solid #e6d8f7;box-shadow:0 18px 40px rgba(46,16,101,0.12);text-align:center;transition:transform 0.65s cubic-bezier(0.22,1,0.36,1),opacity 0.65s ease,filter 0.65s ease;cursor:pointer;user-select:none}
+  .eli-teacher-avatar-ring{width:112px;height:112px;margin:0 auto 16px;padding:4px;border-radius:50%;background:linear-gradient(135deg,#60318b,#facc15);box-shadow:0 8px 20px rgba(96,49,139,0.22)}
   .eli-teacher-avatar-ring img{width:100%;height:100%;object-fit:cover;border-radius:50%;display:block;background:#f3e8ff}
   .eli-teacher-exp{display:inline-block;padding:5px 12px;border-radius:999px;background:#fef9c3;color:#854d0e;font-size:11px;font-weight:800;letter-spacing:0.4px;margin-bottom:10px}
   .eli-teacher-card h3{margin:0 0 4px;font-size:20px;font-weight:800;color:#2e1065}
@@ -8042,8 +8042,8 @@ HOME = r"""
 <style>
   .eli-orbit-wrap{position:relative;max-width:1040px;margin:18px auto 0;height:400px;display:flex;align-items:center;justify-content:center;perspective:1200px;overflow:hidden}
   .eli-orbit-stage{position:relative;width:100%;height:100%;display:flex;align-items:center;justify-content:center}
-  .eli-teacher-card{position:absolute;width:min(330px,82vw);padding:26px 22px;border-radius:24px;background:#ffffff;border:1.5px solid #e6d8f7;box-shadow:0 18px 40px rgba(46,16,101,0.12);text-align:center;transition:transform 0.65s cubic-bezier(0.22,1,0.36,1),opacity 0.65s ease,filter 0.65s ease;cursor:pointer;user-select:none}
-  .eli-teacher-avatar-ring{width:96px;height:96px;margin:0 auto 14px;padding:4px;border-radius:50%;background:linear-gradient(135deg,#60318b,#facc15);box-shadow:0 8px 20px rgba(96,49,139,0.22)}
+  .eli-teacher-card{position:absolute;width:min(370px,84vw);padding:30px 26px;border-radius:24px;background:#ffffff;border:1.5px solid #e6d8f7;box-shadow:0 18px 40px rgba(46,16,101,0.12);text-align:center;transition:transform 0.65s cubic-bezier(0.22,1,0.36,1),opacity 0.65s ease,filter 0.65s ease;cursor:pointer;user-select:none}
+  .eli-teacher-avatar-ring{width:112px;height:112px;margin:0 auto 16px;padding:4px;border-radius:50%;background:linear-gradient(135deg,#60318b,#facc15);box-shadow:0 8px 20px rgba(96,49,139,0.22)}
   .eli-teacher-avatar-ring img{width:100%;height:100%;object-fit:cover;border-radius:50%;display:block;background:#f3e8ff}
   .eli-teacher-exp{display:inline-block;padding:5px 12px;border-radius:999px;background:#fef9c3;color:#854d0e;font-size:11px;font-weight:800;letter-spacing:0.4px;margin-bottom:10px}
   .eli-teacher-card h3{margin:0 0 4px;font-size:20px;font-weight:800;color:#2e1065}
@@ -8400,5 +8400,84 @@ HOME = r"""
   z-index: 2 !important;
 }
 /* === End ELI Wide & Smooth Instructors Carousel === */
+
+/* === ELI Full-Bleed Instructors Stage === */
+.eli-teachers-section,
+.eli-instructors-section,
+.instructors-section {
+  width: 100% !important;
+  max-width: 100% !important;
+  padding-left: clamp(16px, 3vw, 48px) !important;
+  padding-right: clamp(16px, 3vw, 48px) !important;
+  overflow: hidden !important;
+}
+
+.eli-teachers-stage,
+.eli-teachers-carousel,
+.eli-carousel-viewport,
+.instructors-carousel {
+  width: 100% !important;
+  max-width: 1600px !important;
+  margin-left: auto !important;
+  margin-right: auto !important;
+  padding-left: 0 !important;
+  padding-right: 0 !important;
+}
+
+/* مباعدة البطاقات الجانبية عن البطاقة الوسطى لتظهر كلها بوضوح */
+.eli-teacher-card.is-prev,
+.instructor-card.is-prev {
+  transform: translateX(-118%) scale(0.88) !important;
+  opacity: 0.72 !important;
+}
+.eli-teacher-card.is-next,
+.instructor-card.is-next {
+  transform: translateX(118%) scale(0.88) !important;
+  opacity: 0.72 !important;
+}
+.eli-teacher-card.is-active,
+.instructor-card.is-active {
+  transform: translateX(0) scale(1.04) !important;
+  opacity: 1 !important;
+  z-index: 5 !important;
+}
+
+/* دفع أزرار الأسهم < > نحو الأطراف */
+.eli-carousel-prev,
+.eli-teachers-prev {
+  left: clamp(8px, 2vw, 32px) !important;
+}
+.eli-carousel-next,
+.eli-teachers-next {
+  right: clamp(8px, 2vw, 32px) !important;
+}
+
+@media (max-width: 900px) {
+  .eli-teacher-card.is-prev,
+  .instructor-card.is-prev {
+    transform: translateX(-92%) scale(0.82) !important;
+    opacity: 0.35 !important;
+  }
+  .eli-teacher-card.is-next,
+  .instructor-card.is-next {
+    transform: translateX(92%) scale(0.82) !important;
+    opacity: 0.35 !important;
+  }
+}
+/* === End ELI Full-Bleed Instructors Stage === */
+
+/* === ELI Orbit Stage Wide Override === */
+.eli-teachers-section {
+  width: 100% !important;
+  max-width: 100% !important;
+  padding-left: clamp(12px, 2.5vw, 40px) !important;
+  padding-right: clamp(12px, 2.5vw, 40px) !important;
+}
+#eliOrbitStage {
+  width: 100% !important;
+  max-width: 1520px !important;
+  margin: 0 auto !important;
+}
+/* === End ELI Orbit Stage Wide Override === */
 </style>
 """
