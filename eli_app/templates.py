@@ -3986,6 +3986,13 @@ body.dark [class*="eyebrow"], body.dark [class*="kicker"], body.dark [class*="ta
     "Sign in to your ELI account, choose your age group, and discover your English level.": "اختر فئتك العمرية واجتز التقييم التفاعلي لاكتشاف مستواك الدقيق في اللغة الإنجليزية.",
     "Ready to discover your level?": "هل أنت مستعد لاكتشاف مستواك؟",
     "Continue to Placement Test →": "ابدأ اختبار تحديد المستوى ←",
+    "Free Online Assessment · 10–15 Min": "تقييم إلكتروني مجاني · 10–15 دقيقة",
+    "Kids, Teens & Adults Tracks": "مسارات مخصصة للأطفال والمراهقين والكبار",
+    "CEFR Levels A0 to C1": "تحديد دقيق للمستوى من A0 إلى C1",
+    "Instant Score & Course Match": "نتيجة فورية وترشيح الدورة المناسبة",
+    "ELI Academic Team": "هيئة تدريس معهد ELI",
+    "Meet Our Expert Instructors": "تعرّف على نخبة أساتذة معهد ELI",
+    "Experienced educators dedicated to guiding every student to English fluency.": "نخبة من الأساتذة ذوي الخبرة لمرافقة كل طالب نحو إتقان اللغة الإنجليزية.",
 
     // Footer & Offers
     "✦ EXCLUSIVE ELI OFFERS & INSTANT VOUCHER": "✦ عروض معهد ELI الحصرية وقسيمة التخفيض الفورية",
@@ -7872,31 +7879,192 @@ HOME = r"""
 @media(max-width:650px){.campaign-countdown-card{padding:24px 18px;border-radius:22px}.campaign-decoration{right:-85px;opacity:.55}.countdown-grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:7px}.countdown-unit{min-height:70px;padding:10px 4px;border-radius:12px}.countdown-unit strong{font-size:23px}.countdown-unit span{font-size:9px;letter-spacing:.5px}.campaign-dates{flex-direction:column;gap:7px}.campaign-cta{width:100%;text-align:center}}
 </style>
 
-<section class="eli-home-section take-test-section" aria-labelledby="take-test-heading">
-  <div class="eli-section-heading"><span class="eli-eyebrow">A starting point for everyone</span><h2 id="take-test-heading">Take the Test… Discover Your Level</h2><p>Sign in to your ELI account, choose your age group, and discover your English level.</p></div>
-  <section class="card" id="take-test" style="max-width:940px;margin:0 auto;padding:clamp(22px,3.5vw,34px);border-radius:24px;background:#ffffff;border:1px solid #e7daf6;box-shadow:0 16px 38px rgba(55,24,90,0.08);text-align:left">
-    <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:28px">
-      <div style="flex:1 1 360px">
-        <span style="display:inline-flex;align-items:center;gap:6px;padding:6px 13px;border-radius:999px;background:#f3e8ff;color:#60318b;font-size:11px;font-weight:850;letter-spacing:0.6px;text-transform:uppercase;margin-bottom:14px">✦ Free Online Assessment · 10–15 Min</span>
-        <h3 style="margin:0 0 10px;font-family:Georgia,'Times New Roman',serif;font-size:clamp(22px,2.6vw,28px);line-height:1.25;color:var(--purple)">Find Your Exact CEFR Level (A0–C1)</h3>
-        <p style="margin:0 0 16px;font-size:15px;line-height:1.65;color:var(--muted)">Complete a short interactive placement check tailored to your age group and get an instant level recommendation.</p>
-        <ul style="list-style:none;padding:0;margin:0 0 22px;display:grid;gap:9px;font-size:14px;color:#3b2d4d">
-          <li style="display:flex;align-items:center;gap:9px"><span style="color:#60318b;font-weight:900">✓</span> Dedicated tracks for <strong>Kids, Teens &amp; Adults</strong></li>
-          <li style="display:flex;align-items:center;gap:9px"><span style="color:#60318b;font-weight:900">✓</span> Covers <strong>Grammar, Reading, Listening &amp; Speaking</strong></li>
-          <li style="display:flex;align-items:center;gap:9px"><span style="color:#60318b;font-weight:900">✓</span> Instant score breakdown &amp; recommended ELI course</li>
-        </ul>
-        <a class="btn btn-yellow placement-test-cta" href="{{ url_for('placement_test_page') }}" style="display:inline-flex;align-items:center;gap:8px;padding:14px 26px;border-radius:14px;font-weight:800;font-size:15px;box-shadow:0 8px 20px rgba(250,204,21,0.35)">Continue to Placement Test →</a>
-      </div>
-      <div style="flex:0 1 330px;position:relative">
-        <img src="/static/course-options/take-a-test.jpg" alt="Student taking the ELI English placement test" style="width:100%;height:235px;object-fit:cover;border-radius:18px;display:block;box-shadow:0 10px 24px rgba(46,16,101,0.12)" />
-        <div style="position:absolute;bottom:12px;left:12px;right:12px;background:rgba(255,255,255,0.95);backdrop-filter:blur(6px);padding:10px 14px;border-radius:12px;display:flex;align-items:center;justify-content:space-between;box-shadow:0 4px 12px rgba(0,0,0,0.08)">
-          <span style="font-size:12px;font-weight:800;color:#2e1065">CEFR Level Check</span>
-          <span style="font-size:12px;font-weight:850;color:#60318b;background:#f3e8ff;padding:3px 10px;border-radius:999px">A0 → C1</span>
-        </div>
-      </div>
+<section class="eli-home-section take-test-section" id="take-test" aria-labelledby="take-test-heading" style="position:relative;overflow:hidden;border:none;padding:clamp(44px,6vw,74px) clamp(22px,4vw,52px);background:linear-gradient(125deg,rgba(30,10,60,0.92) 0%,rgba(59,21,120,0.86) 55%,rgba(91,33,182,0.82) 100%),url('/static/placement-banner-bg.png') center/cover no-repeat;color:#ffffff;box-shadow:0 22px 48px rgba(35,12,70,0.22)">
+  <div style="position:relative;z-index:2;max-width:820px;margin:0 auto;text-align:center">
+    <span style="display:inline-flex;align-items:center;gap:8px;padding:7px 16px;border-radius:999px;background:rgba(255,255,255,0.14);border:1px solid rgba(255,255,255,0.25);backdrop-filter:blur(6px);color:#fde047;font-size:12px;font-weight:800;letter-spacing:0.9px;text-transform:uppercase;margin-bottom:16px">✦ Free Online Assessment · 10–15 Min</span>
+    <h2 id="take-test-heading" style="font-family:Georgia,'Times New Roman',serif;font-size:clamp(32px,4.5vw,48px);line-height:1.15;color:#ffffff;margin:0 0 14px;text-shadow:0 4px 18px rgba(0,0,0,0.25)">Take the Test… Discover Your Level</h2>
+    <p style="font-size:clamp(15px,1.8vw,18px);line-height:1.7;color:#ede9fe;max-width:650px;margin:0 auto 24px">Sign in to your ELI account, choose your age group, and discover your English level.</p>
+    <div style="display:flex;flex-wrap:wrap;justify-content:center;gap:10px 14px;margin:0 auto 30px">
+      <span style="padding:7px 14px;border-radius:999px;background:rgba(255,255,255,0.12);border:1px solid rgba(255,255,255,0.18);font-size:13px;font-weight:700;color:#ffffff">✓ Kids, Teens &amp; Adults Tracks</span>
+      <span style="padding:7px 14px;border-radius:999px;background:rgba(255,255,255,0.12);border:1px solid rgba(255,255,255,0.18);font-size:13px;font-weight:700;color:#ffffff">✓ CEFR Levels A0 to C1</span>
+      <span style="padding:7px 14px;border-radius:999px;background:rgba(255,255,255,0.12);border:1px solid rgba(255,255,255,0.18);font-size:13px;font-weight:700;color:#ffffff">✓ Instant Score &amp; Course Match</span>
     </div>
-  </section>
+    <a class="btn btn-yellow placement-test-cta" href="{{ url_for('placement_test_page') }}" style="display:inline-flex;align-items:center;gap:10px;padding:16px 34px;border-radius:16px;background:#facc15;color:#2e1065!important;font-size:16px;font-weight:900;box-shadow:0 12px 28px rgba(250,204,21,0.38);text-decoration:none">Continue to Placement Test →</a>
+  </div>
 </section>
+
+<section class="eli-home-section eli-teachers-section" aria-labelledby="eli-teachers-heading">
+  <div class="eli-section-heading">
+    <span class="eli-eyebrow">ELI Academic Team</span>
+    <h2 id="eli-teachers-heading">Meet Our Expert Instructors</h2>
+    <p>Experienced educators dedicated to guiding every student to English fluency.</p>
+  </div>
+  <div class="eli-orbit-wrap" id="eliOrbitWrap">
+    <button type="button" class="eli-orbit-nav eli-orbit-prev" aria-label="Previous instructor" onclick="eliOrbitStep(-1)">‹</button>
+    <div class="eli-orbit-stage" id="eliOrbitStage">
+      <article class="eli-teacher-card" data-idx="0">
+        <div class="eli-teacher-avatar-ring"><img src="/static/student-man.jpg" alt="Mr. Yacine Benali" /></div>
+        <span class="eli-teacher-exp">8+ Years Experience</span>
+        <h3>Mr. Yacine Benali</h3>
+        <p class="eli-teacher-role">Senior IELTS &amp; Academic English Lead</p>
+        <p class="eli-teacher-bio">Specializes in spoken fluency, academic writing, and CEFR B1–C1 exam preparation for adults.</p>
+      </article>
+      <article class="eli-teacher-card" data-idx="1">
+        <div class="eli-teacher-avatar-ring"><img src="/static/course-options/take-a-test.jpg" alt="Ms. Sara Mansouri" /></div>
+        <span class="eli-teacher-exp">6+ Years Experience</span>
+        <h3>Ms. Sara Mansouri</h3>
+        <p class="eli-teacher-role">Teens &amp; Interactive Communication Specialist</p>
+        <p class="eli-teacher-bio">Focuses on confidence-building conversation labs, listening skills, and modern grammar for teens.</p>
+      </article>
+      <article class="eli-teacher-card" data-idx="2">
+        <div class="eli-teacher-avatar-ring"><img src="/static/course-options/start-from-beginning.jpg" alt="Ms. Lina Khelifi" /></div>
+        <span class="eli-teacher-exp">7+ Years Experience</span>
+        <h3>Ms. Lina Khelifi</h3>
+        <p class="eli-teacher-role">Kids Phonics &amp; Early Learners Coordinator</p>
+        <p class="eli-teacher-bio">Creates playful, visual storytelling lessons that help young learners master pronunciation naturally.</p>
+      </article>
+      <article class="eli-teacher-card" data-idx="3">
+        <div class="eli-teacher-avatar-ring"><img src="/static/big-ben.jpg" alt="Mr. Adam Zerrouki" /></div>
+        <span class="eli-teacher-exp">9+ Years Experience</span>
+        <h3>Mr. Adam Zerrouki</h3>
+        <p class="eli-teacher-role">Business English &amp; Executive Coaching</p>
+        <p class="eli-teacher-bio">Trains professionals and university students in presentations, interviews, and workplace fluency.</p>
+      </article>
+    </div>
+    <button type="button" class="eli-orbit-nav eli-orbit-next" aria-label="Next instructor" onclick="eliOrbitStep(1)">›</button>
+  </div>
+  <div class="eli-orbit-dots" id="eliOrbitDots"></div>
+</section>
+<style>
+  .eli-orbit-wrap{position:relative;max-width:1040px;margin:18px auto 0;height:400px;display:flex;align-items:center;justify-content:center;perspective:1200px;overflow:hidden}
+  .eli-orbit-stage{position:relative;width:100%;height:100%;display:flex;align-items:center;justify-content:center}
+  .eli-teacher-card{position:absolute;width:min(330px,82vw);padding:26px 22px;border-radius:24px;background:#ffffff;border:1.5px solid #e6d8f7;box-shadow:0 18px 40px rgba(46,16,101,0.12);text-align:center;transition:transform 0.65s cubic-bezier(0.22,1,0.36,1),opacity 0.65s ease,filter 0.65s ease;cursor:pointer;user-select:none}
+  .eli-teacher-avatar-ring{width:96px;height:96px;margin:0 auto 14px;padding:4px;border-radius:50%;background:linear-gradient(135deg,#60318b,#facc15);box-shadow:0 8px 20px rgba(96,49,139,0.22)}
+  .eli-teacher-avatar-ring img{width:100%;height:100%;object-fit:cover;border-radius:50%;display:block;background:#f3e8ff}
+  .eli-teacher-exp{display:inline-block;padding:5px 12px;border-radius:999px;background:#fef9c3;color:#854d0e;font-size:11px;font-weight:800;letter-spacing:0.4px;margin-bottom:10px}
+  .eli-teacher-card h3{margin:0 0 4px;font-size:20px;font-weight:800;color:#2e1065}
+  .eli-teacher-role{margin:0 0 10px;font-size:13px;font-weight:700;color:#60318b}
+  .eli-teacher-bio{margin:0;font-size:13.5px;line-height:1.55;color:#5b4d6e}
+  .eli-orbit-nav{position:absolute;top:50%;transform:translateY(-50%);z-index:20;width:42px;height:42px;border-radius:50%;border:1px solid #dfd0f2;background:rgba(255,255,255,0.92);color:#2e1065;font-size:24px;font-weight:800;line-height:1;cursor:pointer;box-shadow:0 6px 18px rgba(46,16,101,0.12);transition:transform 0.2s,background 0.2s}
+  .eli-orbit-nav:hover{background:#facc15;transform:translateY(-50%) scale(1.08)}
+  .eli-orbit-prev{left:8px}.eli-orbit-next{right:8px}
+  .eli-orbit-dots{display:flex;justify-content:center;gap:8px;margin-top:10px}
+  .eli-orbit-dots button{width:9px;height:9px;border-radius:999px;border:0;background:#d8c7ee;cursor:pointer;transition:width 0.3s,background 0.3s;padding:0}
+  .eli-orbit-dots button.active{width:26px;background:#60318b}
+</style>
+<script>
+(function(){
+  const cards = Array.from(document.querySelectorAll('#eliOrbitStage .eli-teacher-card'));
+  const dotsWrap = document.getElementById('eliOrbitDots');
+  const wrap = document.getElementById('eliOrbitWrap');
+  if (!cards.length || !dotsWrap) return;
+  let active = 0, timer = null;
+  cards.forEach((c, i) => {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.setAttribute('aria-label', 'Instructor ' + (i + 1));
+    b.onclick = () => { active = i; render(); };
+    dotsWrap.appendChild(b);
+    c.onclick = () => { active = i; render(); };
+  });
+  function render(){
+    const n = cards.length;
+    cards.forEach((card, i) => {
+      let diff = (i - active + n) % n;
+      if (diff > n / 2) diff -= n;
+      if (diff === 0) {
+        card.style.transform = 'translateX(0px) scale(1) rotateY(0deg)';
+        card.style.opacity = '1';
+        card.style.filter = 'blur(0px)';
+        card.style.zIndex = '10';
+      } else if (diff === 1 || diff === -1) {
+        const dir = diff;
+        card.style.transform = `translateX(${dir * 270}px) scale(0.82) rotateY(${-dir * 18}deg)`;
+        card.style.opacity = '0.48';
+        card.style.filter = 'blur(1px)';
+        card.style.zIndex = '5';
+      } else {
+        card.style.transform = 'translateX(0px) scale(0.65)';
+        card.style.opacity = '0.16';
+        card.style.filter = 'blur(2.5px)';
+        card.style.zIndex = '1';
+      }
+    });
+    Array.from(dotsWrap.children).forEach((d, i) => d.classList.toggle('active', i === active));
+  }
+  window.eliOrbitStep = function(step){ active = (active + step + cards.length) % cards.length; render(); };
+  function start(){ timer = setInterval(() => window.eliOrbitStep(1), 4000); }
+  function stop(){ if (timer) clearInterval(timer); }
+  wrap.addEventListener('mouseenter', stop);
+  wrap.addEventListener('mouseleave', start);
+  render(); start();
+})();
+</script>
+<style>
+  .eli-orbit-wrap{position:relative;max-width:1040px;margin:18px auto 0;height:400px;display:flex;align-items:center;justify-content:center;perspective:1200px;overflow:hidden}
+  .eli-orbit-stage{position:relative;width:100%;height:100%;display:flex;align-items:center;justify-content:center}
+  .eli-teacher-card{position:absolute;width:min(330px,82vw);padding:26px 22px;border-radius:24px;background:#ffffff;border:1.5px solid #e6d8f7;box-shadow:0 18px 40px rgba(46,16,101,0.12);text-align:center;transition:transform 0.65s cubic-bezier(0.22,1,0.36,1),opacity 0.65s ease,filter 0.65s ease;cursor:pointer;user-select:none}
+  .eli-teacher-avatar-ring{width:96px;height:96px;margin:0 auto 14px;padding:4px;border-radius:50%;background:linear-gradient(135deg,#60318b,#facc15);box-shadow:0 8px 20px rgba(96,49,139,0.22)}
+  .eli-teacher-avatar-ring img{width:100%;height:100%;object-fit:cover;border-radius:50%;display:block;background:#f3e8ff}
+  .eli-teacher-exp{display:inline-block;padding:5px 12px;border-radius:999px;background:#fef9c3;color:#854d0e;font-size:11px;font-weight:800;letter-spacing:0.4px;margin-bottom:10px}
+  .eli-teacher-card h3{margin:0 0 4px;font-size:20px;font-weight:800;color:#2e1065}
+  .eli-teacher-role{margin:0 0 10px;font-size:13px;font-weight:700;color:#60318b}
+  .eli-teacher-bio{margin:0;font-size:13.5px;line-height:1.55;color:#5b4d6e}
+  .eli-orbit-nav{position:absolute;top:50%;transform:translateY(-50%);z-index:20;width:42px;height:42px;border-radius:50%;border:1px solid #dfd0f2;background:rgba(255,255,255,0.92);color:#2e1065;font-size:24px;font-weight:800;line-height:1;cursor:pointer;box-shadow:0 6px 18px rgba(46,16,101,0.12);transition:transform 0.2s,background 0.2s}
+  .eli-orbit-nav:hover{background:#facc15;transform:translateY(-50%) scale(1.08)}
+  .eli-orbit-prev{left:8px}.eli-orbit-next{right:8px}
+  .eli-orbit-dots{display:flex;justify-content:center;gap:8px;margin-top:10px}
+  .eli-orbit-dots button{width:9px;height:9px;border-radius:999px;border:0;background:#d8c7ee;cursor:pointer;transition:width 0.3s,background 0.3s;padding:0}
+  .eli-orbit-dots button.active{width:26px;background:#60318b}
+</style>
+<script>
+(function(){
+  const cards = Array.from(document.querySelectorAll('#eliOrbitStage .eli-teacher-card'));
+  const dotsWrap = document.getElementById('eliOrbitDots');
+  const wrap = document.getElementById('eliOrbitWrap');
+  if (!cards.length || !dotsWrap) return;
+  let active = 0, timer = null;
+  cards.forEach((c, i) => {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.setAttribute('aria-label', 'Instructor ' + (i + 1));
+    b.onclick = () => { active = i; render(); };
+    dotsWrap.appendChild(b);
+    c.onclick = () => { active = i; render(); };
+  });
+  function render(){
+    const n = cards.length;
+    cards.forEach((card, i) => {
+      let diff = (i - active + n) % n;
+      if (diff > n / 2) diff -= n;
+      if (diff === 0) {
+        card.style.transform = 'translateX(0px) scale(1) rotateY(0deg)';
+        card.style.opacity = '1';
+        card.style.filter = 'blur(0px)';
+        card.style.zIndex = '10';
+      } else if (diff === 1 || diff === -1) {
+        const dir = diff;
+        card.style.transform = `translateX(${dir * 270}px) scale(0.82) rotateY(${-dir * 18}deg)`;
+        card.style.opacity = '0.48';
+        card.style.filter = 'blur(1px)';
+        card.style.zIndex = '5';
+      } else {
+        card.style.transform = 'translateX(0px) scale(0.65)';
+        card.style.opacity = '0.16';
+        card.style.filter = 'blur(2.5px)';
+        card.style.zIndex = '1';
+      }
+    });
+    Array.from(dotsWrap.children).forEach((d, i) => d.classList.toggle('active', i === active));
+  }
+  window.eliOrbitStep = function(step){ active = (active + step + cards.length) % cards.length; render(); };
+  function start(){ timer = setInterval(() => window.eliOrbitStep(1), 4000); }
+  function stop(){ if (timer) clearInterval(timer); }
+  wrap.addEventListener('mouseenter', stop);
+  wrap.addEventListener('mouseleave', start);
+  render(); start();
+})();
+</script>
 
 <style>
 .eli-home-section{margin:34px 0;padding:clamp(22px,4vw,42px);border:1px solid #e9def5;border-radius:26px;background:linear-gradient(135deg,#ffffff 0%,#faf6ff 60%,#f3ebff 100%);box-shadow:0 14px 38px rgba(55,24,90,.07)}
