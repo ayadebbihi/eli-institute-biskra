@@ -7514,6 +7514,33 @@ body.dark [class*="eyebrow"], body.dark [class*="kicker"], body.dark [class*="ta
   setTimeout(hideReviewsOffHome, 400);
 })();
 </script>
+
+<script>
+/* ELI: add unified gradient accent line under the 3 homepage section titles */
+(function(){
+  function addUnifiedLines(){
+    var targets = [
+      { match: 'Special registration discounts are live!', align: 'left' },
+      { match: 'Take the Test', align: 'center' },
+      { match: 'Meet Our Expert Instructors', align: 'center' }
+    ];
+    document.querySelectorAll('h1, h2, h3').forEach(function(h){
+      var txt = (h.textContent || '').replace(/\s+/g, ' ').trim();
+      targets.forEach(function(t){
+        if (txt.indexOf(t.match) !== -1) {
+          var next = h.nextElementSibling;
+          if (next && next.classList.contains('eli-unified-accent-line')) return;
+          var line = document.createElement('span');
+          line.className = 'eli-unified-accent-line' + (t.align === 'left' ? ' is-left' : '');
+          h.insertAdjacentElement('afterend', line);
+        }
+      });
+    });
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', addUnifiedLines);
+  else addUnifiedLines();
+})();
+</script>
 </body>
 </html>
 
@@ -9105,5 +9132,20 @@ html[data-theme="dark"] .eli-teacher-card .badge {
   color: #2e1065 !important;
 }
 /* === End ELI Fix Yellow Text on Center Instructor Card === */
+
+/* === ELI Unified Section Accent Line === */
+.eli-unified-accent-line {
+  display: block;
+  width: 72px;
+  height: 4px;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #facc15 0%, #f97316 52%, #ec4899 100%);
+  margin: 14px auto 18px;
+}
+.eli-unified-accent-line.is-left {
+  margin-left: 0;
+  margin-right: auto;
+}
+/* === End ELI Unified Section Accent Line === */
 </style>
 """
