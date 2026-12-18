@@ -8319,15 +8319,7 @@ HOME = r"""
 .instructor-card {
   padding: clamp(18px, 2vw, 28px) !important;
 }
-.eli-teacher-card img,
-.eli-teacher-avatar,
-.instructor-card img {
-  width: clamp(130px, 12vw, 175px) !important;
-  height: clamp(130px, 12vw, 175px) !important;
-  object-fit: cover !important;
-  border-radius: 50% !important;
-  box-shadow: 0 12px 28px rgba(21, 7, 38, 0.28) !important;
-}
+/* avatar shape restored to original */
 
 /* 4. تكبير فيديو Why Choose ELI ليملأ المساحة العرضية بشكل أفضل */
 .why-choose video,
@@ -8355,5 +8347,58 @@ HOME = r"""
   object-fit: cover !important;
 }
 /* === End ELI Visual Polish v2 === */
+
+/* === ELI Wide & Smooth Instructors Carousel === */
+.eli-instructors-section,
+.instructors-section,
+.eli-teachers-section {
+  width: 100% !important;
+  max-width: 100% !important;
+  padding-left: clamp(20px, 4vw, 64px) !important;
+  padding-right: clamp(20px, 4vw, 64px) !important;
+  box-sizing: border-box !important;
+}
+
+/* توسيع حاوية السلايدر لتستغل العرض الكامل للشاشة */
+.eli-carousel,
+.eli-teachers-carousel,
+.eli-teachers-stage,
+.instructors-carousel,
+.eli-carousel-viewport {
+  width: 100% !important;
+  max-width: 1380px !important;
+  margin-left: auto !important;
+  margin-right: auto !important;
+}
+
+/* انتقال دائري أكثر سلاسة واحترافية للبطاقات */
+.eli-teacher-card,
+.instructor-card {
+  transition:
+    transform 0.65s cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 0.55s ease,
+    filter 0.55s ease,
+    box-shadow 0.55s ease !important;
+  will-change: transform, opacity;
+}
+
+/* الحفاظ على الشكل البيضاوي الأصلي للصورة ومنع تداخلها مع الاسم */
+.eli-teacher-card img,
+.eli-teacher-avatar,
+.instructor-card img {
+  margin-bottom: 14px !important;
+  position: relative !important;
+  z-index: 1 !important;
+}
+.eli-teacher-card h3,
+.eli-teacher-card h4,
+.eli-teacher-name,
+.eli-teacher-exp,
+.eli-teacher-role,
+.eli-teacher-bio {
+  position: relative !important;
+  z-index: 2 !important;
+}
+/* === End ELI Wide & Smooth Instructors Carousel === */
 </style>
 """
