@@ -8352,6 +8352,140 @@ body.dark [class*="eyebrow"], body.dark [class*="kicker"], body.dark [class*="ta
   else init();
 })();
 </script>
+
+<script>
+/* ELI: Complete Campaign Arabic Translation (with section observer) + Pro Header Language Switcher */
+(function(){
+  var MAP = [
+    ['ELI Institute · Next Course', 'معهد ELI · الدورة القادمة'],
+    ['ELI Institute • Next Course', 'معهد ELI · الدورة القادمة'],
+    ['Special registration discounts are live!', 'تخفيضات التسجيل الخاصة متاحة الآن!'],
+    ['Register for the next course while the special discount is available.', 'سجّل في الدورة القادمة بينما لا يزال الخصم الخاص متاحاً.'],
+    ['Registration opens:', 'بداية التسجيلات:'],
+    ['Discount ends:', 'نهاية التخفيض:'],
+    ['Register Now ↓', 'سجّل الآن ↓'],
+    ['Register Now', 'سجّل الآن'],
+    ['DAYS', 'أيام'],
+    ['HOURS', 'ساعات'],
+    ['MINUTES', 'دقائق'],
+    ['SECONDS', 'ثوانٍ']
+  ];
+
+  var MONTHS = [
+    ['January', 'جانفي'], ['February', 'فيفري'], ['March', 'مارس'],
+    ['April', 'أفريل'], ['May', 'ماي'], ['June', 'جوان'],
+    ['July', 'جويلية'], ['August', 'أوت'], ['September', 'سبتمبر'],
+    ['October', 'أكتوبر'], ['November', 'نوفمبر'], ['December', 'ديسمبر']
+  ];
+
+  function isArabic(){
+    var l = (document.documentElement.getAttribute('lang') || '').toLowerCase();
+    var d = (document.documentElement.getAttribute('dir') || '').toLowerCase();
+    var s = '';
+    try { s = (localStorage.getItem('eli_lang') || localStorage.getItem('lang') || '').toLowerCase(); } catch(e){}
+    return l.startsWith('ar') || d === 'rtl' || s.startsWith('ar');
+  }
+
+  function findCampaignSection(){
+    var sections = document.querySelectorAll('section');
+    for (var i = 0; i < sections.length; i++) {
+      var t = sections[i].textContent || '';
+      if (t.indexOf('Special registration discounts') !== -1 ||
+          t.indexOf('تخفيضات التسجيل الخاصة') !== -1 ||
+          t.indexOf('بداية التسجيلات') !== -1 ||
+          t.indexOf('Registration opens') !== -1) {
+        return sections[i];
+      }
+    }
+    return null;
+  }
+
+  var isTranslating = false;
+  function enforceCampaignLanguage(){
+    if (isTranslating) return;
+    var sec = findCampaignSection();
+    if (!sec) return;
+    isTranslating = true;
+
+    var toAr = isArabic();
+    if (sec.getAttribute('dir') !== (toAr ? 'rtl' : 'ltr')) {
+      sec.setAttribute('dir', toAr ? 'rtl' : 'ltr');
+    }
+
+    var walker = document.createTreeWalker(sec, NodeFilter.SHOW_TEXT, null, false);
+    var node;
+    while ((node = walker.nextNode())) {
+      var raw = node.nodeValue;
+      if (!raw || !raw.trim()) continue;
+      if (node._eliCapOrig === undefined) node._eliCapOrig = raw;
+
+      if (!toAr) {
+        if (node.nodeValue !== node._eliCapOrig) node.nodeValue = node._eliCapOrig;
+        continue;
+      }
+
+      var out = raw;
+      for (var i = 0; i < MAP.length; i++) {
+        if (out.indexOf(MAP[i][0]) !== -1) {
+          out = out.split(MAP[i][0]).join(MAP[i][1]);
+        }
+      }
+      for (var m = 0; m < MONTHS.length; m++) {
+        out = out.replace(new RegExp('\\b' + MONTHS[m][0] + '\\b', 'gi'), MONTHS[m][1]);
+      }
+      if (out !== raw) node.nodeValue = out;
+    }
+
+    isTranslating = false;
+  }
+
+  function upgradeHeaderLangButton(){
+    var header = document.querySelector('header');
+    if (!header) return;
+    var toAr = isArabic();
+
+    header.querySelectorAll('a, button').forEach(function(el){
+      if (el.classList.contains('eli-lang-pro-btn')) {
+        var segs = el.querySelectorAll('.eli-lang-seg');
+        if (segs.length === 2) {
+          segs[0].classList.toggle('is-active', !toAr);
+          segs[1].classList.toggle('is-active', toAr);
+        }
+        return;
+      }
+      var txt = (el.textContent || '').replace(/\s+/g, ' ').trim();
+      if (/^(EN\s*\/\s*عربي|عربي\s*\/\s*EN|EN\s*\|\s*AR|AR\s*\|\s*EN|عربي|العربية|EN|English)$/i.test(txt)) {
+        if (txt.length <= 12) {
+          el.classList.add('eli-lang-pro-btn');
+          el.innerHTML =
+            '<span class="eli-lang-seg ' + (!toAr ? 'is-active' : '') + '">EN</span>' +
+            '<span class="eli-lang-seg ' + (toAr ? 'is-active' : '') + '">عربي</span>';
+        }
+      }
+    });
+  }
+
+  function init(){
+    enforceCampaignLanguage();
+    upgradeHeaderLangButton();
+
+    var htmlObs = new MutationObserver(function(){
+      enforceCampaignLanguage();
+      upgradeHeaderLangButton();
+    });
+    htmlObs.observe(document.documentElement, { attributes: true, attributeFilter: ['lang', 'dir'] });
+
+    var sec = findCampaignSection();
+    if (sec) {
+      var secObs = new MutationObserver(enforceCampaignLanguage);
+      secObs.observe(sec, { childList: true, subtree: true, characterData: true });
+    }
+  }
+
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
+  else init();
+})();
+</script>
 </body>
 </html>
 
@@ -10370,5 +10504,69 @@ html[data-theme="dark"] .eli-head-badge {
   }
 }
 /* === End ELI Unified Course Curriculum Cards === */
+
+/* === ELI Pro Header Language Switcher === */
+.eli-lang-pro-btn {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 4px !important;
+  height: 38px !important;
+  padding: 3px !important;
+  border-radius: 999px !important;
+  border: 1px solid rgba(76, 29, 149, 0.22) !important;
+  background: rgba(255, 255, 255, 0.85) !important;
+  backdrop-filter: blur(10px) !important;
+  -webkit-backdrop-filter: blur(10px) !important;
+  box-shadow: 0 4px 14px rgba(46, 16, 101, 0.08) !important;
+  cursor: pointer !important;
+  text-decoration: none !important;
+  transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease !important;
+}
+
+.eli-lang-pro-btn:hover {
+  transform: translateY(-1px) !important;
+  box-shadow: 0 6px 18px rgba(46, 16, 101, 0.14) !important;
+  border-color: rgba(76, 29, 149, 0.4) !important;
+}
+
+.eli-lang-seg {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  height: 30px !important;
+  padding: 0 11px !important;
+  border-radius: 999px !important;
+  font-size: 12px !important;
+  font-weight: 700 !important;
+  line-height: 1 !important;
+  color: #4c1d95 !important;
+  background: transparent !important;
+  transition: background 0.25s ease, color 0.25s ease, box-shadow 0.25s ease !important;
+}
+
+.eli-lang-seg.is-active {
+  background: linear-gradient(135deg, #4c1d95 0%, #6d28d9 100%) !important;
+  color: #ffffff !important;
+  box-shadow: 0 3px 10px rgba(76, 29, 149, 0.28) !important;
+}
+
+/* Dark Mode for Pro Language Switcher */
+html[data-theme="dark"] .eli-lang-pro-btn {
+  background: rgba(29, 12, 54, 0.85) !important;
+  border-color: rgba(250, 204, 21, 0.32) !important;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.32) !important;
+}
+
+html[data-theme="dark"] .eli-lang-seg {
+  color: rgba(248, 250, 252, 0.78) !important;
+}
+
+html[data-theme="dark"] .eli-lang-seg.is-active {
+  background: linear-gradient(135deg, #facc15 0%, #eab308 100%) !important;
+  color: #2e1065 !important;
+  box-shadow: 0 3px 12px rgba(250, 204, 21, 0.35) !important;
+}
+/* === End ELI Pro Header Language Switcher === */
 </style>
 """
