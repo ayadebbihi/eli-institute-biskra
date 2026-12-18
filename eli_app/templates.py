@@ -8601,6 +8601,119 @@ body.dark [class*="eyebrow"], body.dark [class*="kicker"], body.dark [class*="ta
   else mountGlobeDropdown();
 })();
 </script>
+
+<script>
+/* ELI: Guarantee Curriculum Cards CSS is always loaded in <head> */
+(function(){
+  if (document.getElementById('eliCurriculumInlineCSS')) return;
+  var style = document.createElement('style');
+  style.id = 'eliCurriculumInlineCSS';
+  style.textContent = `
+    #eliCourseCurriculumCards {
+      max-width: 920px !important;
+      margin: 32px auto 40px !important;
+      padding: 0 20px !important;
+      display: flex !important;
+      flex-direction: column !important;
+      gap: 20px !important;
+      box-sizing: border-box !important;
+      font-family: inherit !important;
+    }
+    #eliCourseCurriculumCards .eli-info-card {
+      background: #ffffff !important;
+      border: 1px solid rgba(46, 16, 101, 0.08) !important;
+      border-radius: 20px !important;
+      padding: 26px 28px !important;
+      box-shadow: 0 12px 32px rgba(15, 23, 42, 0.06) !important;
+    }
+    #eliCourseCurriculumCards .eli-info-card-head {
+      display: flex !important;
+      align-items: center !important;
+      gap: 14px !important;
+      margin-bottom: 18px !important;
+    }
+    #eliCourseCurriculumCards .eli-info-card-head h3 {
+      margin: 0 !important;
+      font-size: 22px !important;
+      font-weight: 800 !important;
+      color: #0f172a !important;
+      line-height: 1.3 !important;
+    }
+    #eliCourseCurriculumCards .eli-head-badge {
+      width: 40px !important;
+      height: 40px !important;
+      border-radius: 999px !important;
+      display: inline-flex !important;
+      align-items: center !important;
+      justify-content: center !important;
+      background: #f3e8ff !important;
+      color: #7c3aed !important;
+      flex-shrink: 0 !important;
+    }
+    #eliCourseCurriculumCards .eli-learn-list {
+      display: flex !important;
+      flex-direction: column !important;
+      gap: 16px !important;
+    }
+    #eliCourseCurriculumCards .eli-learn-item {
+      display: flex !important;
+      align-items: flex-start !important;
+      gap: 14px !important;
+    }
+    #eliCourseCurriculumCards .eli-check-circle {
+      width: 30px !important;
+      height: 30px !important;
+      border-radius: 999px !important;
+      display: inline-flex !important;
+      align-items: center !important;
+      justify-content: center !important;
+      flex-shrink: 0 !important;
+      margin-top: 2px !important;
+    }
+    #eliCourseCurriculumCards .eli-check-green  { background: #dcfce7 !important; color: #16a34a !important; }
+    #eliCourseCurriculumCards .eli-check-blue   { background: #dbeafe !important; color: #2563eb !important; }
+    #eliCourseCurriculumCards .eli-check-purple { background: #f3e8ff !important; color: #7c3aed !important; }
+    #eliCourseCurriculumCards .eli-check-orange { background: #ffedd5 !important; color: #ea580c !important; }
+    #eliCourseCurriculumCards .eli-learn-text strong {
+      display: block !important;
+      font-size: 16px !important;
+      font-weight: 700 !important;
+      color: #0f172a !important;
+      margin-bottom: 3px !important;
+    }
+    #eliCourseCurriculumCards .eli-learn-text span {
+      display: block !important;
+      font-size: 14.5px !important;
+      color: #475569 !important;
+      line-height: 1.5 !important;
+    }
+    #eliCourseCurriculumCards .eli-method-text {
+      margin: 0 !important;
+      font-size: 15.5px !important;
+      line-height: 1.7 !important;
+      color: #334155 !important;
+    }
+    html[data-theme="dark"] #eliCourseCurriculumCards .eli-info-card {
+      background: #1d0c36 !important;
+      border-color: rgba(250, 204, 21, 0.22) !important;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.35) !important;
+    }
+    html[data-theme="dark"] #eliCourseCurriculumCards .eli-info-card-head h3,
+    html[data-theme="dark"] #eliCourseCurriculumCards .eli-learn-text strong {
+      color: #f8fafc !important;
+    }
+    html[data-theme="dark"] #eliCourseCurriculumCards .eli-learn-text span,
+    html[data-theme="dark"] #eliCourseCurriculumCards .eli-method-text {
+      color: rgba(248, 250, 252, 0.82) !important;
+    }
+    html[data-theme="dark"] #eliCourseCurriculumCards .eli-head-badge {
+      background: rgba(168, 85, 247, 0.24) !important;
+      color: #e9d5ff !important;
+    }
+  `;
+  (document.head || document.documentElement).appendChild(style);
+})();
+</script>
 </body>
 </html>
 
