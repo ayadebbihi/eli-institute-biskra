@@ -8018,9 +8018,9 @@ HOME = r"""
         card.style.zIndex = '10';
       } else if (diff === 1 || diff === -1) {
         const dir = diff;
-        card.style.transform = `translateX(${dir * 270}px) scale(0.82) rotateY(${-dir * 18}deg)`;
-        card.style.opacity = '0.48';
-        card.style.filter = 'blur(1px)';
+        const spread = Math.min(460, Math.max(260, Math.round(window.innerWidth * 0.30))); card.style.transform = `translateX(${dir * spread}px) scale(0.88) rotateY(${-dir * 14}deg)`;
+        card.style.opacity = '0.82';
+        card.style.filter = 'blur(0px)';
         card.style.zIndex = '5';
       } else {
         card.style.transform = 'translateX(0px) scale(0.65)';
@@ -8083,9 +8083,9 @@ HOME = r"""
         card.style.zIndex = '10';
       } else if (diff === 1 || diff === -1) {
         const dir = diff;
-        card.style.transform = `translateX(${dir * 270}px) scale(0.82) rotateY(${-dir * 18}deg)`;
-        card.style.opacity = '0.48';
-        card.style.filter = 'blur(1px)';
+        const spread = Math.min(460, Math.max(260, Math.round(window.innerWidth * 0.30))); card.style.transform = `translateX(${dir * spread}px) scale(0.88) rotateY(${-dir * 14}deg)`;
+        card.style.opacity = '0.82';
+        card.style.filter = 'blur(0px)';
         card.style.zIndex = '5';
       } else {
         card.style.transform = 'translateX(0px) scale(0.65)';
