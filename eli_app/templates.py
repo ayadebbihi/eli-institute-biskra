@@ -7487,6 +7487,33 @@ body.dark [class*="eyebrow"], body.dark [class*="kicker"], body.dark [class*="ta
   setInterval(hideZeroBadges, 2000);
 })();
 </script>
+
+<script>
+/* ELI: show Student Ratings & Reviews ONLY on the Home page */
+(function(){
+  function hideReviewsOffHome(){
+    var p = (window.location.pathname || '/').replace(/\/+$/, '') || '/';
+    var isHome = (p === '/' || p === '/home' || p === '/index');
+    if (isHome) return;
+
+    document.querySelectorAll('section, .reviews-section, .ratings-section, [id*="review" i], [id*="rating" i]').forEach(function(el){
+      var txt = el.textContent || '';
+      if (
+        (txt.indexOf('VERIFIED STUDENT FEEDBACK') !== -1 || txt.indexOf('Student Ratings & Reviews') !== -1) &&
+        txt.indexOf('Rate This Program') !== -1
+      ) {
+        // Hide only the specific section container, not main/body
+        if (el.tagName === 'SECTION' || el.children.length < 15) {
+          el.style.display = 'none';
+        }
+      }
+    });
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', hideReviewsOffHome);
+  else hideReviewsOffHome();
+  setTimeout(hideReviewsOffHome, 400);
+})();
+</script>
 </body>
 </html>
 
