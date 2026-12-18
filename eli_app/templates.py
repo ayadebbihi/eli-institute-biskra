@@ -8740,5 +8740,102 @@ header button[aria-label*="search" i]:hover {
   gap: 8px !important;
 }
 /* === End ELI Professional Header Polish === */
+
+/* === ELI Professional Placement Banner Polish === */
+.take-test-section,
+#take-test-banner,
+section:has(#take-test) {
+  position: relative !important;
+  overflow: hidden !important;
+  padding: clamp(64px, 8vw, 96px) clamp(20px, 4vw, 56px) !important;
+  background:
+    radial-gradient(600px circle at 50% 88%, rgba(250, 204, 21, 0.16), transparent 65%),
+    radial-gradient(700px circle at 15% 15%, rgba(168, 85, 247, 0.24), transparent 60%),
+    linear-gradient(125deg, #1b0a36 0%, #311262 52%, #522191 100%) !important;
+}
+
+.take-test-section::before,
+section:has(#take-test)::before {
+  content: "" !important;
+  position: absolute !important;
+  inset: 0 !important;
+  background-image:
+    linear-gradient(rgba(255, 255, 255, 0.03) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255, 255, 255, 0.03) 1px, transparent 1px) !important;
+  background-size: 48px 48px !important;
+  mask-image: radial-gradient(ellipse at center, black 40%, transparent 80%) !important;
+  pointer-events: none !important;
+}
+
+.take-test-section #take-test,
+.take-test-section .take-test-inner {
+  position: relative !important;
+  z-index: 2 !important;
+  max-width: 820px !important;
+  margin: 0 auto !important;
+  text-align: center !important;
+}
+
+/* Headline tightening */
+.take-test-section h2,
+.take-test-section #take-test h2 {
+  font-size: clamp(32px, 4.4vw, 54px) !important;
+  line-height: 1.12 !important;
+  letter-spacing: -0.02em !important;
+  margin: 18px 0 14px !important;
+  text-shadow: 0 6px 24px rgba(0, 0, 0, 0.25) !important;
+}
+
+/* Prevent orphan word "level." on its own line */
+.take-test-section p,
+.take-test-section #take-test p {
+  max-width: 680px !important;
+  margin: 0 auto 26px !important;
+  font-size: clamp(15px, 1.35vw, 18px) !important;
+  line-height: 1.6 !important;
+  color: rgba(245, 238, 255, 0.88) !important;
+  text-wrap: balance !important;
+}
+
+/* Frosted glass pills */
+.take-test-section .pill,
+.take-test-section .badge,
+.take-test-section span[class*="pill"],
+.take-test-section div[class*="feature"] span {
+  background: rgba(255, 255, 255, 0.08) !important;
+  border: 1px solid rgba(255, 255, 255, 0.18) !important;
+  backdrop-filter: blur(8px) !important;
+  -webkit-backdrop-filter: blur(8px) !important;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.12) !important;
+}
+
+/* Crisp, elevated CTA button */
+.take-test-section a.btn,
+.take-test-section button.btn,
+.take-test-section .eli-home-cta,
+.take-test-section #take-test a {
+  padding: 15px 34px !important;
+  border-radius: 14px !important;
+  font-size: 16px !important;
+  font-weight: 800 !important;
+  letter-spacing: 0.2px !important;
+  background: linear-gradient(135deg, #fde047 0%, #facc15 100%) !important;
+  color: #1e0a3c !important;
+  box-shadow:
+    0 12px 28px rgba(250, 204, 21, 0.32),
+    0 2px 0 rgba(255, 255, 255, 0.45) inset !important;
+  transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.22s ease !important;
+}
+
+.take-test-section a.btn:hover,
+.take-test-section button.btn:hover,
+.take-test-section .eli-home-cta:hover,
+.take-test-section #take-test a:hover {
+  transform: translateY(-2px) scale(1.02) !important;
+  box-shadow:
+    0 18px 36px rgba(250, 204, 21, 0.42),
+    0 2px 0 rgba(255, 255, 255, 0.55) inset !important;
+}
+/* === End ELI Professional Placement Banner Polish === */
 </style>
 """
