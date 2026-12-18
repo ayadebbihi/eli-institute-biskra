@@ -8591,5 +8591,46 @@ section:has(iframe) .video-wrap {
   margin-right: auto !important;
 }
 /* === End ELI Wider Why Choose ELI Video === */
+
+/* === ELI Full-Width Why Choose ELI Video v2 === */
+section:has(video),
+.why-choose,
+.eli-why-section {
+  padding-left: clamp(8px, 1.5vw, 24px) !important;
+  padding-right: clamp(8px, 1.5vw, 24px) !important;
+  box-sizing: border-box !important;
+}
+
+section:has(video) > div,
+section:has(video) .video-wrap,
+section:has(video) .eli-video-wrap,
+.why-choose .video-wrap,
+.eli-why-video,
+.eli-video-wrap {
+  width: 94vw !important;
+  max-width: 1520px !important;
+  margin-left: auto !important;
+  margin-right: auto !important;
+  padding-left: 0 !important;
+  padding-right: 0 !important;
+}
+
+section:has(video) video,
+.why-choose video,
+.eli-video-wrap video,
+.eli-why-video video,
+section:has(video) iframe {
+  width: 100% !important;
+  max-width: 100% !important;
+  height: auto !important;
+  aspect-ratio: 16 / 9 !important;
+  max-height: 76vh !important;
+  object-fit: cover !important;
+  border-radius: 20px !important;
+  display: block !important;
+  margin-left: auto !important;
+  margin-right: auto !important;
+}
+/* === End ELI Full-Width Why Choose ELI Video v2 === */
 </style>
 """
