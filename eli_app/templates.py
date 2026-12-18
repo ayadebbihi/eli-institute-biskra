@@ -7541,6 +7541,43 @@ body.dark [class*="eyebrow"], body.dark [class*="kicker"], body.dark [class*="ta
   else addUnifiedLines();
 })();
 </script>
+
+<script>
+/* ELI: force instructor card text colors (name=yellow, experience=dark purple, details=white) */
+(function(){
+  function fixInstructorColors(){
+    document.querySelectorAll('#eliOrbitStage .eli-teacher-card, .eli-teacher-card').forEach(function(card){
+      // 1) Experience badge -> dark purple text
+      card.querySelectorAll('span, .badge, .eli-exp-badge, [class*="exp"]').forEach(function(el){
+        if (el.children.length === 0 && el.textContent.trim()) {
+          if (/year|exp/i.test(el.textContent)) {
+            el.style.setProperty('color', '#2e1065', 'important');
+          }
+        }
+      });
+      // 2) Name -> yellow
+      card.querySelectorAll('h3, h4').forEach(function(el){
+        el.style.setProperty('color', '#facc15', 'important');
+      });
+      // 3) Details (role & bio) -> white
+      card.querySelectorAll('p, div, strong, small').forEach(function(el){
+        if (el.querySelector('h3, h4')) return; // skip wrapper containing the name
+        if (el.className && /exp|badge/i.test(String(el.className))) return;
+        if (/\d+\+?\s*Years?\s*Experience/i.test(el.textContent || '') && el.children.length === 0) {
+          el.style.setProperty('color', '#2e1065', 'important');
+          return;
+        }
+        if (el.children.length === 0 && el.textContent.trim()) {
+          el.style.setProperty('color', '#ffffff', 'important');
+        }
+      });
+    });
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', fixInstructorColors);
+  else fixInstructorColors();
+  setInterval(fixInstructorColors, 800);
+})();
+</script>
 </body>
 </html>
 
