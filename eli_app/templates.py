@@ -7450,6 +7450,22 @@ body.dark [class*="eyebrow"], body.dark [class*="kicker"], body.dark [class*="ta
   })();
   </script>
 
+
+<script>
+/* ELI: hide red notification badge when text is "0" */
+(function(){
+  function hideZeroBadges(){
+    document.querySelectorAll('header span, header .badge, .notif-badge, .notification-badge').forEach(function(el){
+      if (el.children.length === 0 && el.textContent.trim() === '0' && /notif|bell|badge/i.test(el.className + ' ' + (el.parentElement ? el.parentElement.className : ''))) {
+        el.style.display = 'none';
+      }
+    });
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', hideZeroBadges);
+  else hideZeroBadges();
+  setInterval(hideZeroBadges, 2000);
+})();
+</script>
 </body>
 </html>
 
@@ -8837,5 +8853,54 @@ section:has(#take-test)::before {
     0 2px 0 rgba(255, 255, 255, 0.55) inset !important;
 }
 /* === End ELI Professional Placement Banner Polish === */
+
+/* === ELI Header Utility Order & Divider Polish === */
+/* Add clear breathing room + subtle vertical divider before utility buttons */
+.header-actions,
+.header-tools,
+.nav-actions {
+  display: flex !important;
+  align-items: center !important;
+  gap: 10px !important;
+  margin-left: 16px !important;
+  padding-left: 20px !important;
+  border-left: 1px solid rgba(255, 255, 255, 0.18) !important;
+}
+
+/* Reorder right-side controls: Search (1) -> Lang (2) -> Bell (3) -> Profile (4) */
+.header-actions button[aria-label*="search" i],
+.header-actions .header-search-btn,
+.header-tools .header-search-btn,
+.nav-actions .header-search-btn {
+  order: 1 !important;
+}
+.header-actions .header-lang-pill,
+.header-tools .header-lang-pill,
+.nav-actions .header-lang-pill {
+  order: 2 !important;
+}
+.header-actions button[aria-label*="notif" i],
+.header-actions .header-notif-btn,
+.header-actions .notif-wrap,
+.header-tools .notif-wrap,
+.nav-actions .notif-wrap {
+  order: 3 !important;
+}
+.header-actions .header-profile-btn,
+.header-actions .profile-menu-btn,
+.header-actions .nav-profile,
+.header-actions .profile-wrap,
+.header-tools .profile-wrap,
+.nav-actions .profile-wrap {
+  order: 4 !important;
+}
+
+/* Hide notification badge automatically when its count is 0 */
+.notif-badge[data-count="0"],
+.notification-badge[data-count="0"],
+.badge[data-count="0"] {
+  display: none !important;
+}
+/* === End ELI Header Utility Order & Divider Polish === */
 </style>
 """
