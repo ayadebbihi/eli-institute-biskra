@@ -7663,10 +7663,11 @@ body.dark [class*="eyebrow"], body.dark [class*="kicker"], body.dark [class*="ta
 
 
 
+
 <script>
-/* ELI Final Polish: Light Mode default + Flicker-free Arabic campaign + RTL logo move */
+/* ELI Final Polish: Light Mode default + complete Arabic campaign translation */
 (function(){
-  // أ) ضمان أن Light Mode هو الافتراضي ما لم يضغط المستخدم على زر Dark يدوياً بعد هذا التحديث
+  // أ) ضمان أن Light Mode هو الافتراضي ما لم يُفعّل Dark يدوياً
   try {
     if (localStorage.getItem('eli_theme_v2') !== 'dark') {
       document.documentElement.removeAttribute('data-theme');
@@ -7680,7 +7681,6 @@ body.dark [class*="eyebrow"], body.dark [class*="kicker"], body.dark [class*="ta
     }
   } catch (e) {}
 
-  // ربط زر التبديل العائم بمفتاح eli_theme_v2
   document.addEventListener('click', function(e){
     var btn = e.target && e.target.closest ? e.target.closest('#eliThemeFloat') : null;
     if (!btn) return;
@@ -7690,32 +7690,27 @@ body.dark [class*="eyebrow"], body.dark [class*="kicker"], body.dark [class*="ta
     }, 50);
   });
 
-  // ب) ترجمة قسم التخفيضات بدون وميض + نقل دائرة الشعار لليسار في العربية
-  var map = [
+  // ب) قاموس الترجمة الكامل (نصوص + أشهر + أزرار)
+  var exactPhrases = [
     ['ELI Institute · Next Course', 'معهد ELI · الدورة القادمة'],
     ['ELI Institute • Next Course', 'معهد ELI · الدورة القادمة'],
     ['Special registration discounts are live!', 'تخفيضات التسجيل الخاصة متاحة الآن!'],
     ['Register for the next course while the special discount is available.', 'سجّل في الدورة القادمة بينما لا يزال الخصم الخاص متاحاً.'],
+    ['Registration opens:', 'بداية التسجيلات:'],
+    ['Discount ends:', 'نهاية التخفيض:'],
+    ['Register Now ↓', 'سجّل الآن ↓'],
+    ['Register Now', 'سجّل الآن'],
     ['DAYS', 'أيام'],
     ['HOURS', 'ساعات'],
     ['MINUTES', 'دقائق'],
-    ['SECONDS', 'ثوانٍ'],
-    ['Registration opens:', 'يبدأ التسجيل:'],
-    ['Discount ends:', 'ينتهي الخصم:'],
-    ['December', 'ديسمبر'],
-    ['November', 'نوفمبر'],
-    ['January', 'جانفي'],
-    ['February', 'فيفري'],
-    ['March', 'مارس'],
-    ['April', 'أفريل'],
-    ['May', 'ماي'],
-    ['June', 'جوان'],
-    ['July', 'جويلية'],
-    ['August', 'أوت'],
-    ['September', 'سبتمبر'],
-    ['October', 'أكتوبر'],
-    ['Register Now ↓', 'سجّل الآن ↓'],
-    ['Register Now', 'سجّل الآن']
+    ['SECONDS', 'ثوانٍ']
+  ];
+
+  var months = [
+    ['January', 'جانفي'], ['February', 'فيفري'], ['March', 'مارس'],
+    ['April', 'أفريل'], ['May', 'ماي'], ['June', 'جوان'],
+    ['July', 'جويلية'], ['August', 'أوت'], ['September', 'سبتمبر'],
+    ['October', 'أكتوبر'], ['November', 'نوفمبر'], ['December', 'ديسمبر']
   ];
 
   function isArabic(){
@@ -7730,101 +7725,84 @@ body.dark [class*="eyebrow"], body.dark [class*="kicker"], body.dark [class*="ta
     var sections = document.querySelectorAll('section');
     for (var i = 0; i < sections.length; i++) {
       var t = sections[i].textContent || '';
-      if (t.indexOf('Special registration discounts are live!') !== -1 ||
-          t.indexOf('تخفيضات التسجيل الخاصة متاحة الآن!') !== -1) {
+      if (t.indexOf('Special registration discounts') !== -1 ||
+          t.indexOf('تخفيضات التسجيل الخاصة') !== -1 ||
+          t.indexOf('بداية التسجيلات') !== -1 ||
+          t.indexOf('Registration opens') !== -1) {
         return sections[i];
       }
     }
     return null;
   }
 
-  function positionLogoForDir(sec, toAr){
-    var img = sec.querySelector('.eli-campaign-logo-img');
-    if (!img) return;
-    // الصعود للحاوية المتموضعة بشكل absolute داخل القسم
-    var wrap = img.parentElement;
-    while (wrap && wrap !== sec) {
-      var cs = window.getComputedStyle(wrap);
-      if (cs.position === 'absolute') {
-        wrap.classList.add('eli-campaign-logo-wrap');
-        if (toAr) {
-          wrap.style.setProperty('right', 'auto', 'important');
-          wrap.style.setProperty('left', '5%', 'important');
-        } else {
-          wrap.style.setProperty('left', 'auto', 'important');
-          wrap.style.setProperty('right', '5%', 'important');
-        }
-        break;
-      }
-      wrap = wrap.parentElement;
-    }
-  }
-
-  function applyLogoEmblem(sec){
-    if (sec.dataset.eliLogoSwapped === '1') return;
-    var headerLogo = document.querySelector('header img[src*="logo" i], .brand img, .site-logo img, .eli-logo img');
-    var logoSrc = headerLogo ? headerLogo.getAttribute('src') : '';
-    if (!logoSrc) return;
-    sec.querySelectorAll('div, span, h1, h2, h3, strong').forEach(function(el){
-      if (el.children.length === 0 && (el.textContent || '').trim() === 'ELI') {
-        var img = document.createElement('img');
-        img.src = logoSrc;
-        img.alt = 'ELI Institute';
-        img.className = 'eli-campaign-logo-img';
-        el.textContent = '';
-        el.style.display = 'flex';
-        el.style.alignItems = 'center';
-        el.style.justifyContent = 'center';
-        el.appendChild(img);
-        sec.dataset.eliLogoSwapped = '1';
-      }
-    });
-  }
-
-  var lastLang = null;
-  function applyCampaignOnce(force){
+  function translateCampaign(force){
     var sec = findCampaignSection();
     if (!sec) return;
-    applyLogoEmblem(sec);
     var toAr = isArabic();
-    if (!force && lastLang === toAr) return;
-    lastLang = toAr;
-
     sec.setAttribute('dir', toAr ? 'rtl' : 'ltr');
-    positionLogoForDir(sec, toAr);
 
-    var walker = document.createTreeWalker(sec, NodeFilter.SHOW_TEXT, null, false);
-    var n;
-    while ((n = walker.nextNode())) {
-      var val = n.nodeValue;
-      if (!val || !val.trim()) continue;
-      if (n._eliOrigText === undefined) n._eliOrigText = val;
+    // ترجمة العنوان الرئيسي والوصف مباشرة لضمان عدم بقاء أي جزء إنجليزي
+    sec.querySelectorAll('h1, h2, h3, p, span, div, a, button').forEach(function(el){
+      if (el.children.length > 0) return;
+      var cur = (el.textContent || '').replace(/\s+/g, ' ').trim();
+      if (!cur) return;
+
+      if (el.dataset.eliOrig === undefined) {
+        el.dataset.eliOrig = cur;
+      }
+
       if (!toAr) {
-        if (n.nodeValue !== n._eliOrigText) n.nodeValue = n._eliOrigText;
-      } else {
-        var updated = n._eliOrigText;
-        for (var i = 0; i < map.length; i++) {
-          if (updated.indexOf(map[i][0]) !== -1) {
-            updated = updated.split(map[i][0]).join(map[i][1]);
-          }
+        if (cur !== el.dataset.eliOrig) el.textContent = el.dataset.eliOrig;
+        return;
+      }
+
+      var out = cur;
+      for (var i = 0; i < exactPhrases.length; i++) {
+        if (out.toLowerCase() === exactPhrases[i][0].toLowerCase()) {
+          out = exactPhrases[i][1];
+          break;
         }
-        if (n.nodeValue !== updated) n.nodeValue = updated;
+        if (out.indexOf(exactPhrases[i][0]) !== -1) {
+          out = out.split(exactPhrases[i][0]).join(exactPhrases[i][1]);
+        }
+      }
+      for (var m = 0; m < months.length; m++) {
+        out = out.replace(new RegExp('\\b' + months[m][0] + '\\b', 'gi'), months[m][1]);
+      }
+
+      if (out !== cur) el.textContent = out;
+    });
+
+    // تحريك دائرة اللوغو إلى اليسار في العربية واليمين في الإنجليزية
+    var img = sec.querySelector('.eli-campaign-logo-img');
+    if (img) {
+      var wrap = img.parentElement;
+      while (wrap && wrap !== sec) {
+        if (window.getComputedStyle(wrap).position === 'absolute') {
+          if (toAr) {
+            wrap.style.setProperty('right', 'auto', 'important');
+            wrap.style.setProperty('left', '5%', 'important');
+          } else {
+            wrap.style.setProperty('left', 'auto', 'important');
+            wrap.style.setProperty('right', '5%', 'important');
+          }
+          break;
+        }
+        wrap = wrap.parentElement;
       }
     }
   }
 
   function init(){
-    applyCampaignOnce(true);
-    // مراقبة تغير سمة اللغة lang أو dir فقط بدلاً من setInterval المزعج
-    var obs = new MutationObserver(function(){ applyCampaignOnce(false); });
+    translateCampaign(true);
+    var obs = new MutationObserver(function(){ translateCampaign(false); });
     obs.observe(document.documentElement, { attributes: true, attributeFilter: ['lang', 'dir'] });
   }
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
   else init();
 })();
-</script>
-</body>
+</script></body>
 </html>
 
 
