@@ -8538,5 +8538,21 @@ HOME = r"""
   margin-top: 18px !important;
 }
 /* === End ELI Orbit Sharpness & Bottom Border Fix === */
+
+/* === ELI Beyond Imagination Tagline Font === */
+@import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@1,600&family=Plus+Jakarta+Sans:wght@500;600&display=swap');
+
+.brand-sub {
+  font-family: 'Cormorant Garamond', Georgia, serif !important;
+  font-style: italic !important;
+  font-weight: 600 !important;
+  font-size: 16px !important;
+  letter-spacing: 1.6px !important;
+  text-transform: none !important;
+  color: #fde68a !important;
+  margin-top: 3px !important;
+  line-height: 1.1 !important;
+}
+/* === End ELI Beyond Imagination Tagline Font === */
 </style>
 """
