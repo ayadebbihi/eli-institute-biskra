@@ -7542,40 +7542,67 @@ body.dark [class*="eyebrow"], body.dark [class*="kicker"], body.dark [class*="ta
 })();
 </script>
 
+
+
 <script>
-/* ELI: force instructor card text colors (name=yellow, experience=dark purple, details=white) */
+/* ELI: force unified colors + blurred/transparent side cards */
 (function(){
-  function fixInstructorColors(){
-    document.querySelectorAll('#eliOrbitStage .eli-teacher-card, .eli-teacher-card').forEach(function(card){
-      // 1) Experience badge -> dark purple text
-      card.querySelectorAll('span, .badge, .eli-exp-badge, [class*="exp"]').forEach(function(el){
-        if (el.children.length === 0 && el.textContent.trim()) {
-          if (/year|exp/i.test(el.textContent)) {
-            el.style.setProperty('color', '#2e1065', 'important');
-          }
-        }
-      });
-      // 2) Name -> yellow
+  function applyUnifiedCards(){
+    var cards = Array.from(document.querySelectorAll('#eliOrbitStage .eli-teacher-card'));
+    if (!cards.length) return;
+
+    // توحيد ألوان النصوص في كل البطاقات (بما فيها الوسطى)
+    cards.forEach(function(card){
       card.querySelectorAll('h3, h4').forEach(function(el){
         el.style.setProperty('color', '#facc15', 'important');
       });
-      // 3) Details (role & bio) -> white
-      card.querySelectorAll('p, div, strong, small').forEach(function(el){
-        if (el.querySelector('h3, h4')) return; // skip wrapper containing the name
-        if (el.className && /exp|badge/i.test(String(el.className))) return;
-        if (/\d+\+?\s*Years?\s*Experience/i.test(el.textContent || '') && el.children.length === 0) {
+      card.querySelectorAll('span, .badge, .eli-exp-badge, [class*="exp"]').forEach(function(el){
+        if (el.children.length === 0 && /year|exp/i.test(el.textContent || '')) {
           el.style.setProperty('color', '#2e1065', 'important');
-          return;
         }
+      });
+      card.querySelectorAll('p, div, strong, small').forEach(function(el){
+        if (el.querySelector('h3, h4')) return;
+        if (el.className && /exp|badge/i.test(String(el.className))) return;
         if (el.children.length === 0 && el.textContent.trim()) {
-          el.style.setProperty('color', '#ffffff', 'important');
+          if (/\d+\+?\s*Years?\s*Experience/i.test(el.textContent)) {
+            el.style.setProperty('color', '#2e1065', 'important');
+          } else {
+            el.style.setProperty('color', '#ffffff', 'important');
+          }
         }
       });
     });
+
+    // تحديد البطاقة الأقرب لمنتصف الشاشة لتبقى واضحة والبقية شفافة ومضببة
+    var stage = document.getElementById('eliOrbitStage');
+    var stageRect = stage.getBoundingClientRect();
+    var centerX = stageRect.left + stageRect.width / 2;
+    var bestCard = null;
+    var bestDist = Infinity;
+
+    cards.forEach(function(card){
+      var r = card.getBoundingClientRect();
+      var cx = r.left + r.width / 2;
+      var d = Math.abs(cx - centerX);
+      if (d < bestDist) { bestDist = d; bestCard = card; }
+    });
+
+    cards.forEach(function(card){
+      if (card === bestCard) {
+        card.style.setProperty('opacity', '1', 'important');
+        card.style.setProperty('filter', 'none', 'important');
+        card.style.setProperty('-webkit-filter', 'none', 'important');
+      } else {
+        card.style.setProperty('opacity', '0.38', 'important');
+        card.style.setProperty('filter', 'blur(2.2px)', 'important');
+        card.style.setProperty('-webkit-filter', 'blur(2.2px)', 'important');
+      }
+    });
   }
-  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', fixInstructorColors);
-  else fixInstructorColors();
-  setInterval(fixInstructorColors, 800);
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', applyUnifiedCards);
+  else applyUnifiedCards();
+  setInterval(applyUnifiedCards, 600);
 })();
 </script>
 </body>
@@ -9138,37 +9165,7 @@ html[data-theme="dark"] a:not(.btn):not(.eli-home-cta) {
 
 
 
-/* === ELI Fix Yellow Text on Center Instructor Card === */
-/* Name -> Yellow */
-html[data-theme="dark"] .eli-teacher-card h3,
-html[data-theme="dark"] .eli-teacher-card h4,
-html[data-theme="dark"] .eli-teacher-card a h3,
-html[data-theme="dark"] .eli-teacher-card a h4 {
-  color: #facc15 !important;
-}
 
-/* Details (role & bio) -> White */
-html[data-theme="dark"] .eli-teacher-card,
-html[data-theme="dark"] .eli-teacher-card a,
-html[data-theme="dark"] .eli-teacher-card a:visited,
-html[data-theme="dark"] .eli-teacher-card a:hover,
-html[data-theme="dark"] .eli-teacher-card p,
-html[data-theme="dark"] .eli-teacher-card a p,
-html[data-theme="dark"] .eli-teacher-card .eli-teacher-role,
-html[data-theme="dark"] .eli-teacher-card .eli-teacher-bio,
-html[data-theme="dark"] .eli-teacher-card div:not([class*="exp"]):not([class*="badge"]) {
-  color: #ffffff !important;
-  text-decoration: none !important;
-}
-
-/* Experience badge -> Dark Purple */
-html[data-theme="dark"] .eli-teacher-card span,
-html[data-theme="dark"] .eli-teacher-card span[class*="exp"],
-html[data-theme="dark"] .eli-teacher-card .eli-exp-badge,
-html[data-theme="dark"] .eli-teacher-card .badge {
-  color: #2e1065 !important;
-}
-/* === End ELI Fix Yellow Text on Center Instructor Card === */
 
 /* === ELI Unified Section Accent Line === */
 .eli-unified-accent-line {
@@ -9184,5 +9181,51 @@ html[data-theme="dark"] .eli-teacher-card .badge {
   margin-right: auto;
 }
 /* === End ELI Unified Section Accent Line === */
+
+/* === ELI Unified Instructor Cards & Dimmed Blurred Sides === */
+/* 1) توحيد الألوان لكل البطاقات (بما فيها بطاقة المنتصف) */
+#eliOrbitStage .eli-teacher-card h3,
+#eliOrbitStage .eli-teacher-card h4,
+#eliOrbitStage .eli-teacher-card a h3,
+#eliOrbitStage .eli-teacher-card a h4 {
+  color: #facc15 !important; /* الاسم أصفر */
+}
+
+#eliOrbitStage .eli-teacher-card,
+#eliOrbitStage .eli-teacher-card a,
+#eliOrbitStage .eli-teacher-card p,
+#eliOrbitStage .eli-teacher-card .eli-teacher-role,
+#eliOrbitStage .eli-teacher-card .eli-teacher-bio,
+#eliOrbitStage .eli-teacher-card div:not([class*="exp"]):not([class*="badge"]) {
+  color: #ffffff !important; /* التفاصيل أبيض */
+  text-decoration: none !important;
+}
+
+#eliOrbitStage .eli-teacher-card span,
+#eliOrbitStage .eli-teacher-card span[class*="exp"],
+#eliOrbitStage .eli-teacher-card .eli-exp-badge,
+#eliOrbitStage .eli-teacher-card .badge {
+  color: #2e1065 !important; /* الخبرة بنفسجي داكن */
+}
+
+/* 2) البطاقة الوسطى (النشطة): واضحة وحادة 100% */
+#eliOrbitStage .eli-teacher-card.is-active,
+#eliOrbitStage .eli-teacher-card.active,
+#eliOrbitStage .eli-teacher-card[data-pos="0"],
+#eliOrbitStage .eli-teacher-card[style*="scale(1)"] {
+  opacity: 1 !important;
+  filter: none !important;
+  -webkit-filter: none !important;
+  transition: opacity 0.45s ease, filter 0.45s ease, transform 0.55s ease !important;
+}
+
+/* 3) البطاقتان الجانبيتان (اليمين واليسار): شفافتين قليلاً ومضببتين */
+#eliOrbitStage .eli-teacher-card:not(.is-active):not(.active):not([data-pos="0"]):not([style*="scale(1)"]) {
+  opacity: 0.38 !important;
+  filter: blur(2.2px) !important;
+  -webkit-filter: blur(2.2px) !important;
+  transition: opacity 0.45s ease, filter 0.45s ease, transform 0.55s ease !important;
+}
+/* === End ELI Unified Instructor Cards & Dimmed Blurred Sides === */
 </style>
 """
