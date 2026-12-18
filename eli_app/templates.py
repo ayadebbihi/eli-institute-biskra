@@ -8924,93 +8924,7 @@ section:has(#take-test)::before {
 }
 /* === End ELI Header Utility Order & Divider Polish === */
 
-/* === ELI Default Dark Mode & Contrast Polish === */
-:root {
-  color-scheme: dark;
-  --eli-dark-bg: #120624;
-  --eli-dark-surface: #1d0c36;
-  --eli-dark-surface-2: #271147;
-  --eli-dark-border: rgba(255, 255, 255, 0.14);
-  --eli-dark-text: #f8f6fc;
-  --eli-dark-muted: #d8ccee;
-  --eli-dark-accent: #facc15;
-}
 
-html, body {
-  background-color: var(--eli-dark-bg) !important;
-  color: var(--eli-dark-text) !important;
-}
-
-main,
-main > section,
-.page-wrap,
-.content-wrap {
-  background-color: var(--eli-dark-bg);
-  color: var(--eli-dark-text);
-}
-
-/* Keep the Logo completely transparent with NO white background */
-header .brand,
-header .brand a,
-header .brand img,
-.site-logo,
-.site-logo img,
-.eli-logo,
-.eli-logo img,
-img[src*="logo" i] {
-  background: transparent !important;
-  background-color: transparent !important;
-  box-shadow: none !important;
-}
-
-/* Ensure headings and body text remain sharp and readable on dark surfaces */
-h1, h2, h3, h4, h5, h6 {
-  color: var(--eli-dark-text) !important;
-}
-
-p, li, label, .subtitle, .section-subtitle, .lead, small {
-  color: var(--eli-dark-muted) !important;
-}
-
-/* Darken light cards cleanly while preserving contrast */
-.card,
-.eli-card,
-.eli-teacher-card,
-.course-card,
-.track-card,
-.feature-card,
-.info-card {
-  background: var(--eli-dark-surface) !important;
-  color: var(--eli-dark-text) !important;
-  border-color: var(--eli-dark-border) !important;
-}
-
-.card h1, .card h2, .card h3, .card h4,
-.eli-teacher-card h3, .eli-teacher-card h4,
-.course-card h3, .track-card h3 {
-  color: #ffffff !important;
-}
-
-.card p, .eli-teacher-card p, .course-card p, .track-card p {
-  color: var(--eli-dark-muted) !important;
-}
-
-/* Keep form inputs legible in dark mode */
-input, select, textarea {
-  background-color: var(--eli-dark-surface-2) !important;
-  color: #ffffff !important;
-  border-color: var(--eli-dark-border) !important;
-}
-
-input::placeholder, textarea::placeholder {
-  color: rgba(216, 204, 238, 0.65) !important;
-}
-
-/* Keep links clear and visible */
-a:not(.btn):not(.eli-home-cta) {
-  color: #fde68a;
-}
-/* === End ELI Default Dark Mode & Contrast Polish === */
 
 /* === ELI Logo Pure Dark Mode Override === */
 html[data-theme="dark"] .brand,
@@ -9043,5 +8957,92 @@ header img[src*="logo" i] {
   mix-blend-mode: normal !important;
 }
 /* === End ELI Logo Pure Dark Mode Override === */
+
+/* === ELI Default Dark Mode & Contrast Polish === */
+html[data-theme="dark"],
+html[data-theme="dark"] body {
+  color-scheme: dark;
+  background-color: #120624 !important;
+  color: #f8f6fc !important;
+}
+
+html[data-theme="dark"] main,
+html[data-theme="dark"] main > section,
+html[data-theme="dark"] .page-wrap,
+html[data-theme="dark"] .content-wrap {
+  background-color: #120624;
+  color: #f8f6fc;
+}
+
+/* Ensure headings and body text remain sharp ONLY in dark mode */
+html[data-theme="dark"] h1,
+html[data-theme="dark"] h2,
+html[data-theme="dark"] h3,
+html[data-theme="dark"] h4,
+html[data-theme="dark"] h5,
+html[data-theme="dark"] h6 {
+  color: #f8f6fc !important;
+}
+
+html[data-theme="dark"] p,
+html[data-theme="dark"] li,
+html[data-theme="dark"] label,
+html[data-theme="dark"] .subtitle,
+html[data-theme="dark"] .section-subtitle,
+html[data-theme="dark"] .lead,
+html[data-theme="dark"] small {
+  color: #d8ccee !important;
+}
+
+/* Darken cards ONLY in dark mode */
+html[data-theme="dark"] .card,
+html[data-theme="dark"] .eli-card,
+html[data-theme="dark"] .eli-teacher-card,
+html[data-theme="dark"] .course-card,
+html[data-theme="dark"] .track-card,
+html[data-theme="dark"] .feature-card,
+html[data-theme="dark"] .info-card {
+  background: #1d0c36 !important;
+  color: #f8f6fc !important;
+  border-color: rgba(255, 255, 255, 0.14) !important;
+}
+
+html[data-theme="dark"] .card h1,
+html[data-theme="dark"] .card h2,
+html[data-theme="dark"] .card h3,
+html[data-theme="dark"] .card h4,
+html[data-theme="dark"] .eli-teacher-card h3,
+html[data-theme="dark"] .eli-teacher-card h4,
+html[data-theme="dark"] .course-card h3,
+html[data-theme="dark"] .track-card h3 {
+  color: #ffffff !important;
+}
+
+html[data-theme="dark"] .card p,
+html[data-theme="dark"] .eli-teacher-card p,
+html[data-theme="dark"] .course-card p,
+html[data-theme="dark"] .track-card p {
+  color: #d8ccee !important;
+}
+
+/* Form inputs ONLY in dark mode */
+html[data-theme="dark"] input,
+html[data-theme="dark"] select,
+html[data-theme="dark"] textarea {
+  background-color: #271147 !important;
+  color: #ffffff !important;
+  border-color: rgba(255, 255, 255, 0.14) !important;
+}
+
+html[data-theme="dark"] input::placeholder,
+html[data-theme="dark"] textarea::placeholder {
+  color: rgba(216, 204, 238, 0.65) !important;
+}
+
+/* Keep links clear ONLY in dark mode */
+html[data-theme="dark"] a:not(.btn):not(.eli-home-cta) {
+  color: #fde68a;
+}
+/* === End ELI Default Dark Mode & Contrast Polish === */
 </style>
 """
