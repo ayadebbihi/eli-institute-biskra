@@ -8160,332 +8160,9 @@ body.dark [class*="eyebrow"], body.dark [class*="kicker"], body.dark [class*="ta
 })();
 </script>
 
-<script>
-/* ELI: Unified "What You'll Learn" & "Our Teaching Method" cards for all course/category pages */
-(function(){
-  var targetIcon = '<svg width="20" height="20" style="width:20px;height:20px;max-width:20px;max-height:20px;display:block;flex-shrink:0;" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></svg>';
-  var bookIcon   = '<svg width="20" height="20" style="width:20px;height:20px;max-width:20px;max-height:20px;display:block;flex-shrink:0;" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>';
-  var checkIcon  = '<svg width="16" height="16" style="width:16px;height:16px;max-width:16px;max-height:16px;display:block;flex-shrink:0;" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>';
 
-  // عدّل هذه البيانات بسهولة لكل كاتيجوري أو أضف كاتيجوري جديدة بنفس الشكل
-  var CATALOG = {
-    adults: {
-      en: {
-        learnTitle: "What You'll Learn",
-        items: [
-          ["Conversational Mastery", "Build fluency and confidence for work, interviews, and daily life"],
-          ["Comprehensive Understanding", "Academic and real-world listening & reading adapted to your level"],
-          ["Grammar & Vocabulary", "Structured grammar accuracy and professional vocabulary building"],
-          ["Interactive Practice", "Real-time speaking labs, debates, and practical scenarios"]
-        ],
-        methodTitle: "Our Teaching Method",
-        methodBody: "Our immersive approach combines theory and practice for effective learning. You will benefit from interactive courses, practical exercises and personalized follow-up throughout your learning journey."
-      },
-      ar: {
-        learnTitle: "ماذا ستتعلّم؟",
-        items: [
-          ["إتقان المحادثة", "بناء الطلاقة والثقة للعمل والمقابلات والحياة اليومية"],
-          ["الفهم الشامل", "مهارات الاستماع والقراءة المكيفة مع مستواك"],
-          ["القواعد والمفردات", "قواعد دقيقة وبناء رصيد لغوي احترافي"],
-          ["تطبيق تفاعلي", "جلسات محادثة ونقاشات وتمارين عملية مباشرة"]
-        ],
-        methodTitle: "طريقة التدريس لدينا",
-        methodBody: "يجمع منهجنا التفاعلي بين الجانب النظري والتطبيقي لتحقيق تعلّم فعّال، مع دروس تفاعلية وتمارين عملية ومتابعة شخصية طوال رحلتك التعليمية."
-      }
-    },
-    teens: {
-      en: {
-        learnTitle: "What You'll Learn",
-        items: [
-          ["Confident Speaking", "Express ideas naturally in class, presentations, and everyday conversations"],
-          ["Listening & Reading Skills", "Understand modern English through stories, media, and guided activities"],
-          ["Grammar & Vocabulary", "Strong school-ready foundations that boost exam performance"],
-          ["Interactive Practice", "Group projects, role-plays, and fun communication challenges"]
-        ],
-        methodTitle: "Our Teaching Method",
-        methodBody: "We turn English into an engaging experience for teens through active participation, visual learning, and continuous encouragement from our specialized instructors."
-      },
-      ar: {
-        learnTitle: "ماذا ستتعلّم؟",
-        items: [
-          ["التحدث بثقة", "التعبير عن الأفكار بطبيعية في الصف والعروض والمحادثات اليومية"],
-          ["مهارات الاستماع والقراءة", "فهم الإنجليزية الحديثة عبر القصص والوسائط والأنشطة الموجهة"],
-          ["القواعد والمفردات", "أساسيات قوية تساعد على التفوق في الاختبارات الدراسية"],
-          ["تطبيق تفاعلي", "مشاريع جماعية وتمثيل أدوار وتحديات تواصل ممتعة"]
-        ],
-        methodTitle: "طريقة التدريس لدينا",
-        methodBody: "نجعل تعلّم الإنجليزية تجربة ممتعة وتفاعلية للمراهقين عبر المشاركة الفعّالة والتعلّم البصري والمتابعة المستمرة من أساتذتنا المتخصصين."
-      }
-    },
-    kids: {
-      en: {
-        learnTitle: "What You'll Learn",
-        items: [
-          ["Phonics & Pronunciation", "Master clear English sounds, reading basics, and word recognition"],
-          ["Everyday Vocabulary", "Learn essential words through songs, flashcards, and visual games"],
-          ["Early Speaking Habits", "Simple, joyful sentences that build confidence from day one"],
-          ["Playful Practice", "Hands-on storytelling, drawing, and interactive classroom activities"]
-        ],
-        methodTitle: "Our Teaching Method",
-        methodBody: "Children learn best when they are having fun. Our lessons blend storytelling, games, and gentle repetition so young learners absorb English naturally and confidently."
-      },
-      ar: {
-        learnTitle: "ماذا ستتعلّم؟",
-        items: [
-          ["الصوتيات والنطق", "إتقان أصوات الحروف وأساسيات القراءة والتعرف على الكلمات"],
-          ["مفردات الحياة اليومية", "تعلّم الكلمات الأساسية عبر الأناشيد والبطاقات والألعاب البصرية"],
-          ["بدايات التحدث", "جمل بسيطة وممتعة تبني الثقة منذ اليوم الأول"],
-          ["تطبيق باللعب", "قصص تفاعلية ورسم وأنشطة صفية ممتعة"]
-        ],
-        methodTitle: "طريقة التدريس لدينا",
-        methodBody: "يتعلّم الأطفال بشكل أفضل عندما يستمتعون. تمزج دروسنا بين القصص والألعاب والتكرار اللطيف ليكتسب طفلك الإنجليزية بشكل طبيعي وواثق."
-      }
-    },
-    default: {
-      en: {
-        learnTitle: "What You'll Learn",
-        items: [
-          ["Conversational Mastery", "Master basic conversational skills for real-world situations"],
-          ["Comprehensive Understanding", "Written and oral comprehension adapted to your level"],
-          ["Grammar & Vocabulary", "Essential grammar rules and vocabulary building"],
-          ["Interactive Practice", "Practical application with interactive exercises and activities"]
-        ],
-        methodTitle: "Our Teaching Method",
-        methodBody: "Our immersive approach combines theory and practice for effective learning. You will benefit from interactive courses, practical exercises and personalized follow-up throughout your learning journey."
-      },
-      ar: {
-        learnTitle: "ماذا ستتعلّم؟",
-        items: [
-          ["إتقان المحادثة", "تعلّم مهارات المحادثة الأساسية للمواقف اليومية الواقعية"],
-          ["الفهم الشامل", "الفهم الكتابي والشفهي بما يتناسب مع مستواك"],
-          ["القواعد والمفردات", "أساسيات القواعد وبناء رصيد قوي من المفردات"],
-          ["تطبيق تفاعلي", "تطبيق عملي مع تمارين وأنشطة تفاعلية"]
-        ],
-        methodTitle: "طريقة التدريس لدينا",
-        methodBody: "يجمع منهجنا التفاعلي بين الجانب النظري والتطبيقي لتحقيق تعلّم فعّال، مع دروس تفاعلية وتمارين عملية ومتابعة شخصية طوال رحلتك التعليمية."
-      }
-    }
-  };
 
-  var colorClasses = ['eli-check-green', 'eli-check-blue', 'eli-check-purple', 'eli-check-orange'];
 
-  function isArabic(){
-    var htmlLang = (document.documentElement.getAttribute('lang') || '').toLowerCase();
-    var htmlDir  = (document.documentElement.getAttribute('dir') || '').toLowerCase();
-    var saved = '';
-    try { saved = (localStorage.getItem('eli_lang') || localStorage.getItem('lang') || '').toLowerCase(); } catch(e){}
-    return htmlLang.startsWith('ar') || htmlDir === 'rtl' || saved.startsWith('ar');
-  }
-
-  function detectCategoryKey(){
-    var p = (window.location.pathname || '').toLowerCase();
-    if (p === '/' || p === '/home' || p === '/index' || p.indexOf('/admin') === 0 || p.indexOf('/login') === 0 || p.indexOf('/register') === 0) {
-      return null; // لا نعرضها في الصفحة الرئيسية أو لوحة الإدارة
-    }
-    if (p.indexOf('course') === -1 && p.indexOf('categor') === -1 && p.indexOf('program') === -1 &&
-        p.indexOf('adult') === -1 && p.indexOf('teen') === -1 && p.indexOf('kid') === -1) {
-      return null;
-    }
-    if (p.indexOf('adult') !== -1) return 'adults';
-    if (p.indexOf('teen') !== -1)  return 'teens';
-    if (p.indexOf('kid') !== -1)   return 'kids';
-    return 'default';
-  }
-
-  function renderCards(){
-    var key = detectCategoryKey();
-    if (!key) return;
-    var lang = isArabic() ? 'ar' : 'en';
-    var data = (CATALOG[key] || CATALOG.default)[lang];
-
-    var existing = document.getElementById('eliCourseCurriculumCards');
-    if (existing) existing.remove();
-
-    var wrap = document.createElement('div');
-    wrap.id = 'eliCourseCurriculumCards';
-    wrap.className = 'eli-course-cards-wrap';
-    wrap.setAttribute('dir', lang === 'ar' ? 'rtl' : 'ltr');
-
-    var itemsHtml = data.items.map(function(it, i){
-      var cls = colorClasses[i % colorClasses.length];
-      return (
-        '<div class="eli-learn-item">' +
-          '<span class="eli-check-circle ' + cls + '">' + checkIcon + '</span>' +
-          '<div class="eli-learn-text">' +
-            '<strong>' + it[0] + '</strong>' +
-            '<span>' + it[1] + '</span>' +
-          '</div>' +
-        '</div>'
-      );
-    }).join('');
-
-    wrap.innerHTML =
-      '<div class="eli-info-card">' +
-        '<div class="eli-info-card-head">' +
-          '<span class="eli-head-badge">' + targetIcon + '</span>' +
-          '<h3>' + data.learnTitle + '</h3>' +
-        '</div>' +
-        '<div class="eli-learn-list">' + itemsHtml + '</div>' +
-      '</div>' +
-      '<div class="eli-info-card">' +
-        '<div class="eli-info-card-head">' +
-          '<span class="eli-head-badge">' + bookIcon + '</span>' +
-          '<h3>' + data.methodTitle + '</h3>' +
-        '</div>' +
-        '<p class="eli-method-text">' + data.methodBody + '</p>' +
-      '</div>';
-
-    var host = document.querySelector('main') || document.body;
-    var footer = document.querySelector('footer');
-    if (footer && footer.parentNode === host) host.insertBefore(wrap, footer);
-    else if (footer && footer.parentNode) footer.parentNode.insertBefore(wrap, footer);
-    else host.appendChild(wrap);
-  }
-
-  function init(){
-    renderCards();
-    var obs = new MutationObserver(renderCards);
-    obs.observe(document.documentElement, { attributes: true, attributeFilter: ['lang', 'dir'] });
-  }
-
-  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
-  else init();
-})();
-</script>
-
-<script>
-/* ELI: Complete Campaign Arabic Translation (with section observer) + Pro Header Language Switcher */
-(function(){
-  var MAP = [
-    ['ELI Institute · Next Course', 'معهد ELI · الدورة القادمة'],
-    ['ELI Institute • Next Course', 'معهد ELI · الدورة القادمة'],
-    ['Special registration discounts are live!', 'تخفيضات التسجيل الخاصة متاحة الآن!'],
-    ['Register for the next course while the special discount is available.', 'سجّل في الدورة القادمة بينما لا يزال الخصم الخاص متاحاً.'],
-    ['Registration opens:', 'بداية التسجيلات:'],
-    ['Discount ends:', 'نهاية التخفيض:'],
-    ['Register Now ↓', 'سجّل الآن ↓'],
-    ['Register Now', 'سجّل الآن'],
-    ['DAYS', 'أيام'],
-    ['HOURS', 'ساعات'],
-    ['MINUTES', 'دقائق'],
-    ['SECONDS', 'ثوانٍ']
-  ];
-
-  var MONTHS = [
-    ['January', 'جانفي'], ['February', 'فيفري'], ['March', 'مارس'],
-    ['April', 'أفريل'], ['May', 'ماي'], ['June', 'جوان'],
-    ['July', 'جويلية'], ['August', 'أوت'], ['September', 'سبتمبر'],
-    ['October', 'أكتوبر'], ['November', 'نوفمبر'], ['December', 'ديسمبر']
-  ];
-
-  function isArabic(){
-    var l = (document.documentElement.getAttribute('lang') || '').toLowerCase();
-    var d = (document.documentElement.getAttribute('dir') || '').toLowerCase();
-    var s = '';
-    try { s = (localStorage.getItem('eli_lang') || localStorage.getItem('lang') || '').toLowerCase(); } catch(e){}
-    return l.startsWith('ar') || d === 'rtl' || s.startsWith('ar');
-  }
-
-  function findCampaignSection(){
-    var sections = document.querySelectorAll('section');
-    for (var i = 0; i < sections.length; i++) {
-      var t = sections[i].textContent || '';
-      if (t.indexOf('Special registration discounts') !== -1 ||
-          t.indexOf('تخفيضات التسجيل الخاصة') !== -1 ||
-          t.indexOf('بداية التسجيلات') !== -1 ||
-          t.indexOf('Registration opens') !== -1) {
-        return sections[i];
-      }
-    }
-    return null;
-  }
-
-  var isTranslating = false;
-  function enforceCampaignLanguage(){
-    if (isTranslating) return;
-    var sec = findCampaignSection();
-    if (!sec) return;
-    isTranslating = true;
-
-    var toAr = isArabic();
-    if (sec.getAttribute('dir') !== (toAr ? 'rtl' : 'ltr')) {
-      sec.setAttribute('dir', toAr ? 'rtl' : 'ltr');
-    }
-
-    var walker = document.createTreeWalker(sec, NodeFilter.SHOW_TEXT, null, false);
-    var node;
-    while ((node = walker.nextNode())) {
-      var raw = node.nodeValue;
-      if (!raw || !raw.trim()) continue;
-      if (node._eliCapOrig === undefined) node._eliCapOrig = raw;
-
-      if (!toAr) {
-        if (node.nodeValue !== node._eliCapOrig) node.nodeValue = node._eliCapOrig;
-        continue;
-      }
-
-      var out = raw;
-      for (var i = 0; i < MAP.length; i++) {
-        if (out.indexOf(MAP[i][0]) !== -1) {
-          out = out.split(MAP[i][0]).join(MAP[i][1]);
-        }
-      }
-      for (var m = 0; m < MONTHS.length; m++) {
-        out = out.replace(new RegExp('\\b' + MONTHS[m][0] + '\\b', 'gi'), MONTHS[m][1]);
-      }
-      if (out !== raw) node.nodeValue = out;
-    }
-
-    isTranslating = false;
-  }
-
-  function upgradeHeaderLangButton(){
-    var header = document.querySelector('header');
-    if (!header) return;
-    var toAr = isArabic();
-
-    header.querySelectorAll('a, button').forEach(function(el){
-      if (el.classList.contains('eli-lang-pro-btn')) {
-        var segs = el.querySelectorAll('.eli-lang-seg');
-        if (segs.length === 2) {
-          segs[0].classList.toggle('is-active', !toAr);
-          segs[1].classList.toggle('is-active', toAr);
-        }
-        return;
-      }
-      var txt = (el.textContent || '').replace(/\s+/g, ' ').trim();
-      if (/^(EN\s*\/\s*عربي|عربي\s*\/\s*EN|EN\s*\|\s*AR|AR\s*\|\s*EN|عربي|العربية|EN|English)$/i.test(txt)) {
-        if (txt.length <= 12) {
-          el.classList.add('eli-lang-pro-btn');
-          el.innerHTML =
-            '<span class="eli-lang-seg ' + (!toAr ? 'is-active' : '') + '">EN</span>' +
-            '<span class="eli-lang-seg ' + (toAr ? 'is-active' : '') + '">عربي</span>';
-        }
-      }
-    });
-  }
-
-  function init(){
-    enforceCampaignLanguage();
-    upgradeHeaderLangButton();
-
-    var htmlObs = new MutationObserver(function(){
-      enforceCampaignLanguage();
-      upgradeHeaderLangButton();
-    });
-    htmlObs.observe(document.documentElement, { attributes: true, attributeFilter: ['lang', 'dir'] });
-
-    var sec = findCampaignSection();
-    if (sec) {
-      var secObs = new MutationObserver(enforceCampaignLanguage);
-      secObs.observe(sec, { childList: true, subtree: true, characterData: true });
-    }
-  }
-
-  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
-  else init();
-})();
-</script>
 
 <script>
 /* ELI: Minimal Globe Icon Language Dropdown (34px) */
@@ -8602,118 +8279,7 @@ body.dark [class*="eyebrow"], body.dark [class*="kicker"], body.dark [class*="ta
 })();
 </script>
 
-<script>
-/* ELI: Guarantee Curriculum Cards CSS is always loaded in <head> */
-(function(){
-  if (document.getElementById('eliCurriculumInlineCSS')) return;
-  var style = document.createElement('style');
-  style.id = 'eliCurriculumInlineCSS';
-  style.textContent = `
-    #eliCourseCurriculumCards {
-      max-width: 920px !important;
-      margin: 32px auto 40px !important;
-      padding: 0 20px !important;
-      display: flex !important;
-      flex-direction: column !important;
-      gap: 20px !important;
-      box-sizing: border-box !important;
-      font-family: inherit !important;
-    }
-    #eliCourseCurriculumCards .eli-info-card {
-      background: #ffffff !important;
-      border: 1px solid rgba(46, 16, 101, 0.08) !important;
-      border-radius: 20px !important;
-      padding: 26px 28px !important;
-      box-shadow: 0 12px 32px rgba(15, 23, 42, 0.06) !important;
-    }
-    #eliCourseCurriculumCards .eli-info-card-head {
-      display: flex !important;
-      align-items: center !important;
-      gap: 14px !important;
-      margin-bottom: 18px !important;
-    }
-    #eliCourseCurriculumCards .eli-info-card-head h3 {
-      margin: 0 !important;
-      font-size: 22px !important;
-      font-weight: 800 !important;
-      color: #0f172a !important;
-      line-height: 1.3 !important;
-    }
-    #eliCourseCurriculumCards .eli-head-badge {
-      width: 40px !important;
-      height: 40px !important;
-      border-radius: 999px !important;
-      display: inline-flex !important;
-      align-items: center !important;
-      justify-content: center !important;
-      background: #f3e8ff !important;
-      color: #7c3aed !important;
-      flex-shrink: 0 !important;
-    }
-    #eliCourseCurriculumCards .eli-learn-list {
-      display: flex !important;
-      flex-direction: column !important;
-      gap: 16px !important;
-    }
-    #eliCourseCurriculumCards .eli-learn-item {
-      display: flex !important;
-      align-items: flex-start !important;
-      gap: 14px !important;
-    }
-    #eliCourseCurriculumCards .eli-check-circle {
-      width: 30px !important;
-      height: 30px !important;
-      border-radius: 999px !important;
-      display: inline-flex !important;
-      align-items: center !important;
-      justify-content: center !important;
-      flex-shrink: 0 !important;
-      margin-top: 2px !important;
-    }
-    #eliCourseCurriculumCards .eli-check-green  { background: #dcfce7 !important; color: #16a34a !important; }
-    #eliCourseCurriculumCards .eli-check-blue   { background: #dbeafe !important; color: #2563eb !important; }
-    #eliCourseCurriculumCards .eli-check-purple { background: #f3e8ff !important; color: #7c3aed !important; }
-    #eliCourseCurriculumCards .eli-check-orange { background: #ffedd5 !important; color: #ea580c !important; }
-    #eliCourseCurriculumCards .eli-learn-text strong {
-      display: block !important;
-      font-size: 16px !important;
-      font-weight: 700 !important;
-      color: #0f172a !important;
-      margin-bottom: 3px !important;
-    }
-    #eliCourseCurriculumCards .eli-learn-text span {
-      display: block !important;
-      font-size: 14.5px !important;
-      color: #475569 !important;
-      line-height: 1.5 !important;
-    }
-    #eliCourseCurriculumCards .eli-method-text {
-      margin: 0 !important;
-      font-size: 15.5px !important;
-      line-height: 1.7 !important;
-      color: #334155 !important;
-    }
-    html[data-theme="dark"] #eliCourseCurriculumCards .eli-info-card {
-      background: #1d0c36 !important;
-      border-color: rgba(250, 204, 21, 0.22) !important;
-      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.35) !important;
-    }
-    html[data-theme="dark"] #eliCourseCurriculumCards .eli-info-card-head h3,
-    html[data-theme="dark"] #eliCourseCurriculumCards .eli-learn-text strong {
-      color: #f8fafc !important;
-    }
-    html[data-theme="dark"] #eliCourseCurriculumCards .eli-learn-text span,
-    html[data-theme="dark"] #eliCourseCurriculumCards .eli-method-text {
-      color: rgba(248, 250, 252, 0.82) !important;
-    }
-    html[data-theme="dark"] #eliCourseCurriculumCards .eli-head-badge {
-      background: rgba(168, 85, 247, 0.24) !important;
-      color: #e9d5ff !important;
-    }
-  `;
-  (document.head || document.documentElement).appendChild(style);
-})();
-</script>
+
 
 <script>
 /* ELI: Draggable Discount Floating Bubble (Messenger-style) */
@@ -8849,6 +8415,40 @@ body.dark [class*="eyebrow"], body.dark [class*="kicker"], body.dark [class*="ta
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', mountPromoBubble);
   else mountPromoBubble();
+})();
+</script>
+
+<script>
+/* ELI: Keep ONLY ONE globe icon language dropdown in header */
+(function(){
+  function cleanLangButtons(){
+    var header = document.querySelector('header');
+    if (!header) return;
+
+    // 1) إبقاء أول .eli-globe-wrap فقط وحذف أي نسخ مكررة
+    var wraps = header.querySelectorAll('.eli-globe-wrap');
+    for (var i = 1; i < wraps.length; i++) {
+      wraps[i].remove();
+    }
+
+    // 2) إخفاء أي زر لغة نصي قديم (EN/عربي) ظاهر في الهيدر
+    header.querySelectorAll('a, button').forEach(function(el){
+      if (el.closest('.eli-globe-wrap')) return;
+      var txt = (el.textContent || '').replace(/\s+/g, ' ').trim();
+      if (
+        el.classList.contains('eli-lang-pro-btn') ||
+        (/^(EN\s*\/\s*عربي|عربي\s*\/\s*EN|EN\s*\|\s*AR|AR\s*\|\s*EN|عربي|العربية|EN|English)$/i.test(txt) && txt.length <= 12)
+      ) {
+        el.style.setProperty('display', 'none', 'important');
+      }
+    });
+  }
+
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', cleanLangButtons);
+  else cleanLangButtons();
+
+  var obs = new MutationObserver(cleanLangButtons);
+  obs.observe(document.documentElement, { childList: true, subtree: true });
 })();
 </script>
 </body>
@@ -10722,179 +10322,11 @@ html.eli-theme-animating .track-card {
 }
 /* === End ELI Slow Circular Theme Reveal === */
 
-/* === ELI Unified Course Curriculum Cards (What You'll Learn & Teaching Method) === */
-.eli-course-cards-wrap {
-  max-width: 920px;
-  margin: 28px auto 36px;
-  padding: 0 18px;
-  display: flex;
-  flex-direction: column;
-  gap: 20px;
-  box-sizing: border-box;
-}
-
-.eli-info-card {
-  background: #ffffff;
-  border: 1px solid rgba(46, 16, 101, 0.08);
-  border-radius: 20px;
-  padding: 26px 28px;
-  box-shadow: 0 12px 32px rgba(15, 23, 42, 0.06);
-  transition: transform 0.22s ease, box-shadow 0.22s ease;
-}
-
-.eli-info-card:hover {
-  transform: translateY(-2px);
-  box-shadow: 0 16px 38px rgba(46, 16, 101, 0.10);
-}
-
-.eli-info-card-head {
-  display: flex;
-  align-items: center;
-  gap: 14px;
-  margin-bottom: 18px;
-}
-
-.eli-info-card-head h3 {
-  margin: 0;
-  font-size: 22px;
-  font-weight: 800;
-  color: #0f172a;
-}
-
-.eli-head-badge {
-  width: 40px;
-  height: 40px;
-  border-radius: 999px;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  background: #f3e8ff;
-  color: #7c3aed;
-  flex-shrink: 0;
-}
-
-.eli-head-badge svg {
-  width: 20px;
-  height: 20px;
-}
-
-.eli-learn-list {
-  display: flex;
-  flex-direction: column;
-  gap: 16px;
-}
-
-.eli-learn-item {
-  display: flex;
-  align-items: flex-start;
-  gap: 14px;
-}
-
-.eli-check-circle {
-  width: 30px;
-  height: 30px;
-  border-radius: 999px;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  flex-shrink: 0;
-  margin-top: 2px;
-}
-
-.eli-check-circle svg {
-  width: 16px;
-  height: 16px;
-}
-
-.eli-check-green  { background: #dcfce7; color: #16a34a; }
-.eli-check-blue   { background: #dbeafe; color: #2563eb; }
-.eli-check-purple { background: #f3e8ff; color: #7c3aed; }
-.eli-check-orange { background: #ffedd5; color: #ea580c; }
-
-.eli-learn-text strong {
-  display: block;
-  font-size: 16px;
-  font-weight: 700;
-  color: #0f172a;
-  margin-bottom: 2px;
-}
-
-.eli-learn-text span {
-  display: block;
-  font-size: 14.5px;
-  color: #475569;
-  line-height: 1.5;
-}
-
-.eli-method-text {
-  margin: 0;
-  font-size: 15.5px;
-  line-height: 1.7;
-  color: #334155;
-}
-
-/* Dark Mode support */
-html[data-theme="dark"] .eli-info-card {
-  background: #1d0c36;
-  border-color: rgba(250, 204, 21, 0.22);
-  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.35);
-}
-
-html[data-theme="dark"] .eli-info-card-head h3,
-html[data-theme="dark"] .eli-learn-text strong {
-  color: #f8fafc;
-}
-
-html[data-theme="dark"] .eli-learn-text span,
-html[data-theme="dark"] .eli-method-text {
-  color: rgba(248, 250, 252, 0.82);
-}
-
-html[data-theme="dark"] .eli-head-badge {
-  background: rgba(168, 85, 247, 0.24);
-  color: #e9d5ff;
-}
-
-/* RTL Support */
-.eli-course-cards-wrap[dir="rtl"] {
-  text-align: right;
-}
-
-@media (max-width: 640px) {
-  .eli-info-card {
-    padding: 20px 18px;
-  }
-  .eli-info-card-head h3 {
-    font-size: 19px;
-  }
-}
-/* === End ELI Unified Course Curriculum Cards === */
 
 
 
-/* === ELI Fix Oversized Curriculum SVG Icons === */
-#eliCourseCurriculumCards svg {
-  max-width: 20px !important;
-  max-height: 20px !important;
-  flex-shrink: 0 !important;
-}
-#eliCourseCurriculumCards .eli-head-badge {
-  width: 40px !important;
-  height: 40px !important;
-  overflow: hidden !important;
-}
-#eliCourseCurriculumCards .eli-check-circle {
-  width: 30px !important;
-  height: 30px !important;
-  overflow: hidden !important;
-}
-#eliCourseCurriculumCards .eli-check-circle svg {
-  width: 16px !important;
-  height: 16px !important;
-  max-width: 16px !important;
-  max-height: 16px !important;
-}
-/* === End ELI Fix Oversized Curriculum SVG Icons === */
+
+
 
 /* === ELI Minimal Globe Language Dropdown === */
 .eli-globe-wrap {
@@ -11200,5 +10632,11 @@ html[data-theme="dark"] #eliPromoCard h4 {
   }
 }
 /* === End ELI Draggable Discount Floating Bubble === */
+
+/* === ELI Deduplicate Header Globe Language Button === */
+header .eli-lang-pro-btn {
+  display: none !important;
+}
+/* === End ELI Deduplicate Header Globe Language Button === */
 </style>
 """
