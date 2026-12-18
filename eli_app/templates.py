@@ -7802,7 +7802,62 @@ body.dark [class*="eyebrow"], body.dark [class*="kicker"], body.dark [class*="ta
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
   else init();
 })();
-</script></body>
+</script>
+<script>
+/* ELI: Hide theme toggle inside Profile dropdown + add smooth animation to #eliThemeFloat */
+(function(){
+  function hideProfileThemeToggle(){
+    var selectors = [
+      '.profile-menu a, .profile-menu button, .profile-menu div, .profile-menu li',
+      '.profile-dropdown a, .profile-dropdown button, .profile-dropdown div, .profile-dropdown li',
+      '.user-menu a, .user-menu button, .user-menu div, .user-menu li',
+      '.dropdown-menu a, .dropdown-menu button, .dropdown-menu div, .dropdown-menu li',
+      'header nav a, header nav button, header [role="menu"] a, header [role="menu"] button'
+    ];
+    document.querySelectorAll(selectors.join(',')).forEach(function(el){
+      if (el.id === 'eliThemeFloat' || el.closest('#eliThemeFloat')) return;
+      var txt = (el.textContent || '').trim().toLowerCase();
+      if (
+        txt === 'dark mode' ||
+        txt === 'light mode' ||
+        txt === 'theme' ||
+        txt === 'الوضع الداكن' ||
+        txt === 'الوضع الفاتح' ||
+        txt === 'المظهر' ||
+        /dark\s*\/\s*light|light\s*\/\s*dark/i.test(txt)
+      ) {
+        if (el.children.length <= 3) {
+          el.style.setProperty('display', 'none', 'important');
+        }
+      }
+    });
+  }
+
+  // إضافة أنيميشن التحول الناعم عند الضغط على الزر العائم
+  document.addEventListener('click', function(e){
+    var btn = e.target && e.target.closest ? e.target.closest('#eliThemeFloat') : null;
+    if (!btn) return;
+    document.documentElement.classList.add('eli-theme-animating');
+    btn.classList.remove('is-animating');
+    void btn.offsetWidth; // لإعادة تشغيل الأنيميشن في كل ضغطة
+    btn.classList.add('is-animating');
+    setTimeout(function(){
+      document.documentElement.classList.remove('eli-theme-animating');
+      btn.classList.remove('is-animating');
+    }, 550);
+  }, true);
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', hideProfileThemeToggle);
+  } else {
+    hideProfileThemeToggle();
+  }
+  // مراقبة فتح قائمة البروفايل لإخفاء الزر فوراً إن تم إنشاؤه ديناميكياً
+  var obs = new MutationObserver(hideProfileThemeToggle);
+  obs.observe(document.documentElement, { childList: true, subtree: true });
+})();
+</script>
+</body>
 </html>
 
 
@@ -9566,5 +9621,52 @@ html[dir="rtl"] .eli-campaign-logo-wrap {
   left: 5% !important;
 }
 /* === End ELI Final Polish === */
+
+/* === ELI Smooth Theme Animation on Floating Pill & Hide Profile Toggle === */
+/* انتقال ناعم وأنيق للألوان عند تفعيل أو إطفاء الدارك مود */
+html.eli-theme-animating,
+html.eli-theme-animating body,
+html.eli-theme-animating section,
+html.eli-theme-animating header,
+html.eli-theme-animating main,
+html.eli-theme-animating .card,
+html.eli-theme-animating .eli-teacher-card,
+html.eli-theme-animating .course-card,
+html.eli-theme-animating .track-card {
+  transition: background-color 0.5s cubic-bezier(0.22, 1, 0.36, 1),
+              color 0.4s ease,
+              border-color 0.45s ease,
+              box-shadow 0.45s ease !important;
+}
+
+/* أنيميشن نبض ودوران على الزر العائم عند الضغط */
+@keyframes eliThemePop {
+  0%   { transform: scale(1); }
+  45%  { transform: scale(0.92); }
+  80%  { transform: scale(1.06); }
+  100% { transform: scale(1); }
+}
+
+#eliThemeFloat.is-animating {
+  animation: eliThemePop 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+#eliThemeFloat.is-animating .eli-theme-icon {
+  transform: rotate(360deg) scale(1.15) !important;
+  transition: transform 0.5s cubic-bezier(0.22, 1, 0.36, 1) !important;
+}
+
+/* إخفاء أي زر دارك مود داخل قائمة البروفايل فقط */
+.profile-menu [id*="theme" i],
+.profile-dropdown [id*="theme" i],
+.user-menu [id*="theme" i],
+.dropdown-menu [id*="theme" i],
+.profile-menu [class*="theme" i],
+.profile-dropdown [class*="theme" i],
+.user-menu [class*="theme" i],
+.dropdown-menu [class*="theme" i] {
+  display: none !important;
+}
+/* === End ELI Smooth Theme Animation === */
 </style>
 """
