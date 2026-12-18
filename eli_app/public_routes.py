@@ -180,7 +180,7 @@ def placement_test_page():
             <span class="category-photo"><img src="{{ url_for('static', filename='test-teens.jpg') }}" alt="Learning skills for teens"><span class="category-age-badge">{{ dyn_cats['teens'].age }}</span></span>
             <span class="category-copy">
               <strong>Teens Placement Test</strong>
-              <small>Middle &amp; High School · Levels A0–C1</small>
+              <small>Middle School · Levels A0–C1</small>
               <span class="category-hint">School &amp; real-life English grammar, reading comprehension, audio &amp; speaking.</span>
             </span>
             <span class="category-check">✓</span>
@@ -190,7 +190,7 @@ def placement_test_page():
             <span class="category-photo"><img src="{{ url_for('static', filename='test-adults.jpg') }}" alt="Adult English learner"><span class="category-age-badge">{{ dyn_cats['adults'].age }}</span></span>
             <span class="category-copy">
               <strong>Adults Placement Test</strong>
-              <small>University &amp; Adults · Levels A0–C1</small>
+              <small>High School, University &amp; Adults · Levels A0–C1</small>
               <span class="category-hint">Practical communication, academic &amp; workplace English, listening &amp; speaking.</span>
             </span>
             <span class="category-check">✓</span>
