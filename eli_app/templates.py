@@ -7947,6 +7947,173 @@ body.dark [class*="eyebrow"], body.dark [class*="kicker"], body.dark [class*="ta
   else init();
 })();
 </script>
+
+<script>
+/* ELI: Complete Campaign Arabic + Slow Circular Dark Mode Reveal */
+(function(){
+  // 1) ترجمة كل عُقد النص داخل قسم التخفيضات (بما فيها العنوان والوصف وكلمة December)
+  var phrases = [
+    ['ELI Institute · Next Course', 'معهد ELI · الدورة القادمة'],
+    ['ELI Institute • Next Course', 'معهد ELI · الدورة القادمة'],
+    ['Special registration discounts are live!', 'تخفيضات التسجيل الخاصة متاحة الآن!'],
+    ['Register for the next course while the special discount is available.', 'سجّل في الدورة القادمة بينما لا يزال الخصم الخاص متاحاً.'],
+    ['Registration opens:', 'بداية التسجيلات:'],
+    ['Discount ends:', 'نهاية التخفيض:'],
+    ['Register Now ↓', 'سجّل الآن ↓'],
+    ['Register Now', 'سجّل الآن'],
+    ['DAYS', 'أيام'],
+    ['HOURS', 'ساعات'],
+    ['MINUTES', 'دقائق'],
+    ['SECONDS', 'ثوانٍ']
+  ];
+
+  var months = [
+    ['January', 'جانفي'], ['February', 'فيفري'], ['March', 'مارس'],
+    ['April', 'أفريل'], ['May', 'ماي'], ['June', 'جوان'],
+    ['July', 'جويلية'], ['August', 'أوت'], ['September', 'سبتمبر'],
+    ['October', 'أكتوبر'], ['November', 'نوفمبر'], ['December', 'ديسمبر']
+  ];
+
+  function isArabic(){
+    var htmlLang = (document.documentElement.getAttribute('lang') || '').toLowerCase();
+    var htmlDir = (document.documentElement.getAttribute('dir') || '').toLowerCase();
+    var saved = '';
+    try { saved = (localStorage.getItem('eli_lang') || localStorage.getItem('lang') || '').toLowerCase(); } catch(e){}
+    return htmlLang.startsWith('ar') || htmlDir === 'rtl' || saved.startsWith('ar');
+  }
+
+  function findCampaignSection(){
+    var sections = document.querySelectorAll('section');
+    for (var i = 0; i < sections.length; i++) {
+      var t = sections[i].textContent || '';
+      if (t.indexOf('Special registration discounts') !== -1 ||
+          t.indexOf('تخفيضات التسجيل الخاصة') !== -1 ||
+          t.indexOf('بداية التسجيلات') !== -1 ||
+          t.indexOf('Registration opens') !== -1) {
+        return sections[i];
+      }
+    }
+    return null;
+  }
+
+  function translateNodeTree(sec, toAr){
+    var walker = document.createTreeWalker(sec, NodeFilter.SHOW_TEXT, null, false);
+    var node;
+    while ((node = walker.nextNode())) {
+      var raw = node.nodeValue;
+      if (!raw || !raw.trim()) continue;
+      if (node._eliOrigText === undefined) node._eliOrigText = raw;
+
+      if (!toAr) {
+        if (node.nodeValue !== node._eliOrigText) node.nodeValue = node._eliOrigText;
+        continue;
+      }
+
+      var out = node._eliOrigText;
+      for (var i = 0; i < phrases.length; i++) {
+        if (out.indexOf(phrases[i][0]) !== -1) {
+          out = out.split(phrases[i][0]).join(phrases[i][1]);
+        }
+      }
+      for (var m = 0; m < months.length; m++) {
+        out = out.replace(new RegExp('\\b' + months[m][0] + '\\b', 'gi'), months[m][1]);
+      }
+      if (node.nodeValue !== out) node.nodeValue = out;
+    }
+  }
+
+  function syncCampaignLang(){
+    var sec = findCampaignSection();
+    if (!sec) return;
+    var toAr = isArabic();
+    sec.setAttribute('dir', toAr ? 'rtl' : 'ltr');
+    translateNodeTree(sec, toAr);
+  }
+
+  // 2) أنيميشن الملء الدائري البطيء عند الضغط على #eliThemeFloat
+  function toggleThemeWithSlowFill(btn){
+    var isDark = document.documentElement.getAttribute('data-theme') === 'dark' || document.documentElement.classList.contains('dark');
+    var nextDark = !isDark;
+
+    function applyDOM(){
+      if (nextDark) {
+        document.documentElement.setAttribute('data-theme', 'dark');
+        document.documentElement.classList.add('dark', 'dark-mode');
+        if (document.body) {
+          document.body.setAttribute('data-theme', 'dark');
+          document.body.classList.add('dark', 'dark-mode');
+        }
+      } else {
+        document.documentElement.removeAttribute('data-theme');
+        document.documentElement.classList.remove('dark', 'dark-mode');
+        if (document.body) {
+          document.body.removeAttribute('data-theme');
+          document.body.classList.remove('dark', 'dark-mode');
+        }
+      }
+      try {
+        localStorage.setItem('eli_theme', nextDark ? 'dark' : 'light');
+        localStorage.setItem('theme', nextDark ? 'dark' : 'light');
+        localStorage.setItem('eli_theme_v2', nextDark ? 'dark' : 'light');
+      } catch(e){}
+
+      // تحديث أيقونة ونص الزر العائم
+      var label = btn.querySelector('.eli-theme-label');
+      if (label) label.textContent = nextDark ? 'Light' : 'Dark';
+      btn.setAttribute('aria-label', nextDark ? 'Switch to light mode' : 'Switch to dark mode');
+    }
+
+    // استخدام View Transitions API لتأثير الملء الدائري البطيء من مكان الزر
+    if (document.startViewTransition && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      var rect = btn.getBoundingClientRect();
+      var x = rect.left + rect.width / 2;
+      var y = rect.top + rect.height / 2;
+      var endRadius = Math.hypot(Math.max(x, window.innerWidth - x), Math.max(y, window.innerHeight - y));
+
+      var transition = document.startViewTransition(applyDOM);
+      transition.ready.then(function(){
+        document.documentElement.animate(
+          {
+            clipPath: [
+              'circle(0px at ' + x + 'px ' + y + 'px)',
+              'circle(' + endRadius + 'px at ' + x + 'px ' + y + 'px)'
+            ]
+          },
+          {
+            duration: 850,
+            easing: 'cubic-bezier(0.22, 1, 0.36, 1)',
+            pseudoElement: '::view-transition-new(root)'
+          }
+        );
+      });
+    } else {
+      document.documentElement.classList.add('eli-theme-animating');
+      applyDOM();
+      setTimeout(function(){
+        document.documentElement.classList.remove('eli-theme-animating');
+      }, 900);
+    }
+  }
+
+  // اعتراض النقر على الزر العائم لتشغيل الأنيميشن البطيئة بدلاً من التبديل الفوري
+  document.addEventListener('click', function(e){
+    var btn = e.target && e.target.closest ? e.target.closest('#eliThemeFloat') : null;
+    if (!btn) return;
+    e.preventDefault();
+    e.stopImmediatePropagation();
+    toggleThemeWithSlowFill(btn);
+  }, true);
+
+  function init(){
+    syncCampaignLang();
+    var obs = new MutationObserver(syncCampaignLang);
+    obs.observe(document.documentElement, { attributes: true, attributeFilter: ['lang', 'dir'] });
+  }
+
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
+  else init();
+})();
+</script>
 </body>
 </html>
 
@@ -9784,5 +9951,38 @@ html.eli-theme-animating .track-card {
   box-shadow: none !important;
 }
 /* === End ELI Restore Campaign Logo & Exact Purple Match === */
+
+/* === ELI Slow Circular Theme Reveal === */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+
+::view-transition-old(root) {
+  z-index: 1;
+}
+
+::view-transition-new(root) {
+  z-index: 999999;
+}
+
+/* انتقال ناعم وبطيء كبديل في المتصفحات التي لا تدعم View Transitions */
+html.eli-theme-animating,
+html.eli-theme-animating body,
+html.eli-theme-animating section,
+html.eli-theme-animating header,
+html.eli-theme-animating main,
+html.eli-theme-animating footer,
+html.eli-theme-animating .card,
+html.eli-theme-animating .eli-teacher-card,
+html.eli-theme-animating .course-card,
+html.eli-theme-animating .track-card {
+  transition: background-color 0.85s cubic-bezier(0.22, 1, 0.36, 1),
+              color 0.7s ease,
+              border-color 0.75s ease,
+              box-shadow 0.75s ease !important;
+}
+/* === End ELI Slow Circular Theme Reveal === */
 </style>
 """
