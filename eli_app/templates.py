@@ -8012,16 +8012,16 @@ HOME = r"""
       let diff = (i - active + n) % n;
       if (diff > n / 2) diff -= n;
       if (diff === 0) {
-        card.style.transform = 'perspective(1200px) translateX(0px) translateZ(45px) scale(1.10) rotateY(0deg)';
+        card.style.transform = 'translateX(0px) scale(1.06)';
         card.style.opacity = '1';
-        card.style.filter = 'blur(0.6px)';
+        card.style.filter = 'none';
         card.style.zIndex = '10';
         card.style.boxShadow = '0 32px 68px rgba(46,16,101,0.28), 0 0 0 2px #facc15';
       } else if (diff === 1 || diff === -1) {
         const dir = diff;
-        const spread = Math.min(500, Math.max(360, Math.round(window.innerWidth * 0.34))); card.style.transform = `perspective(1200px) translateX(${dir * spread}px) translateZ(-60px) scale(0.84) rotateY(${-dir * 16}deg)`;
-        card.style.opacity = '0.40';
-        card.style.filter = 'blur(0.6px)';
+        const spread = Math.min(480, Math.max(350, Math.round(window.innerWidth * 0.33))); card.style.transform = `translateX(${dir * spread}px) scale(0.86) rotateY(${-dir * 12}deg)`;
+        card.style.opacity = '0.62';
+        card.style.filter = 'none';
         card.style.zIndex = '5';
         card.style.boxShadow = '0 14px 30px rgba(46,16,101,0.10)';
       } else {
@@ -8079,16 +8079,16 @@ HOME = r"""
       let diff = (i - active + n) % n;
       if (diff > n / 2) diff -= n;
       if (diff === 0) {
-        card.style.transform = 'perspective(1200px) translateX(0px) translateZ(45px) scale(1.10) rotateY(0deg)';
+        card.style.transform = 'translateX(0px) scale(1.06)';
         card.style.opacity = '1';
-        card.style.filter = 'blur(0.6px)';
+        card.style.filter = 'none';
         card.style.zIndex = '10';
         card.style.boxShadow = '0 32px 68px rgba(46,16,101,0.28), 0 0 0 2px #facc15';
       } else if (diff === 1 || diff === -1) {
         const dir = diff;
-        const spread = Math.min(500, Math.max(360, Math.round(window.innerWidth * 0.34))); card.style.transform = `perspective(1200px) translateX(${dir * spread}px) translateZ(-60px) scale(0.84) rotateY(${-dir * 16}deg)`;
-        card.style.opacity = '0.40';
-        card.style.filter = 'blur(0.6px)';
+        const spread = Math.min(480, Math.max(350, Math.round(window.innerWidth * 0.33))); card.style.transform = `translateX(${dir * spread}px) scale(0.86) rotateY(${-dir * 12}deg)`;
+        card.style.opacity = '0.62';
+        card.style.filter = 'none';
         card.style.zIndex = '5';
         card.style.boxShadow = '0 14px 30px rgba(46,16,101,0.10)';
       } else {
@@ -8515,5 +8515,28 @@ HOME = r"""
   box-sizing: border-box !important;
 }
 /* === End ELI Campaign Countdown Spacing Fix === */
+
+/* === ELI Orbit Sharpness & Bottom Border Fix === */
+#eliOrbitWrap {
+  padding: 40px 56px 32px !important;
+  overflow: visible !important;
+}
+#eliOrbitStage {
+  min-height: 410px !important;
+  padding-top: 24px !important;
+  padding-bottom: 44px !important;
+  overflow: visible !important;
+}
+.eli-teacher-card {
+  backface-visibility: hidden !important;
+  -webkit-font-smoothing: antialiased !important;
+  text-rendering: geometricPrecision !important;
+}
+#eliOrbitDots {
+  position: relative !important;
+  z-index: 30 !important;
+  margin-top: 18px !important;
+}
+/* === End ELI Orbit Sharpness & Bottom Border Fix === */
 </style>
 """
