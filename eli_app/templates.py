@@ -835,6 +835,27 @@ main, .container, .page-shell, .content-wrap, .wrap, .hero, .hero-home, section.
     scrollbar-width: thin;
 }
 </style>
+
+<script>
+/* ELI: set dark mode as default unless user explicitly chose light */
+(function(){
+  try {
+    var saved = localStorage.getItem('eli_theme') || localStorage.getItem('theme');
+    if (saved !== 'light') {
+      document.documentElement.setAttribute('data-theme', 'dark');
+      document.documentElement.classList.add('dark', 'dark-mode');
+      if (document.body) {
+        document.body.setAttribute('data-theme', 'dark');
+        document.body.classList.add('dark', 'dark-mode');
+      }
+      if (!saved) {
+        localStorage.setItem('eli_theme', 'dark');
+        localStorage.setItem('theme', 'dark');
+      }
+    }
+  } catch (e) {}
+})();
+</script>
 </head>
 <body>
 <div class="eli-scroll-progress" id="eli-scroll-progress" aria-hidden="true"></div>
@@ -8902,5 +8923,93 @@ section:has(#take-test)::before {
   display: none !important;
 }
 /* === End ELI Header Utility Order & Divider Polish === */
+
+/* === ELI Default Dark Mode & Contrast Polish === */
+:root {
+  color-scheme: dark;
+  --eli-dark-bg: #120624;
+  --eli-dark-surface: #1d0c36;
+  --eli-dark-surface-2: #271147;
+  --eli-dark-border: rgba(255, 255, 255, 0.14);
+  --eli-dark-text: #f8f6fc;
+  --eli-dark-muted: #d8ccee;
+  --eli-dark-accent: #facc15;
+}
+
+html, body {
+  background-color: var(--eli-dark-bg) !important;
+  color: var(--eli-dark-text) !important;
+}
+
+main,
+main > section,
+.page-wrap,
+.content-wrap {
+  background-color: var(--eli-dark-bg);
+  color: var(--eli-dark-text);
+}
+
+/* Keep the Logo completely transparent with NO white background */
+header .brand,
+header .brand a,
+header .brand img,
+.site-logo,
+.site-logo img,
+.eli-logo,
+.eli-logo img,
+img[src*="logo" i] {
+  background: transparent !important;
+  background-color: transparent !important;
+  box-shadow: none !important;
+}
+
+/* Ensure headings and body text remain sharp and readable on dark surfaces */
+h1, h2, h3, h4, h5, h6 {
+  color: var(--eli-dark-text) !important;
+}
+
+p, li, label, .subtitle, .section-subtitle, .lead, small {
+  color: var(--eli-dark-muted) !important;
+}
+
+/* Darken light cards cleanly while preserving contrast */
+.card,
+.eli-card,
+.eli-teacher-card,
+.course-card,
+.track-card,
+.feature-card,
+.info-card {
+  background: var(--eli-dark-surface) !important;
+  color: var(--eli-dark-text) !important;
+  border-color: var(--eli-dark-border) !important;
+}
+
+.card h1, .card h2, .card h3, .card h4,
+.eli-teacher-card h3, .eli-teacher-card h4,
+.course-card h3, .track-card h3 {
+  color: #ffffff !important;
+}
+
+.card p, .eli-teacher-card p, .course-card p, .track-card p {
+  color: var(--eli-dark-muted) !important;
+}
+
+/* Keep form inputs legible in dark mode */
+input, select, textarea {
+  background-color: var(--eli-dark-surface-2) !important;
+  color: #ffffff !important;
+  border-color: var(--eli-dark-border) !important;
+}
+
+input::placeholder, textarea::placeholder {
+  color: rgba(216, 204, 238, 0.65) !important;
+}
+
+/* Keep links clear and visible */
+a:not(.btn):not(.eli-home-cta) {
+  color: #fde68a;
+}
+/* === End ELI Default Dark Mode & Contrast Polish === */
 </style>
 """
