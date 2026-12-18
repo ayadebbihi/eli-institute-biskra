@@ -8714,6 +8714,143 @@ body.dark [class*="eyebrow"], body.dark [class*="kicker"], body.dark [class*="ta
   (document.head || document.documentElement).appendChild(style);
 })();
 </script>
+
+<script>
+/* ELI: Draggable Discount Floating Bubble (Messenger-style) */
+(function(){
+  // فترة التخفيضات (عدّل التاريخين هنا متى أردت)
+  var PROMO_START = new Date('2026-12-01T00:00:00');
+  var PROMO_END   = new Date('2026-12-30T23:59:59');
+
+  function isPromoActive(){
+    var now = new Date();
+    return now >= PROMO_START && now <= PROMO_END;
+  }
+
+  function isArabic(){
+    var l = (document.documentElement.getAttribute('lang') || '').toLowerCase();
+    var d = (document.documentElement.getAttribute('dir') || '').toLowerCase();
+    var s = '';
+    try { s = (localStorage.getItem('eli_lang') || localStorage.getItem('lang') || '').toLowerCase(); } catch(e){}
+    return l.startsWith('ar') || d === 'rtl' || s.startsWith('ar');
+  }
+
+  function mountPromoBubble(){
+    if (!isPromoActive()) return;
+    if (sessionStorage.getItem('eli_promo_dismissed') === '1') return;
+    if (document.getElementById('eliPromoBubble')) return;
+
+    var bubble = document.createElement('div');
+    bubble.id = 'eliPromoBubble';
+    bubble.innerHTML =
+      '<span class="eli-promo-badge">%</span>' +
+      '<button type="button" class="eli-promo-close" aria-label="Close">×</button>' +
+      '<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">' +
+        '<path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"/>' +
+        '<line x1="7" y1="7" x2="7.01" y2="7"/>' +
+      '</svg>';
+
+    var card = document.createElement('div');
+    card.id = 'eliPromoCard';
+
+    function updateCardLang(){
+      var ar = isArabic();
+      card.setAttribute('dir', ar ? 'rtl' : 'ltr');
+      card.innerHTML =
+        '<h4>' + (ar ? 'تخفيض خاص متاح الآن! 🎉' : 'Special Discount Live! 🎉') + '</h4>' +
+        '<p>' + (ar
+          ? 'فترة التسجيلات للدورات القادمة مفتوحة الآن بأسعار مخفضة حتى 30 ديسمبر 2026.'
+          : 'Registration for the next course is open with special discounts until 30 December 2026.'
+        ) + '</p>' +
+        '<a class="eli-promo-cta" href="/#register">' + (ar ? 'سجّل الآن ←' : 'Register Now →') + '</a>';
+    }
+    updateCardLang();
+
+    document.body.appendChild(card);
+    document.body.appendChild(bubble);
+
+    // زر الإغلاق
+    bubble.querySelector('.eli-promo-close').addEventListener('click', function(e){
+      e.stopPropagation();
+      bubble.remove();
+      card.remove();
+      try { sessionStorage.setItem('eli_promo_dismissed', '1'); } catch(err){}
+    });
+
+    // منطق السحب والتحريك مثل Messenger + النقر لفتح البطاقة
+    var dragging = false, moved = false, startX = 0, startY = 0, origLeft = 0, origTop = 0;
+
+    function onStart(clientX, clientY){
+      dragging = true;
+      moved = false;
+      var r = bubble.getBoundingClientRect();
+      startX = clientX;
+      startY = clientY;
+      origLeft = r.left;
+      origTop = r.top;
+      bubble.style.bottom = 'auto';
+      bubble.style.right = 'auto';
+      bubble.style.left = origLeft + 'px';
+      bubble.style.top = origTop + 'px';
+    }
+
+    function onMove(clientX, clientY){
+      if (!dragging) return;
+      var dx = clientX - startX;
+      var dy = clientY - startY;
+      if (Math.abs(dx) > 4 || Math.abs(dy) > 4) moved = true;
+      var x = Math.max(8, Math.min(window.innerWidth - bubble.offsetWidth - 8, origLeft + dx));
+      var y = Math.max(8, Math.min(window.innerHeight - bubble.offsetHeight - 8, origTop + dy));
+      bubble.style.left = x + 'px';
+      bubble.style.top = y + 'px';
+    }
+
+    function onEnd(){
+      if (!dragging) return;
+      dragging = false;
+      // التصاق ناعم بأقرب حافة (يمين أو يسار) مثل Messenger
+      var r = bubble.getBoundingClientRect();
+      var snapLeft = (r.left + r.width / 2 < window.innerWidth / 2) ? 18 : (window.innerWidth - r.width - 18);
+      bubble.style.transition = 'left 0.25s cubic-bezier(0.22, 1, 0.36, 1)';
+      bubble.style.left = snapLeft + 'px';
+      setTimeout(function(){ bubble.style.transition = ''; }, 260);
+    }
+
+    bubble.addEventListener('mousedown', function(e){
+      if (e.target.closest('.eli-promo-close')) return;
+      onStart(e.clientX, e.clientY);
+    });
+    window.addEventListener('mousemove', function(e){ onMove(e.clientX, e.clientY); });
+    window.addEventListener('mouseup', onEnd);
+
+    bubble.addEventListener('touchstart', function(e){
+      if (e.target.closest('.eli-promo-close')) return;
+      var t = e.touches[0];
+      onStart(t.clientX, t.clientY);
+    }, { passive: true });
+    window.addEventListener('touchmove', function(e){
+      if (!dragging) return;
+      var t = e.touches[0];
+      onMove(t.clientX, t.clientY);
+    }, { passive: true });
+    window.addEventListener('touchend', onEnd);
+
+    bubble.addEventListener('click', function(e){
+      if (e.target.closest('.eli-promo-close')) return;
+      if (moved) return; // تجاهل النقر إذا كان المستخدم يسحب الأيقونة
+      updateCardLang();
+      card.classList.toggle('is-open');
+    });
+
+    // تحديث لغة البطاقة تلقائياً عند تغيير اللغة
+    var obs = new MutationObserver(updateCardLang);
+    obs.observe(document.documentElement, { attributes: true, attributeFilter: ['lang', 'dir'] });
+  }
+
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', mountPromoBubble);
+  else mountPromoBubble();
+})();
+</script>
 </body>
 </html>
 
@@ -10896,5 +11033,172 @@ html[data-theme="dark"] .eli-globe-check {
   color: #facc15 !important;
 }
 /* === End ELI Minimal Globe Language Dropdown === */
+
+/* === ELI Draggable Discount Floating Bubble (Messenger-style) === */
+#eliPromoBubble {
+  position: fixed;
+  left: 22px;
+  bottom: 22px;
+  z-index: 9998;
+  width: 60px;
+  height: 60px;
+  border-radius: 999px;
+  background: linear-gradient(135deg, #4c1d95 0%, #7e22ce 100%);
+  border: 2px solid #facc15;
+  color: #facc15;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: grab;
+  user-select: none;
+  touch-action: none;
+  box-shadow: 0 10px 28px rgba(76, 29, 149, 0.42), 0 0 0 0 rgba(250, 204, 21, 0.55);
+  animation: eliPromoPulse 2.4s infinite;
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+#eliPromoBubble:active {
+  cursor: grabbing;
+  transform: scale(0.95);
+}
+
+#eliPromoBubble svg {
+  width: 26px;
+  height: 26px;
+  pointer-events: none;
+}
+
+@keyframes eliPromoPulse {
+  0%   { box-shadow: 0 10px 28px rgba(76, 29, 149, 0.42), 0 0 0 0 rgba(250, 204, 21, 0.55); }
+  70%  { box-shadow: 0 10px 28px rgba(76, 29, 149, 0.42), 0 0 0 14px rgba(250, 204, 21, 0); }
+  100% { box-shadow: 0 10px 28px rgba(76, 29, 149, 0.42), 0 0 0 0 rgba(250, 204, 21, 0); }
+}
+
+/* شارة % الصغيرة فوق الفقاعة */
+#eliPromoBubble .eli-promo-badge {
+  position: absolute;
+  top: -4px;
+  right: -4px;
+  background: #facc15;
+  color: #2e1065;
+  font-size: 11px;
+  font-weight: 900;
+  width: 22px;
+  height: 22px;
+  border-radius: 999px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 3px 8px rgba(0, 0, 0, 0.25);
+  pointer-events: none;
+}
+
+/* زر الإغلاق الصغير */
+#eliPromoBubble .eli-promo-close {
+  position: absolute;
+  top: -6px;
+  left: -6px;
+  width: 20px;
+  height: 20px;
+  border-radius: 999px;
+  border: 1px solid rgba(255,255,255,0.4);
+  background: #1e1b4b;
+  color: #ffffff;
+  font-size: 12px;
+  line-height: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  padding: 0;
+}
+
+/* البطاقة المنبثقة عند الضغط */
+#eliPromoCard {
+  position: fixed;
+  left: 22px;
+  bottom: 94px;
+  z-index: 9999;
+  width: 280px;
+  border-radius: 18px;
+  padding: 18px;
+  background: rgba(255, 255, 255, 0.96);
+  border: 1px solid rgba(76, 29, 149, 0.2);
+  box-shadow: 0 18px 42px rgba(46, 16, 101, 0.22);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  color: #1e1b4b;
+  display: none;
+  animation: eliPromoCardIn 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+#eliPromoCard.is-open {
+  display: block;
+}
+
+html[data-theme="dark"] #eliPromoCard {
+  background: rgba(29, 12, 54, 0.95);
+  border-color: rgba(250, 204, 21, 0.35);
+  color: #f8fafc;
+}
+
+@keyframes eliPromoCardIn {
+  from { opacity: 0; transform: translateY(10px) scale(0.95); }
+  to   { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+#eliPromoCard h4 {
+  margin: 0 0 6px;
+  font-size: 16px;
+  font-weight: 800;
+  color: #4c1d95;
+}
+
+html[data-theme="dark"] #eliPromoCard h4 {
+  color: #facc15;
+}
+
+#eliPromoCard p {
+  margin: 0 0 12px;
+  font-size: 13px;
+  line-height: 1.5;
+  opacity: 0.88;
+}
+
+#eliPromoCard .eli-promo-cta {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 38px;
+  border-radius: 10px;
+  background: linear-gradient(135deg, #facc15 0%, #eab308 100%);
+  color: #2e1065;
+  font-weight: 800;
+  font-size: 13px;
+  text-decoration: none;
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+#eliPromoCard .eli-promo-cta:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 6px 16px rgba(250, 204, 21, 0.35);
+}
+
+@media (max-width: 640px) {
+  #eliPromoBubble {
+    width: 52px;
+    height: 52px;
+    left: 14px;
+    bottom: 14px;
+  }
+  #eliPromoCard {
+    left: 14px;
+    bottom: 76px;
+    width: calc(100vw - 28px);
+    max-width: 280px;
+  }
+}
+/* === End ELI Draggable Discount Floating Bubble === */
 </style>
 """
