@@ -8362,13 +8362,14 @@ body.dark [class*="eyebrow"], body.dark [class*="kicker"], body.dark [class*="ta
 })();
 </script>
 
+
+
 <script>
-/* ELI: Restyle original language button ONLY as a minimal Globe icon (keeps exact original behavior) */
+/* ELI: Single Globe Language Dropdown (Arabic / English full site switch) */
 (function(){
-  // حقن CSS مباشرة في <head> لضمان ظهوره في كل الصفحات بدون استثناء
-  if (!document.getElementById('eliGlobeSkinCSS')) {
+  if (!document.getElementById('eliGlobeFinalCSS')) {
     var style = document.createElement('style');
-    style.id = 'eliGlobeSkinCSS';
+    style.id = 'eliGlobeFinalCSS';
     style.textContent = `
       .eli-globe-wrap {
         position: relative !important;
@@ -8405,7 +8406,7 @@ body.dark [class*="eyebrow"], body.dark [class*="kicker"], body.dark [class*="ta
         position: absolute !important;
         top: calc(100% + 8px) !important;
         right: 0 !important;
-        min-width: 130px !important;
+        min-width: 132px !important;
         padding: 5px !important;
         border-radius: 12px !important;
         background: #ffffff !important;
@@ -8472,30 +8473,41 @@ body.dark [class*="eyebrow"], body.dark [class*="kicker"], body.dark [class*="ta
   function isArabic(){
     var l = (document.documentElement.getAttribute('lang') || '').toLowerCase();
     var d = (document.documentElement.getAttribute('dir') || '').toLowerCase();
-    return l.startsWith('ar') || d === 'rtl';
+    var s = '';
+    try { s = (localStorage.getItem('eli_lang') || localStorage.getItem('lang') || '').toLowerCase(); } catch(e){}
+    return l.startsWith('ar') || d === 'rtl' || s.startsWith('ar');
   }
 
-  function wrapOriginalButton(){
-    var header = document.querySelector('header');
-    if (!header || header.querySelector('.eli-globe-wrap')) return;
-
-    var orig = null;
+  function findOriginalToggle(header){
+    var found = null;
     header.querySelectorAll('a, button').forEach(function(el){
-      if (orig) return;
+      if (found || el.closest('.eli-globe-wrap')) return;
       var txt = (el.textContent || '').replace(/\s+/g, ' ').trim();
       if (/^(EN\s*\/\s*عربي|عربي\s*\/\s*EN|EN\s*\|\s*AR|AR\s*\|\s*EN|عربي|العربية|EN|English)$/i.test(txt) && txt.length <= 12) {
-        orig = el;
+        found = el;
       }
     });
-    if (!orig) return;
+    return found;
+  }
 
-    // إبقاء الزر الأصلي داخل الـ DOM للحفاظ على فعاليته 100% ولكن مخفياً بصرياً فقط
-    orig.style.setProperty('position', 'absolute', 'important');
-    orig.style.setProperty('opacity', '0', 'important');
-    orig.style.setProperty('pointer-events', 'none', 'important');
-    orig.style.setProperty('width', '0', 'important');
-    orig.style.setProperty('height', '0', 'important');
-    orig.style.setProperty('overflow', 'hidden', 'important');
+  function mount(){
+    var header = document.querySelector('header');
+    if (!header) return;
+
+    // إزالة أي تكرار لـ .eli-globe-wrap
+    var existing = header.querySelectorAll('.eli-globe-wrap');
+    for (var i = 1; i < existing.length; i++) existing[i].remove();
+    if (existing.length === 1) return;
+
+    var orig = findOriginalToggle(header);
+    if (orig) {
+      orig.style.setProperty('position', 'absolute', 'important');
+      orig.style.setProperty('opacity', '0', 'important');
+      orig.style.setProperty('pointer-events', 'none', 'important');
+      orig.style.setProperty('width', '0', 'important');
+      orig.style.setProperty('height', '0', 'important');
+      orig.style.setProperty('overflow', 'hidden', 'important');
+    }
 
     var wrap = document.createElement('div');
     wrap.className = 'eli-globe-wrap';
@@ -8506,7 +8518,12 @@ body.dark [class*="eyebrow"], body.dark [class*="kicker"], body.dark [class*="ta
         '<button type="button" class="eli-globe-item" data-lang="ar"><span>العربية</span><span class="eli-globe-check">✓</span></button>' +
       '</div>';
 
-    orig.parentNode.insertBefore(wrap, orig);
+    if (orig && orig.parentNode) {
+      orig.parentNode.insertBefore(wrap, orig);
+    } else {
+      var target = header.querySelector('nav') || header;
+      target.appendChild(wrap);
+    }
 
     var trigger = wrap.querySelector('.eli-globe-btn');
     var items = wrap.querySelectorAll('.eli-globe-item');
@@ -8528,12 +8545,41 @@ body.dark [class*="eyebrow"], body.dark [class*="kicker"], body.dark [class*="ta
     items.forEach(function(it){
       it.addEventListener('click', function(e){
         e.stopPropagation();
-        var wantAr = (it.getAttribute('data-lang') === 'ar');
+        var lang = it.getAttribute('data-lang');
+        var wantAr = (lang === 'ar');
         wrap.classList.remove('is-open');
-        if (wantAr !== isArabic()) {
-          // نضغط الزر الأصلي فقط بدون أي تعديل على منطق الموقع
+
+        try {
+          localStorage.setItem('eli_lang', lang);
+          localStorage.setItem('lang', lang);
+        } catch(err){}
+        document.cookie = 'lang=' + lang + '; path=/; max-age=31536000';
+        document.cookie = 'eli_lang=' + lang + '; path=/; max-age=31536000';
+
+        // 1) إذا كان الزر الأصلي موجوداً نفعّل نقرته مباشرةً
+        if (orig && wantAr !== isArabic()) {
+          if (orig.tagName === 'A' && orig.getAttribute('href') && orig.getAttribute('href') !== '#') {
+            window.location.href = orig.getAttribute('href');
+            return;
+          }
           orig.click();
         }
+
+        // 2) ضبط اللغة والاتجاه مباشرةً
+        document.documentElement.setAttribute('lang', lang);
+        document.documentElement.setAttribute('dir', wantAr ? 'rtl' : 'ltr');
+        syncActive();
+
+        // 3) في حال لم يتبدل نص الصفحة، نعيد التحميل ببارامتر اللغة
+        setTimeout(function(){
+          var nowAr = (document.documentElement.getAttribute('lang') || '').toLowerCase().startsWith('ar') ||
+                      (document.documentElement.getAttribute('dir') || '').toLowerCase() === 'rtl';
+          if (nowAr !== wantAr) {
+            var url = new URL(window.location.href);
+            url.searchParams.set('lang', lang);
+            window.location.href = url.toString();
+          }
+        }, 150);
       });
     });
 
@@ -8545,8 +8591,8 @@ body.dark [class*="eyebrow"], body.dark [class*="kicker"], body.dark [class*="ta
     obs.observe(document.documentElement, { attributes: true, attributeFilter: ['lang', 'dir'] });
   }
 
-  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', wrapOriginalButton);
-  else wrapOriginalButton();
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', mount);
+  else mount();
 })();
 </script>
 </body>
