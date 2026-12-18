@@ -8159,6 +8159,199 @@ body.dark [class*="eyebrow"], body.dark [class*="kicker"], body.dark [class*="ta
   else init();
 })();
 </script>
+
+<script>
+/* ELI: Unified "What You'll Learn" & "Our Teaching Method" cards for all course/category pages */
+(function(){
+  var targetIcon = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></svg>';
+  var bookIcon   = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>';
+  var checkIcon  = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>';
+
+  // عدّل هذه البيانات بسهولة لكل كاتيجوري أو أضف كاتيجوري جديدة بنفس الشكل
+  var CATALOG = {
+    adults: {
+      en: {
+        learnTitle: "What You'll Learn",
+        items: [
+          ["Conversational Mastery", "Build fluency and confidence for work, interviews, and daily life"],
+          ["Comprehensive Understanding", "Academic and real-world listening & reading adapted to your level"],
+          ["Grammar & Vocabulary", "Structured grammar accuracy and professional vocabulary building"],
+          ["Interactive Practice", "Real-time speaking labs, debates, and practical scenarios"]
+        ],
+        methodTitle: "Our Teaching Method",
+        methodBody: "Our immersive approach combines theory and practice for effective learning. You will benefit from interactive courses, practical exercises and personalized follow-up throughout your learning journey."
+      },
+      ar: {
+        learnTitle: "ماذا ستتعلّم؟",
+        items: [
+          ["إتقان المحادثة", "بناء الطلاقة والثقة للعمل والمقابلات والحياة اليومية"],
+          ["الفهم الشامل", "مهارات الاستماع والقراءة المكيفة مع مستواك"],
+          ["القواعد والمفردات", "قواعد دقيقة وبناء رصيد لغوي احترافي"],
+          ["تطبيق تفاعلي", "جلسات محادثة ونقاشات وتمارين عملية مباشرة"]
+        ],
+        methodTitle: "طريقة التدريس لدينا",
+        methodBody: "يجمع منهجنا التفاعلي بين الجانب النظري والتطبيقي لتحقيق تعلّم فعّال، مع دروس تفاعلية وتمارين عملية ومتابعة شخصية طوال رحلتك التعليمية."
+      }
+    },
+    teens: {
+      en: {
+        learnTitle: "What You'll Learn",
+        items: [
+          ["Confident Speaking", "Express ideas naturally in class, presentations, and everyday conversations"],
+          ["Listening & Reading Skills", "Understand modern English through stories, media, and guided activities"],
+          ["Grammar & Vocabulary", "Strong school-ready foundations that boost exam performance"],
+          ["Interactive Practice", "Group projects, role-plays, and fun communication challenges"]
+        ],
+        methodTitle: "Our Teaching Method",
+        methodBody: "We turn English into an engaging experience for teens through active participation, visual learning, and continuous encouragement from our specialized instructors."
+      },
+      ar: {
+        learnTitle: "ماذا ستتعلّم؟",
+        items: [
+          ["التحدث بثقة", "التعبير عن الأفكار بطبيعية في الصف والعروض والمحادثات اليومية"],
+          ["مهارات الاستماع والقراءة", "فهم الإنجليزية الحديثة عبر القصص والوسائط والأنشطة الموجهة"],
+          ["القواعد والمفردات", "أساسيات قوية تساعد على التفوق في الاختبارات الدراسية"],
+          ["تطبيق تفاعلي", "مشاريع جماعية وتمثيل أدوار وتحديات تواصل ممتعة"]
+        ],
+        methodTitle: "طريقة التدريس لدينا",
+        methodBody: "نجعل تعلّم الإنجليزية تجربة ممتعة وتفاعلية للمراهقين عبر المشاركة الفعّالة والتعلّم البصري والمتابعة المستمرة من أساتذتنا المتخصصين."
+      }
+    },
+    kids: {
+      en: {
+        learnTitle: "What You'll Learn",
+        items: [
+          ["Phonics & Pronunciation", "Master clear English sounds, reading basics, and word recognition"],
+          ["Everyday Vocabulary", "Learn essential words through songs, flashcards, and visual games"],
+          ["Early Speaking Habits", "Simple, joyful sentences that build confidence from day one"],
+          ["Playful Practice", "Hands-on storytelling, drawing, and interactive classroom activities"]
+        ],
+        methodTitle: "Our Teaching Method",
+        methodBody: "Children learn best when they are having fun. Our lessons blend storytelling, games, and gentle repetition so young learners absorb English naturally and confidently."
+      },
+      ar: {
+        learnTitle: "ماذا ستتعلّم؟",
+        items: [
+          ["الصوتيات والنطق", "إتقان أصوات الحروف وأساسيات القراءة والتعرف على الكلمات"],
+          ["مفردات الحياة اليومية", "تعلّم الكلمات الأساسية عبر الأناشيد والبطاقات والألعاب البصرية"],
+          ["بدايات التحدث", "جمل بسيطة وممتعة تبني الثقة منذ اليوم الأول"],
+          ["تطبيق باللعب", "قصص تفاعلية ورسم وأنشطة صفية ممتعة"]
+        ],
+        methodTitle: "طريقة التدريس لدينا",
+        methodBody: "يتعلّم الأطفال بشكل أفضل عندما يستمتعون. تمزج دروسنا بين القصص والألعاب والتكرار اللطيف ليكتسب طفلك الإنجليزية بشكل طبيعي وواثق."
+      }
+    },
+    default: {
+      en: {
+        learnTitle: "What You'll Learn",
+        items: [
+          ["Conversational Mastery", "Master basic conversational skills for real-world situations"],
+          ["Comprehensive Understanding", "Written and oral comprehension adapted to your level"],
+          ["Grammar & Vocabulary", "Essential grammar rules and vocabulary building"],
+          ["Interactive Practice", "Practical application with interactive exercises and activities"]
+        ],
+        methodTitle: "Our Teaching Method",
+        methodBody: "Our immersive approach combines theory and practice for effective learning. You will benefit from interactive courses, practical exercises and personalized follow-up throughout your learning journey."
+      },
+      ar: {
+        learnTitle: "ماذا ستتعلّم؟",
+        items: [
+          ["إتقان المحادثة", "تعلّم مهارات المحادثة الأساسية للمواقف اليومية الواقعية"],
+          ["الفهم الشامل", "الفهم الكتابي والشفهي بما يتناسب مع مستواك"],
+          ["القواعد والمفردات", "أساسيات القواعد وبناء رصيد قوي من المفردات"],
+          ["تطبيق تفاعلي", "تطبيق عملي مع تمارين وأنشطة تفاعلية"]
+        ],
+        methodTitle: "طريقة التدريس لدينا",
+        methodBody: "يجمع منهجنا التفاعلي بين الجانب النظري والتطبيقي لتحقيق تعلّم فعّال، مع دروس تفاعلية وتمارين عملية ومتابعة شخصية طوال رحلتك التعليمية."
+      }
+    }
+  };
+
+  var colorClasses = ['eli-check-green', 'eli-check-blue', 'eli-check-purple', 'eli-check-orange'];
+
+  function isArabic(){
+    var htmlLang = (document.documentElement.getAttribute('lang') || '').toLowerCase();
+    var htmlDir  = (document.documentElement.getAttribute('dir') || '').toLowerCase();
+    var saved = '';
+    try { saved = (localStorage.getItem('eli_lang') || localStorage.getItem('lang') || '').toLowerCase(); } catch(e){}
+    return htmlLang.startsWith('ar') || htmlDir === 'rtl' || saved.startsWith('ar');
+  }
+
+  function detectCategoryKey(){
+    var p = (window.location.pathname || '').toLowerCase();
+    if (p === '/' || p === '/home' || p === '/index' || p.indexOf('/admin') === 0 || p.indexOf('/login') === 0 || p.indexOf('/register') === 0) {
+      return null; // لا نعرضها في الصفحة الرئيسية أو لوحة الإدارة
+    }
+    if (p.indexOf('course') === -1 && p.indexOf('categor') === -1 && p.indexOf('program') === -1 &&
+        p.indexOf('adult') === -1 && p.indexOf('teen') === -1 && p.indexOf('kid') === -1) {
+      return null;
+    }
+    if (p.indexOf('adult') !== -1) return 'adults';
+    if (p.indexOf('teen') !== -1)  return 'teens';
+    if (p.indexOf('kid') !== -1)   return 'kids';
+    return 'default';
+  }
+
+  function renderCards(){
+    var key = detectCategoryKey();
+    if (!key) return;
+    var lang = isArabic() ? 'ar' : 'en';
+    var data = (CATALOG[key] || CATALOG.default)[lang];
+
+    var existing = document.getElementById('eliCourseCurriculumCards');
+    if (existing) existing.remove();
+
+    var wrap = document.createElement('div');
+    wrap.id = 'eliCourseCurriculumCards';
+    wrap.className = 'eli-course-cards-wrap';
+    wrap.setAttribute('dir', lang === 'ar' ? 'rtl' : 'ltr');
+
+    var itemsHtml = data.items.map(function(it, i){
+      var cls = colorClasses[i % colorClasses.length];
+      return (
+        '<div class="eli-learn-item">' +
+          '<span class="eli-check-circle ' + cls + '">' + checkIcon + '</span>' +
+          '<div class="eli-learn-text">' +
+            '<strong>' + it[0] + '</strong>' +
+            '<span>' + it[1] + '</span>' +
+          '</div>' +
+        '</div>'
+      );
+    }).join('');
+
+    wrap.innerHTML =
+      '<div class="eli-info-card">' +
+        '<div class="eli-info-card-head">' +
+          '<span class="eli-head-badge">' + targetIcon + '</span>' +
+          '<h3>' + data.learnTitle + '</h3>' +
+        '</div>' +
+        '<div class="eli-learn-list">' + itemsHtml + '</div>' +
+      '</div>' +
+      '<div class="eli-info-card">' +
+        '<div class="eli-info-card-head">' +
+          '<span class="eli-head-badge">' + bookIcon + '</span>' +
+          '<h3>' + data.methodTitle + '</h3>' +
+        '</div>' +
+        '<p class="eli-method-text">' + data.methodBody + '</p>' +
+      '</div>';
+
+    var host = document.querySelector('main') || document.body;
+    var footer = document.querySelector('footer');
+    if (footer && footer.parentNode === host) host.insertBefore(wrap, footer);
+    else if (footer && footer.parentNode) footer.parentNode.insertBefore(wrap, footer);
+    else host.appendChild(wrap);
+  }
+
+  function init(){
+    renderCards();
+    var obs = new MutationObserver(renderCards);
+    obs.observe(document.documentElement, { attributes: true, attributeFilter: ['lang', 'dir'] });
+  }
+
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
+  else init();
+})();
+</script>
 </body>
 </html>
 
@@ -10029,5 +10222,153 @@ html.eli-theme-animating .track-card {
               box-shadow 0.75s ease !important;
 }
 /* === End ELI Slow Circular Theme Reveal === */
+
+/* === ELI Unified Course Curriculum Cards (What You'll Learn & Teaching Method) === */
+.eli-course-cards-wrap {
+  max-width: 920px;
+  margin: 28px auto 36px;
+  padding: 0 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  box-sizing: border-box;
+}
+
+.eli-info-card {
+  background: #ffffff;
+  border: 1px solid rgba(46, 16, 101, 0.08);
+  border-radius: 20px;
+  padding: 26px 28px;
+  box-shadow: 0 12px 32px rgba(15, 23, 42, 0.06);
+  transition: transform 0.22s ease, box-shadow 0.22s ease;
+}
+
+.eli-info-card:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 16px 38px rgba(46, 16, 101, 0.10);
+}
+
+.eli-info-card-head {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-bottom: 18px;
+}
+
+.eli-info-card-head h3 {
+  margin: 0;
+  font-size: 22px;
+  font-weight: 800;
+  color: #0f172a;
+}
+
+.eli-head-badge {
+  width: 40px;
+  height: 40px;
+  border-radius: 999px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: #f3e8ff;
+  color: #7c3aed;
+  flex-shrink: 0;
+}
+
+.eli-head-badge svg {
+  width: 20px;
+  height: 20px;
+}
+
+.eli-learn-list {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.eli-learn-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+}
+
+.eli-check-circle {
+  width: 30px;
+  height: 30px;
+  border-radius: 999px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  margin-top: 2px;
+}
+
+.eli-check-circle svg {
+  width: 16px;
+  height: 16px;
+}
+
+.eli-check-green  { background: #dcfce7; color: #16a34a; }
+.eli-check-blue   { background: #dbeafe; color: #2563eb; }
+.eli-check-purple { background: #f3e8ff; color: #7c3aed; }
+.eli-check-orange { background: #ffedd5; color: #ea580c; }
+
+.eli-learn-text strong {
+  display: block;
+  font-size: 16px;
+  font-weight: 700;
+  color: #0f172a;
+  margin-bottom: 2px;
+}
+
+.eli-learn-text span {
+  display: block;
+  font-size: 14.5px;
+  color: #475569;
+  line-height: 1.5;
+}
+
+.eli-method-text {
+  margin: 0;
+  font-size: 15.5px;
+  line-height: 1.7;
+  color: #334155;
+}
+
+/* Dark Mode support */
+html[data-theme="dark"] .eli-info-card {
+  background: #1d0c36;
+  border-color: rgba(250, 204, 21, 0.22);
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.35);
+}
+
+html[data-theme="dark"] .eli-info-card-head h3,
+html[data-theme="dark"] .eli-learn-text strong {
+  color: #f8fafc;
+}
+
+html[data-theme="dark"] .eli-learn-text span,
+html[data-theme="dark"] .eli-method-text {
+  color: rgba(248, 250, 252, 0.82);
+}
+
+html[data-theme="dark"] .eli-head-badge {
+  background: rgba(168, 85, 247, 0.24);
+  color: #e9d5ff;
+}
+
+/* RTL Support */
+.eli-course-cards-wrap[dir="rtl"] {
+  text-align: right;
+}
+
+@media (max-width: 640px) {
+  .eli-info-card {
+    padding: 20px 18px;
+  }
+  .eli-info-card-head h3 {
+    font-size: 19px;
+  }
+}
+/* === End ELI Unified Course Curriculum Cards === */
 </style>
 """
