@@ -4776,7 +4776,7 @@ body.dark [class*="eyebrow"], body.dark [class*="kicker"], body.dark [class*="ta
     "Teens Placement Test": "اختبار تحديد المستوى للمراهقين (Teens)",
     "Kids Placement Test": "اختبار تحديد المستوى للأطفال (Kids)",
     "University & Adults · Levels A0–C1": "الجامعيون والكبار · المستويات A0–C1",
-    "Middle & High School · Levels A0–C1": "المتوسط والثانوي · المستويات A0–C1",
+    "Middle & High School · Levels A0–C1": "المتوسط · المستويات A0–C1",
     "Young Learners · Levels A0–C1": "الصغار والأطفال · المستويات A0–C1",
     "Practical communication, academic & workplace English, listening & speaking.": "التواصل العملي، الإنجليزية الأكاديمية والمهنية، الاستماع والمحادثة.",
     "School & real-life English grammar, reading comprehension, audio & speaking.": "قواعد الإنجليزية المدرسية واليومية، فهم المقروء، الاستماع والمحادثة.",
