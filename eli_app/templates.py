@@ -9479,5 +9479,18 @@ html[data-theme="dark"] #eliThemeFloat .eli-theme-icon {
   filter: drop-shadow(0 6px 18px rgba(0, 0, 0, 0.25)) !important;
 }
 /* === End ELI Campaign Arabic Translation & Logo Emblem === */
+
+/* === ELI Remove Dark Background Bars Inside Instructor Cards === */
+#eliOrbitStage .eli-teacher-card p,
+#eliOrbitStage .eli-teacher-card .eli-teacher-role,
+#eliOrbitStage .eli-teacher-card .eli-teacher-bio,
+#eliOrbitStage .eli-teacher-card .role,
+#eliOrbitStage .eli-teacher-card .bio,
+#eliOrbitStage .eli-teacher-card div:not([class*="exp"]):not([class*="badge"]):not([class*="avatar"]):not([class*="img"]) {
+  background: transparent !important;
+  background-color: transparent !important;
+  box-shadow: none !important;
+}
+/* === End ELI Remove Dark Background Bars Inside Instructor Cards === */
 </style>
 """
