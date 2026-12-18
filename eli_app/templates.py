@@ -8163,9 +8163,9 @@ body.dark [class*="eyebrow"], body.dark [class*="kicker"], body.dark [class*="ta
 <script>
 /* ELI: Unified "What You'll Learn" & "Our Teaching Method" cards for all course/category pages */
 (function(){
-  var targetIcon = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></svg>';
-  var bookIcon   = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>';
-  var checkIcon  = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>';
+  var targetIcon = '<svg width="20" height="20" style="width:20px;height:20px;max-width:20px;max-height:20px;display:block;flex-shrink:0;" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></svg>';
+  var bookIcon   = '<svg width="20" height="20" style="width:20px;height:20px;max-width:20px;max-height:20px;display:block;flex-shrink:0;" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>';
+  var checkIcon  = '<svg width="16" height="16" style="width:16px;height:16px;max-width:16px;max-height:16px;display:block;flex-shrink:0;" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>';
 
   // عدّل هذه البيانات بسهولة لكل كاتيجوري أو أضف كاتيجوري جديدة بنفس الشكل
   var CATALOG = {
@@ -10568,5 +10568,29 @@ html[data-theme="dark"] .eli-lang-seg.is-active {
   box-shadow: 0 3px 12px rgba(250, 204, 21, 0.35) !important;
 }
 /* === End ELI Pro Header Language Switcher === */
+
+/* === ELI Fix Oversized Curriculum SVG Icons === */
+#eliCourseCurriculumCards svg {
+  max-width: 20px !important;
+  max-height: 20px !important;
+  flex-shrink: 0 !important;
+}
+#eliCourseCurriculumCards .eli-head-badge {
+  width: 40px !important;
+  height: 40px !important;
+  overflow: hidden !important;
+}
+#eliCourseCurriculumCards .eli-check-circle {
+  width: 30px !important;
+  height: 30px !important;
+  overflow: hidden !important;
+}
+#eliCourseCurriculumCards .eli-check-circle svg {
+  width: 16px !important;
+  height: 16px !important;
+  max-width: 16px !important;
+  max-height: 16px !important;
+}
+/* === End ELI Fix Oversized Curriculum SVG Icons === */
 </style>
 """
