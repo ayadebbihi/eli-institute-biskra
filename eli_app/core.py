@@ -2405,7 +2405,7 @@ def init_db():
             hero_subtitle TEXT NOT NULL DEFAULT 'Build your confidence, improve your communication, and find the English course that fits your goals.',
             hero_cta_text TEXT NOT NULL DEFAULT 'Register Now →',
             hero_image TEXT NOT NULL DEFAULT 'big-ben.jpg',
-            about_kicker TEXT NOT NULL DEFAULT 'Learn · Grow · Belong',
+            about_kicker TEXT NOT NULL DEFAULT 'Beyond Imagination',
             about_title TEXT NOT NULL DEFAULT 'About ELI Institute',
             about_subtitle TEXT NOT NULL DEFAULT 'ELI Institute supports learners as they build English skills and confidence. Our placement test helps students identify a suitable starting point for their learning journey.',
             about_section_title TEXT NOT NULL DEFAULT 'Four skills. One learning journey.',
@@ -3887,7 +3887,7 @@ def build_eli_unified_email_html(
           </td>
           <td valign="middle">
             <div style="color:#ffffff;font-size:21px;font-weight:900;letter-spacing:1px;line-height:1.15">ELI INSTITUTE</div>
-            <div style="color:#e7dafa;font-size:11.5px;font-weight:800;letter-spacing:2px;margin-top:4px">LEARN · GROW · BELONG</div>
+            <div style="color:#e7dafa;font-size:11.5px;font-weight:800;letter-spacing:2px;margin-top:4px">Beyond Imagination</div>
           </td>
         </tr>
       </table>
@@ -4131,7 +4131,7 @@ def get_site_pages_settings():
         "hero_subtitle": "Build your confidence, improve your communication, and find the English course that fits your goals.",
         "hero_cta_text": "Register Now →",
         "hero_image": "big-ben.jpg",
-        "about_kicker": "Learn · Grow · Belong",
+        "about_kicker": "Beyond Imagination",
         "about_title": "About ELI Institute",
         "about_subtitle": "ELI Institute supports learners as they build English skills and confidence. Our placement test helps students identify a suitable starting point for their learning journey.",
         "about_image": "eli-skills.png",

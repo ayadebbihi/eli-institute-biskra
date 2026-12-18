@@ -6431,7 +6431,7 @@ def admin_site_content():
                     request.form.get("hero_subtitle", "").strip()[:500],
                     request.form.get("hero_cta_text", "").strip()[:80] or "Register Now →",
                     hero_image,
-                    request.form.get("about_kicker", "").strip()[:120] or "Learn · Grow · Belong",
+                    request.form.get("about_kicker", "").strip()[:120] or "Beyond Imagination",
                     request.form.get("about_title", "").strip()[:180] or "About ELI Institute",
                     request.form.get("about_subtitle", "").strip()[:600],
                     request.form.get("about_section_title", "").strip()[:180] or "Four skills. One learning journey.",

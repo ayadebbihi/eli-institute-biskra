@@ -804,6 +804,25 @@ main, .container, .page-shell, .content-wrap {
   border-radius: 0 !important;
 }
 /* === End ELI Seamless Header & Logo Merge === */
+
+/* === ELI Full-Width Layout === */
+html, body {
+  overflow-x: hidden !important;
+}
+main, .container, .page-shell, .content-wrap, .wrap, .hero, .hero-home, section.hero, main > section {
+  max-width: 100% !important;
+  width: 100% !important;
+  margin-left: 0 !important;
+  margin-right: 0 !important;
+  padding-left: 0 !important;
+  padding-right: 0 !important;
+  border-radius: 0 !important;
+}
+.hero, .hero-home, section.hero {
+  padding-left: clamp(20px, 5vw, 72px) !important;
+  padding-right: clamp(20px, 5vw, 72px) !important;
+}
+/* === End ELI Full-Width Layout === */
 </style>
 
 <style id="eli-profile-panel-scroll">
@@ -826,7 +845,7 @@ main, .container, .page-shell, .content-wrap {
          onerror="this.style.display='none'">
     <div>
       <div class="brand-name">ELI INSTITUTE</div>
-      <div class="brand-sub">LEARN · GROW · BELONG</div>
+      <div class="brand-sub">Beyond Imagination</div>
     </div>
   </a>
   <nav class="top-nav" aria-label="Main navigation">
@@ -3956,7 +3975,7 @@ body.dark [class*="eyebrow"], body.dark [class*="kicker"], body.dark [class*="ta
     "Build your confidence, improve your communication, and find the English course that fits your goals.": "عزّز ثقتك بنفسك، طوّر مهارات التواصل لديك، واختر دورة اللغة الإنجليزية التي تناسب أهدافك.",
     "Register Now →": "سجّل الآن ←",
     "Register Now ↓": "سجّل الآن ↓",
-    "✦ Learn · Grow · Belong": "✦ تعلّم · تطوّر · انتمِ",
+    "✦ Beyond Imagination": "✦ تعلّم · تطوّر · انتمِ",
     "Why Choose ELI": "لماذا تختار معهد ELI؟",
     "Build practical English skills in a supportive, inspiring learning environment.": "طوّر مهاراتك العملية في اللغة الإنجليزية داخل بيئة تعليمية داعمة وملهمة.",
     "The institute introduction video will appear here soon.": "سيظهر الفيديو التعريفي بالمعهد هنا قريباً.",
@@ -4855,7 +4874,7 @@ body.dark [class*="eyebrow"], body.dark [class*="kicker"], body.dark [class*="ta
 });
 
   Object.assign(AR_DICT, {
-    "LEARN · GROW · BELONG": "تعلّم · تطوّر · انتمِ",
+    "Beyond Imagination": "تعلّم · تطوّر · انتمِ",
     "Certificate Maker & Studio": "استوديو تصميم وإصدار الشهادات",
     "Design, print & email student certificates": "تصميم وطباعة وإرسال شهادات الطلاب بالإيميل",
     "Manage Teachers & Table": "إدارة الأساتذة وجدول الأساتذة",
@@ -7632,7 +7651,7 @@ HOME = r"""
   <div class="eli-ambient-orb orb-1" aria-hidden="true"></div>
   <div class="eli-ambient-orb orb-2" aria-hidden="true"></div>
   <div class="eli-section-heading eli-why-heading">
-    <span class="eli-eyebrow eli-pulse-badge">✦ Learn · Grow · Belong</span>
+    <span class="eli-eyebrow eli-pulse-badge">✦ Beyond Imagination</span>
     <h2 id="why-eli-title" class="eli-animated-title">Why Choose ELI</h2>
     <div class="eli-title-underline" aria-hidden="true"><span></span></div>
     <p>Build practical English skills in a supportive, inspiring learning environment.</p>
