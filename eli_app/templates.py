@@ -8632,5 +8632,113 @@ section:has(video) iframe {
   margin-right: auto !important;
 }
 /* === End ELI Full-Width Why Choose ELI Video v2 === */
+
+/* === ELI Professional Header Polish === */
+header, .site-header, .eli-header {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  gap: 24px !important;
+  padding: 12px clamp(20px, 4vw, 56px) !important;
+  box-sizing: border-box !important;
+}
+
+/* Keep navigation links cleanly grouped with balanced breathing room */
+header nav, .site-header nav, .eli-nav, .nav-links {
+  display: flex !important;
+  align-items: center !important;
+  gap: clamp(18px, 2.2vw, 32px) !important;
+  margin-left: auto !important;
+  margin-right: 12px !important;
+}
+
+header nav a, .site-header nav a, .eli-nav a, .nav-links a {
+  font-size: 14.5px !important;
+  font-weight: 600 !important;
+  letter-spacing: 0.2px !important;
+  white-space: nowrap !important;
+  padding: 6px 2px !important;
+  opacity: 0.92 !important;
+  transition: color 0.2s ease, opacity 0.2s ease !important;
+}
+
+header nav a:hover, .site-header nav a:hover, .eli-nav a:hover {
+  opacity: 1 !important;
+  color: #facc15 !important;
+}
+
+/* Subtle glass-style utility bar on the far right */
+.header-actions, .header-tools, .nav-actions {
+  display: flex !important;
+  align-items: center !important;
+  gap: 10px !important;
+  padding-left: 18px !important;
+  border-left: 1px solid rgba(255, 255, 255, 0.16) !important;
+}
+
+/* Soften circular icon buttons (bell, search) */
+.header-icon-btn,
+.nav-icon-btn,
+header button[aria-label*="notif" i],
+header button[aria-label*="search" i] {
+  width: 38px !important;
+  height: 38px !important;
+  border-radius: 999px !important;
+  border: 1px solid rgba(255, 255, 255, 0.18) !important;
+  background: rgba(255, 255, 255, 0.06) !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  transition: background 0.2s ease, border-color 0.2s ease !important;
+}
+
+.header-icon-btn:hover,
+.nav-icon-btn:hover,
+header button[aria-label*="notif" i]:hover,
+header button[aria-label*="search" i]:hover {
+  background: rgba(255, 255, 255, 0.14) !important;
+  border-color: rgba(250, 204, 21, 0.55) !important;
+}
+
+/* Clean, refined language toggle */
+.header-lang-pill {
+  height: 38px !important;
+  padding: 3px !important;
+  border-radius: 999px !important;
+  border: 1px solid rgba(250, 204, 21, 0.45) !important;
+  background: rgba(255, 255, 255, 0.06) !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 2px !important;
+  box-shadow: none !important;
+}
+
+.header-lang-pill .lang-seg {
+  height: 30px !important;
+  padding: 0 12px !important;
+  border-radius: 999px !important;
+  font-size: 12.5px !important;
+  font-weight: 700 !important;
+  box-shadow: none !important;
+}
+
+.header-lang-pill .lang-seg.is-active {
+  background: #facc15 !important;
+  color: #2e1065 !important;
+  box-shadow: none !important;
+}
+
+/* Sleek Profile pill */
+.header-profile-btn, .profile-menu-btn, .nav-profile {
+  height: 38px !important;
+  padding: 0 14px 0 6px !important;
+  border-radius: 999px !important;
+  border: 1px solid rgba(255, 255, 255, 0.18) !important;
+  background: rgba(255, 255, 255, 0.07) !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 8px !important;
+}
+/* === End ELI Professional Header Polish === */
 </style>
 """
