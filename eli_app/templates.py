@@ -8621,6 +8621,172 @@ body.dark [class*="eyebrow"], body.dark [class*="kicker"], body.dark [class*="ta
   else init();
 })();
 </script>
+
+<script>
+/* ELI: High-visibility floating buttons (mobile & desktop) + strict icon-only globe button */
+(function(){
+  if (!document.getElementById('eliForceClearFloatsCSS')) {
+    var style = document.createElement('style');
+    style.id = 'eliForceClearFloatsCSS';
+    style.textContent = `
+      /* زر الدارك / اللايت مود العائم - واضح جداً في كل الشاشات */
+      #eliThemeFloat {
+        position: fixed !important;
+        right: 18px !important;
+        bottom: 20px !important;
+        z-index: 2147483000 !important;
+        min-width: 118px !important;
+        height: 52px !important;
+        padding: 0 20px !important;
+        border-radius: 999px !important;
+        background: #ffffff !important;
+        color: #2e1065 !important;
+        border: 2.5px solid #4c1d95 !important;
+        font-size: 15.5px !important;
+        font-weight: 800 !important;
+        display: inline-flex !important;
+        align-items: center !important;
+        justify-content: center !important;
+        gap: 8px !important;
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35), 0 0 0 3px rgba(255, 255, 255, 0.65) !important;
+        opacity: 1 !important;
+        visibility: visible !important;
+      }
+
+      html[data-theme="dark"] #eliThemeFloat {
+        background: #2e1065 !important;
+        color: #facc15 !important;
+        border: 2.5px solid #facc15 !important;
+        box-shadow: 0 10px 32px rgba(0, 0, 0, 0.55), 0 0 0 3px rgba(250, 204, 21, 0.25) !important;
+      }
+
+      #eliThemeFloat svg,
+      #eliThemeFloat .eli-theme-icon {
+        width: 22px !important;
+        height: 22px !important;
+        font-size: 20px !important;
+      }
+
+      /* فقاعة التخفيضات العائمة - كبيرة وبارزة جداً خصوصاً على الهاتف */
+      #eliPromoBubble {
+        position: fixed !important;
+        left: 18px !important;
+        bottom: 20px !important;
+        z-index: 2147483000 !important;
+        width: 80px !important;
+        height: 80px !important;
+        border-radius: 999px !important;
+        background: linear-gradient(135deg, #4c1d95 0%, #9333ea 100%) !important;
+        border: 3.5px solid #facc15 !important;
+        color: #facc15 !important;
+        box-shadow: 0 12px 34px rgba(46, 16, 101, 0.55), 0 0 0 4px rgba(250, 204, 21, 0.35) !important;
+        opacity: 1 !important;
+        visibility: visible !important;
+      }
+
+      #eliPromoBubble svg {
+        width: 36px !important;
+        height: 36px !important;
+      }
+
+      #eliPromoBubble .eli-promo-badge {
+        width: 28px !important;
+        height: 28px !important;
+        font-size: 14px !important;
+        font-weight: 900 !important;
+        top: -6px !important;
+        right: -6px !important;
+        border: 2px solid #2e1065 !important;
+      }
+
+      #eliPromoBubble .eli-promo-close {
+        width: 26px !important;
+        height: 26px !important;
+        font-size: 15px !important;
+        top: -7px !important;
+        left: -7px !important;
+      }
+
+      #eliPromoBubble .eli-promo-pin {
+        width: 28px !important;
+        height: 28px !important;
+        font-size: 14px !important;
+        bottom: -7px !important;
+        right: -7px !important;
+      }
+
+      #eliPromoCard {
+        z-index: 2147483001 !important;
+      }
+
+      @media (max-width: 640px) {
+        #eliThemeFloat {
+          right: 14px !important;
+          bottom: 16px !important;
+          min-width: 112px !important;
+          height: 52px !important;
+          padding: 0 18px !important;
+          font-size: 15px !important;
+        }
+
+        #eliPromoBubble {
+          left: 14px !important;
+          bottom: 16px !important;
+          width: 76px !important;
+          height: 76px !important;
+        }
+
+        #eliPromoBubble svg {
+          width: 34px !important;
+          height: 34px !important;
+        }
+      }
+
+      /* أيقونة الكرة الأرضية فقط بدون أي نص بجانبها */
+      .eli-globe-btn {
+        width: 38px !important;
+        height: 38px !important;
+        padding: 0 !important;
+        font-size: 0 !important;
+        line-height: 0 !important;
+      }
+      .eli-globe-btn svg {
+        width: 19px !important;
+        height: 19px !important;
+      }
+      .eli-globe-btn span {
+        display: none !important;
+      }
+    `;
+    (document.head || document.documentElement).appendChild(style);
+  }
+
+  function keepGlobeIconOnly(){
+    var header = document.querySelector('header');
+    if (!header) return;
+
+    // إخفاء أي زر لغة نصي ظاهر بجانب أيقونة الكرة الأرضية
+    header.querySelectorAll('a, button').forEach(function(el){
+      if (el.closest('.eli-globe-wrap')) return;
+      var txt = (el.textContent || '').replace(/\s+/g, ' ').trim();
+      if (/^(EN\s*\/\s*عربي|عربي\s*\/\s*EN|EN\s*\|\s*AR|AR\s*\|\s*EN|عربي|العربية|EN|AR|English)$/i.test(txt) && txt.length <= 12) {
+        el.style.setProperty('display', 'none', 'important');
+        el.style.setProperty('visibility', 'hidden', 'important');
+        el.style.setProperty('width', '0', 'important');
+        el.style.setProperty('height', '0', 'important');
+        el.style.setProperty('padding', '0', 'important');
+        el.style.setProperty('margin', '0', 'important');
+      }
+    });
+  }
+
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', keepGlobeIconOnly);
+  else keepGlobeIconOnly();
+
+  var obs = new MutationObserver(keepGlobeIconOnly);
+  obs.observe(document.documentElement, { childList: true, subtree: true });
+})();
+</script>
 </body>
 </html>
 
