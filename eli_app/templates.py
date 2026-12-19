@@ -8822,46 +8822,74 @@ body.dark [class*="eyebrow"], body.dark [class*="kicker"], body.dark [class*="ta
 })();
 </script>
 
+
+
 <script>
-/* ELI: Strict Dark Mode Colors for Active & Side Instructor Cards */
+/* ELI: Clean Instructor Text (No Purple Box) */
 (function(){
-  if (!document.getElementById('eliOrbitColorsFixCSS')) {
+  if (!document.getElementById('eliCleanInstCSS')) {
     var st = document.createElement('style');
-    st.id = 'eliOrbitColorsFixCSS';
+    st.id = 'eliCleanInstCSS';
     st.textContent = `
-      /* أولوية ثلاثية تتغلب على أي قاعدة عامة للبطاقة الوسطى النشطة في الوضع الداكن */
-      html[data-theme="dark"] body #eliOrbitStage#eliOrbitStage#eliOrbitStage .eli-inst-desc,
-      html[data-theme="dark"] body #eliOrbitStage#eliOrbitStage#eliOrbitStage p {
-        color: rgba(255, 255, 255, 0.88) !important;
+      /* إزالة أي خلفية أو إطار خلف نصوص بطاقات الأساتذة في الوضعين */
+      #eliOrbitStage#eliOrbitStage#eliOrbitStage .eli-txt-name,
+      #eliOrbitStage#eliOrbitStage#eliOrbitStage .eli-txt-role,
+      #eliOrbitStage#eliOrbitStage#eliOrbitStage .eli-txt-desc,
+      #eliOrbitStage#eliOrbitStage#eliOrbitStage p,
+      #eliOrbitStage#eliOrbitStage#eliOrbitStage h3,
+      #eliOrbitStage#eliOrbitStage#eliOrbitStage h4 {
+        background: transparent !important;
+        background-color: transparent !important;
+        background-image: none !important;
+        box-shadow: none !important;
+        border: none !important;
+        padding-left: 0 !important;
+        padding-right: 0 !important;
       }
 
-      html[data-theme="dark"] body #eliOrbitStage#eliOrbitStage#eliOrbitStage .eli-inst-role {
+      /* الوضع الفاتح (Light Mode): كتابة بنفسجية عادية بدون أي خلفية */
+      html:not([data-theme="dark"]) #eliOrbitStage#eliOrbitStage#eliOrbitStage .eli-txt-name,
+      html:not([data-theme="dark"]) #eliOrbitStage#eliOrbitStage#eliOrbitStage h3,
+      html:not([data-theme="dark"]) #eliOrbitStage#eliOrbitStage#eliOrbitStage h4 {
+        color: #2e1065 !important;
+      }
+      html:not([data-theme="dark"]) #eliOrbitStage#eliOrbitStage#eliOrbitStage .eli-txt-role {
+        color: #4c1d95 !important;
+      }
+      html:not([data-theme="dark"]) #eliOrbitStage#eliOrbitStage#eliOrbitStage .eli-txt-desc,
+      html:not([data-theme="dark"]) #eliOrbitStage#eliOrbitStage#eliOrbitStage p {
+        color: #4c1d95 !important;
+      }
+
+      /* الوضع الداكن (Dark Mode): الاسم أصفر والكتابة بيضاء فقط بدون أي خلفية */
+      html[data-theme="dark"] #eliOrbitStage#eliOrbitStage#eliOrbitStage .eli-txt-name,
+      html[data-theme="dark"] #eliOrbitStage#eliOrbitStage#eliOrbitStage h3,
+      html[data-theme="dark"] #eliOrbitStage#eliOrbitStage#eliOrbitStage h4 {
+        color: #facc15 !important;
+      }
+      html[data-theme="dark"] #eliOrbitStage#eliOrbitStage#eliOrbitStage .eli-txt-role,
+      html[data-theme="dark"] #eliOrbitStage#eliOrbitStage#eliOrbitStage .eli-txt-desc,
+      html[data-theme="dark"] #eliOrbitStage#eliOrbitStage#eliOrbitStage p {
         color: #ffffff !important;
       }
 
-      /* اسم الأستاذ فقط باللون الأصفر */
-      html[data-theme="dark"] body #eliOrbitStage#eliOrbitStage#eliOrbitStage h3,
-      html[data-theme="dark"] body #eliOrbitStage#eliOrbitStage#eliOrbitStage h4,
-      html[data-theme="dark"] body #eliOrbitStage#eliOrbitStage#eliOrbitStage .eli-inst-name {
-        color: #facc15 !important;
-      }
-
-      /* شارة سنوات الخبرة باللون البنفسجي الداكن لتظهر بوضوح فوق الخلفية الصفراء الفاتحة */
-      html[data-theme="dark"] body #eliOrbitStage#eliOrbitStage#eliOrbitStage .eli-inst-badge {
+      /* إبقاء شارة سنوات الخبرة بشكلها الأصلي المقروء */
+      #eliOrbitStage#eliOrbitStage#eliOrbitStage .eli-txt-badge {
         color: #2e1065 !important;
       }
     `;
     (document.head || document.documentElement).appendChild(st);
   }
 
-  function tagInstructorElements(){
+  function cleanCards(){
     var stage = document.getElementById('eliOrbitStage');
     if (!stage) return;
 
     stage.querySelectorAll('h2, h3, h4, h5, p, span, div, strong, small').forEach(function(el){
+      // استثناء الأزرار والحاويات التي تحتوي على صور أو عناوين فرعية (مثل جسم البطاقة نفسه)
       if (el.closest('button')) return;
-      // استهداف العناصر النصية الفعلية فقط (بدون الحاويات الكبيرة)
-      if (el.querySelector('h2, h3, h4, p, img, svg')) return;
+      if (el.parentElement === stage) return;
+      if (el.querySelector('img, svg, h1, h2, h3, h4, p')) return;
 
       var txt = (el.textContent || '').replace(/\s+/g, ' ').trim();
       if (!txt) return;
@@ -8869,28 +8897,33 @@ body.dark [class*="eyebrow"], body.dark [class*="kicker"], body.dark [class*="ta
       var cls = (el.className || '').toLowerCase();
       var tag = el.tagName;
 
-      // إزالة أي لون inline مفروض بالخطأ
+      // شارة سنوات الخبرة تُترك بخلفيتها الصفراء الفاتحة
+      if (/experience|سنوات|خبرة|\+\s*year/i.test(txt) || /(badge|exp|pill)/.test(cls)) {
+        el.classList.add('eli-txt-badge');
+        return;
+      }
+
+      // تنظيف أي خلفية أو لون inline مفروض على النص
+      el.style.removeProperty('background');
+      el.style.removeProperty('background-color');
       el.style.removeProperty('color');
 
-      if (/experience|سنوات|خبرة|\+\s*year/i.test(txt) || /(badge|exp|pill)/.test(cls)) {
-        el.classList.add('eli-inst-badge');
-      } else if (tag === 'H3' || tag === 'H4' || /(^|\s|[-_])name($|\s|[-_])/.test(cls)) {
-        el.classList.add('eli-inst-name');
+      if (tag === 'H3' || tag === 'H4' || /(^|\s|[-_])name($|\s|[-_])/.test(cls)) {
+        el.classList.add('eli-txt-name');
       } else if (tag === 'H5' || tag === 'STRONG' || /(role|title|spec|sub)/.test(cls) || txt.length <= 58) {
-        el.classList.add('eli-inst-role');
+        el.classList.add('eli-txt-role');
       } else {
-        el.classList.add('eli-inst-desc');
+        el.classList.add('eli-txt-desc');
       }
     });
   }
 
   function init(){
-    tagInstructorElements();
-    // إعادة التأكيد بعد نقر أسهم أو نقاط الكاروسيل فقط (بدون أي MutationObserver أو لاغ)
+    cleanCards();
     var stage = document.getElementById('eliOrbitStage');
     if (stage && stage.parentElement) {
       stage.parentElement.addEventListener('click', function(){
-        setTimeout(tagInstructorElements, 60);
+        setTimeout(cleanCards, 50);
       });
     }
   }
