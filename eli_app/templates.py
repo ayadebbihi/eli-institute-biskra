@@ -8932,6 +8932,313 @@ body.dark [class*="eyebrow"], body.dark [class*="kicker"], body.dark [class*="ta
   else init();
 })();
 </script>
+
+<script>
+/* ELI: Yellow Eyebrow Pills + Lag-Free Arabic Countdown + Bigger Animated Floats */
+(function(){
+  if (!document.getElementById('eliPolishV6CSS')) {
+    var st = document.createElement('style');
+    st.id = 'eliPolishV6CSS';
+    st.textContent = `
+      /* 1) توحيد الكتابة الصغيرة فوق Meet Our Expert Instructors و What Our Students Say باللون الأصفر */
+      .eli-eyebrow-yellow-pill {
+        background: #3b1578 !important;
+        color: #facc15 !important;
+        border: 1.5px solid rgba(250, 204, 21, 0.65) !important;
+        box-shadow: 0 4px 14px rgba(46, 16, 101, 0.18) !important;
+      }
+      .eli-eyebrow-yellow-pill * {
+        color: #facc15 !important;
+      }
+      html[data-theme="dark"] .eli-eyebrow-yellow-pill {
+        background: rgba(76, 29, 149, 0.65) !important;
+        color: #facc15 !important;
+        border-color: rgba(250, 204, 21, 0.70) !important;
+      }
+
+      /* 2) ثبات أرقام العد التنازلي بدون اهتزاز أو لاغ */
+      [id*="countdown"], [class*="countdown"], [id*="timer"], [class*="timer"] {
+        font-variant-numeric: tabular-nums !important;
+      }
+      [id*="countdown"] *, [class*="countdown"] *, [id*="timer"] *, [class*="timer"] * {
+        transition: none !important;
+      }
+
+      /* 3) تكبير زر الدارك مود العائم ليكون واضحاً جداً */
+      #eliThemeFloat {
+        position: fixed !important;
+        right: 20px !important;
+        bottom: 22px !important;
+        z-index: 2147483000 !important;
+        min-width: 136px !important;
+        height: 56px !important;
+        padding: 0 22px !important;
+        border-radius: 999px !important;
+        font-size: 16.5px !important;
+        font-weight: 800 !important;
+        border: 2.5px solid #4c1d95 !important;
+        background: #ffffff !important;
+        color: #2e1065 !important;
+        box-shadow: 0 10px 28px rgba(46, 16, 101, 0.30) !important;
+        display: inline-flex !important;
+        align-items: center !important;
+        justify-content: center !important;
+        gap: 9px !important;
+      }
+      #eliThemeFloat svg,
+      #eliThemeFloat .eli-theme-icon {
+        width: 22px !important;
+        height: 22px !important;
+        font-size: 21px !important;
+      }
+      html[data-theme="dark"] #eliThemeFloat {
+        background: #2e1065 !important;
+        color: #facc15 !important;
+        border-color: #facc15 !important;
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.55) !important;
+      }
+
+      /* 4) تكبير زر التخفيضات العائم وحركة أكثر حيوية مع دعم التثبيت */
+      @keyframes eliPromoFloatActive {
+        0%, 100% {
+          transform: translate3d(0, 0, 0) rotate(0deg) scale(1);
+          box-shadow: 0 12px 30px rgba(46, 16, 101, 0.48), 0 0 0 4px rgba(250, 204, 21, 0.32);
+        }
+        25% {
+          transform: translate3d(4px, -14px, 0) rotate(-6deg) scale(1.06);
+          box-shadow: 0 18px 38px rgba(46, 16, 101, 0.58), 0 0 0 10px rgba(250, 204, 21, 0.14);
+        }
+        50% {
+          transform: translate3d(0, -5px, 0) rotate(4deg) scale(1.02);
+          box-shadow: 0 14px 32px rgba(46, 16, 101, 0.50), 0 0 0 6px rgba(250, 204, 21, 0.25);
+        }
+        75% {
+          transform: translate3d(-4px, -12px, 0) rotate(6deg) scale(1.06);
+          box-shadow: 0 18px 36px rgba(46, 16, 101, 0.56), 0 0 0 9px rgba(250, 204, 21, 0.16);
+        }
+      }
+
+      #eliPromoBubble {
+        position: fixed !important;
+        left: 20px !important;
+        bottom: 22px !important;
+        z-index: 2147483000 !important;
+        width: 86px !important;
+        height: 86px !important;
+        border-radius: 999px !important;
+        border: 3.5px solid #facc15 !important;
+        animation: eliPromoFloatActive 2.4s ease-in-out infinite !important;
+        will-change: transform !important;
+      }
+
+      #eliPromoBubble:hover {
+        animation-play-state: paused !important;
+      }
+
+      /* عند الضغط على التثبيت: يتوقف عن الحركة تماماً */
+      #eliPromoBubble.eli-bubble-pinned,
+      #eliPromoBubble.is-pinned,
+      #eliPromoBubble.pinned,
+      #eliPromoBubble[data-pinned="true"],
+      #eliPromoBubble[data-pinned="1"] {
+        animation: none !important;
+        transform: none !important;
+        will-change: auto !important;
+        box-shadow: 0 10px 26px rgba(46, 16, 101, 0.45), 0 0 0 3px rgba(250, 204, 21, 0.45) !important;
+      }
+
+      #eliPromoBubble svg {
+        width: 38px !important;
+        height: 38px !important;
+      }
+      #eliPromoBubble .eli-promo-badge {
+        width: 30px !important;
+        height: 30px !important;
+        font-size: 14.5px !important;
+        font-weight: 900 !important;
+        top: -6px !important;
+        right: -6px !important;
+      }
+      #eliPromoBubble .eli-promo-close {
+        width: 26px !important;
+        height: 26px !important;
+        font-size: 15px !important;
+        top: -7px !important;
+        left: -7px !important;
+      }
+      #eliPromoBubble .eli-promo-pin {
+        width: 28px !important;
+        height: 28px !important;
+        font-size: 14px !important;
+        bottom: -7px !important;
+        right: -7px !important;
+        cursor: pointer !important;
+      }
+      #eliPromoBubble.eli-bubble-pinned .eli-promo-pin {
+        background: #facc15 !important;
+        color: #2e1065 !important;
+        border: 2px solid #2e1065 !important;
+      }
+      #eliPromoCard {
+        z-index: 2147483001 !important;
+      }
+
+      @media (max-width: 640px) {
+        #eliThemeFloat {
+          right: 14px !important;
+          bottom: 16px !important;
+          min-width: 124px !important;
+          height: 52px !important;
+          padding: 0 18px !important;
+          font-size: 15.5px !important;
+        }
+        #eliPromoBubble {
+          left: 14px !important;
+          bottom: 16px !important;
+          width: 78px !important;
+          height: 78px !important;
+        }
+        #eliPromoBubble svg {
+          width: 34px !important;
+          height: 34px !important;
+        }
+      }
+    `;
+    (document.head || document.documentElement).appendChild(st);
+  }
+
+  // 1) تطبيق اللون الأصفر على الكتابة الصغيرة فوق قسمي الأساتذة وآراء الطلاب فقط
+  function styleSectionEyebrows(){
+    document.querySelectorAll('section').forEach(function(sec){
+      var t = sec.textContent || '';
+      var isTarget =
+        t.indexOf('Meet Our Expert Instructors') !== -1 ||
+        t.indexOf('تعرّف على أساتذتنا') !== -1 ||
+        t.indexOf('أساتذتنا') !== -1 ||
+        t.indexOf('What Our Students Say') !== -1 ||
+        t.indexOf('ماذا يقول طلابنا') !== -1;
+      if (!isTarget) return;
+
+      // الشارة التي تسبق العنوان الرئيسي h2 مباشرةً أو تحمل نصها المعروف
+      sec.querySelectorAll('span, div, p').forEach(function(el){
+        if (el.closest('#eliOrbitStage, button, a, blockquote')) return;
+        if (el.querySelector('h1, h2, h3, p, section, img')) return;
+        var txt = (el.textContent || '').replace(/\s+/g, ' ').trim();
+        if (!txt || txt.length > 70) return;
+
+        if (/ELI ACADEMIC TEAM|ACADEMIC TEAM|الفريق الأكاديمي|AVERAGE RATING|VERIFIED REVIEWS|تقييم.*مراجع|مراجعات موثقة/i.test(txt)) {
+          el.classList.add('eli-eyebrow-yellow-pill');
+        }
+      });
+
+      var h2 = sec.querySelector('h2');
+      if (h2 && h2.previousElementSibling) {
+        var prev = h2.previousElementSibling;
+        var pt = (prev.textContent || '').trim();
+        if (pt && pt.length <= 75 && !prev.querySelector('h1, h2, h3, img')) {
+          prev.classList.add('eli-eyebrow-yellow-pill');
+        }
+      }
+    });
+  }
+
+  // 2) ترجمة العد التنازلي للعربية بشكل خفيف وثابت وبدون أي لاغ
+  var cdMap = {
+    'days': 'أيام', 'day': 'يوم',
+    'hours': 'ساعات', 'hour': 'ساعة', 'hrs': 'ساعات',
+    'minutes': 'دقائق', 'minute': 'دقيقة', 'mins': 'دقائق', 'min': 'دقيقة',
+    'seconds': 'ثوانٍ', 'second': 'ثانية', 'secs': 'ثوانٍ', 'sec': 'ثانية'
+  };
+
+  function isArabic(){
+    var l = (document.documentElement.getAttribute('lang') || '').toLowerCase();
+    var d = (document.documentElement.getAttribute('dir') || '').toLowerCase();
+    return l.startsWith('ar') || d === 'rtl';
+  }
+
+  var cdLock = false;
+  function localizeCountdown(root){
+    if (!root || cdLock || !isArabic()) return;
+    cdLock = true;
+    try {
+      var walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, null);
+      var node;
+      while ((node = walker.nextNode())) {
+        var raw = node.nodeValue;
+        if (!raw || !/[a-zA-Z]/.test(raw)) continue;
+        var trimmed = raw.trim().toLowerCase();
+        if (cdMap[trimmed]) {
+          node.nodeValue = raw.replace(raw.trim(), cdMap[trimmed]);
+        } else if (/\d+\s*[dhms]\b/i.test(raw)) {
+          var updated = raw
+            .replace(/(\d+)\s*d\b/gi, '$1 يوم')
+            .replace(/(\d+)\s*h\b/gi, '$1 س')
+            .replace(/(\d+)\s*m\b/gi, '$1 د')
+            .replace(/(\d+)\s*s\b/gi, '$1 ث');
+          if (updated !== raw) node.nodeValue = updated;
+        }
+      }
+    } finally {
+      cdLock = false;
+    }
+  }
+
+  function setupSmoothCountdown(){
+    var boxes = document.querySelectorAll('[id*="countdown"], [class*="countdown"], [id*="timer"], [class*="timer"]');
+    boxes.forEach(function(box){
+      if (box.dataset.eliCdBound) return;
+      box.dataset.eliCdBound = '1';
+      localizeCountdown(box);
+      // مراقبة خفيفة محصورة فقط داخل صندوق العد التنازلي
+      var obs = new MutationObserver(function(){
+        if (isArabic()) localizeCountdown(box);
+      });
+      obs.observe(box, { characterData: true, childList: true, subtree: true });
+    });
+  }
+
+  // 3) تفعيل زر التثبيت لفقاعة التخفيضات (إيقاف/تشغيل الحركة)
+  function setupPromoPin(){
+    var bubble = document.getElementById('eliPromoBubble');
+    if (!bubble) return;
+
+    try {
+      if (localStorage.getItem('eli_promo_bubble_pinned') === '1') {
+        bubble.classList.add('eli-bubble-pinned');
+      }
+    } catch(e){}
+
+    var pinBtn = bubble.querySelector('.eli-promo-pin');
+    if (pinBtn && !pinBtn.dataset.eliPinBound) {
+      pinBtn.dataset.eliPinBound = '1';
+      pinBtn.title = 'تثبيت / تحريك الزر';
+      pinBtn.addEventListener('click', function(e){
+        e.stopPropagation();
+        var pinned = bubble.classList.toggle('eli-bubble-pinned');
+        try { localStorage.setItem('eli_promo_bubble_pinned', pinned ? '1' : '0'); } catch(err){}
+      });
+    }
+  }
+
+  function init(){
+    styleSectionEyebrows();
+    setupSmoothCountdown();
+    setupPromoPin();
+
+    // عند تغيّر اللغة فقط نعيد تنسيق الشارات وترجمة العد التنازلي
+    var langObs = new MutationObserver(function(){
+      styleSectionEyebrows();
+      if (isArabic()) {
+        document.querySelectorAll('[id*="countdown"], [class*="countdown"], [id*="timer"], [class*="timer"]').forEach(localizeCountdown);
+      }
+    });
+    langObs.observe(document.documentElement, { attributes: true, attributeFilter: ['lang', 'dir'] });
+  }
+
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
+  else init();
+})();
+</script>
 </body>
 </html>
 
