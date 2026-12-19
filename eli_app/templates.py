@@ -842,7 +842,7 @@ main, .container, .page-shell, .content-wrap, .wrap, .hero, .hero-home, section.
 <div class="eli-scroll-progress" id="eli-scroll-progress" aria-hidden="true"></div>
 <header class="topbar">
   <a class="brand notranslate" translate="no" dir="ltr" href="{{ url_for('home') }}" aria-label="ELI Institute home" style="text-decoration:none;color:inherit;flex-shrink:0">
-    <img src="{{ url_for('static', filename='eli-logo.png') }}"
+    <img src="{{ url_for('static', filename='eli-logo.png?v=yellow4') }}"
          alt="Eli Institute logo"
          onerror="this.style.display='none'">
     <div>
@@ -2406,7 +2406,7 @@ body.dark [class*="eyebrow"], body.dark [class*="kicker"], body.dark [class*="ta
           {% set parts = message.split('||', 1) %}
           <div class="eli-united-notice is-{{ cat }}" data-notice-cat="{{ cat }}">
             <div class="eli-notice-icon" aria-hidden="true" style="background:#ffffff !important;padding:3px;border:1.5px solid #e5d8f4;box-shadow:0 4px 12px rgba(40,16,79,0.14)">
-              <img src="{{ url_for('static', filename='eli-logo.png') }}" alt="ELI" style="width:100%;height:100%;object-fit:contain;border-radius:7px;display:block">
+              <img src="{{ url_for('static', filename='eli-logo.png?v=yellow4') }}" alt="ELI" style="width:100%;height:100%;object-fit:contain;border-radius:7px;display:block">
             </div>
             <div class="eli-notice-body">
               <span class="eli-notice-tag">
@@ -6775,7 +6775,7 @@ body.dark [class*="eyebrow"], body.dark [class*="kicker"], body.dark [class*="ta
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="ELI Institute">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<link rel="apple-touch-icon" href="{{ url_for('static', filename='eli-logo.png') }}">
+<link rel="apple-touch-icon" href="{{ url_for('static', filename='eli-logo.png?v=yellow4') }}">
 <style>
   html {
     -webkit-text-size-adjust: 100%;
@@ -7005,7 +7005,7 @@ body.dark [class*="eyebrow"], body.dark [class*="kicker"], body.dark [class*="ta
 
 <!-- TOP-OF-SCREEN PHONE & DESKTOP NOTIFICATION POPUP -->
 <div id="eli-top-push-banner" class="eli-top-push-banner" role="alert" aria-live="polite">
-  <div class="eli-top-push-icon" style="background:#ffffff !important;padding:3px;border:1.5px solid #ffde00"><img src="{{ url_for('static', filename='eli-logo.png') }}" alt="ELI" style="width:100%;height:100%;object-fit:contain;border-radius:10px;display:block"></div>
+  <div class="eli-top-push-icon" style="background:#ffffff !important;padding:3px;border:1.5px solid #ffde00"><img src="{{ url_for('static', filename='eli-logo.png?v=yellow4') }}" alt="ELI" style="width:100%;height:100%;object-fit:contain;border-radius:10px;display:block"></div>
   <a id="eli-top-push-link" href="#" class="eli-top-push-body">
     <strong id="eli-top-push-title">ELI Institute Notification</strong>
     <span id="eli-top-push-text">You have a new update.</span>
@@ -7099,8 +7099,8 @@ body.dark [class*="eyebrow"], body.dark [class*="kicker"], body.dark [class*="ta
     if ('Notification' in window && Notification.permission === 'granted') {
       const opts = {
         body: body || '',
-        icon: '/static/eli-logo.png',
-        badge: '/static/eli-logo.png',
+        icon: '/static/eli-logo.png?v=yellow4',
+        badge: '/static/eli-logo.png?v=yellow4',
         tag: 'eli-institute-' + Date.now(),
         renotify: true,
         requireInteraction: false,
@@ -7191,7 +7191,7 @@ body.dark [class*="eyebrow"], body.dark [class*="kicker"], body.dark [class*="ta
           listEl.innerHTML = data.items.slice(0, 10).map(item => `
             <div class="eli-bell-card ${item.is_unread ? 'is-unread' : 'is-read'}" data-uid="${item.uid}" style="display:flex;align-items:flex-start;gap:10px;padding:11px 12px;border-radius:15px;background:${item.is_unread ? 'linear-gradient(135deg,#fffdf4 0%,#f8f2ff 100%)' : '#faf7ff'};border:${item.is_unread ? '1.5px solid #ffd84d' : '1px solid #eadff4'};box-shadow:${item.is_unread ? '0 6px 16px rgba(40,16,79,0.08)' : 'none'};opacity:${item.is_unread ? '1' : '0.68'};transition:all .22s ease">
               <div style="flex:0 0 34px;width:34px;height:34px;border-radius:10px;background:#ffffff;border:1.5px solid ${item.is_unread ? '#ffde00' : '#dfd2f0'};padding:3px;display:grid;place-items:center;box-shadow:0 3px 8px rgba(40,16,79,0.12)">
-                <img src="/static/eli-logo.png" alt="ELI" style="width:100%;height:100%;object-fit:contain;border-radius:6px">
+                <img src="/static/eli-logo.png?v=yellow4" alt="ELI" style="width:100%;height:100%;object-fit:contain;border-radius:6px">
               </div>
               <div style="flex:1;min-width:0">
                 <a href="${item.url}" onclick="window.eliMarkBellItemRead && window.eliMarkBellItemRead('${item.uid}', null, true)" style="display:block;text-decoration:none;color:#28104f">
@@ -8370,13 +8370,165 @@ body.dark [class*="eyebrow"], body.dark [class*="kicker"], body.dark [class*="ta
 
 
 
+
+
 <script>
-/* ELI: Zero-lag Globe Icon Wrapper + Yellow Hero Eyebrow + Instructors Section Tagging */
+/* ELI: Clean Globe Language Switcher V5 */
 (function(){
+  if (!document.getElementById('eliGlobeV5CSS')) {
+    var st = document.createElement('style');
+    st.id = 'eliGlobeV5CSS';
+    st.textContent = `
+      .eli-globe-wrap {
+        position: relative !important;
+        display: inline-flex !important;
+        align-items: center !important;
+        justify-content: center !important;
+        vertical-align: middle !important;
+      }
+      .eli-globe-btn {
+        width: 36px !important;
+        height: 36px !important;
+        padding: 0 !important;
+        border-radius: 999px !important;
+        border: 1px solid rgba(255, 255, 255, 0.30) !important;
+        background: rgba(255, 255, 255, 0.14) !important;
+        color: #ffffff !important;
+        display: inline-flex !important;
+        align-items: center !important;
+        justify-content: center !important;
+        cursor: pointer !important;
+        transition: background 0.2s ease, transform 0.2s ease !important;
+      }
+      .eli-globe-btn:hover {
+        background: rgba(255, 255, 255, 0.25) !important;
+        transform: translateY(-1px) !important;
+      }
+      .eli-globe-btn svg {
+        width: 18px !important;
+        height: 18px !important;
+        display: block !important;
+        pointer-events: none !important;
+      }
+      .eli-globe-menu {
+        position: absolute !important;
+        top: calc(100% + 8px) !important;
+        right: 0 !important;
+        min-width: 132px !important;
+        padding: 5px !important;
+        border-radius: 12px !important;
+        background: #ffffff !important;
+        border: 1px solid rgba(76, 29, 149, 0.18) !important;
+        box-shadow: 0 12px 28px rgba(15, 23, 42, 0.20) !important;
+        display: none !important;
+        flex-direction: column !important;
+        gap: 2px !important;
+        z-index: 2147483005 !important;
+      }
+      html[dir="rtl"] .eli-globe-menu {
+        right: auto !important;
+        left: 0 !important;
+      }
+      .eli-globe-wrap.is-open .eli-globe-menu {
+        display: flex !important;
+      }
+      .eli-globe-item {
+        display: flex !important;
+        align-items: center !important;
+        justify-content: space-between !important;
+        width: 100% !important;
+        padding: 8px 11px !important;
+        border: 0 !important;
+        border-radius: 8px !important;
+        background: transparent !important;
+        color: #1e1b4b !important;
+        font-size: 13.5px !important;
+        font-weight: 600 !important;
+        cursor: pointer !important;
+        text-align: start !important;
+      }
+      .eli-globe-item:hover,
+      .eli-globe-item.is-active {
+        background: #f3e8ff !important;
+        color: #4c1d95 !important;
+      }
+      .eli-globe-check {
+        font-size: 12px !important;
+        opacity: 0 !important;
+      }
+      .eli-globe-item.is-active .eli-globe-check {
+        opacity: 1 !important;
+      }
+      html[data-theme="dark"] .eli-globe-menu {
+        background: #1d0c36 !important;
+        border-color: rgba(250, 204, 21, 0.32) !important;
+      }
+      html[data-theme="dark"] .eli-globe-item {
+        color: #f8fafc !important;
+      }
+      html[data-theme="dark"] .eli-globe-item:hover,
+      html[data-theme="dark"] .eli-globe-item.is-active {
+        background: rgba(250, 204, 21, 0.16) !important;
+        color: #facc15 !important;
+      }
+      .eli-orig-lang-hidden {
+        position: fixed !important;
+        left: -9999px !important;
+        top: -9999px !important;
+        opacity: 0 !important;
+        width: 1px !important;
+        height: 1px !important;
+        overflow: hidden !important;
+      }
+      /* تثبيت عبارة Your English journey starts here صفراء في كل الأوضاع */
+      .eli-hero-eyebrow-yellow { color: #facc15 !important; }
+      /* إصلاح قسم Meet Our Expert Instructors */
+      html:not([data-theme="dark"]) .eli-instructors-sec,
+      html[data-theme="light"] .eli-instructors-sec { background: transparent !important; }
+      html[data-theme="dark"] .eli-instructors-sec h1,
+      html[data-theme="dark"] .eli-instructors-sec h2,
+      html[data-theme="dark"] .eli-instructors-sec h3,
+      html[data-theme="dark"] #eliOrbitStage h3,
+      html[data-theme="dark"] #eliOrbitStage h4,
+      html[data-theme="dark"] #eliOrbitStage [class*="name"] { color: #facc15 !important; }
+      html[data-theme="dark"] .eli-instructors-sec p,
+      html[data-theme="dark"] .eli-instructors-sec span,
+      html[data-theme="dark"] #eliOrbitStage p,
+      html[data-theme="dark"] #eliOrbitStage span,
+      html[data-theme="dark"] #eliOrbitStage div { color: #ffffff !important; }
+      html[data-theme="dark"] #eliOrbitStage [class*="badge"],
+      html[data-theme="dark"] #eliOrbitStage [class*="exp"],
+      html[data-theme="dark"] #eliOrbitStage [class*="pill"] { color: #2e1065 !important; }
+    `;
+    (document.head || document.documentElement).appendChild(st);
+  }
+
   var globeSVG = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>';
 
-  function applyStaticClasses(){
-    // 1) تثبيت عبارة "Your English journey starts here" باللون الأصفر
+  function detectIsArabic(){
+    var l = (document.documentElement.getAttribute('lang') || '').toLowerCase();
+    var d = (document.documentElement.getAttribute('dir') || '').toLowerCase();
+    if (l.startsWith('ar') || d === 'rtl') return true;
+    if (l.startsWith('en') || d === 'ltr') return false;
+    try {
+      var s = (localStorage.getItem('eli_lang') || localStorage.getItem('lang') || '').toLowerCase();
+      if (s.startsWith('ar')) return true;
+    } catch(e){}
+    return false;
+  }
+
+  function triggerElement(el){
+    if (!el) return false;
+    if (el.tagName === 'A' && el.getAttribute('href') && el.getAttribute('href') !== '#' && !el.getAttribute('href').startsWith('javascript:')) {
+      window.location.href = el.getAttribute('href');
+      return true;
+    }
+    el.click();
+    return true;
+  }
+
+  function init(){
+    // 1) وسم عبارة الهيرو وقسم الأساتذة مرة واحدة فقط
     document.querySelectorAll('span, p, div').forEach(function(el){
       if (el.children.length > 0) return;
       var t = (el.textContent || '').trim();
@@ -8384,74 +8536,126 @@ body.dark [class*="eyebrow"], body.dark [class*="kicker"], body.dark [class*="ta
         el.classList.add('eli-hero-eyebrow-yellow');
       }
     });
-
-    // 2) وسم قسم Meet Our Expert Instructors
     document.querySelectorAll('section').forEach(function(sec){
       var t = sec.textContent || '';
       if (t.indexOf('Meet Our Expert Instructors') !== -1 || t.indexOf('تعرّف على أساتذتنا') !== -1) {
         sec.classList.add('eli-instructors-sec');
       }
     });
-  }
 
-  function setupGlobeOnce(){
-    var header = document.querySelector('header');
+    // 2) إيجاد عناصر تبديل اللغة الأصلية في الهيدر
+    var header = document.querySelector('header') || document.querySelector('nav');
     if (!header || header.querySelector('.eli-globe-wrap')) return;
 
-    var orig = null;
-    header.querySelectorAll('a, button').forEach(function(el){
-      if (orig) return;
-      var t = (el.textContent || '').replace(/\s+/g, ' ').trim();
-      if (/^(EN\s*\/\s*عربي|عربي\s*\/\s*EN|EN\s*\|\s*AR|AR\s*\|\s*EN|عربي|العربية|EN|English)$/i.test(t) && t.length <= 12) {
-        orig = el;
-      }
-    });
-    if (!orig) return;
+    var enBtn = null, arBtn = null, toggleBtn = null, selectEl = null, anchorEl = null;
+    var candidates = header.querySelectorAll('a, button, select');
 
-    // إخفاء الزر الأصلي بصرياً فقط مع إبقائه حياً لتنفيذ الحدث الأصلي كما هو
-    orig.style.setProperty('position', 'absolute', 'important');
-    orig.style.setProperty('opacity', '0', 'important');
-    orig.style.setProperty('pointer-events', 'none', 'important');
-    orig.style.setProperty('width', '0', 'important');
-    orig.style.setProperty('height', '0', 'important');
+    candidates.forEach(function(el){
+      if (el.closest('.eli-globe-wrap')) return;
+      var tag = el.tagName;
+      var txt = (el.textContent || '').replace(/\s+/g, ' ').trim();
+      var href = (el.getAttribute('href') || '').toLowerCase();
+      var dlang = (el.getAttribute('data-lang') || '').toLowerCase();
+      var oc = (el.getAttribute('onclick') || '').toLowerCase();
+      var idcls = ((el.id || '') + ' ' + (el.className || '')).toLowerCase();
+
+      if (tag === 'SELECT' && (idcls.indexOf('lang') !== -1 || txt.indexOf('عربي') !== -1)) {
+        selectEl = el;
+        if (!anchorEl) anchorEl = el;
+        return;
+      }
+
+      var isLangEl =
+        dlang === 'ar' || dlang === 'en' ||
+        href.indexOf('lang=') !== -1 || href.indexOf('/lang/') !== -1 || href.indexOf('set_lang') !== -1 ||
+        oc.indexOf('lang') !== -1 || idcls.indexOf('lang') !== -1 ||
+        (/^(EN\s*\/\s*عربي|عربي\s*\/\s*EN|EN\s*\|\s*AR|AR\s*\|\s*EN|عربي|العربية|EN|AR|English)$/i.test(txt) && txt.length <= 14);
+
+      if (!isLangEl) return;
+      if (!anchorEl) anchorEl = el;
+
+      // تصنيف الزر: هل هو خاص بالعربية أم الإنجليزية أم زر تبديل واحد؟
+      if (dlang === 'ar' || href.indexOf('=ar') !== -1 || href.indexOf('/ar') !== -1 || oc.indexOf("'ar'") !== -1 || oc.indexOf('"ar"') !== -1 || /^(عربي|العربية|AR)$/i.test(txt)) {
+        if (!arBtn) arBtn = el;
+      } else if (dlang === 'en' || href.indexOf('=en') !== -1 || href.indexOf('/en') !== -1 || oc.indexOf("'en'") !== -1 || oc.indexOf('"en"') !== -1 || /^(EN|English)$/i.test(txt)) {
+        if (!enBtn) enBtn = el;
+      } else {
+        if (!toggleBtn) toggleBtn = el;
+      }
+      el.classList.add('eli-orig-lang-hidden');
+    });
+
+    if (selectEl) selectEl.classList.add('eli-orig-lang-hidden');
+    // إذا وُجد زر واحد فقط (مثلاً يكتب "عربي" وقت الإنجليزية ويتحول إلى "EN" وقت العربية)، نعتبره زر تبديل toggle
+    if (!toggleBtn && ((arBtn && !enBtn) || (enBtn && !arBtn))) {
+      toggleBtn = arBtn || enBtn;
+    }
+
+    if (!anchorEl) return;
 
     var wrap = document.createElement('div');
     wrap.className = 'eli-globe-wrap';
     wrap.innerHTML =
       '<button type="button" class="eli-globe-btn" aria-label="Language">' + globeSVG + '</button>' +
       '<div class="eli-globe-menu">' +
-        '<button type="button" class="eli-globe-item" data-lang="en">English</button>' +
-        '<button type="button" class="eli-globe-item" data-lang="ar">العربية</button>' +
+        '<button type="button" class="eli-globe-item" data-target="en"><span>English</span><span class="eli-globe-check">✓</span></button>' +
+        '<button type="button" class="eli-globe-item" data-target="ar"><span>العربية</span><span class="eli-globe-check">✓</span></button>' +
       '</div>';
 
-    orig.parentNode.insertBefore(wrap, orig);
+    anchorEl.parentNode.insertBefore(wrap, anchorEl);
 
-    var btn = wrap.querySelector('.eli-globe-btn');
-    btn.addEventListener('click', function(e){
+    var trigger = wrap.querySelector('.eli-globe-btn');
+    var items = wrap.querySelectorAll('.eli-globe-item');
+
+    function syncCheck(){
+      var ar = detectIsArabic();
+      items.forEach(function(it){
+        it.classList.toggle('is-active', it.getAttribute('data-target') === (ar ? 'ar' : 'en'));
+      });
+    }
+    syncCheck();
+
+    trigger.addEventListener('click', function(e){
       e.stopPropagation();
       wrap.classList.toggle('is-open');
+      syncCheck();
     });
 
-    wrap.querySelectorAll('.eli-globe-item').forEach(function(item){
-      item.addEventListener('click', function(e){
+    items.forEach(function(it){
+      it.addEventListener('click', function(e){
         e.stopPropagation();
-        var wantAr = item.getAttribute('data-lang') === 'ar';
-        var isAr = (document.documentElement.getAttribute('lang') || '').toLowerCase().startsWith('ar') ||
-                   (document.documentElement.getAttribute('dir') || '').toLowerCase() === 'rtl';
+        var target = it.getAttribute('data-target');
+        var wantAr = (target === 'ar');
+        var currentlyAr = detectIsArabic();
         wrap.classList.remove('is-open');
-        // استدعاء النقرة الأصلية فقط عند الحاجة للتغيير (بدون إعادة تحميل أو لاغ)
-        if (wantAr !== isAr) orig.click();
+
+        if (selectEl) {
+          selectEl.value = target;
+          selectEl.dispatchEvent(new Event('change', { bubbles: true }));
+          setTimeout(syncCheck, 120);
+          return;
+        }
+
+        // إذا كان هناك زران منفصلان (عربي وإنجليزي)
+        if (arBtn && enBtn && arBtn !== enBtn) {
+          triggerElement(wantAr ? arBtn : enBtn);
+          setTimeout(syncCheck, 120);
+          return;
+        }
+
+        // إذا كان هناك زر تبديل واحد: نضغطه فقط عندما تختلف اللغة المطلوبة عن الحالية (بدون تغيير html قبل النقرة!)
+        if (toggleBtn) {
+          if (wantAr !== currentlyAr) {
+            triggerElement(toggleBtn);
+          }
+          setTimeout(syncCheck, 120);
+        }
       });
     });
 
     document.addEventListener('click', function(e){
       if (!wrap.contains(e.target)) wrap.classList.remove('is-open');
     });
-  }
-
-  function init(){
-    applyStaticClasses();
-    setupGlobeOnce();
   }
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
@@ -8492,7 +8696,7 @@ HOME = r"""
 {% if student_logged_in %}
 <div class="eli-notice-stack" id="eli-home-welcome-wrap">
   <div class="eli-united-notice {% if student_welcome_new %}is-register{% else %}is-welcome{% endif %}" id="eli-returning-student" role="status" aria-live="polite">
-    <div class="eli-notice-icon" aria-hidden="true" style="background:#ffffff !important;padding:3px;border:1.5px solid #e5d8f4;box-shadow:0 4px 12px rgba(40,16,79,0.14)"><img src="{{ url_for('static', filename='eli-logo.png') }}" alt="ELI" style="width:100%;height:100%;object-fit:contain;border-radius:7px;display:block"></div>
+    <div class="eli-notice-icon" aria-hidden="true" style="background:#ffffff !important;padding:3px;border:1.5px solid #e5d8f4;box-shadow:0 4px 12px rgba(40,16,79,0.14)"><img src="{{ url_for('static', filename='eli-logo.png?v=yellow4') }}" alt="ELI" style="width:100%;height:100%;object-fit:contain;border-radius:7px;display:block"></div>
     <div class="eli-notice-body">
       <span class="eli-notice-tag">{% if student_welcome_new %}NEW STUDENT{% else %}SIGNED IN{% endif %}</span>
       <strong>{% if student_welcome_new %}Welcome to the ELI Family, {{ student_name.split()[0] }}!{% else %}Welcome back, {{ student_name.split()[0] }}!{% endif %}</strong>
@@ -10665,114 +10869,6 @@ html[data-theme="dark"] .eli-students-section > div > p {
 }
 /* === End ELI Fix: What Our Students Say Text Contrast === */
 
-/* === ELI Final Fixes: Hero Badge + Instructors Light/Dark Colors === */
-/* أ) عبارة "Your English journey starts here" تبقى صفراء في اللايت والدارك مود */
-.eli-hero-eyebrow-yellow {
-  color: #facc15 !important;
-}
 
-/* ب) قسم Meet Our Expert Instructors */
-/* في اللايت مود: بدون أي خلفية بنفسجية إضافية */
-html:not([data-theme="dark"]) .eli-instructors-sec,
-html[data-theme="light"] .eli-instructors-sec {
-  background: transparent !important;
-}
-
-/* في الدارك مود: العنوان فقط أصفر، وباقي النصوص بيضاء واضحة */
-html[data-theme="dark"] .eli-instructors-sec h1,
-html[data-theme="dark"] .eli-instructors-sec h2,
-html[data-theme="dark"] .eli-instructors-sec h3,
-html[data-theme="dark"] .eli-instructors-sec h4,
-html[data-theme="dark"] #eliOrbitStage h3,
-html[data-theme="dark"] #eliOrbitStage h4,
-html[data-theme="dark"] #eliOrbitStage [class*="name"] {
-  color: #facc15 !important;
-}
-
-html[data-theme="dark"] .eli-instructors-sec p,
-html[data-theme="dark"] .eli-instructors-sec span,
-html[data-theme="dark"] #eliOrbitStage p,
-html[data-theme="dark"] #eliOrbitStage span,
-html[data-theme="dark"] #eliOrbitStage div {
-  color: #ffffff !important;
-}
-
-/* إبقاء نص شارة الخبرة بنفسجياً داكناً فوق خلفيتها الفاتحة */
-html[data-theme="dark"] #eliOrbitStage [class*="badge"],
-html[data-theme="dark"] #eliOrbitStage [class*="exp"],
-html[data-theme="dark"] #eliOrbitStage [class*="pill"] {
-  color: #2e1065 !important;
-}
-
-/* ج) أيقونة الكرة الأرضية بدون نص وبدون لاغ */
-.eli-globe-wrap {
-  position: relative !important;
-  display: inline-flex !important;
-  align-items: center !important;
-}
-.eli-globe-btn {
-  width: 36px !important;
-  height: 36px !important;
-  padding: 0 !important;
-  border-radius: 999px !important;
-  border: 1px solid rgba(255, 255, 255, 0.3) !important;
-  background: rgba(255, 255, 255, 0.14) !important;
-  color: #ffffff !important;
-  display: inline-flex !important;
-  align-items: center !important;
-  justify-content: center !important;
-  cursor: pointer !important;
-}
-.eli-globe-btn svg {
-  width: 18px !important;
-  height: 18px !important;
-  display: block !important;
-}
-.eli-globe-menu {
-  position: absolute !important;
-  top: calc(100% + 8px) !important;
-  right: 0 !important;
-  min-width: 130px !important;
-  padding: 5px !important;
-  border-radius: 12px !important;
-  background: #ffffff !important;
-  border: 1px solid rgba(76, 29, 149, 0.18) !important;
-  box-shadow: 0 10px 26px rgba(15, 23, 42, 0.18) !important;
-  display: none !important;
-  flex-direction: column !important;
-  gap: 2px !important;
-  z-index: 10000 !important;
-}
-html[dir="rtl"] .eli-globe-menu {
-  right: auto !important;
-  left: 0 !important;
-}
-.eli-globe-wrap.is-open .eli-globe-menu {
-  display: flex !important;
-}
-.eli-globe-item {
-  width: 100% !important;
-  padding: 7px 10px !important;
-  border: 0 !important;
-  border-radius: 8px !important;
-  background: transparent !important;
-  color: #1e1b4b !important;
-  font-size: 13px !important;
-  font-weight: 600 !important;
-  cursor: pointer !important;
-  text-align: start !important;
-}
-.eli-globe-item:hover {
-  background: #f3e8ff !important;
-  color: #4c1d95 !important;
-}
-html[data-theme="dark"] .eli-globe-menu {
-  background: #1d0c36 !important;
-  border-color: rgba(250, 204, 21, 0.3) !important;
-}
-html[data-theme="dark"] .eli-globe-item {
-  color: #f8fafc !important;
-}
-/* === End ELI Final Fixes === */
 </style>
 """
