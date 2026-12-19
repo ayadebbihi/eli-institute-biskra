@@ -9239,6 +9239,459 @@ body.dark [class*="eyebrow"], body.dark [class*="kicker"], body.dark [class*="ta
   else init();
 })();
 </script>
+
+<script>
+/* ELI: Complete Site-Wide Bilingual Engine V7 */
+(function(){
+  if (window.__ELI_I18N_V7_LOADED) return;
+  window.__ELI_I18N_V7_LOADED = true;
+
+  // 1) CSS توحيد الشارة الصفراء فوق قسم التخفيضات + دعم اتجاه العربية
+  if (!document.getElementById('eliI18nV7CSS')) {
+    var st = document.createElement('style');
+    st.id = 'eliI18nV7CSS';
+    st.textContent = `
+      .eli-campaign-eyebrow-yellow {
+        color: #facc15 !important;
+        border-color: rgba(250, 204, 21, 0.65) !important;
+        background: rgba(46, 16, 101, 0.45) !important;
+      }
+      .eli-campaign-eyebrow-yellow * {
+        color: #facc15 !important;
+      }
+    `;
+    (document.head || document.documentElement).appendChild(st);
+  }
+
+  // 2) قاموس الترجمة الشامل لكل أقسام وصفحات الموقع
+  var EXACT = {
+    // الهيدر والتنقل
+    'home': 'الرئيسية',
+    'courses': 'الدورات',
+    'test': 'الاختبار',
+    'placement test': 'اختبار تحديد المستوى',
+    'events': 'الفعاليات',
+    'contact us': 'اتصل بنا',
+    'contact': 'اتصل بنا',
+    'profile': 'حسابي',
+    'my profile': 'حسابي',
+    'login': 'تسجيل الدخول',
+    'log in': 'تسجيل الدخول',
+    'sign in': 'تسجيل الدخول',
+    'sign up': 'إنشاء حساب',
+    'register': 'التسجيل',
+    'logout': 'تسجيل الخروج',
+    'log out': 'تسجيل الخروج',
+    'dashboard': 'لوحة التحكم',
+    'admin': 'الإدارة',
+    'admin panel': 'لوحة الإدارة',
+    'notifications': 'الإشعارات',
+    'search': 'بحث',
+    'beyond imagination': 'تفوق الخيال',
+
+    // زر الدارك واللايت مود العائم
+    'dark': 'داكن',
+    'light': 'فاتح',
+    'dark mode': 'الوضع الداكن',
+    'light mode': 'الوضع الفاتح',
+
+    // قسم الهيرو الرئيسي
+    'your english journey starts here': 'رحلتك في تعلم الإنجليزية تبدأ من هنا',
+    'welcome to eli institute.': 'مرحباً بكم في معهد ELI.',
+    'welcome to eli institute': 'مرحباً بكم في معهد ELI',
+    'build your confidence, improve your communication, and find the english course that fits your goals.': 'ابنِ ثقتك بنفسك، طوّر مهارات تواصلك، واختر دورة اللغة الإنجليزية المناسبة لأهدافك.',
+    'register now': 'سجّل الآن',
+    'register now →': 'سجّل الآن ←',
+    'register now ↓': 'سجّل الآن ↓',
+    'enroll now': 'سجّل الآن',
+    'enroll now →': 'سجّل الآن ←',
+    'start now': 'ابدأ الآن',
+    'start now →': 'ابدأ الآن ←',
+    'take placement test': 'ابدأ اختبار تحديد المستوى',
+    'start placement test': 'ابدأ اختبار تحديد المستوى',
+    'explore courses': 'استكشف الدورات',
+    'view courses': 'عرض الدورات',
+    'learn more': 'اعرف المزيد',
+    'view details': 'عرض التفاصيل',
+    'read more': 'اقرأ المزيد',
+
+    // قسم التخفيضات والعد التنازلي
+    'eli institute · next course': 'معهد ELI · الدورة القادمة',
+    'eli institute • next course': 'معهد ELI · الدورة القادمة',
+    'eli institute - next course': 'معهد ELI · الدورة القادمة',
+    'special registration discounts are live!': 'تخفيضات التسجيل الخاصة متاحة الآن!',
+    'special registration discounts are live': 'تخفيضات التسجيل الخاصة متاحة الآن',
+    'register for the next course while the special discount is available.': 'سجّل في الدورة القادمة الآن واستفد من التخفيض الخاص قبل انتهائه.',
+    'days': 'أيام',
+    'day': 'يوم',
+    'hours': 'ساعات',
+    'hour': 'ساعة',
+    'hrs': 'ساعات',
+    'minutes': 'دقائق',
+    'minute': 'دقيقة',
+    'mins': 'دقائق',
+    'min': 'دقيقة',
+    'seconds': 'ثوانٍ',
+    'second': 'ثانية',
+    'secs': 'ثوانٍ',
+    'sec': 'ثانية',
+    'registration opens:': 'يبدأ التسجيل:',
+    'registration opens': 'يبدأ التسجيل',
+    'discount ends:': 'ينتهي التخفيض:',
+    'discount ends': 'ينتهي التخفيض',
+    'special discount': 'تخفيض خاص',
+    'limited time offer': 'عرض لفترة محدودة',
+    'claim discount': 'احصل على التخفيض',
+    'view discount': 'عرض التخفيض',
+    'discounts available': 'التخفيضات متوفرة',
+
+    // قسم الأساتذة وتفاصيلهم الكاملة
+    'eli academic team': 'الفريق الأكاديمي لمعهد ELI',
+    'meet our expert instructors': 'تعرّف على أساتذتنا الخبراء',
+    'experienced educators dedicated to guiding every student to english fluency.': 'أساتذة ذوو خبرة ملتزمون بمرافقة كل طالب نحو إتقان اللغة الإنجليزية بطلاقة.',
+    'ms. lina khelifi': 'الأستاذة لينا خليفي',
+    'kids phonics & early learners coordinator': 'منسقة الصوتيات وتعليم الصغار',
+    'creates playful, visual storytelling lessons that help young learners master pronunciation naturally.': 'تصمّم دروساً تفاعلية بالقصص المصورة واللعب لمساعدة الصغار على إتقان النطق بشكل طبيعي.',
+    'ms. sara mansouri': 'الأستاذة سارة منصوري',
+    'teens & interactive communication specialist': 'أخصائية المراهقين والتواصل التفاعلي',
+    'focuses on confidence-building conversation labs, listening skills, and modern grammar for teens.': 'تركّز على ورشات المحادثة لبناء الثقة، ومهارات الاستماع، والقواعد الحديثة للمراهقين.',
+    'mr. yacine benali': 'الأستاذ ياسين بن علي',
+    'senior ielts & academic english lead': 'المشرف الأول على IELTS والإنجليزية الأكاديمية',
+    'specializes in spoken fluency, academic writing, and cefr b1-c1 exam preparation for adults.': 'متخصص في الطلاقة الشفوية، والكتابة الأكاديمية، والتحضير لامتحانات CEFR B1–C1 للكبار.',
+    'mr. adam zerrouki': 'الأستاذ آدم زروقي',
+    'business english & executive coaching': 'الإنجليزية للأعمال والتدريب المهني',
+    'trains professionals and university students in presentations, interviews, and workplace fluency.': 'يدرّب المهنيين والطلبة الجامعيين على العروض التقديمية ومقابلات العمل والطلاقة المهنية.',
+
+    // قسم آراء الطلاب
+    'what our students say': 'ماذا يقول طلابنا',
+    'real ratings and comments from learners studying adults, teens, kids, and online english programs at eli institute biskra.': 'تقييمات وآراء حقيقية من متعلمي برامج الكبار والمراهقين والأطفال والإنجليزية أونلاين في معهد ELI بسكرة.',
+    'leave a star rating & comment': 'أضف تقييمك وتعليقك',
+    'yasmine k.': 'ياسمين ك.',
+    'lina m.': 'لينا م.',
+    'amine b.': 'أمين ب.',
+    '"my son loves his saturday english group at eli institute! he learned phonics and speaking so quickly."': '«ابني يحب مجموعته للغة الإنجليزية يوم السبت في معهد ELI! تعلّم الصوتيات والتحدث بسرعة كبيرة.»',
+    '"interactive lessons, supportive teachers, and a great atmosphere. the placement test put me in the exact right level."': '«دروس تفاعلية، أساتذة داعمون، وأجواء رائعة. اختبار تحديد المستوى وضعني في المستوى المناسب تماماً.»',
+    '"the speaking sessions at eli biskra completely changed my confidence in english interviews. highly recommended!"': '«حصص المحادثة في معهد ELI بسكرة غيّرت ثقتي تماماً في مقابلات العمل بالإنجليزية. أنصح به بشدة!»',
+
+    // الدورات وصفحات الدورات
+    'our courses': 'دوراتنا التدريبية',
+    'choose your program': 'اختر برنامجك التدريبي',
+    'courses for adults': 'دورات الكبار',
+    'courses for teens': 'دورات المراهقين',
+    'courses for kids': 'دورات الأطفال',
+    'online courses': 'دورات أونلاين',
+    'online english': 'الإنجليزية أونلاين',
+    'adults': 'الكبار',
+    'teens': 'المراهقين',
+    'kids': 'الأطفال',
+    'online': 'أونلاين',
+    'our teaching method': 'منهجيتنا في التدريس',
+    'build confidence for work, study, travel, and everyday communication.': 'ابنِ ثقتك للعمل والدراسة والسفر والتواصل اليومي.',
+    'speak confidently in real-life & workplace situations': 'تحدث بثقة في مواقف الحياة اليومية وبيئة العمل',
+    'develop listening, reading, writing & grammar step by step': 'طوّر مهارات الاستماع والقراءة والكتابة والقواعد خطوة بخطوة',
+    'flexible schedules for university students & professionals': 'جداول مرنة للطلبة الجامعيين والمهنيين',
+    'interactive communicative approach combining real-world speaking practice, guided feedback, and structured cefr level progression.': 'منهج تواصلي تفاعلي يجمع بين ممارسة التحدث الواقعي والتوجيه المستمر والتدرج المنظم وفق مستويات CEFR.',
+    '← back to courses': 'العودة إلى الدورات →',
+    'back to courses': 'العودة إلى الدورات',
+    'back to home': 'العودة إلى الرئيسية',
+
+    // عناصر شائعة في بقية الصفحات (الاختبار، الفعاليات، اتصل بنا، الحساب، الفوتر)
+    'full name': 'الاسم الكامل',
+    'first name': 'الاسم',
+    'last name': 'اللقب',
+    'email': 'البريد الإلكتروني',
+    'email address': 'البريد الإلكتروني',
+    'phone': 'رقم الهاتف',
+    'phone number': 'رقم الهاتف',
+    'password': 'كلمة المرور',
+    'confirm password': 'تأكيد كلمة المرور',
+    'age': 'العمر',
+    'level': 'المستوى',
+    'your level': 'مستواك',
+    'message': 'الرسالة',
+    'your message': 'رسالتك',
+    'send message': 'إرسال الرسالة',
+    'submit': 'إرسال',
+    'save': 'حفظ',
+    'save changes': 'حفظ التغييرات',
+    'cancel': 'إلغاء',
+    'close': 'إغلاق',
+    'next': 'التالي',
+    'previous': 'السابق',
+    'back': 'رجوع',
+    'start test': 'ابدأ الاختبار',
+    'finish test': 'إنهاء الاختبار',
+    'your score': 'نتيجتك',
+    'upcoming events': 'الفعاليات القادمة',
+    'no upcoming events': 'لا توجد فعاليات قادمة حالياً',
+    'get in touch': 'تواصل معنا',
+    'location': 'الموقع',
+    'address': 'العنوان',
+    'working hours': 'أوقات العمل',
+    'follow us': 'تابعنا',
+    'quick links': 'روابط سريعة',
+    'all rights reserved': 'جميع الحقوق محفوظة',
+    'all rights reserved.': 'جميع الحقوق محفوظة.'
+  };
+
+  var MONTHS_AR = {
+    'january': 'جانفي', 'jan': 'جانفي',
+    'february': 'فيفري', 'feb': 'فيفري',
+    'march': 'مارس', 'mar': 'مارس',
+    'april': 'أفريل', 'apr': 'أفريل',
+    'may': 'ماي',
+    'june': 'جوان', 'jun': 'جوان',
+    'july': 'جويلية', 'jul': 'جويلية',
+    'august': 'أوت', 'aug': 'أوت',
+    'september': 'سبتمبر', 'sep': 'سبتمبر', 'sept': 'سبتمبر',
+    'october': 'أكتوبر', 'oct': 'أكتوبر',
+    'november': 'نوفمبر', 'nov': 'نوفمبر',
+    'december': 'ديسمبر', 'dec': 'ديسمبر'
+  };
+
+  function normKey(s){
+    return s
+      .replace(/[\u2018\u2019]/g, "'")
+      .replace(/[\u201C\u201D]/g, '"')
+      .replace(/[\u2013\u2014]/g, '-')
+      .replace(/\s+/g, ' ')
+      .trim()
+      .toLowerCase();
+  }
+
+  function translateStringToAr(raw){
+    if (!raw || !/[a-zA-Z]/.test(raw)) return raw;
+
+    var lead = (raw.match(/^\s*/) || [''])[0];
+    var trail = (raw.match(/\s*$/) || [''])[0];
+    var core = raw.trim();
+
+    // إبقاء الرموز التعبيرية والنجوم في البداية مع ترجمة النص بعدها
+    var prefixMatch = core.match(/^([✨★⭐🔥🎉🎁📌•·✓✔]+\s*)/);
+    var prefix = prefixMatch ? prefixMatch[1] : '';
+    var body = prefix ? core.slice(prefix.length).trim() : core;
+
+    var key = normKey(body);
+    if (EXACT[key]) {
+      return lead + prefix + EXACT[key] + trail;
+    }
+
+    // أنماط ديناميكية (سنوات الخبرة، التقييمات، الأعمار، التواريخ)
+    var m;
+
+    // 6+ Years Experience -> +6 سنوات خبرة
+    m = body.match(/^(\d+)\s*\+\s*years?\s*experience$/i);
+    if (m) return lead + prefix + '+' + m[1] + ' سنوات خبرة' + trail;
+
+    // 5.0 / 5.0 AVERAGE RATING · 3 VERIFIED REVIEWS
+    m = body.match(/^([\d.]+)\s*\/\s*5(?:\.0)?\s*average\s*rating\s*[·•-]\s*(\d+)\s*verified\s*reviews?$/i);
+    if (m) return lead + prefix + 'تقييم ' + m[1] + ' / 5.0 · ' + m[2] + ' مراجعات موثقة' + trail;
+
+    // 15+ YEARS / 11-15 YEARS
+    m = body.match(/^(\d+)\s*\+\s*years?$/i);
+    if (m) return lead + prefix + '+' + m[1] + ' سنة' + trail;
+    m = body.match(/^(\d+)\s*[-–]\s*(\d+)\s*years?$/i);
+    if (m) return lead + prefix + m[1] + '–' + m[2] + ' سنة' + trail;
+
+    // Registration opens: 1 December 2026 / Discount ends: 30 December 2026
+    var replaced = body;
+    replaced = replaced.replace(/Registration opens\s*:/gi, 'يبدأ التسجيل:');
+    replaced = replaced.replace(/Discount ends\s*:/gi, 'ينتهي التخفيض:');
+    replaced = replaced.replace(/\b(January|February|March|April|May|June|July|August|September|October|November|December|Jan|Feb|Mar|Apr|Jun|Jul|Aug|Sep|Sept|Oct|Nov|Dec)\b/gi, function(w){
+      return MONTHS_AR[w.toLowerCase()] || w;
+    });
+    if (replaced !== body) {
+      return lead + prefix + replaced + trail;
+    }
+
+    return raw;
+  }
+
+  // حفظ النصوص الإنجليزية الأصلية لاستعادتها بدقة عند الرجوع لـ English
+  var origTextMap = new WeakMap();
+  var origAttrMap = new WeakMap();
+
+  function isSkippedNode(el){
+    if (!el || el.nodeType !== 1) return false;
+    var tag = el.tagName;
+    if (tag === 'SCRIPT' || tag === 'STYLE' || tag === 'NOSCRIPT' || tag === 'CODE' || tag === 'PRE' || tag === 'TEXTAREA') return true;
+    if (el.closest('.eli-globe-menu')) return true;
+    return false;
+  }
+
+  function applyLanguageToRoot(root, lang){
+    if (!root) return;
+    var toAr = (lang === 'ar');
+
+    // ترجمة العقد النصية
+    var walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, {
+      acceptNode: function(n){
+        if (!n.nodeValue || !n.nodeValue.trim()) return NodeFilter.FILTER_REJECT;
+        if (isSkippedNode(n.parentElement)) return NodeFilter.FILTER_REJECT;
+        return NodeFilter.FILTER_ACCEPT;
+      }
+    });
+
+    var nodes = [];
+    var cur;
+    while ((cur = walker.nextNode())) nodes.push(cur);
+
+    nodes.forEach(function(node){
+      if (toAr) {
+        if (!origTextMap.has(node) && /[a-zA-Z]/.test(node.nodeValue)) {
+          origTextMap.set(node, node.nodeValue);
+        }
+        var src = origTextMap.has(node) ? origTextMap.get(node) : node.nodeValue;
+        var ar = translateStringToAr(src);
+        if (ar !== node.nodeValue) node.nodeValue = ar;
+      } else {
+        if (origTextMap.has(node)) {
+          var en = origTextMap.get(node);
+          if (node.nodeValue !== en) node.nodeValue = en;
+        }
+      }
+    });
+
+    // ترجمة خصائص placeholder و title و aria-label في الحقول والأزرار
+    var elems = root.querySelectorAll ? root.querySelectorAll('input[placeholder], textarea[placeholder], [title]') : [];
+    elems.forEach(function(el){
+      if (isSkippedNode(el)) return;
+      ['placeholder', 'title'].forEach(function(attr){
+        var val = el.getAttribute(attr);
+        if (!val) return;
+        var store = origAttrMap.get(el);
+        if (!store) { store = {}; origAttrMap.set(el, store); }
+        if (toAr) {
+          if (!store[attr] && /[a-zA-Z]/.test(val)) store[attr] = val;
+          var src = store[attr] || val;
+          var ar = translateStringToAr(src);
+          if (ar !== val) el.setAttribute(attr, ar);
+        } else if (store[attr]) {
+          el.setAttribute(attr, store[attr]);
+        }
+      });
+    });
+  }
+
+  // 3) تلوين شارة "ELI Institute · Next Course" باللون الأصفر لتوحيد كل الأقسام
+  function highlightCampaignEyebrow(){
+    document.querySelectorAll('section, div').forEach(function(el){
+      if (el.children.length > 2 || el.closest('header, footer, nav, #eliOrbitStage')) return;
+      var txt = (el.textContent || '').replace(/\s+/g, ' ').trim();
+      if (!txt || txt.length > 55) return;
+      if (/ELI Institute\s*[·•-]\s*Next Course|معهد\s*ELI\s*[·•-]\s*الدورة القادمة/i.test(txt)) {
+        el.classList.add('eli-campaign-eyebrow-yellow');
+      }
+    });
+    document.querySelectorAll('h1, h2').forEach(function(h){
+      var ht = (h.textContent || '').trim();
+      if (/Special registration discounts|تخفيضات التسجيل الخاصة/i.test(ht)) {
+        var prev = h.previousElementSibling;
+        if (prev && (prev.textContent || '').trim().length <= 60) {
+          prev.classList.add('eli-campaign-eyebrow-yellow');
+        }
+      }
+    });
+  }
+
+  function getSavedLang(){
+    try {
+      var u = new URL(window.location.href);
+      var qp = (u.searchParams.get('lang') || '').toLowerCase();
+      if (qp === 'ar' || qp === 'en') return qp;
+    } catch(e){}
+    var htmlL = (document.documentElement.getAttribute('lang') || '').toLowerCase();
+    var htmlD = (document.documentElement.getAttribute('dir') || '').toLowerCase();
+    if (htmlL.startsWith('ar') || htmlD === 'rtl') return 'ar';
+    try {
+      var ls = (localStorage.getItem('eli_lang') || localStorage.getItem('lang') || '').toLowerCase();
+      if (ls.startsWith('ar')) return 'ar';
+      if (ls.startsWith('en')) return 'en';
+    } catch(e){}
+    if (/(?:^|;\s*)(?:eli_lang|lang)=ar\b/i.test(document.cookie)) return 'ar';
+    return 'en';
+  }
+
+  function saveLang(lang){
+    try {
+      localStorage.setItem('eli_lang', lang);
+      localStorage.setItem('lang', lang);
+    } catch(e){}
+    document.cookie = 'lang=' + lang + '; path=/; max-age=31536000';
+    document.cookie = 'eli_lang=' + lang + '; path=/; max-age=31536000';
+  }
+
+  function syncSiteLanguage(lang, persist){
+    var target = (lang === 'ar') ? 'ar' : 'en';
+    if (persist) saveLang(target);
+    document.documentElement.setAttribute('lang', target);
+    document.documentElement.setAttribute('dir', target === 'ar' ? 'rtl' : 'ltr');
+    applyLanguageToRoot(document.body, target);
+    highlightCampaignEyebrow();
+    // تحديث علامة الصح في قائمة الكرة الأرضية
+    document.querySelectorAll('.eli-globe-item').forEach(function(it){
+      var t = it.getAttribute('data-target') || it.getAttribute('data-lang');
+      it.classList.toggle('is-active', t === target);
+    });
+  }
+
+  function bindEvents(){
+    // ربط نقر خيارات الكرة الأرضية مباشرةً بالتعريب الكامل وتعميمه على كل الصفحات
+    document.addEventListener('click', function(e){
+      var item = e.target && e.target.closest ? e.target.closest('.eli-globe-item') : null;
+      if (item) {
+        var lang = item.getAttribute('data-target') || item.getAttribute('data-lang');
+        if (lang === 'ar' || lang === 'en') {
+          saveLang(lang);
+          setTimeout(function(){ syncSiteLanguage(lang, true); }, 60);
+          setTimeout(function(){ syncSiteLanguage(lang, true); }, 260);
+        }
+        return;
+      }
+
+      // تحديث نص زر الدارك/لايت مود فور تبديل المظهر (Dark <-> داكن، Light <-> فاتح)
+      var themeBtn = e.target && e.target.closest ? e.target.closest('#eliThemeFloat') : null;
+      if (themeBtn) {
+        setTimeout(function(){
+          if (getSavedLang() === 'ar') {
+            origTextMap = new WeakMap(); // تحديث الذاكرة لنص الزر الجديد إن تغير من Dark لـ Light
+            applyLanguageToRoot(themeBtn, 'ar');
+          }
+        }, 50);
+        return;
+      }
+
+      // تحديث ترجمة بطاقات الأساتذة عند تقليب الكاروسيل
+      var orbit = e.target && e.target.closest ? e.target.closest('#eliOrbitStage, .eli-instructors-sec') : null;
+      if (orbit && getSavedLang() === 'ar') {
+        setTimeout(function(){ applyLanguageToRoot(orbit, 'ar'); }, 60);
+      }
+    }, true);
+
+    // مراقبة تغيّر lang/dir على عنصر <html> فقط (خفيفة جداً وبدون أي لاغ)
+    var obs = new MutationObserver(function(){
+      var l = (document.documentElement.getAttribute('lang') || '').toLowerCase();
+      var d = (document.documentElement.getAttribute('dir') || '').toLowerCase();
+      var current = (l.startsWith('ar') || d === 'rtl') ? 'ar' : 'en';
+      applyLanguageToRoot(document.body, current);
+      highlightCampaignEyebrow();
+    });
+    obs.observe(document.documentElement, { attributes: true, attributeFilter: ['lang', 'dir'] });
+  }
+
+  function init(){
+    highlightCampaignEyebrow();
+    var initial = getSavedLang();
+    if (initial === 'ar') {
+      syncSiteLanguage('ar', false);
+    }
+    bindEvents();
+  }
+
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
+  else init();
+})();
+</script>
 </body>
 </html>
 
