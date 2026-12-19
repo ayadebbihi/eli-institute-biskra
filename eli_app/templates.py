@@ -8374,13 +8374,14 @@ body.dark [class*="eyebrow"], body.dark [class*="kicker"], body.dark [class*="ta
     document.querySelectorAll('section').forEach(function(sec){
       var txt = sec.textContent || '';
       if (txt.indexOf('What Our Students Say') === -1 && txt.indexOf('ماذا يقول طلابنا') === -1) return;
+      sec.classList.add('eli-students-section');
 
       // إزالة أي عناوين مكررة داخل القسم إن كانت قد تكررت
       var seenHeadings = {};
       sec.querySelectorAll('h1, h2, h3').forEach(function(h){
         var ht = (h.textContent || '').replace(/\s+/g, ' ').trim();
         if (ht.indexOf('What Our Students Say') !== -1 || ht.indexOf('ماذا يقول طلابنا') !== -1) {
-          h.style.setProperty('color', '#ffffff', 'important');
+          h.style.removeProperty('color');
           if (seenHeadings[ht]) {
             h.style.setProperty('display', 'none', 'important');
           } else {
@@ -8389,9 +8390,9 @@ body.dark [class*="eyebrow"], body.dark [class*="kicker"], body.dark [class*="ta
         }
       });
 
+      // إزالة اللون الأبيض الإجباري من جميع الفقرات داخل القسم والبطاقات
       sec.querySelectorAll('p').forEach(function(p){
-        if (p.closest('.card, .review-card, .testimonial-card')) return;
-        p.style.setProperty('color', 'rgba(255, 255, 255, 0.9)', 'important');
+        p.style.removeProperty('color');
       });
     });
   }
@@ -10961,5 +10962,37 @@ html[data-theme="dark"] #eliPromoCard h4 {
   }
 }
 /* === End ELI Fix: Larger Floating Buttons === */
+
+/* === ELI Fix: What Our Students Say Text Contrast === */
+.eli-students-section h1,
+.eli-students-section h2,
+.eli-students-section h3 {
+  color: #2e1065 !important;
+}
+
+.eli-students-section p {
+  color: #334155 !important;
+}
+
+/* الوضع الداكن */
+html[data-theme="dark"] .eli-students-section h1,
+html[data-theme="dark"] .eli-students-section h2,
+html[data-theme="dark"] .eli-students-section h3 {
+  color: #ffffff !important;
+}
+
+html[data-theme="dark"] .eli-students-section > p,
+html[data-theme="dark"] .eli-students-section > div > p {
+  color: rgba(255, 255, 255, 0.9) !important;
+}
+
+/* ضمان بقاء نص تعليقات الطلاب داكناً فوق البطاقات البيضاء في كل الأوضاع */
+.eli-students-section [class*="card"] p,
+.eli-students-section [class*="review"] p,
+.eli-students-section [class*="testimonial"] p,
+.eli-students-section blockquote {
+  color: #1e293b !important;
+}
+/* === End ELI Fix: What Our Students Say Text Contrast === */
 </style>
 """
