@@ -8364,9 +8364,39 @@ body.dark [class*="eyebrow"], body.dark [class*="kicker"], body.dark [class*="ta
 
 
 
+
+
 <script>
-/* ELI: Single Globe Language Dropdown (Arabic / English full site switch) */
+/* ELI: Prevent "What Our Students Say" duplication + Single Globe Language Dropdown */
 (function(){
+  // 1) منع تكرار نصوص قسم What Our Students Say مع إبقاء العنوان أبيض
+  function fixStudentsSectionOnce(){
+    document.querySelectorAll('section').forEach(function(sec){
+      var txt = sec.textContent || '';
+      if (txt.indexOf('What Our Students Say') === -1 && txt.indexOf('ماذا يقول طلابنا') === -1) return;
+
+      // إزالة أي عناوين مكررة داخل القسم إن كانت قد تكررت
+      var seenHeadings = {};
+      sec.querySelectorAll('h1, h2, h3').forEach(function(h){
+        var ht = (h.textContent || '').replace(/\s+/g, ' ').trim();
+        if (ht.indexOf('What Our Students Say') !== -1 || ht.indexOf('ماذا يقول طلابنا') !== -1) {
+          h.style.setProperty('color', '#ffffff', 'important');
+          if (seenHeadings[ht]) {
+            h.style.setProperty('display', 'none', 'important');
+          } else {
+            seenHeadings[ht] = true;
+          }
+        }
+      });
+
+      sec.querySelectorAll('p').forEach(function(p){
+        if (p.closest('.card, .review-card, .testimonial-card')) return;
+        p.style.setProperty('color', 'rgba(255, 255, 255, 0.9)', 'important');
+      });
+    });
+  }
+
+  // 2) زر الكرة الأرضية الوحيد في الهيدر مع قائمة English / العربية
   if (!document.getElementById('eliGlobeFinalCSS')) {
     var style = document.createElement('style');
     style.id = 'eliGlobeFinalCSS';
@@ -8379,12 +8409,12 @@ body.dark [class*="eyebrow"], body.dark [class*="kicker"], body.dark [class*="ta
         vertical-align: middle !important;
       }
       .eli-globe-btn {
-        width: 34px !important;
-        height: 34px !important;
+        width: 36px !important;
+        height: 36px !important;
         padding: 0 !important;
         border-radius: 999px !important;
-        border: 1px solid rgba(255, 255, 255, 0.25) !important;
-        background: rgba(255, 255, 255, 0.12) !important;
+        border: 1px solid rgba(255, 255, 255, 0.28) !important;
+        background: rgba(255, 255, 255, 0.14) !important;
         color: #ffffff !important;
         display: inline-flex !important;
         align-items: center !important;
@@ -8393,12 +8423,12 @@ body.dark [class*="eyebrow"], body.dark [class*="kicker"], body.dark [class*="ta
         transition: background 0.2s ease, transform 0.2s ease !important;
       }
       .eli-globe-btn:hover {
-        background: rgba(255, 255, 255, 0.22) !important;
+        background: rgba(255, 255, 255, 0.24) !important;
         transform: translateY(-1px) !important;
       }
       .eli-globe-btn svg {
-        width: 17px !important;
-        height: 17px !important;
+        width: 18px !important;
+        height: 18px !important;
         display: block !important;
         pointer-events: none !important;
       }
@@ -8406,15 +8436,15 @@ body.dark [class*="eyebrow"], body.dark [class*="kicker"], body.dark [class*="ta
         position: absolute !important;
         top: calc(100% + 8px) !important;
         right: 0 !important;
-        min-width: 132px !important;
-        padding: 5px !important;
+        min-width: 136px !important;
+        padding: 6px !important;
         border-radius: 12px !important;
         background: #ffffff !important;
-        border: 1px solid rgba(76, 29, 149, 0.16) !important;
+        border: 1px solid rgba(76, 29, 149, 0.18) !important;
         box-shadow: 0 12px 28px rgba(15, 23, 42, 0.18) !important;
         display: none !important;
         flex-direction: column !important;
-        gap: 2px !important;
+        gap: 3px !important;
         z-index: 10000 !important;
       }
       html[dir="rtl"] .eli-globe-menu {
@@ -8430,12 +8460,12 @@ body.dark [class*="eyebrow"], body.dark [class*="kicker"], body.dark [class*="ta
         justify-content: space-between !important;
         gap: 8px !important;
         width: 100% !important;
-        padding: 7px 10px !important;
+        padding: 8px 10px !important;
         border: 0 !important;
         border-radius: 8px !important;
         background: transparent !important;
         color: #1e1b4b !important;
-        font-size: 13px !important;
+        font-size: 13.5px !important;
         font-weight: 600 !important;
         cursor: pointer !important;
         text-align: start !important;
@@ -8468,7 +8498,7 @@ body.dark [class*="eyebrow"], body.dark [class*="kicker"], body.dark [class*="ta
     (document.head || document.documentElement).appendChild(style);
   }
 
-  var globeSVG = '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>';
+  var globeSVG = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>';
 
   function isArabic(){
     var l = (document.documentElement.getAttribute('lang') || '').toLowerCase();
@@ -8490,11 +8520,10 @@ body.dark [class*="eyebrow"], body.dark [class*="kicker"], body.dark [class*="ta
     return found;
   }
 
-  function mount(){
+  function mountGlobe(){
     var header = document.querySelector('header');
     if (!header) return;
 
-    // إزالة أي تكرار لـ .eli-globe-wrap
     var existing = header.querySelectorAll('.eli-globe-wrap');
     for (var i = 1; i < existing.length; i++) existing[i].remove();
     if (existing.length === 1) return;
@@ -8556,7 +8585,6 @@ body.dark [class*="eyebrow"], body.dark [class*="kicker"], body.dark [class*="ta
         document.cookie = 'lang=' + lang + '; path=/; max-age=31536000';
         document.cookie = 'eli_lang=' + lang + '; path=/; max-age=31536000';
 
-        // 1) إذا كان الزر الأصلي موجوداً نفعّل نقرته مباشرةً
         if (orig && wantAr !== isArabic()) {
           if (orig.tagName === 'A' && orig.getAttribute('href') && orig.getAttribute('href') !== '#') {
             window.location.href = orig.getAttribute('href');
@@ -8565,34 +8593,32 @@ body.dark [class*="eyebrow"], body.dark [class*="kicker"], body.dark [class*="ta
           orig.click();
         }
 
-        // 2) ضبط اللغة والاتجاه مباشرةً
         document.documentElement.setAttribute('lang', lang);
         document.documentElement.setAttribute('dir', wantAr ? 'rtl' : 'ltr');
         syncActive();
 
-        // 3) في حال لم يتبدل نص الصفحة، نعيد التحميل ببارامتر اللغة
         setTimeout(function(){
-          var nowAr = (document.documentElement.getAttribute('lang') || '').toLowerCase().startsWith('ar') ||
-                      (document.documentElement.getAttribute('dir') || '').toLowerCase() === 'rtl';
-          if (nowAr !== wantAr) {
-            var url = new URL(window.location.href);
+          var url = new URL(window.location.href);
+          if (url.searchParams.get('lang') !== lang) {
             url.searchParams.set('lang', lang);
             window.location.href = url.toString();
           }
-        }, 150);
+        }, 120);
       });
     });
 
     document.addEventListener('click', function(e){
       if (!wrap.contains(e.target)) wrap.classList.remove('is-open');
     });
-
-    var obs = new MutationObserver(syncActive);
-    obs.observe(document.documentElement, { attributes: true, attributeFilter: ['lang', 'dir'] });
   }
 
-  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', mount);
-  else mount();
+  function init(){
+    fixStudentsSectionOnce();
+    mountGlobe();
+  }
+
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
+  else init();
 })();
 </script>
 </body>
@@ -10692,5 +10718,82 @@ html[data-theme="dark"] #eliPromoCard h4 {
   border-color: #2e1065;
 }
 /* === End ELI Gentle Float + Pin for Promo Bubble === */
+
+/* === ELI Fix: Larger Floating Buttons (Mobile & Desktop) === */
+#eliThemeFloat {
+  min-width: 108px !important;
+  height: 48px !important;
+  padding: 0 18px !important;
+  font-size: 15px !important;
+  font-weight: 700 !important;
+  border-radius: 999px !important;
+  box-shadow: 0 10px 28px rgba(46, 16, 101, 0.28) !important;
+}
+
+#eliThemeFloat svg,
+#eliThemeFloat .eli-theme-icon {
+  width: 20px !important;
+  height: 20px !important;
+  font-size: 19px !important;
+}
+
+#eliPromoBubble {
+  width: 72px !important;
+  height: 72px !important;
+  border-width: 2.5px !important;
+}
+
+#eliPromoBubble svg {
+  width: 32px !important;
+  height: 32px !important;
+}
+
+#eliPromoBubble .eli-promo-badge {
+  width: 26px !important;
+  height: 26px !important;
+  font-size: 13px !important;
+  top: -5px !important;
+  right: -5px !important;
+}
+
+#eliPromoBubble .eli-promo-close {
+  width: 24px !important;
+  height: 24px !important;
+  font-size: 14px !important;
+  top: -6px !important;
+  left: -6px !important;
+}
+
+#eliPromoBubble .eli-promo-pin {
+  width: 26px !important;
+  height: 26px !important;
+  font-size: 13px !important;
+  bottom: -6px !important;
+  right: -6px !important;
+}
+
+@media (max-width: 640px) {
+  #eliThemeFloat {
+    min-width: 104px !important;
+    height: 48px !important;
+    padding: 0 16px !important;
+    font-size: 14.5px !important;
+    right: 16px !important;
+    bottom: 18px !important;
+  }
+
+  #eliPromoBubble {
+    width: 66px !important;
+    height: 66px !important;
+    left: 16px !important;
+    bottom: 18px !important;
+  }
+
+  #eliPromoBubble svg {
+    width: 30px !important;
+    height: 30px !important;
+  }
+}
+/* === End ELI Fix: Larger Floating Buttons === */
 </style>
 """
