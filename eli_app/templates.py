@@ -8821,6 +8821,84 @@ body.dark [class*="eyebrow"], body.dark [class*="kicker"], body.dark [class*="ta
   (document.head || document.documentElement).appendChild(st);
 })();
 </script>
+
+<script>
+/* ELI: Strict Dark Mode Colors for Active & Side Instructor Cards */
+(function(){
+  if (!document.getElementById('eliOrbitColorsFixCSS')) {
+    var st = document.createElement('style');
+    st.id = 'eliOrbitColorsFixCSS';
+    st.textContent = `
+      /* أولوية ثلاثية تتغلب على أي قاعدة عامة للبطاقة الوسطى النشطة في الوضع الداكن */
+      html[data-theme="dark"] body #eliOrbitStage#eliOrbitStage#eliOrbitStage .eli-inst-desc,
+      html[data-theme="dark"] body #eliOrbitStage#eliOrbitStage#eliOrbitStage p {
+        color: rgba(255, 255, 255, 0.88) !important;
+      }
+
+      html[data-theme="dark"] body #eliOrbitStage#eliOrbitStage#eliOrbitStage .eli-inst-role {
+        color: #ffffff !important;
+      }
+
+      /* اسم الأستاذ فقط باللون الأصفر */
+      html[data-theme="dark"] body #eliOrbitStage#eliOrbitStage#eliOrbitStage h3,
+      html[data-theme="dark"] body #eliOrbitStage#eliOrbitStage#eliOrbitStage h4,
+      html[data-theme="dark"] body #eliOrbitStage#eliOrbitStage#eliOrbitStage .eli-inst-name {
+        color: #facc15 !important;
+      }
+
+      /* شارة سنوات الخبرة باللون البنفسجي الداكن لتظهر بوضوح فوق الخلفية الصفراء الفاتحة */
+      html[data-theme="dark"] body #eliOrbitStage#eliOrbitStage#eliOrbitStage .eli-inst-badge {
+        color: #2e1065 !important;
+      }
+    `;
+    (document.head || document.documentElement).appendChild(st);
+  }
+
+  function tagInstructorElements(){
+    var stage = document.getElementById('eliOrbitStage');
+    if (!stage) return;
+
+    stage.querySelectorAll('h2, h3, h4, h5, p, span, div, strong, small').forEach(function(el){
+      if (el.closest('button')) return;
+      // استهداف العناصر النصية الفعلية فقط (بدون الحاويات الكبيرة)
+      if (el.querySelector('h2, h3, h4, p, img, svg')) return;
+
+      var txt = (el.textContent || '').replace(/\s+/g, ' ').trim();
+      if (!txt) return;
+
+      var cls = (el.className || '').toLowerCase();
+      var tag = el.tagName;
+
+      // إزالة أي لون inline مفروض بالخطأ
+      el.style.removeProperty('color');
+
+      if (/experience|سنوات|خبرة|\+\s*year/i.test(txt) || /(badge|exp|pill)/.test(cls)) {
+        el.classList.add('eli-inst-badge');
+      } else if (tag === 'H3' || tag === 'H4' || /(^|\s|[-_])name($|\s|[-_])/.test(cls)) {
+        el.classList.add('eli-inst-name');
+      } else if (tag === 'H5' || tag === 'STRONG' || /(role|title|spec|sub)/.test(cls) || txt.length <= 58) {
+        el.classList.add('eli-inst-role');
+      } else {
+        el.classList.add('eli-inst-desc');
+      }
+    });
+  }
+
+  function init(){
+    tagInstructorElements();
+    // إعادة التأكيد بعد نقر أسهم أو نقاط الكاروسيل فقط (بدون أي MutationObserver أو لاغ)
+    var stage = document.getElementById('eliOrbitStage');
+    if (stage && stage.parentElement) {
+      stage.parentElement.addEventListener('click', function(){
+        setTimeout(tagInstructorElements, 60);
+      });
+    }
+  }
+
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
+  else init();
+})();
+</script>
 </body>
 </html>
 
