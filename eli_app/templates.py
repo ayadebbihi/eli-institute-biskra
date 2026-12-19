@@ -8684,10 +8684,16 @@ body.dark [class*="eyebrow"], body.dark [class*="kicker"], body.dark [class*="ta
     el.style.setProperty("padding", "0", "important");
     el.style.setProperty("object-fit", "contain", "important");
     if (isHeader) {
-      el.style.setProperty("height", "44px", "important");
+      el.classList.add("eli-header-logo-big");
+      el.style.removeProperty("height");
+      el.style.removeProperty("max-width");
+      el.style.removeProperty("max-height");
       el.style.setProperty("width", "auto", "important");
-      el.style.setProperty("max-width", "54px", "important");
       el.style.setProperty("flex-shrink", "0", "important");
+    } else if (el.closest("footer")) {
+      el.classList.add("eli-footer-logo-big");
+    } else if (el.closest("section")) {
+      el.classList.add("eli-section-logo-big");
     }
   }
   function replaceAllLogos(){
@@ -8763,6 +8769,56 @@ body.dark [class*="eyebrow"], body.dark [class*="kicker"], body.dark [class*="ta
   }
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", replaceAllLogos);
   else replaceAllLogos();
+})();
+</script>
+
+<script>
+/* ELI: Enlarge Brand Logo Everywhere */
+(function(){
+  if (document.getElementById('eliLogoSizeCSS')) return;
+  var st = document.createElement('style');
+  st.id = 'eliLogoSizeCSS';
+  st.textContent = `
+    header a:has(img.eli-header-logo-big),
+    header a:has(img.eli-header-brand-logo) {
+      gap: 12px !important;
+      overflow: visible !important;
+      max-height: none !important;
+    }
+    header img.eli-header-logo-big,
+    header img.eli-header-brand-logo {
+      height: 64px !important;
+      max-height: 64px !important;
+      width: auto !important;
+      max-width: 92px !important;
+      object-fit: contain !important;
+    }
+    footer img.eli-footer-logo-big {
+      height: 70px !important;
+      max-height: 70px !important;
+      width: auto !important;
+      max-width: 100px !important;
+      object-fit: contain !important;
+    }
+    section img.eli-section-logo-big {
+      width: 145px !important;
+      max-width: 85% !important;
+      height: auto !important;
+      object-fit: contain !important;
+    }
+    @media (max-width: 640px) {
+      header img.eli-header-logo-big,
+      header img.eli-header-brand-logo {
+        height: 50px !important;
+        max-height: 50px !important;
+        max-width: 72px !important;
+      }
+      section img.eli-section-logo-big {
+        width: 118px !important;
+      }
+    }
+  `;
+  (document.head || document.documentElement).appendChild(st);
 })();
 </script>
 </body>
