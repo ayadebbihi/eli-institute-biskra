@@ -9692,236 +9692,7 @@ body.dark [class*="eyebrow"], body.dark [class*="kicker"], body.dark [class*="ta
 })();
 </script>
 
-<script>
-/* ELI: High-Converting Marketing Promo Bubble */
-(function(){
-  if (window.__ELI_PROMO_MKT_LOADED) return;
-  window.__ELI_PROMO_MKT_LOADED = true;
 
-  if (!document.getElementById('eliPromoMktCSS')) {
-    var st = document.createElement('style');
-    st.id = 'eliPromoMktCSS';
-    st.textContent = `
-      @keyframes eliPromoRadar {
-        0% { transform: scale(1); opacity: 0.78; }
-        100% { transform: scale(1.48); opacity: 0; }
-      }
-      @keyframes eliDotPulse {
-        0%, 100% { transform: scale(1); opacity: 1; }
-        50% { transform: scale(1.38); opacity: 0.5; }
-      }
-      #eliPromoBubble {
-        flex-direction: column !important;
-        gap: 2px !important;
-        overflow: visible !important;
-        background: linear-gradient(145deg, #6d28d9 0%, #3b0764 100%) !important;
-      }
-      #eliPromoBubble::after {
-        content: "" !important;
-        position: absolute !important;
-        inset: -5px !important;
-        border-radius: 999px !important;
-        border: 2.5px solid #facc15 !important;
-        pointer-events: none !important;
-        animation: eliPromoRadar 2s ease-out infinite !important;
-      }
-      #eliPromoBubble.eli-bubble-pinned::after {
-        animation: none !important;
-        opacity: 0 !important;
-      }
-      #eliPromoBubble svg {
-        width: 28px !important;
-        height: 28px !important;
-        margin-top: 2px !important;
-      }
-      #eliPromoBubble .eli-promo-inner-lbl {
-        font-size: 11px !important;
-        font-weight: 900 !important;
-        letter-spacing: 0.4px !important;
-        color: #facc15 !important;
-        line-height: 1.05 !important;
-        text-transform: uppercase !important;
-        text-shadow: 0 1px 4px rgba(0, 0, 0, 0.45) !important;
-        pointer-events: none !important;
-      }
-      #eliPromoBubble .eli-promo-badge {
-        background: linear-gradient(135deg, #ef4444 0%, #f59e0b 100%) !important;
-        color: #ffffff !important;
-        border: 2px solid #facc15 !important;
-        box-shadow: 0 4px 12px rgba(239, 68, 68, 0.45) !important;
-        z-index: 4 !important;
-      }
-      #eliPromoBubble .eli-promo-close,
-      #eliPromoBubble .eli-promo-pin { z-index: 4 !important; }
-      #eliPromoBubble .eli-promo-callout {
-        position: absolute !important;
-        left: calc(100% + 14px) !important;
-        top: 50% !important;
-        transform: translateY(-50%) !important;
-        background: #ffffff !important;
-        color: #2e1065 !important;
-        border: 2px solid #facc15 !important;
-        border-radius: 14px !important;
-        padding: 8px 14px !important;
-        box-shadow: 0 10px 28px rgba(46, 16, 101, 0.26) !important;
-        white-space: nowrap !important;
-        text-align: start !important;
-        cursor: pointer !important;
-        z-index: 2 !important;
-      }
-      html[data-theme="dark"] #eliPromoBubble .eli-promo-callout {
-        background: #2e1065 !important;
-        color: #ffffff !important;
-        box-shadow: 0 10px 28px rgba(0, 0, 0, 0.55) !important;
-      }
-      #eliPromoBubble .eli-promo-callout::before {
-        content: "" !important;
-        position: absolute !important;
-        left: -7px !important;
-        top: 50% !important;
-        width: 11px !important;
-        height: 11px !important;
-        background: inherit !important;
-        border-left: 2px solid #facc15 !important;
-        border-bottom: 2px solid #facc15 !important;
-        transform: translateY(-50%) rotate(45deg) !important;
-      }
-      #eliPromoBubble.eli-callout-left .eli-promo-callout {
-        left: auto !important;
-        right: calc(100% + 14px) !important;
-      }
-      #eliPromoBubble.eli-callout-left .eli-promo-callout::before {
-        left: auto !important;
-        right: -7px !important;
-        border-left: none !important;
-        border-bottom: none !important;
-        border-right: 2px solid #facc15 !important;
-        border-top: 2px solid #facc15 !important;
-      }
-      #eliPromoBubble .eli-pc-top {
-        display: flex !important;
-        align-items: center !important;
-        gap: 6px !important;
-        font-size: 13px !important;
-        font-weight: 900 !important;
-        line-height: 1.2 !important;
-        color: #3b0764 !important;
-      }
-      html[data-theme="dark"] #eliPromoBubble .eli-pc-top { color: #facc15 !important; }
-      #eliPromoBubble .eli-pc-dot {
-        width: 8px !important;
-        height: 8px !important;
-        border-radius: 999px !important;
-        background: #ef4444 !important;
-        box-shadow: 0 0 0 3px rgba(239, 68, 68, 0.25) !important;
-        flex-shrink: 0 !important;
-        animation: eliDotPulse 1.4s ease-in-out infinite !important;
-      }
-      #eliPromoBubble.eli-bubble-pinned .eli-pc-dot { animation: none !important; }
-      #eliPromoBubble .eli-pc-sub {
-        font-size: 11px !important;
-        font-weight: 700 !important;
-        color: #6b21a8 !important;
-        margin-top: 2px !important;
-      }
-      html[data-theme="dark"] #eliPromoBubble .eli-pc-sub { color: rgba(255, 255, 255, 0.88) !important; }
-      @media (max-width: 640px) {
-        #eliPromoBubble svg { width: 24px !important; height: 24px !important; }
-        #eliPromoBubble .eli-promo-inner-lbl { font-size: 10px !important; }
-        #eliPromoBubble .eli-promo-callout {
-          left: 0 !important;
-          right: auto !important;
-          top: auto !important;
-          bottom: calc(100% + 12px) !important;
-          transform: none !important;
-          padding: 6px 11px !important;
-        }
-        #eliPromoBubble .eli-promo-callout::before {
-          left: 26px !important;
-          right: auto !important;
-          top: auto !important;
-          bottom: -7px !important;
-          border-left: 2px solid #facc15 !important;
-          border-bottom: 2px solid #facc15 !important;
-          border-right: none !important;
-          border-top: none !important;
-          transform: rotate(-45deg) !important;
-        }
-        #eliPromoBubble .eli-pc-top { font-size: 12px !important; }
-        #eliPromoBubble .eli-pc-sub { font-size: 10px !important; }
-      }
-    `;
-    (document.head || document.documentElement).appendChild(st);
-  }
-
-  function isAr(){
-    var l = (document.documentElement.getAttribute('lang') || '').toLowerCase();
-    var d = (document.documentElement.getAttribute('dir') || '').toLowerCase();
-    return l.startsWith('ar') || d === 'rtl';
-  }
-
-  function updateSide(){
-    var b = document.getElementById('eliPromoBubble');
-    if (!b || window.innerWidth <= 640) return;
-    var r = b.getBoundingClientRect();
-    b.classList.toggle('eli-callout-left', r.left + r.width / 2 > window.innerWidth * 0.55);
-  }
-
-  function upgradePromo(){
-    var b = document.getElementById('eliPromoBubble');
-    if (!b) return;
-
-    var lbl = b.querySelector('.eli-promo-inner-lbl');
-    if (!lbl) {
-      lbl = document.createElement('span');
-      lbl.className = 'eli-promo-inner-lbl';
-      var svg = b.querySelector('svg');
-      if (svg && svg.parentNode === b) svg.insertAdjacentElement('afterend', lbl);
-      else b.appendChild(lbl);
-    }
-
-    var callout = b.querySelector('.eli-promo-callout');
-    if (!callout) {
-      callout = document.createElement('div');
-      callout.className = 'eli-promo-callout';
-      callout.innerHTML =
-        '<div class="eli-pc-top"><span class="eli-pc-dot"></span><span class="eli-pc-title"></span></div>' +
-        '<div class="eli-pc-sub"></div>';
-      b.appendChild(callout);
-    }
-
-    var ar = isAr();
-    var cardTxt = (document.getElementById('eliPromoCard') || {}).textContent || '';
-    var m = cardTxt.match(/(\d{1,2}\s*%)/);
-    var pct = m ? m[1].replace(/\s+/g, '') : '';
-
-    lbl.textContent = ar ? (pct ? ('خصم ' + pct) : 'تخفيض') : (pct ? (pct + ' OFF') : 'SALE');
-    callout.querySelector('.eli-pc-title').textContent = ar
-      ? (pct ? ('تخفيض ' + pct + ' متاح الآن!') : 'تخفيض خاص متاح الآن!')
-      : (pct ? (pct + ' Discount Live!') : 'Special Discount Live!');
-    callout.querySelector('.eli-pc-sub').textContent = ar
-      ? 'عرض لفترة محدودة · اضغط هنا'
-      : 'Limited offer · Tap to claim';
-    callout.setAttribute('dir', ar ? 'rtl' : 'ltr');
-    updateSide();
-  }
-
-  function init(){
-    upgradePromo();
-    setTimeout(upgradePromo, 400);
-    setTimeout(upgradePromo, 1200);
-    window.addEventListener('mouseup', updateSide);
-    window.addEventListener('touchend', updateSide);
-    window.addEventListener('resize', updateSide);
-    new MutationObserver(upgradePromo).observe(document.documentElement, {
-      attributes: true, attributeFilter: ['lang', 'dir', 'data-theme']
-    });
-  }
-
-  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
-  else init();
-})();
-</script>
 <script>/* ELI: Adaptive Students Title Contrast */(function(){if(!document.getElementById("eliStuContrastCSS")){var s=document.createElement("style");s.id="eliStuContrastCSS";s.textContent="html body .eli-students-heading-white,html[data-theme=light] body .eli-students-heading-white{color:#4c1d95!important;-webkit-text-fill-color:#4c1d95!important;}html body .eli-students-sub-white,html[data-theme=light] body .eli-students-sub-white{color:#475569!important;-webkit-text-fill-color:#475569!important;}html[data-theme=dark] body .eli-students-heading-white,html.dark body .eli-students-heading-white,html body .eli-students-dark-bg .eli-students-heading-white{color:#ffffff!important;-webkit-text-fill-color:#ffffff!important;}html[data-theme=dark] body .eli-students-sub-white,html.dark body .eli-students-sub-white,html body .eli-students-dark-bg .eli-students-sub-white{color:rgba(255,255,255,0.92)!important;-webkit-text-fill-color:rgba(255,255,255,0.92)!important;}";(document.head||document.documentElement).appendChild(s);}function isDark(el){var cs=getComputedStyle(el),bi=cs.backgroundImage||"";if(bi&&bi!=="none"&&bi.indexOf("rgb")!==-1){var parts=bi.split("rgb").slice(1),sum=0,cnt=0;parts.forEach(function(x){var n=x.split(")")[0].split(/[^0-9.]+/).filter(Boolean).map(Number);if(n.length>=3){sum+=0.299*n[0]+0.587*n[1]+0.114*n[2];cnt++;}});if(cnt)return(sum/cnt)<145;}var n=(cs.backgroundColor||"").split(/[^0-9.]+/).filter(Boolean).map(Number);if(n.length<3||(n.length>=4&&n[3]<0.25))return false;return(0.299*n[0]+0.587*n[1]+0.114*n[2])<145;}function sync(){document.querySelectorAll("section").forEach(function(sec){if(/What Our Students Say|ماذا يقول طلابنا/i.test(sec.textContent||"")){sec.classList.toggle("eli-students-dark-bg",isDark(sec));}});}if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",sync);else sync();setTimeout(sync,300);new MutationObserver(sync).observe(document.documentElement,{attributes:true,attributeFilter:["data-theme","class"]});})();</script>
 <script>
 /* ELI: Placement Test Section Split Redesign V1 */
@@ -10468,6 +10239,417 @@ body.dark [class*="eyebrow"], body.dark [class*="kicker"], body.dark [class*="ta
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', buildSection);
   else buildSection();
+})();
+</script>
+
+<script>
+/* ELI: High-Converting Marketing Promo Bubble V2 */
+(function(){
+  if (window.__ELI_PROMO_MKT_V2) return;
+  window.__ELI_PROMO_MKT_V2 = true;
+
+  var CSS_TEXT = `
+    @keyframes eliPromoRadar {
+      0% { transform: scale(1); opacity: 0.78; }
+      100% { transform: scale(1.48); opacity: 0; }
+    }
+    @keyframes eliDotPulse {
+      0%, 100% { transform: scale(1); opacity: 1; }
+      50% { transform: scale(1.38); opacity: 0.5; }
+    }
+    html body #eliPromoBubble#eliPromoBubble {
+      position: fixed !important;
+      bottom: 24px;
+      left: 22px;
+      width: 72px !important;
+      height: 72px !important;
+      min-width: 72px !important;
+      min-height: 72px !important;
+      max-width: 72px !important;
+      max-height: 72px !important;
+      padding: 0 !important;
+      margin: 0 !important;
+      box-sizing: border-box !important;
+      border-radius: 999px !important;
+      border: 2.5px solid #facc15 !important;
+      background: linear-gradient(145deg, #6d28d9 0%, #3b0764 100%) !important;
+      color: #facc15 !important;
+      box-shadow: 0 12px 30px rgba(46, 16, 101, 0.38) !important;
+      flex-direction: column !important;
+      align-items: center !important;
+      justify-content: center !important;
+      gap: 2px !important;
+      overflow: visible !important;
+      z-index: 9999 !important;
+      cursor: pointer !important;
+      text-decoration: none !important;
+      line-height: 1 !important;
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif !important;
+      -webkit-tap-highlight-color: transparent !important;
+    }
+    html body #eliPromoBubble#eliPromoBubble:not([style*="display: none"]):not([style*="display:none"]):not([hidden]) {
+      display: flex !important;
+    }
+    html body #eliPromoBubble#eliPromoBubble::after {
+      content: "" !important;
+      position: absolute !important;
+      inset: -5px !important;
+      border-radius: 999px !important;
+      border: 2.5px solid #facc15 !important;
+      pointer-events: none !important;
+      animation: eliPromoRadar 2s ease-out infinite !important;
+    }
+    html body #eliPromoBubble#eliPromoBubble.eli-bubble-pinned::after {
+      animation: none !important;
+      opacity: 0 !important;
+    }
+    html body #eliPromoBubble#eliPromoBubble > svg,
+    html body #eliPromoBubble#eliPromoBubble svg {
+      width: 26px !important;
+      height: 26px !important;
+      min-width: 26px !important;
+      min-height: 26px !important;
+      margin: 2px 0 0 0 !important;
+      padding: 0 !important;
+      display: block !important;
+      flex-shrink: 0 !important;
+      color: #facc15 !important;
+      pointer-events: none !important;
+    }
+    html body #eliPromoBubble#eliPromoBubble .eli-promo-inner-lbl {
+      display: block !important;
+      margin: 0 !important;
+      padding: 0 !important;
+      font-size: 11px !important;
+      font-weight: 900 !important;
+      letter-spacing: 0.4px !important;
+      color: #facc15 !important;
+      line-height: 1.05 !important;
+      text-transform: uppercase !important;
+      text-shadow: 0 1px 4px rgba(0, 0, 0, 0.45) !important;
+      pointer-events: none !important;
+      white-space: nowrap !important;
+    }
+    html body #eliPromoBubble#eliPromoBubble .eli-promo-badge {
+      position: absolute !important;
+      top: -5px !important;
+      right: -5px !important;
+      left: auto !important;
+      bottom: auto !important;
+      width: 24px !important;
+      height: 24px !important;
+      min-width: 24px !important;
+      min-height: 24px !important;
+      max-width: 24px !important;
+      max-height: 24px !important;
+      padding: 0 !important;
+      margin: 0 !important;
+      border-radius: 999px !important;
+      display: flex !important;
+      align-items: center !important;
+      justify-content: center !important;
+      background: linear-gradient(135deg, #ef4444 0%, #f59e0b 100%) !important;
+      color: #ffffff !important;
+      border: 2px solid #facc15 !important;
+      font-size: 12px !important;
+      font-weight: 900 !important;
+      line-height: 1 !important;
+      box-shadow: 0 4px 12px rgba(239, 68, 68, 0.45) !important;
+      z-index: 4 !important;
+      pointer-events: none !important;
+    }
+    html body #eliPromoBubble#eliPromoBubble .eli-promo-close {
+      position: absolute !important;
+      top: -6px !important;
+      left: -6px !important;
+      right: auto !important;
+      bottom: auto !important;
+      width: 22px !important;
+      height: 22px !important;
+      min-width: 22px !important;
+      min-height: 22px !important;
+      max-width: 22px !important;
+      max-height: 22px !important;
+      padding: 0 !important;
+      margin: 0 !important;
+      border-radius: 999px !important;
+      display: flex !important;
+      align-items: center !important;
+      justify-content: center !important;
+      background: #1e1b4b !important;
+      color: #ffffff !important;
+      border: 1.5px solid #ffffff !important;
+      font-size: 12px !important;
+      font-weight: 900 !important;
+      line-height: 1 !important;
+      cursor: pointer !important;
+      box-shadow: 0 3px 8px rgba(0, 0, 0, 0.3) !important;
+      z-index: 5 !important;
+    }
+    html body #eliPromoBubble#eliPromoBubble .eli-promo-pin {
+      position: absolute !important;
+      bottom: -6px !important;
+      left: -6px !important;
+      top: auto !important;
+      right: auto !important;
+      width: 22px !important;
+      height: 22px !important;
+      min-width: 22px !important;
+      min-height: 22px !important;
+      max-width: 22px !important;
+      max-height: 22px !important;
+      padding: 0 !important;
+      margin: 0 !important;
+      border-radius: 999px !important;
+      display: flex !important;
+      align-items: center !important;
+      justify-content: center !important;
+      background: #ffffff !important;
+      color: #2e1065 !important;
+      border: 1.5px solid #facc15 !important;
+      font-size: 11px !important;
+      line-height: 1 !important;
+      cursor: pointer !important;
+      box-shadow: 0 3px 8px rgba(0, 0, 0, 0.25) !important;
+      z-index: 5 !important;
+    }
+    html body #eliPromoBubble#eliPromoBubble .eli-promo-callout {
+      position: absolute !important;
+      left: calc(100% + 14px) !important;
+      right: auto !important;
+      top: 50% !important;
+      bottom: auto !important;
+      transform: translateY(-50%) !important;
+      width: auto !important;
+      max-width: none !important;
+      min-height: 0 !important;
+      margin: 0 !important;
+      box-sizing: border-box !important;
+      background: #ffffff !important;
+      color: #2e1065 !important;
+      border: 2px solid #facc15 !important;
+      border-radius: 14px !important;
+      padding: 8px 14px !important;
+      box-shadow: 0 10px 28px rgba(46, 16, 101, 0.26) !important;
+      white-space: nowrap !important;
+      text-align: start !important;
+      cursor: pointer !important;
+      z-index: 2 !important;
+      display: block !important;
+    }
+    html[data-theme="dark"] body #eliPromoBubble#eliPromoBubble .eli-promo-callout,
+    html.dark body #eliPromoBubble#eliPromoBubble .eli-promo-callout {
+      background: #2e1065 !important;
+      color: #ffffff !important;
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.55) !important;
+    }
+    html body #eliPromoBubble#eliPromoBubble .eli-promo-callout::before {
+      content: "" !important;
+      position: absolute !important;
+      left: -7px !important;
+      right: auto !important;
+      top: 50% !important;
+      bottom: auto !important;
+      width: 11px !important;
+      height: 11px !important;
+      background: inherit !important;
+      border-left: 2px solid #facc15 !important;
+      border-bottom: 2px solid #facc15 !important;
+      border-right: none !important;
+      border-top: none !important;
+      transform: translateY(-50%) rotate(45deg) !important;
+    }
+    html body #eliPromoBubble#eliPromoBubble.eli-callout-left .eli-promo-callout {
+      left: auto !important;
+      right: calc(100% + 14px) !important;
+    }
+    html body #eliPromoBubble#eliPromoBubble.eli-callout-left .eli-promo-callout::before {
+      left: auto !important;
+      right: -7px !important;
+      border-left: none !important;
+      border-bottom: none !important;
+      border-right: 2px solid #facc15 !important;
+      border-top: 2px solid #facc15 !important;
+    }
+    html body #eliPromoBubble#eliPromoBubble .eli-pc-top {
+      display: flex !important;
+      align-items: center !important;
+      gap: 6px !important;
+      margin: 0 !important;
+      padding: 0 !important;
+      font-size: 13px !important;
+      font-weight: 900 !important;
+      line-height: 1.2 !important;
+      color: #3b0764 !important;
+    }
+    html[data-theme="dark"] body #eliPromoBubble#eliPromoBubble .eli-pc-top,
+    html.dark body #eliPromoBubble#eliPromoBubble .eli-pc-top {
+      color: #facc15 !important;
+    }
+    html body #eliPromoBubble#eliPromoBubble .eli-pc-dot {
+      width: 8px !important;
+      height: 8px !important;
+      border-radius: 999px !important;
+      background: #ef4444 !important;
+      box-shadow: 0 0 0 3px rgba(239, 68, 68, 0.25) !important;
+      flex-shrink: 0 !important;
+      display: inline-block !important;
+      animation: eliDotPulse 1.4s ease-in-out infinite !important;
+    }
+    html body #eliPromoBubble#eliPromoBubble.eli-bubble-pinned .eli-pc-dot {
+      animation: none !important;
+    }
+    html body #eliPromoBubble#eliPromoBubble .eli-pc-sub {
+      display: block !important;
+      margin: 2px 0 0 0 !important;
+      padding: 0 !important;
+      font-size: 11px !important;
+      font-weight: 700 !important;
+      line-height: 1.25 !important;
+      color: #6b21a8 !important;
+    }
+    html[data-theme="dark"] body #eliPromoBubble#eliPromoBubble .eli-pc-sub,
+    html.dark body #eliPromoBubble#eliPromoBubble .eli-pc-sub {
+      color: rgba(255, 255, 255, 0.88) !important;
+    }
+    @media (max-width: 640px) {
+      html body #eliPromoBubble#eliPromoBubble {
+        width: 62px !important;
+        height: 62px !important;
+        min-width: 62px !important;
+        min-height: 62px !important;
+        max-width: 62px !important;
+        max-height: 62px !important;
+      }
+      html body #eliPromoBubble#eliPromoBubble > svg,
+      html body #eliPromoBubble#eliPromoBubble svg {
+        width: 22px !important;
+        height: 22px !important;
+        min-width: 22px !important;
+        min-height: 22px !important;
+      }
+      html body #eliPromoBubble#eliPromoBubble .eli-promo-inner-lbl {
+        font-size: 10px !important;
+      }
+      html body #eliPromoBubble#eliPromoBubble .eli-promo-callout,
+      html body #eliPromoBubble#eliPromoBubble.eli-callout-left .eli-promo-callout {
+        left: 0 !important;
+        right: auto !important;
+        top: auto !important;
+        bottom: calc(100% + 12px) !important;
+        transform: none !important;
+        padding: 6px 11px !important;
+      }
+      html body #eliPromoBubble#eliPromoBubble .eli-promo-callout::before,
+      html body #eliPromoBubble#eliPromoBubble.eli-callout-left .eli-promo-callout::before {
+        left: 24px !important;
+        right: auto !important;
+        top: auto !important;
+        bottom: -7px !important;
+        border-left: 2px solid #facc15 !important;
+        border-bottom: 2px solid #facc15 !important;
+        border-right: none !important;
+        border-top: none !important;
+        transform: rotate(-45deg) !important;
+      }
+      html body #eliPromoBubble#eliPromoBubble .eli-pc-top { font-size: 12px !important; }
+      html body #eliPromoBubble#eliPromoBubble .eli-pc-sub { font-size: 10px !important; }
+    }
+  `;
+
+  function ensureStyleAtEnd(){
+    var st = document.getElementById('eliPromoMktCSS');
+    if (!st) {
+      st = document.createElement('style');
+      st.id = 'eliPromoMktCSS';
+    }
+    st.textContent = CSS_TEXT;
+    var host = document.body || document.head || document.documentElement;
+    if (st.parentNode !== host || host.lastElementChild !== st) {
+      host.appendChild(st);
+    }
+  }
+
+  function isAr(){
+    var l = (document.documentElement.getAttribute('lang') || '').toLowerCase();
+    var d = (document.documentElement.getAttribute('dir') || '').toLowerCase();
+    return l.startsWith('ar') || d === 'rtl';
+  }
+
+  function updateSide(){
+    var b = document.getElementById('eliPromoBubble');
+    if (!b || window.innerWidth <= 640) return;
+    var r = b.getBoundingClientRect();
+    if (r.width > 0) {
+      b.classList.toggle('eli-callout-left', r.left + r.width / 2 > window.innerWidth * 0.55);
+    }
+  }
+
+  function getCachedPct(){
+    var cardTxt = (document.getElementById('eliPromoCard') || {}).textContent || '';
+    var m = cardTxt.match(/(\d{1,2}\s*%)/);
+    if (m) {
+      var pct = m[1].replace(/\s+/g, '');
+      try { sessionStorage.setItem('eli_promo_pct', pct); } catch(e) {}
+      return pct;
+    }
+    try { return sessionStorage.getItem('eli_promo_pct') || ''; } catch(e) { return ''; }
+  }
+
+  function upgradePromo(){
+    ensureStyleAtEnd();
+    var b = document.getElementById('eliPromoBubble');
+    if (!b) return;
+
+    var lbl = b.querySelector('.eli-promo-inner-lbl');
+    if (!lbl) {
+      lbl = document.createElement('span');
+      lbl.className = 'eli-promo-inner-lbl';
+      var svg = b.querySelector('svg');
+      if (svg && svg.parentNode === b) svg.insertAdjacentElement('afterend', lbl);
+      else b.appendChild(lbl);
+    }
+
+    var callout = b.querySelector('.eli-promo-callout');
+    if (!callout) {
+      callout = document.createElement('div');
+      callout.className = 'eli-promo-callout';
+      callout.innerHTML =
+        '<div class="eli-pc-top"><span class="eli-pc-dot"></span><span class="eli-pc-title"></span></div>' +
+        '<div class="eli-pc-sub"></div>';
+      b.appendChild(callout);
+    }
+
+    var ar = isAr();
+    var pct = getCachedPct();
+
+    lbl.textContent = ar ? (pct ? ('خصم ' + pct) : 'تخفيض') : (pct ? (pct + ' OFF') : 'SALE');
+    callout.querySelector('.eli-pc-title').textContent = ar
+      ? (pct ? ('تخفيض ' + pct + ' متاح الآن!') : 'تخفيض خاص متاح الآن!')
+      : (pct ? (pct + ' Discount Live!') : 'Special Discount Live!');
+    callout.querySelector('.eli-pc-sub').textContent = ar
+      ? 'عرض لفترة محدودة · اضغط هنا'
+      : 'Limited offer · Tap to claim';
+    callout.setAttribute('dir', ar ? 'rtl' : 'ltr');
+    updateSide();
+  }
+
+  function init(){
+    upgradePromo();
+    setTimeout(upgradePromo, 300);
+    setTimeout(upgradePromo, 1000);
+    setTimeout(upgradePromo, 2200);
+    window.addEventListener('mouseup', updateSide);
+    window.addEventListener('touchend', updateSide);
+    window.addEventListener('resize', updateSide);
+    new MutationObserver(upgradePromo).observe(document.documentElement, {
+      attributes: true, attributeFilter: ['lang', 'dir', 'data-theme', 'class']
+    });
+  }
+
+  ensureStyleAtEnd();
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
+  else init();
 })();
 </script>
 </body>
