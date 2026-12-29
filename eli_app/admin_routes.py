@@ -4608,7 +4608,15 @@ def admin_homepage():
     <nav class="eli-admin-nav" aria-label="Admin navigation"><a href="{{ url_for('admin') }}" class="eli-admin-nav-brand">ELI <span>ADMIN</span></a><a href="{{ url_for('admin') }}">👩‍🎓 Students / Dashboard</a><a class="active" href="{{ url_for('admin_questions') }}">✏️ Questions</a><a href="{{ url_for('admin_news') }}">📣 News &amp; Events</a><a href="{{ url_for('admin_homepage') }}">🎬 Homepage</a></nav><style>.eli-admin-nav{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:12px 16px;margin:0 0 18px;border:1px solid #e9def5;border-radius:16px;background:#fff;box-shadow:0 8px 24px rgba(63,30,88,.06)}.eli-admin-nav a{display:inline-flex;align-items:center;padding:9px 12px;border-radius:10px;text-decoration:none;font-size:13px;font-weight:750;color:#5d2d86;background:#f7f2fc;transition:background .15s ease,transform .15s ease}.eli-admin-nav a:hover{background:#eadcf8;transform:translateY(-1px)}.eli-admin-nav .eli-admin-nav-brand{margin-right:auto;background:#5d2d86;color:#fff;letter-spacing:.4px}.eli-admin-nav-brand span{margin-left:6px;opacity:.8;font-size:10px}@media(max-width:600px){.eli-admin-nav .eli-admin-nav-brand{width:100%;margin:0}.eli-admin-nav a{flex:1;justify-content:center;font-size:12px}}</style>
     <section class="hero"><div class="kicker">Staff Dashboard · Home Page</div><h1>Homepage Content Manager</h1><p>Manage the homepage video and the registration countdown settings.</p><div class="actions"><a class="btn btn-yellow" href="{{ url_for('home') }}" target="_blank">Preview Student Homepage ↗</a><a class="btn btn-purple" href="{{ url_for('admin') }}">Back to Dashboard</a></div></section>
     <section class="card campaign-admin-card"><div class="campaign-admin-heading"><div><div class="kicker">HOMEPAGE PROMOTION</div><h2>Registration &amp; Discount Countdown</h2><p class="muted">Choose when registration opens and when the discount ends. These dates control the countdown shown on the homepage.</p></div><div class="campaign-admin-icon">⏳</div></div>
-      <form method="post" action="{{ url_for('save_registration_settings') }}" class="campaign-admin-form"><input type="hidden" name="_csrf_token" value="{{ csrf_token_value }}"><div class="field"><label for="registration_start">Registration opens</label><input id="registration_start" type="date" name="registration_start" value="{{ campaign.registration_start }}" required></div><div class="field"><label for="discount_end">Discount ends</label><input id="discount_end" type="date" name="discount_end" value="{{ campaign.discount_end }}" min="{{ campaign.registration_start }}" required></div><button class="btn btn-purple" type="submit">Save Countdown Dates</button></form><p class="campaign-admin-note">Default dates: 1 December 2026 – 30 December 2026. You can change them at any time.</p>
+      <form method="post" action="{{ url_for('save_registration_settings') }}" class="campaign-admin-form"><input type="hidden" name="_csrf_token" value="{{ csrf_token_value }}"><div class="field"><label for="registration_start">Registration opens</label><input id="registration_start" type="date" name="registration_start" value="{{ campaign.registration_start }}" required></div><div class="field"><label for="discount_end">Discount ends</label><input id="discount_end" type="date" name="discount_end" value="{{ campaign.discount_end }}" min="{{ campaign.registration_start }}" required></div>
+            <div id="eli-campaign-promo-toggle" style="grid-column:1/-1;margin:12px 0;padding:12px 14px;border-radius:12px;background:linear-gradient(135deg,#faf5ff 0%,#fefce8 100%);border:1.5px solid #e9d5ff">
+              <input type="hidden" name="_eli_promo_toggle_present" value="1">
+              <label style="display:flex;align-items:center;gap:9px;margin:0;cursor:pointer;font-weight:800;color:#2e1065;font-size:13.5px">
+                <input type="checkbox" name="show_floating_promo_bubble" value="1" {% if eli_promo_bubble_enabled() %}checked{% endif %} style="width:18px;height:18px;accent-color:#47257A">
+                <span>Show Floating Sales Icon (SALE Bubble) during active discounts (Uncheck to hide even during a sale)</span>
+              </label>
+            </div>
+<button class="btn btn-purple" type="submit">Save Countdown Dates</button></form><p class="campaign-admin-note">Default dates: 1 December 2026 – 30 December 2026. You can change them at any time.</p>
     </section>
     <section class="homepage-manager-shortcuts" aria-label="Homepage management shortcuts">
       <a class="homepage-manager-shortcut card" href="{{ url_for('admin_why_choose_video') }}"><span class="homepage-manager-shortcut-icon">🎬</span><span><strong>Why Choose ELI Video</strong><small>Add or replace the video displayed in the homepage’s Why Choose ELI section.</small></span><span class="homepage-manager-arrow">→</span></a>
@@ -6382,6 +6390,17 @@ def admin_site_content():
         form_action = request.form.get("form_action", "save_site_texts")
         now_str = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
 
+        if form_action == "toggle_promo_bubble":
+            new_enabled = request.form.get("show_floating_promo_bubble") == "1"
+            with get_db() as conn:
+                _eli_set_promo_bubble_enabled(conn, new_enabled)
+                conn.commit()
+            if new_enabled:
+                flash("✓ Floating Sales Icon is now ENABLED (displays automatically whenever a discount is active).", "success")
+            else:
+                flash("✓ Floating Sales Icon is now HIDDEN across the entire website (even during active discounts).", "info")
+            return redirect(url_for("admin_site_content"))
+
         if form_action == "add_footer_option":
             opt_title = (request.form.get("title") or "").strip()[:100]
             opt_badge = (request.form.get("badge_text") or opt_title).strip()[:100]
@@ -6578,6 +6597,24 @@ def admin_site_content():
       <div class="kicker">🏛️ Admin · Website Pages &amp; Footer Program Options Manager</div>
       <h1>Manage Homepage Hero, About Us &amp; Footer Section</h1>
       <p>Edit the main Homepage Hero headlines and photo, customize the <strong>About ELI</strong> page content, and manage the <strong>Footer Program Selection Section</strong> (Adults, Teens, Kids, or custom options + automatic email per option).</p>
+      {% set _promo_on = eli_promo_bubble_enabled() %}
+      <div style="margin:14px 0 4px;padding:14px 18px;border-radius:16px;background:linear-gradient(135deg,#faf5ff 0%,#fefce8 100%);border:1.5px solid #e9d5ff;display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap">
+        <div style="min-width:240px">
+          <div style="font-weight:900;color:#2e1065;font-size:14px">Floating Sales Icon (SALE Bubble) Visibility</div>
+          <div style="font-size:12.5px;color:#5b4d6e;margin-top:3px">
+            Status: <strong style="color:{{ '#15803d' if _promo_on else '#b91c1c' }}">{{ 'Visible during active discounts' if _promo_on else 'Hidden everywhere (even during sales)' }}</strong>
+            · Always hidden in Admin, Teacher Portal, Placement Test, Payment &amp; for enrolled students.
+          </div>
+        </div>
+        <form method="post" style="margin:0;display:flex;align-items:center;gap:10px">
+          <input type="hidden" name="_csrf_token" value="{{ csrf_token_value }}">
+          <input type="hidden" name="form_action" value="toggle_promo_bubble">
+          <input type="hidden" name="show_floating_promo_bubble" value="{{ '0' if _promo_on else '1' }}">
+          <button type="submit" class="btn" style="padding:9px 16px;min-height:38px;border-radius:12px;font-weight:800;font-size:13px;background:{{ '#b91c1c' if _promo_on else '#4c1d95' }};color:{{ '#ffffff' if _promo_on else '#facc15' }};border:none;cursor:pointer">
+            {{ 'Hide Sales Icon' if _promo_on else 'Show Sales Icon' }}
+          </button>
+        </form>
+      </div>
       <div class="actions" style="display:flex;gap:10px;flex-wrap:wrap">
         <a class="btn btn-yellow" href="{{ url_for('home') }}#eli-world-hub" target="_blank">Preview Footer Section ↗</a>
         <a class="btn btn-purple" href="#footer-program-options-manager">⚙️ Manage Footer Options &amp; Emails ↓</a>
@@ -7586,6 +7623,193 @@ def _eli_get_instructors_badge_cfg():
     return {"show": show, "count": count}
 
 app.jinja_env.globals["eli_instructors_badge_cfg"] = _eli_get_instructors_badge_cfg
+
+_ELI_ENROLL_TABLES_CACHE = None
+
+def _eli_get_promo_bubble_enabled():
+    """Return True unless Admin explicitly disabled the floating Sales bubble."""
+    try:
+        with get_db() as conn:
+            row = conn.execute(
+                "SELECT value FROM app_metadata WHERE key = 'show_floating_promo_bubble'"
+            ).fetchone()
+            if row is not None:
+                return str(row["value"]).strip() != "0"
+    except Exception:
+        pass
+    return True
+
+
+def _eli_set_promo_bubble_enabled(conn, enabled):
+    val = "1" if enabled else "0"
+    if conn.execute("SELECT 1 FROM app_metadata WHERE key = 'show_floating_promo_bubble'").fetchone():
+        conn.execute("UPDATE app_metadata SET value = ? WHERE key = 'show_floating_promo_bubble'", (val,))
+    else:
+        conn.execute("INSERT INTO app_metadata (key, value) VALUES ('show_floating_promo_bubble', ?)", (val,))
+
+
+def _eli_parse_discount_end(raw_val):
+    s = (raw_val or "").strip()
+    if not s:
+        return None
+    s_clean = re.sub(r"(Z|[+-]\d{2}:?\d{2})$", "", s).strip()
+    for fmt in ("%Y-%m-%dT%H:%M:%S", "%Y-%m-%dT%H:%M", "%Y-%m-%d %H:%M:%S", "%Y-%m-%d %H:%M"):
+        try:
+            return datetime.strptime(s_clean[:19], fmt)
+        except Exception:
+            pass
+    try:
+        d = datetime.strptime(s_clean[:10], "%Y-%m-%d")
+        return d.replace(hour=23, minute=59, second=59)
+    except Exception:
+        return None
+
+
+def _eli_discover_enrollment_tables(conn):
+    global _ELI_ENROLL_TABLES_CACHE
+    if _ELI_ENROLL_TABLES_CACHE is not None:
+        return _ELI_ENROLL_TABLES_CACHE
+    is_pg = conn.__class__.__name__ == "_PgConnectionWrapper"
+    found = {}
+    try:
+        if is_pg:
+            t_rows = conn.execute(
+                "SELECT table_name FROM information_schema.tables WHERE table_schema = 'public'"
+            ).fetchall()
+            tables = [str(r["table_name"] if hasattr(r, "keys") and "table_name" in r.keys() else r[0]) for r in t_rows]
+        else:
+            t_rows = conn.execute("SELECT name FROM sqlite_master WHERE type = 'table'").fetchall()
+            tables = [str(r["name"] if hasattr(r, "keys") and "name" in r.keys() else r[0]) for r in t_rows]
+        skip_words = ("waiting", "setting", "template", "notif", "log", "review", "account", "result", "attempt", "question", "schedule", "message", "chat", "teacher", "option", "block")
+        keep_words = ("booking", "enroll", "registration", "order", "purchase", "subscription")
+        for tbl in tables:
+            tl = tbl.lower()
+            if not re.fullmatch(r"[a-zA-Z0-9_]+", tbl):
+                continue
+            if any(sw in tl for sw in skip_words):
+                continue
+            if not any(kw in tl for kw in keep_words):
+                continue
+            if is_pg:
+                c_rows = conn.execute(
+                    "SELECT column_name FROM information_schema.columns WHERE table_schema = 'public' AND table_name = ?",
+                    (tbl,),
+                ).fetchall()
+                cols = {str(r["column_name"] if hasattr(r, "keys") and "column_name" in r.keys() else r[0]).lower() for r in c_rows}
+            else:
+                c_rows = conn.execute(f"PRAGMA table_info({tbl})").fetchall()
+                cols = {str(r["name"] if hasattr(r, "keys") and "name" in r.keys() else r[1]).lower() for r in c_rows}
+            if cols & {"student_account_id", "student_id", "email", "student_email", "phone", "student_phone"}:
+                found[tbl] = cols
+        _ELI_ENROLL_TABLES_CACHE = found
+    except Exception:
+        try:
+            conn.rollback()
+        except Exception:
+            pass
+    return found
+
+
+def _eli_student_has_course_enrollment(conn, student_id):
+    if not student_id:
+        return False
+    try:
+        stu = conn.execute("SELECT * FROM student_accounts WHERE id = ?", (student_id,)).fetchone()
+    except Exception:
+        try:
+            conn.rollback()
+        except Exception:
+            pass
+        return False
+    if not stu:
+        return False
+    stu_d = dict(stu)
+    s_email = (stu_d.get("email") or "").strip().lower()
+    s_phone = (stu_d.get("phone") or "").strip()
+
+    for tbl, cols in _eli_discover_enrollment_tables(conn).items():
+        conds = []
+        params = []
+        if "student_account_id" in cols:
+            conds.append("student_account_id = ?")
+            params.append(student_id)
+        elif "student_id" in cols:
+            conds.append("student_id = ?")
+            params.append(student_id)
+        if s_email and "email" in cols:
+            conds.append("LOWER(TRIM(email)) = ?")
+            params.append(s_email)
+        elif s_email and "student_email" in cols:
+            conds.append("LOWER(TRIM(student_email)) = ?")
+            params.append(s_email)
+        if s_phone and "phone" in cols:
+            conds.append("TRIM(phone) = ?")
+            params.append(s_phone)
+        elif s_phone and "student_phone" in cols:
+            conds.append("TRIM(student_phone) = ?")
+            params.append(s_phone)
+        if not conds:
+            continue
+        where_sql = "(" + " OR ".join(conds) + ")"
+        if "deleted" in cols:
+            where_sql += " AND COALESCE(deleted, 0) = 0"
+        if "status" in cols:
+            where_sql += " AND LOWER(COALESCE(status, '')) NOT IN ('cancelled', 'canceled', 'rejected', 'deleted')"
+        try:
+            hit = conn.execute(f"SELECT 1 FROM {tbl} WHERE {where_sql} LIMIT 1", tuple(params)).fetchone()
+            if hit:
+                return True
+        except Exception:
+            try:
+                conn.rollback()
+            except Exception:
+                pass
+    return False
+
+
+def _eli_should_show_promo_bubble():
+    """Decide whether the floating Sales bubble should be visible on the current request."""
+    try:
+        path = (request.path or "/").strip().lower()
+    except Exception:
+        path = "/"
+
+    # 1) Hide on Admin, Superadmin, Teacher portal, Placement Test, Payment & Learning pages
+    hidden_exact = {"/admin", "/superadmin", "/teacher", "/placement-test", "/test", "/submit", "/payment", "/checkout", "/learn"}
+    hidden_prefixes = ("/admin/", "/superadmin/", "/placement-test/", "/test/", "/submit/", "/payment/", "/pay/", "/checkout/", "/chargily/", "/learn/")
+    if path in hidden_exact or path.startswith(hidden_prefixes):
+        return False
+    if path.startswith("/teacher/") and not path.startswith("/teacher/profile/"):
+        return False
+
+    # 2) Admin manual toggle override (hide even during active discount)
+    if not _eli_get_promo_bubble_enabled():
+        return False
+
+    # 3) Hide if no active discount or discount_end has passed
+    try:
+        with get_db() as conn:
+            row = conn.execute("SELECT discount_end FROM campaign_settings WHERE id = 1").fetchone()
+            raw_end = (row["discount_end"] if row else "") or ""
+            if not str(raw_end).strip():
+                return False
+            end_dt = _eli_parse_discount_end(str(raw_end))
+            if end_dt is not None and datetime.now() > end_dt:
+                return False
+
+            # 4) Hide for logged-in students who already booked/enrolled in a course
+            student_id = session.get("student_account_id")
+            if student_id and _eli_student_has_course_enrollment(conn, student_id):
+                return False
+    except Exception:
+        return True
+
+    return True
+
+
+app.jinja_env.globals["eli_promo_bubble_enabled"] = _eli_get_promo_bubble_enabled
+app.jinja_env.globals["eli_show_promo_bubble"] = _eli_should_show_promo_bubble
+
 
 
 @app.route("/admin/teachers", methods=["GET", "POST"])
