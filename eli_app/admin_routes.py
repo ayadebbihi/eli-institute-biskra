@@ -6334,34 +6334,42 @@ def _eli_ensure_site_pages_schema(conn):
         "show_footer_socials": "INTEGER NOT NULL DEFAULT 1",
         "updated_at": "TEXT NOT NULL DEFAULT ''",
     }
+    is_pg = conn.__class__.__name__ == "_PgConnectionWrapper"
+    existing = set()
     try:
-        rows = conn.execute("PRAGMA table_info(site_pages_settings)").fetchall()
-        existing = {
-            str(r["name"] if hasattr(r, "keys") and "name" in r.keys() else r[1]).strip().lower()
-            for r in rows
-        }
+        if is_pg:
+            rows = conn.execute(
+                "SELECT column_name FROM information_schema.columns WHERE table_name = 'site_pages_settings'"
+            ).fetchall()
+            existing = {
+                str(r["column_name"] if hasattr(r, "keys") and "column_name" in r.keys() else r[0]).strip().lower()
+                for r in rows
+            }
+        else:
+            rows = conn.execute("PRAGMA table_info(site_pages_settings)").fetchall()
+            existing = {
+                str(r["name"] if hasattr(r, "keys") and "name" in r.keys() else r[1]).strip().lower()
+                for r in rows
+            }
     except Exception:
-        existing = set()
+        try:
+            conn.rollback()
+        except Exception:
+            pass
     changed = False
     for col_n, col_d in needed.items():
         if col_n.lower() not in existing:
             try:
-                conn.execute(f"ALTER TABLE site_pages_settings ADD COLUMN {col_n} {col_d}")
+                if is_pg:
+                    conn.execute(f"ALTER TABLE site_pages_settings ADD COLUMN IF NOT EXISTS {col_n} {col_d}")
+                else:
+                    conn.execute(f"ALTER TABLE site_pages_settings ADD COLUMN {col_n} {col_d}")
                 changed = True
             except Exception:
                 try:
                     conn.rollback()
                 except Exception:
                     pass
-    try:
-        if not conn.execute("SELECT 1 FROM site_pages_settings WHERE id = 1").fetchone():
-            conn.execute("INSERT INTO site_pages_settings (id) VALUES (1)")
-            changed = True
-    except Exception:
-        try:
-            conn.rollback()
-        except Exception:
-            pass
     if changed:
         conn.commit()
 
@@ -6460,96 +6468,103 @@ def admin_site_content():
                 flash("Search option deleted.", "info")
             return redirect(url_for("admin_site_content") + "#search-options-manager")
 
-        cur_cfg = get_site_pages_settings()
-        old_hero_image = cur_cfg.get("hero_image") or "big-ben.jpg"
+        try:
+            cur_cfg = get_site_pages_settings()
+            old_hero_image = cur_cfg.get("hero_image") or "big-ben.jpg"
 
-        current_about_cfg = get_site_pages_settings()
-        about_image = current_about_cfg.get("about_image") or "eli-skills.png"
-        if request.form.get("remove_about_image") == "1":
-            about_image = "eli-skills.png"
-        about_file = request.files.get("about_image_file")
-        if about_file and about_file.filename:
-            ext = os.path.splitext(secure_filename(about_file.filename))[1].lower()
-            if ext in {".png", ".jpg", ".jpeg", ".webp", ".gif"}:
-                os.makedirs(STATIC_DIR, exist_ok=True)
-                saved_about_name = f"about_custom_{int(datetime.now().timestamp())}{ext}"
-                about_file.save(os.path.join(STATIC_DIR, saved_about_name))
-                about_image = saved_about_name
-        hero_image = old_hero_image
-        if request.form.get("remove_hero_image") == "1":
-            hero_image = "big-ben.jpg"
+            current_about_cfg = get_site_pages_settings()
+            about_image = current_about_cfg.get("about_image") or "eli-skills.png"
+            if request.form.get("remove_about_image") == "1":
+                about_image = "eli-skills.png"
+            about_file = request.files.get("about_image_file")
+            if about_file and about_file.filename:
+                ext = os.path.splitext(secure_filename(about_file.filename))[1].lower()
+                if ext in {".png", ".jpg", ".jpeg", ".webp", ".gif"}:
+                    os.makedirs(STATIC_DIR, exist_ok=True)
+                    saved_about_name = f"about_custom_{int(datetime.now().timestamp())}{ext}"
+                    about_file.save(os.path.join(STATIC_DIR, saved_about_name))
+                    about_image = saved_about_name
+            hero_image = old_hero_image
+            if request.form.get("remove_hero_image") == "1":
+                hero_image = "big-ben.jpg"
 
-        uploaded_hero = request.files.get("hero_image_file")
-        if uploaded_hero and uploaded_hero.filename:
-            ext = os.path.splitext(secure_filename(uploaded_hero.filename))[1].lower()
-            if ext in {".png", ".jpg", ".jpeg", ".webp", ".gif"}:
-                os.makedirs(NEWS_UPLOAD_DIR, exist_ok=True)
-                stored_name = f"hero_banner_{uuid.uuid4().hex[:12]}{ext}"
-                uploaded_hero.save(os.path.join(NEWS_UPLOAD_DIR, stored_name))
-                hero_image = f"news_uploads/{stored_name}"
-            else:
-                flash("Supported image formats: PNG, JPG, WEBP, GIF.", "error")
-                return redirect(url_for("admin_site_content"))
+            uploaded_hero = request.files.get("hero_image_file")
+            if uploaded_hero and uploaded_hero.filename:
+                ext = os.path.splitext(secure_filename(uploaded_hero.filename))[1].lower()
+                if ext in {".png", ".jpg", ".jpeg", ".webp", ".gif"}:
+                    os.makedirs(NEWS_UPLOAD_DIR, exist_ok=True)
+                    stored_name = f"hero_banner_{uuid.uuid4().hex[:12]}{ext}"
+                    uploaded_hero.save(os.path.join(NEWS_UPLOAD_DIR, stored_name))
+                    hero_image = f"news_uploads/{stored_name}"
+                else:
+                    flash("Supported image formats: PNG, JPG, WEBP, GIF.", "error")
+                    return redirect(url_for("admin_site_content"))
 
-        if old_hero_image and old_hero_image != hero_image:
-            delete_local_static_file(old_hero_image)
+            if old_hero_image and old_hero_image != hero_image:
+                delete_local_static_file(old_hero_image)
 
-        with get_db() as conn:
-            conn.execute(
-                """UPDATE site_pages_settings
-                   SET hero_kicker=?, hero_title=?, hero_subtitle=?, hero_cta_text=?, hero_image=?,
-                       about_kicker=?, about_title=?, about_subtitle=?, about_section_title=?, about_cta_title=?, about_cta_text=?, about_skill_1_title=?, about_skill_1_desc=?, about_skill_2_title=?, about_skill_2_desc=?, about_skill_3_title=?, about_skill_3_desc=?, about_skill_4_title=?, about_skill_4_desc=?, about_kids_levels=?, about_teens_levels=?, about_adults_levels=?, about_section_text=?, about_image=?, show_about_highlights=?, show_about_image=?, show_about_skills=?, show_about_tracks=?, show_about_cta=?, about_kids_desc=?, about_teens_desc=?, about_adults_desc=?,
-                       footer_offer_badge=?, footer_offer_title=?, footer_offer_subtitle=?,
-                       footer_brand_tagline=?, footer_brand_bio=?, footer_copyright=?,
-                       show_footer_offers=?, show_footer_columns=?, show_footer_socials=?,
-                       updated_at=?
-                   WHERE id = 1""",
-                (
-                    request.form.get("hero_kicker", "").strip()[:120] or "Your English Journey Starts Here",
-                    request.form.get("hero_title", "").strip()[:180] or "Welcome to ELI Institute.",
-                    request.form.get("hero_subtitle", "").strip()[:500],
-                    request.form.get("hero_cta_text", "").strip()[:80] or "Register Now →",
-                    hero_image,
-                    request.form.get("about_kicker", "").strip()[:120] or "Beyond Imagination",
-                    request.form.get("about_title", "").strip()[:180] or "About ELI Institute",
-                    request.form.get("about_subtitle", "").strip()[:600],
-                    request.form.get("about_section_title", "").strip()[:180] or "Four skills. One learning journey.",
-                    request.form.get("about_cta_title", "").strip()[:180] or "Find your starting point",
-                    request.form.get("about_cta_text", "").strip()[:600] or "Take the placement test to receive a preliminary recommendation based on your selected age group and answers. Your result guides you to the right ELI starting level.",
-                    request.form.get("about_skill_1_title", "").strip()[:80] or "Reading",
-                    request.form.get("about_skill_1_desc", "").strip()[:260] or "Understand texts, identify main ideas, and grow useful vocabulary.",
-                    request.form.get("about_skill_2_title", "").strip()[:80] or "Writing",
-                    request.form.get("about_skill_2_desc", "").strip()[:260] or "Express information and ideas clearly in written English.",
-                    request.form.get("about_skill_3_title", "").strip()[:80] or "Listening",
-                    request.form.get("about_skill_3_desc", "").strip()[:260] or "Practise understanding spoken English in different situations.",
-                    request.form.get("about_skill_4_title", "").strip()[:80] or "Speaking",
-                    request.form.get("about_skill_4_desc", "").strip()[:260] or "Build confidence communicating ideas and joining conversations.",
-                    request.form.get("about_kids_levels", "").strip()[:120] or "A0 (Kids Starter) → C1 (Kids 5)",
-                    request.form.get("about_teens_levels", "").strip()[:120] or "A0 (T1.1) → C1 (T4)",
-                    request.form.get("about_adults_levels", "").strip()[:120] or "PreA1 (A0) → C2",
-                    request.form.get("about_section_text", "").strip()[:800],
-                    about_image,
-                    1 if request.form.get("show_about_highlights") == "1" else 0,
-                    1 if request.form.get("show_about_image") == "1" else 0,
-                    1 if request.form.get("show_about_skills") == "1" else 0,
-                    1 if request.form.get("show_about_tracks") == "1" else 0,
-                    1 if request.form.get("show_about_cta") == "1" else 0,
-                    request.form.get("about_kids_desc", "").strip()[:280] or "Interactive foundations building natural pronunciation and confidence early.",
-                    request.form.get("about_teens_desc", "").strip()[:280] or "Structured speaking, listening, and grammar supporting school excellence.",
-                    request.form.get("about_adults_desc", "").strip()[:280] or "General and intensive courses for university, career growth, and communication.",
-                    request.form.get("footer_offer_badge", "").strip()[:140] or "✦ EXPLORE ELI INSTITUTE PROGRAMS",
-                    request.form.get("footer_offer_title", "").strip()[:180] or "Choose Your English Program at ELI",
-                    request.form.get("footer_offer_subtitle", "").strip()[:500],
-                    request.form.get("footer_brand_tagline", "").strip()[:140] or "English Beyond Imagination",
-                    request.form.get("footer_brand_bio", "").strip()[:600],
-                    request.form.get("footer_copyright", "").strip()[:200] or "© 2026 ELI Institute (Elibiskra) · All rights reserved.",
-                    1 if request.form.get("show_footer_offers") == "1" else 0,
-                    1 if request.form.get("show_footer_columns") == "1" else 0,
-                    1 if request.form.get("show_footer_socials") == "1" else 0,
-                    now_str,
-                ),
-            )
-            conn.commit()
+            with get_db() as conn:
+                _eli_ensure_site_pages_schema(conn)
+                conn.execute(
+                    """UPDATE site_pages_settings
+                       SET hero_kicker=?, hero_title=?, hero_subtitle=?, hero_cta_text=?, hero_image=?,
+                           about_kicker=?, about_title=?, about_subtitle=?, about_section_title=?, about_cta_title=?, about_cta_text=?, about_skill_1_title=?, about_skill_1_desc=?, about_skill_2_title=?, about_skill_2_desc=?, about_skill_3_title=?, about_skill_3_desc=?, about_skill_4_title=?, about_skill_4_desc=?, about_kids_levels=?, about_teens_levels=?, about_adults_levels=?, about_section_text=?, about_image=?, show_about_highlights=?, show_about_image=?, show_about_skills=?, show_about_tracks=?, show_about_cta=?, about_kids_desc=?, about_teens_desc=?, about_adults_desc=?,
+                           footer_offer_badge=?, footer_offer_title=?, footer_offer_subtitle=?,
+                           footer_brand_tagline=?, footer_brand_bio=?, footer_copyright=?,
+                           show_footer_offers=?, show_footer_columns=?, show_footer_socials=?,
+                           updated_at=?
+                       WHERE id = 1""",
+                    (
+                        request.form.get("hero_kicker", "").strip()[:120] or "Your English Journey Starts Here",
+                        request.form.get("hero_title", "").strip()[:180] or "Welcome to ELI Institute.",
+                        request.form.get("hero_subtitle", "").strip()[:500],
+                        request.form.get("hero_cta_text", "").strip()[:80] or "Register Now →",
+                        hero_image,
+                        request.form.get("about_kicker", "").strip()[:120] or "Beyond Imagination",
+                        request.form.get("about_title", "").strip()[:180] or "About ELI Institute",
+                        request.form.get("about_subtitle", "").strip()[:600],
+                        request.form.get("about_section_title", "").strip()[:180] or "Four skills. One learning journey.",
+                        request.form.get("about_cta_title", "").strip()[:180] or "Find your starting point",
+                        request.form.get("about_cta_text", "").strip()[:600] or "Take the placement test to receive a preliminary recommendation based on your selected age group and answers. Your result guides you to the right ELI starting level.",
+                        request.form.get("about_skill_1_title", "").strip()[:80] or "Reading",
+                        request.form.get("about_skill_1_desc", "").strip()[:260] or "Understand texts, identify main ideas, and grow useful vocabulary.",
+                        request.form.get("about_skill_2_title", "").strip()[:80] or "Writing",
+                        request.form.get("about_skill_2_desc", "").strip()[:260] or "Express information and ideas clearly in written English.",
+                        request.form.get("about_skill_3_title", "").strip()[:80] or "Listening",
+                        request.form.get("about_skill_3_desc", "").strip()[:260] or "Practise understanding spoken English in different situations.",
+                        request.form.get("about_skill_4_title", "").strip()[:80] or "Speaking",
+                        request.form.get("about_skill_4_desc", "").strip()[:260] or "Build confidence communicating ideas and joining conversations.",
+                        request.form.get("about_kids_levels", "").strip()[:120] or "A0 (Kids Starter) → C1 (Kids 5)",
+                        request.form.get("about_teens_levels", "").strip()[:120] or "A0 (T1.1) → C1 (T4)",
+                        request.form.get("about_adults_levels", "").strip()[:120] or "PreA1 (A0) → C2",
+                        request.form.get("about_section_text", "").strip()[:800],
+                        about_image,
+                        1 if request.form.get("show_about_highlights") == "1" else 0,
+                        1 if request.form.get("show_about_image") == "1" else 0,
+                        1 if request.form.get("show_about_skills") == "1" else 0,
+                        1 if request.form.get("show_about_tracks") == "1" else 0,
+                        1 if request.form.get("show_about_cta") == "1" else 0,
+                        request.form.get("about_kids_desc", "").strip()[:280] or "Interactive foundations building natural pronunciation and confidence early.",
+                        request.form.get("about_teens_desc", "").strip()[:280] or "Structured speaking, listening, and grammar supporting school excellence.",
+                        request.form.get("about_adults_desc", "").strip()[:280] or "General and intensive courses for university, career growth, and communication.",
+                        request.form.get("footer_offer_badge", "").strip()[:140] or "✦ EXPLORE ELI INSTITUTE PROGRAMS",
+                        request.form.get("footer_offer_title", "").strip()[:180] or "Choose Your English Program at ELI",
+                        request.form.get("footer_offer_subtitle", "").strip()[:500],
+                        request.form.get("footer_brand_tagline", "").strip()[:140] or "English Beyond Imagination",
+                        request.form.get("footer_brand_bio", "").strip()[:600],
+                        request.form.get("footer_copyright", "").strip()[:200] or "© 2026 ELI Institute (Elibiskra) · All rights reserved.",
+                        1 if request.form.get("show_footer_offers") == "1" else 0,
+                        1 if request.form.get("show_footer_columns") == "1" else 0,
+                        1 if request.form.get("show_footer_socials") == "1" else 0,
+                        now_str,
+                    ),
+                )
+                conn.commit()
+        except Exception as _sc_err:
+            import traceback
+            print(traceback.format_exc(), flush=True)
+            flash(f"Could not save site content settings: {_sc_err}", "error")
+            return redirect(url_for("admin_site_content"))
         flash("✓ Homepage Hero, About ELI page, and Footer section texts updated successfully!", "success")
         return redirect(url_for("admin_site_content"))
 
