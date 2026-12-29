@@ -6390,6 +6390,17 @@ def admin_site_content():
         form_action = request.form.get("form_action", "save_site_texts")
         now_str = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
 
+        if form_action == "toggle_chatbot":
+            new_cb = request.form.get("show_eli_chatbot") == "1"
+            with get_db() as conn:
+                _eli_set_chatbot_enabled(conn, new_cb)
+                conn.commit()
+            if new_cb:
+                flash("✓ ELI Smart Chatbot is now ENABLED on the website.", "success")
+            else:
+                flash("✓ ELI Smart Chatbot is now HIDDEN across the website.", "info")
+            return redirect(url_for("admin_site_content"))
+
         if form_action == "toggle_promo_bubble":
             new_enabled = request.form.get("show_floating_promo_bubble") == "1"
             with get_db() as conn:
@@ -6612,6 +6623,24 @@ def admin_site_content():
           <input type="hidden" name="show_floating_promo_bubble" value="{{ '0' if _promo_on else '1' }}">
           <button type="submit" class="btn" style="padding:9px 16px;min-height:38px;border-radius:12px;font-weight:800;font-size:13px;background:{{ '#b91c1c' if _promo_on else '#4c1d95' }};color:{{ '#ffffff' if _promo_on else '#facc15' }};border:none;cursor:pointer">
             {{ 'Hide Sales Icon' if _promo_on else 'Show Sales Icon' }}
+          </button>
+        </form>
+      </div>
+      {% set _cb_on = eli_chatbot_enabled() %}
+      <div style="margin:10px 0 4px;padding:14px 18px;border-radius:16px;background:linear-gradient(135deg,#f5f3ff 0%,#ffffff 100%);border:1.5px solid #ddd6fe;display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap">
+        <div style="min-width:240px">
+          <div style="font-weight:900;color:#2e1065;font-size:14px">ELI Smart Chatbot Assistant</div>
+          <div style="font-size:12.5px;color:#5b4d6e;margin-top:3px">
+            Status: <strong style="color:{{ '#15803d' if _cb_on else '#b91c1c' }}">{{ 'Active on public pages' if _cb_on else 'Hidden everywhere' }}</strong>
+            · Auto-hidden in Admin, Teacher Portal, Placement Test &amp; Payment pages.
+          </div>
+        </div>
+        <form method="post" style="margin:0;display:flex;align-items:center;gap:10px">
+          <input type="hidden" name="_csrf_token" value="{{ csrf_token_value }}">
+          <input type="hidden" name="form_action" value="toggle_chatbot">
+          <input type="hidden" name="show_eli_chatbot" value="{{ '0' if _cb_on else '1' }}">
+          <button type="submit" class="btn" style="padding:9px 16px;min-height:38px;border-radius:12px;font-weight:800;font-size:13px;background:{{ '#b91c1c' if _cb_on else '#4c1d95' }};color:{{ '#ffffff' if _cb_on else '#facc15' }};border:none;cursor:pointer">
+            {{ 'Hide Chatbot' if _cb_on else 'Show Chatbot' }}
           </button>
         </form>
       </div>
@@ -7809,6 +7838,294 @@ def _eli_should_show_promo_bubble():
 
 app.jinja_env.globals["eli_promo_bubble_enabled"] = _eli_get_promo_bubble_enabled
 app.jinja_env.globals["eli_show_promo_bubble"] = _eli_should_show_promo_bubble
+
+# === ELI SMART CHATBOT BACKEND ===
+def _eli_get_chatbot_enabled():
+    try:
+        with get_db() as conn:
+            r = conn.execute("SELECT value FROM app_metadata WHERE key = 'show_eli_chatbot'").fetchone()
+            if r is not None:
+                return str(r["value"]).strip() != "0"
+    except Exception:
+        pass
+    return True
+
+
+def _eli_set_chatbot_enabled(conn, enabled):
+    val = "1" if enabled else "0"
+    if conn.execute("SELECT 1 FROM app_metadata WHERE key = 'show_eli_chatbot'").fetchone():
+        conn.execute("UPDATE app_metadata SET value = ? WHERE key = 'show_eli_chatbot'", (val,))
+    else:
+        conn.execute("INSERT INTO app_metadata (key, value) VALUES ('show_eli_chatbot', ?)", (val,))
+
+
+def _eli_should_show_chatbot():
+    try:
+        path = (request.path or "/").strip().lower()
+    except Exception:
+        path = "/"
+    hidden_exact = {"/admin", "/superadmin", "/teacher", "/placement-test", "/test", "/submit", "/payment", "/checkout"}
+    hidden_prefixes = ("/admin/", "/superadmin/", "/placement-test/", "/test/", "/submit/", "/payment/", "/pay/", "/checkout/", "/chargily/")
+    if path in hidden_exact or path.startswith(hidden_prefixes):
+        return False
+    if path.startswith("/teacher/") and not path.startswith("/teacher/profile/"):
+        return False
+    return _eli_get_chatbot_enabled()
+
+
+app.jinja_env.globals["eli_chatbot_enabled"] = _eli_get_chatbot_enabled
+app.jinja_env.globals["eli_show_chatbot"] = _eli_should_show_chatbot
+
+
+def _eli_collect_chatbot_context():
+    ctx = {
+        "programs": [],
+        "discount_active": False,
+        "discount_end": "",
+        "instructors_count": "50+",
+    }
+    try:
+        with get_db() as conn:
+            try:
+                rows = conn.execute(
+                    "SELECT title FROM footer_program_options WHERE COALESCE(active, 1) = 1 ORDER BY position ASC, id ASC LIMIT 8"
+                ).fetchall()
+                ctx["programs"] = [str(r["title"]).strip() for r in rows if r and str(r["title"]).strip()]
+            except Exception:
+                try:
+                    conn.rollback()
+                except Exception:
+                    pass
+            try:
+                c_row = conn.execute("SELECT * FROM campaign_settings WHERE id = 1").fetchone()
+                if c_row:
+                    cd = dict(c_row)
+                    d_end = str(cd.get("discount_end") or "").strip()
+                    ctx["discount_end"] = d_end
+                    if d_end:
+                        clean_end = re.sub(r"(Z|[+-]\d{2}:?\d{2})$", "", d_end).strip()
+                        dt_end = None
+                        for fmt in ("%Y-%m-%dT%H:%M:%S", "%Y-%m-%dT%H:%M", "%Y-%m-%d %H:%M:%S", "%Y-%m-%d %H:%M"):
+                            try:
+                                dt_end = datetime.strptime(clean_end[:19], fmt)
+                                break
+                            except Exception:
+                                pass
+                        if dt_end is None:
+                            try:
+                                dt_end = datetime.strptime(clean_end[:10], "%Y-%m-%d").replace(hour=23, minute=59, second=59)
+                            except Exception:
+                                pass
+                        ctx["discount_active"] = (dt_end is None) or (datetime.now() <= dt_end)
+            except Exception:
+                try:
+                    conn.rollback()
+                except Exception:
+                    pass
+            try:
+                r_cnt = conn.execute("SELECT value FROM app_metadata WHERE key = 'homepage_instructors_badge_count'").fetchone()
+                if r_cnt and str(r_cnt["value"]).strip():
+                    ctx["instructors_count"] = str(r_cnt["value"]).strip()
+            except Exception:
+                try:
+                    conn.rollback()
+                except Exception:
+                    pass
+    except Exception:
+        pass
+    return ctx
+
+
+def _eli_try_gemini_reply(user_msg, lang, ctx):
+    api_key = (os.environ.get("GEMINI_API_KEY") or "").strip()
+    if not api_key:
+        return None
+    import json as _json
+    import urllib.request as _ureq
+
+    progs = ", ".join(ctx["programs"]) if ctx["programs"] else "Kids English, Teens English, Adults General & Intensive English, Business English, IELTS Preparation"
+    disc = f"Active until {ctx['discount_end']}" if ctx["discount_active"] else "No active discount right now"
+    sys_prompt = (
+        "You are the official concise, polite virtual assistant for ELI Institute (English Language Institute) in Biskra, Algeria (El-Dalaa). "
+        f"Available programs: {progs}. Certified instructors: {ctx['instructors_count']}. "
+        f"Current discount status: {disc}. "
+        "Website pages: /courses (Courses & Schedules), /placement-test (Free Online Placement Test A0-C2), /about (About ELI), /contact (Location & Contact). "
+        "Reply in the exact language/dialect of the user (Arabic, Algerian Darija, English, or French). "
+        "Keep answers short (2 to 4 sentences max), helpful, accurate, and DO NOT use emojis. Never invent prices or unverified phone numbers; guide users to /courses, /placement-test, or /contact."
+    )
+    payload = _json.dumps({
+        "system_instruction": {"parts": [{"text": sys_prompt}]},
+        "contents": [{"role": "user", "parts": [{"text": user_msg}]}],
+        "generationConfig": {"temperature": 0.4, "maxOutputTokens": 240},
+    }).encode("utf-8")
+    url = f"https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key={api_key}"
+    try:
+        req = _ureq.Request(url, data=payload, headers={"Content-Type": "application/json"}, method="POST")
+        with _ureq.urlopen(req, timeout=8) as resp:
+            data = _json.loads(resp.read().decode("utf-8"))
+        cands = data.get("candidates") or []
+        if cands:
+            parts = (cands[0].get("content") or {}).get("parts") or []
+            txt = "".join(p.get("text", "") for p in parts).strip()
+            if txt:
+                return txt
+    except Exception:
+        return None
+    return None
+
+
+def _eli_rule_based_reply(user_msg, lang, ctx):
+    q = (user_msg or "").strip()
+    ql = q.lower()
+    has_ar = bool(re.search(r"[\u0600-\u06FF]", q))
+    ar = has_ar or (str(lang or "").lower().startswith("ar"))
+
+    progs_en = ", ".join(ctx["programs"]) if ctx["programs"] else "Kids, Teens, Adults (General & Intensive), Business English, and IELTS Preparation"
+    progs_ar = "، ".join(ctx["programs"]) if ctx["programs"] else "الأطفال، المراهقين، الكبار (عام ومكثف)، الإنجليزية للأعمال، والتحضير لاختبار IELTS"
+
+    def match_any(words):
+        return any(w in ql for w in words)
+
+    # 1) تحية
+    if match_any(["hello", "hi", "hey", "salam", "salem", "bonjour", "salut", "السلام", "سلام", "مرحبا", "أهلا", "اهلا", "صباح", "مساء"]):
+        if len(ql.split()) <= 4:
+            return {
+                "reply": "أهلاً بك في معهد ELI بسكرة. يسعدني مساعدتك في معرفة الدورات المتاحة، اختبار تحديد المستوى، طريقة التسجيل، أو العروض الحالية. كيف يمكنني خدمتك اليوم؟"
+                if ar else
+                "Welcome to ELI Institute Biskra. I can help you explore our English courses, take the online placement test, check active offers, or register. How can I assist you today?",
+                "links": [
+                    {"label": "اختبار تحديد المستوى" if ar else "Placement Test", "url": "/placement-test"},
+                    {"label": "تصفح الدورات" if ar else "Explore Courses", "url": "/courses"},
+                ],
+            }
+
+    # 2) اختبار تحديد المستوى
+    if match_any(["placement", "level", "cefr", "test", "niveau", "مستوى", "مستواي", "المستوى", "اختبار", "امتحان", "تقييم", "تيست"]):
+        return {
+            "reply": "يمكنك إجراء اختبار تحديد المستوى الإلكتروني مباشرةً عبر الموقع لتقييم مستواك وفق الإطار الأوروبي (من A0 إلى C2) والحصول على توجيه فوري للدورة المناسبة لعمرك ومستواك."
+            if ar else
+            "You can take our online Placement Test directly on the website to evaluate your level (CEFR A0 to C2) and receive an immediate recommendation for the course that fits your age group.",
+            "links": [
+                {"label": "ابدأ اختبار المستوى الآن" if ar else "Start Placement Test", "url": "/placement-test"},
+            ],
+        }
+
+    # 3) التخفيضات والأسعار
+    if match_any(["discount", "sale", "promo", "offer", "price", "cost", "fee", "prix", "tarif", "تخفيض", "خصم", "عرض", "عروض", "سعر", "اسعار", "أسعار", "ثمن", "قداه", "بقداش", "شحال", "مبلغ", "دفع", "تخفيضات"]):
+        if ctx["discount_active"]:
+            rep = (
+                "يوجد تخفيض خاص متاح حالياً لفترة محدودة في معهد ELI. يمكنك الاطلاع على تفاصيل الدورات والرسوم والتسجيل قبل انتهاء العرض من صفحة الدورات أو عبر صفحة التواصل."
+                if ar else
+                "A special limited-time discount is currently live at ELI Institute. You can view available courses and register before the offer ends on our Courses page or contact our team directly."
+            )
+        else:
+            rep = (
+                "تختلف رسوم الدورات حسب المسار (أطفال، مراهقين، كبار، أو دورات مكثفة ومتخصصة). يمكنك تصفح تفاصيل البرامج الحالية من صفحة الدورات أو التواصل مع الإدارة لمعرفة الأسعار وأحدث العروض."
+                if ar else
+                "Tuition fees vary by program track (Kids, Teens, Adults, Intensive, or Specialized). Please check our Courses page for current programs or reach out to our team for full pricing details."
+            )
+        return {
+            "reply": rep,
+            "links": [
+                {"label": "عرض الدورات والتسجيل" if ar else "View Courses", "url": "/courses"},
+                {"label": "تواصل مع الإدارة" if ar else "Contact Us", "url": "/contact"},
+            ],
+        }
+
+    # 4) الدورات والبرامج والمواعيد
+    if match_any(["course", "program", "class", "schedule", "kids", "teen", "adult", "ielts", "business", "cours", "formation", "دورة", "دورات", "برامج", "برنامج", "أطفال", "اطفال", "مراهق", "كبار", "مكثف", "أوقات", "اوقات", "توقيت", "مواعيد", "ساعات", "جدول"]):
+        return {
+            "reply": f"نقدم في معهد ELI مسارات شاملة لجميع الفئات العمرية والمستويات، تشمل: {progs_ar}. يمكنك الاطلاع على المواعيد القادمة وتفاصيل كل دورة من صفحة الدورات."
+            if ar else
+            f"ELI Institute offers structured English tracks for all ages and goals, including: {progs_en}. Visit our Courses page to view details and upcoming schedules.",
+            "links": [
+                {"label": "تصفح الدورات والمواعيد" if ar else "Courses & Schedules", "url": "/courses"},
+                {"label": "اختبار تحديد المستوى" if ar else "Placement Test", "url": "/placement-test"},
+            ],
+        }
+
+    # 5) طريقة التسجيل
+    if match_any(["register", "enroll", "sign up", "join", "book", "inscri", "سجل", "نسجل", "تسجيل", "التسجيل", "انضم", "حجز", "كيفاش"]):
+        return {
+            "reply": "التسجيل في معهد ELI سهل وسريع: ابدأ بإجراء اختبار تحديد المستوى الإلكتروني لمعرفة مستواك المناسب، أو ادخل مباشرةً إلى صفحة الدورات لاختيار المسار وإتمام طلب التسجيل."
+            if ar else
+            "Registering at ELI Institute is simple: start with our online Placement Test to identify your ideal level, or go directly to the Courses page to choose your track and submit your registration.",
+            "links": [
+                {"label": "صفحة الدورات والتسجيل" if ar else "Register via Courses", "url": "/courses"},
+                {"label": "اختبار تحديد المستوى" if ar else "Take Placement Test", "url": "/placement-test"},
+            ],
+        }
+
+    # 6) الموقع والعنوان والهاتف والتواصل
+    if match_any(["location", "address", "where", "phone", "call", "contact", "whatsapp", "email", "biskra", "adresse", "lieu", "téléphone", "موقع", "عنوان", "وين", "أين", "اين", "بسكرة", "الضلاع", "هاتف", "رقم", "اتصال", "تواصل", "واتساب", "إيميل", "ايميل"]):
+        return {
+            "reply": "يقع معهد ELI لتعليم اللغة الإنجليزية في بسكرة (الضلاع). يمكنك إيجاد الخريطة وأرقام الهاتف وساعات العمل أو إرسال رسالة مباشرة لفريق الإدارة من صفحة التواصل."
+            if ar else
+            "ELI Institute is located in Biskra (El-Dalaa). You can view our exact map location, phone numbers, working hours, or send a direct message to our team on the Contact page.",
+            "links": [
+                {"label": "صفحة الموقع والتواصل" if ar else "Location & Contact", "url": "/contact"},
+            ],
+        }
+
+    # 7) الأساتذة وعن المعهد
+    if match_any(["teacher", "instructor", "team", "about", "staff", "prof", "أستاذ", "استاذ", "أساتذة", "اساتذة", "معلم", "طاقم", "فريق", "عن المعهد", "معلومات"]):
+        return {
+            "reply": f"يضم معهد ELI فريقاً أكاديمياً متميزاً ({ctx['instructors_count']} أستاذ مؤهل) يركز على تنمية مهارات الاستماع، التحدث، القراءة، والكتابة بأساليب حديثة وعملية."
+            if ar else
+            f"ELI Institute is backed by a dedicated academic team ({ctx['instructors_count']} certified instructors) focused on practical fluency across Speaking, Listening, Reading, and Writing.",
+            "links": [
+                {"label": "تعرّف على معهد ELI" if ar else "About ELI Institute", "url": "/about"},
+                {"label": "تصفح الدورات" if ar else "Explore Courses", "url": "/courses"},
+            ],
+        }
+
+    # 8) رد افتراضي ذكي وموجّه
+    return {
+        "reply": "شكراً لتواصلك مع معهد ELI. يمكنك اختيار أحد المواضيع السريعة أدناه، أو الاستفسار عن الدورات، اختبار تحديد المستوى، طريقة التسجيل، العروض، أو موقع المعهد وسأرشدك فوراً."
+        if ar else
+        "Thank you for reaching out to ELI Institute. You can tap any quick topic below, or ask about our courses, placement test, registration steps, discounts, or Biskra location.",
+        "links": [
+            {"label": "الدورات" if ar else "Courses", "url": "/courses"},
+            {"label": "اختبار المستوى" if ar else "Placement Test", "url": "/placement-test"},
+            {"label": "تواصل معنا" if ar else "Contact Us", "url": "/contact"},
+        ],
+    }
+
+
+@app.route("/api/eli-chat", methods=["GET", "POST"])
+def api_eli_chat():
+    from flask import jsonify
+    q = ""
+    lang = "en"
+    if request.method == "POST":
+        data = request.get_json(silent=True) or {}
+        q = (data.get("message") or request.form.get("message") or "").strip()[:450]
+        lang = (data.get("lang") or request.form.get("lang") or "en").strip()[:10]
+    else:
+        q = (request.args.get("q") or "").strip()[:450]
+        lang = (request.args.get("lang") or "en").strip()[:10]
+
+    if not q:
+        return jsonify({"ok": False, "reply": ""}), 400
+
+    ctx = _eli_collect_chatbot_context()
+    rule_res = _eli_rule_based_reply(q, lang, ctx)
+    ai_reply = _eli_try_gemini_reply(q, lang, ctx)
+    if ai_reply:
+        return jsonify({
+            "ok": True,
+            "mode": "ai",
+            "reply": ai_reply,
+            "links": rule_res.get("links", []),
+        })
+    return jsonify({
+        "ok": True,
+        "mode": "smart",
+        "reply": rule_res["reply"],
+        "links": rule_res.get("links", []),
+    })
+# === /ELI SMART CHATBOT BACKEND ===
+
 
 
 
