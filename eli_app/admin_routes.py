@@ -6287,6 +6287,85 @@ def admin_contact_settings():
     return page("Manage Contact Us & Inquiries", content)
 
 
+
+def _eli_ensure_site_pages_schema(conn):
+    """Ensure all 42 columns used by /admin/site-content exist in site_pages_settings (SQLite & PostgreSQL)."""
+    needed = {
+        "hero_kicker": "TEXT NOT NULL DEFAULT 'Your English Journey Starts Here'",
+        "hero_title": "TEXT NOT NULL DEFAULT 'Welcome to ELI Institute.'",
+        "hero_subtitle": "TEXT NOT NULL DEFAULT ''",
+        "hero_cta_text": "TEXT NOT NULL DEFAULT 'Register Now →'",
+        "hero_image": "TEXT NOT NULL DEFAULT 'big-ben.jpg'",
+        "about_kicker": "TEXT NOT NULL DEFAULT 'Beyond Imagination'",
+        "about_title": "TEXT NOT NULL DEFAULT 'About ELI Institute'",
+        "about_subtitle": "TEXT NOT NULL DEFAULT ''",
+        "about_section_title": "TEXT NOT NULL DEFAULT 'Four skills. One learning journey.'",
+        "about_cta_title": "TEXT NOT NULL DEFAULT 'Find your starting point'",
+        "about_cta_text": "TEXT NOT NULL DEFAULT ''",
+        "about_skill_1_title": "TEXT NOT NULL DEFAULT 'Reading'",
+        "about_skill_1_desc": "TEXT NOT NULL DEFAULT ''",
+        "about_skill_2_title": "TEXT NOT NULL DEFAULT 'Writing'",
+        "about_skill_2_desc": "TEXT NOT NULL DEFAULT ''",
+        "about_skill_3_title": "TEXT NOT NULL DEFAULT 'Listening'",
+        "about_skill_3_desc": "TEXT NOT NULL DEFAULT ''",
+        "about_skill_4_title": "TEXT NOT NULL DEFAULT 'Speaking'",
+        "about_skill_4_desc": "TEXT NOT NULL DEFAULT ''",
+        "about_kids_levels": "TEXT NOT NULL DEFAULT 'A0 (Kids Starter) → C1 (Kids 5)'",
+        "about_teens_levels": "TEXT NOT NULL DEFAULT 'A0 (T1.1) → C1 (T4)'",
+        "about_adults_levels": "TEXT NOT NULL DEFAULT 'PreA1 (A0) → C2'",
+        "about_section_text": "TEXT NOT NULL DEFAULT ''",
+        "about_image": "TEXT NOT NULL DEFAULT 'eli-skills.png'",
+        "show_about_highlights": "INTEGER NOT NULL DEFAULT 1",
+        "show_about_image": "INTEGER NOT NULL DEFAULT 1",
+        "show_about_skills": "INTEGER NOT NULL DEFAULT 1",
+        "show_about_tracks": "INTEGER NOT NULL DEFAULT 1",
+        "show_about_cta": "INTEGER NOT NULL DEFAULT 1",
+        "about_kids_desc": "TEXT NOT NULL DEFAULT ''",
+        "about_teens_desc": "TEXT NOT NULL DEFAULT ''",
+        "about_adults_desc": "TEXT NOT NULL DEFAULT ''",
+        "footer_offer_badge": "TEXT NOT NULL DEFAULT '✦ EXPLORE ELI INSTITUTE PROGRAMS'",
+        "footer_offer_title": "TEXT NOT NULL DEFAULT 'Choose Your English Program at ELI'",
+        "footer_offer_subtitle": "TEXT NOT NULL DEFAULT ''",
+        "footer_brand_tagline": "TEXT NOT NULL DEFAULT 'English Beyond Imagination'",
+        "footer_brand_bio": "TEXT NOT NULL DEFAULT ''",
+        "footer_copyright": "TEXT NOT NULL DEFAULT '© 2026 ELI Institute (Elibiskra) · All rights reserved.'",
+        "show_footer_offers": "INTEGER NOT NULL DEFAULT 1",
+        "show_footer_columns": "INTEGER NOT NULL DEFAULT 1",
+        "show_footer_socials": "INTEGER NOT NULL DEFAULT 1",
+        "updated_at": "TEXT NOT NULL DEFAULT ''",
+    }
+    try:
+        rows = conn.execute("PRAGMA table_info(site_pages_settings)").fetchall()
+        existing = {
+            str(r["name"] if hasattr(r, "keys") and "name" in r.keys() else r[1]).strip().lower()
+            for r in rows
+        }
+    except Exception:
+        existing = set()
+    changed = False
+    for col_n, col_d in needed.items():
+        if col_n.lower() not in existing:
+            try:
+                conn.execute(f"ALTER TABLE site_pages_settings ADD COLUMN {col_n} {col_d}")
+                changed = True
+            except Exception:
+                try:
+                    conn.rollback()
+                except Exception:
+                    pass
+    try:
+        if not conn.execute("SELECT 1 FROM site_pages_settings WHERE id = 1").fetchone():
+            conn.execute("INSERT INTO site_pages_settings (id) VALUES (1)")
+            changed = True
+    except Exception:
+        try:
+            conn.rollback()
+        except Exception:
+            pass
+    if changed:
+        conn.commit()
+
+
 @app.route("/admin/site-content", methods=["GET", "POST"])
 @admin_required
 def admin_site_content():

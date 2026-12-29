@@ -9338,6 +9338,10 @@ body.dark [class*="eyebrow"], body.dark [class*="kicker"], body.dark [class*="ta
 
     ['ELI ACADEMIC TEAM', 'هيئة تدريس المعهد'],
     ['Meet Our Expert Instructors', 'تعرّف على نخبة أساتذة معهد ELI'],
+    ["Take your first step toward mastering the language of the world.", "اخطُ خطوتك الأولى نحو إتقان لغة العالم."],
+    ["Take your first step toward speaking the world's language with confidence.", "اخطُ خطوتك الأولى نحو التحدث بلغة العالم بثقة."],
+    ["Take your first step toward the language of the world — and open doors to new opportunities.", "اخطُ خطوتك الأولى نحو لغة العالم، وافتح أمامك أبواب فرص جديدة."],
+    ["Take your first step into the world's language — your future speaks English.", "اخطُ خطوتك الأولى نحو لغة العالم — مستقبلك يتحدث الإنجليزية."],
     ['Experienced educators dedicated to guiding every student to English fluency.', 'أساتذة ذوو خبرة ملتزمون بمرافقة كل طالب نحو إتقان اللغة الإنجليزية بطلاقة.'],
     ['Ms. Lina Khelifi', 'الأستاذة لينا خليفي'],
     ['Kids Phonics & Early Learners Coordinator', 'منسقة الصوتيات وتعليم الصغار'],
