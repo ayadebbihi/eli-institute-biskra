@@ -7877,7 +7877,15 @@ app.jinja_env.globals["eli_chatbot_enabled"] = _eli_get_chatbot_enabled
 app.jinja_env.globals["eli_show_chatbot"] = _eli_should_show_chatbot
 
 
+_ELI_CHAT_CTX_CACHE = {"ts": 0.0, "data": None}
+
+
 def _eli_collect_chatbot_context():
+    import time as _time
+    now_ts = _time.time()
+    if _ELI_CHAT_CTX_CACHE["data"] is not None and (now_ts - _ELI_CHAT_CTX_CACHE["ts"]) < 60.0:
+        return _ELI_CHAT_CTX_CACHE["data"]
+
     ctx = {
         "programs": [],
         "discount_active": False,
@@ -7933,6 +7941,8 @@ def _eli_collect_chatbot_context():
                     pass
     except Exception:
         pass
+    _ELI_CHAT_CTX_CACHE["ts"] = now_ts
+    _ELI_CHAT_CTX_CACHE["data"] = ctx
     return ctx
 
 

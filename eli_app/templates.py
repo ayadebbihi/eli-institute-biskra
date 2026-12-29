@@ -4,6 +4,72 @@ BASE = r"""
 <!doctype html>
 <html lang="en">
 <head>
+<!-- ELI_SMOOTH_HEAD_START -->
+<style id="eliCriticalSmoothCSS">
+  html {
+    scroll-behavior: smooth;
+  }
+  /* منع وميض اللوغو أو الأيقونات بحجم كبير قبل تحميل الـ CSS (بأولوية 0 حتى لا يتعارض مع تنسيقات الصفحات) */
+  :where(header img, nav img, .navbar img, .topbar img, .admin-header img, .admin-bar img, .sidebar img, .brand img, a.brand img, .logo img, img.logo, img.brand-logo, img.nav-logo, img[src*="logo" i]) {
+    max-height: 54px;
+    max-width: 220px;
+    width: auto;
+    height: auto;
+    object-fit: contain;
+  }
+  :where(header svg, nav svg, button svg) {
+    max-width: 28px;
+    max-height: 28px;
+  }
+  /* دخول ناعم وسريع للصفحة بدون التأثير على العناصر الثابتة position: fixed */
+  @keyframes eliSmoothBodyIn {
+    from { opacity: 0; }
+    to { opacity: 1; }
+  }
+  body {
+    animation: eliSmoothBodyIn 0.26s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  /* شريط تقدم نحيف أعلى الشاشة عند التنقل بين الصفحات */
+  #eliTopProgress {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 0%;
+    height: 3px;
+    background: linear-gradient(90deg, #6d28d9 0%, #facc15 65%, #a855f7 100%);
+    box-shadow: 0 0 10px rgba(250, 204, 21, 0.55);
+    z-index: 100000;
+    opacity: 0;
+    pointer-events: none;
+    transition: width 0.35s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.22s ease;
+  }
+  #eliTopProgress.eli-prog-on {
+    opacity: 1;
+  }
+  /* أنيميشن ظهور ناعم للأقسام أثناء التمرير */
+  .eli-reveal-pending {
+    opacity: 0;
+    transform: translateY(18px);
+    will-change: opacity, transform;
+  }
+  .eli-reveal-visible {
+    opacity: 1;
+    transform: translateY(0);
+    transition: opacity 0.56s cubic-bezier(0.22, 1, 0.36, 1), transform 0.56s cubic-bezier(0.22, 1, 0.36, 1);
+    will-change: auto;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    html { scroll-behavior: auto; }
+    body { animation: none !important; }
+    .eli-reveal-pending, .eli-reveal-visible {
+      opacity: 1 !important;
+      transform: none !important;
+      transition: none !important;
+    }
+  }
+</style>
+<!-- ELI_SMOOTH_HEAD_END -->
+
 <meta charset="utf-8">
 <meta name="viewport" content="width=1160">
 <title>{{ title }} | Eli Institute</title>
@@ -10849,8 +10915,9 @@ body.dark [class*="eyebrow"], body.dark [class*="kicker"], body.dark [class*="ta
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', run);
   else run();
 
-  new MutationObserver(function(){ setTimeout(applyGlow, 60); }).observe(document.documentElement, {
-    attributes: true, attributeFilter: ['data-theme', 'class', 'lang', 'dir']
+  var _eliGlowTmr = null;
+  new MutationObserver(function(){ clearTimeout(_eliGlowTmr); _eliGlowTmr = setTimeout(applyGlow, 180); }).observe(document.documentElement, {
+    attributes: true, attributeFilter: ['data-theme', 'class']
   });
 })();
 </script>
@@ -10880,10 +10947,10 @@ body.dark [class*="eyebrow"], body.dark [class*="kicker"], body.dark [class*="ta
     z-index: 9995 !important;
     padding: 0 !important;
     margin: 0 !important;
-    transition: transform 0.22s ease, box-shadow 0.22s ease !important;
+    transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.22s ease !important;
   }
   #eliChatToggle:hover {
-    transform: translateY(-3px) scale(1.04) !important;
+    transform: translateY(-3px) scale(1.05) !important;
     box-shadow: 0 16px 34px rgba(46, 16, 101, 0.44) !important;
   }
   #eliChatToggle svg {
@@ -10916,18 +10983,21 @@ body.dark [class*="eyebrow"], body.dark [class*="kicker"], body.dark [class*="ta
     background: #ffffff !important;
     border: 1.5px solid rgba(109, 40, 217, 0.2) !important;
     box-shadow: 0 22px 54px rgba(30, 12, 66, 0.28) !important;
-    display: none !important;
+    display: flex !important;
     flex-direction: column !important;
     overflow: hidden !important;
     z-index: 9998 !important;
+    opacity: 0 !important;
+    transform: translateY(14px) scale(0.96) !important;
+    pointer-events: none !important;
+    visibility: hidden !important;
+    transition: opacity 0.24s cubic-bezier(0.22, 1, 0.36, 1), transform 0.24s cubic-bezier(0.22, 1, 0.36, 1), visibility 0.24s ease !important;
   }
   #eliChatPanel.eli-chat-open {
-    display: flex !important;
-    animation: eliChatSlideIn 0.22s ease-out;
-  }
-  @keyframes eliChatSlideIn {
-    from { opacity: 0; transform: translateY(14px) scale(0.97); }
-    to { opacity: 1; transform: translateY(0) scale(1); }
+    opacity: 1 !important;
+    transform: translateY(0) scale(1) !important;
+    pointer-events: auto !important;
+    visibility: visible !important;
   }
   html[data-theme="dark"] #eliChatPanel,
   html.dark #eliChatPanel {
@@ -11019,10 +11089,15 @@ body.dark [class*="eyebrow"], body.dark [class*="kicker"], body.dark [class*="ta
     flex-direction: column;
     gap: 10px;
     background: #faf8ff;
+    scroll-behavior: smooth;
   }
   html[data-theme="dark"] .eli-chat-body,
   html.dark .eli-chat-body {
     background: #140726;
+  }
+  @keyframes eliMsgPop {
+    from { opacity: 0; transform: translateY(6px); }
+    to { opacity: 1; transform: translateY(0); }
   }
   .eli-msg {
     max-width: 86%;
@@ -11031,6 +11106,7 @@ body.dark [class*="eyebrow"], body.dark [class*="kicker"], body.dark [class*="ta
     font-size: 13px;
     line-height: 1.5;
     word-wrap: break-word;
+    animation: eliMsgPop 0.2s ease-out;
   }
   .eli-msg-bot {
     align-self: flex-start;
@@ -11052,6 +11128,30 @@ body.dark [class*="eyebrow"], body.dark [class*="kicker"], body.dark [class*="ta
     color: #ffffff;
     border-bottom-right-radius: 4px;
     box-shadow: 0 4px 12px rgba(76, 29, 149, 0.22);
+  }
+  .eli-typing-dots {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    height: 16px;
+    padding: 0 2px;
+  }
+  .eli-typing-dots span {
+    width: 6px;
+    height: 6px;
+    border-radius: 999px;
+    background: #6d28d9;
+    animation: eliTypingBounce 1.1s infinite ease-in-out;
+  }
+  html[data-theme="dark"] .eli-typing-dots span,
+  html.dark .eli-typing-dots span {
+    background: #facc15;
+  }
+  .eli-typing-dots span:nth-child(2) { animation-delay: 0.16s; }
+  .eli-typing-dots span:nth-child(3) { animation-delay: 0.32s; }
+  @keyframes eliTypingBounce {
+    0%, 80%, 100% { transform: scale(0.7); opacity: 0.4; }
+    40% { transform: scale(1.1); opacity: 1; }
   }
   .eli-msg-links {
     display: flex;
@@ -11102,7 +11202,7 @@ body.dark [class*="eyebrow"], body.dark [class*="kicker"], body.dark [class*="ta
     border-top-color: rgba(250, 204, 21, 0.16);
   }
   .eli-chat-chip {
-    padding: 5px 10px !important;
+    padding: 6px 11px !important;
     border-radius: 999px !important;
     border: 1px solid rgba(109, 40, 217, 0.24) !important;
     background: #faf5ff !important;
@@ -11112,12 +11212,17 @@ body.dark [class*="eyebrow"], body.dark [class*="kicker"], body.dark [class*="ta
     cursor: pointer !important;
     line-height: 1.2 !important;
     min-height: 0 !important;
-    transition: all 0.18s ease !important;
+    user-select: none !important;
+    transition: transform 0.15s ease, background 0.18s ease, color 0.18s ease !important;
   }
   .eli-chat-chip:hover {
     background: #4c1d95 !important;
     color: #facc15 !important;
     border-color: #4c1d95 !important;
+    transform: translateY(-1px) !important;
+  }
+  .eli-chat-chip:active {
+    transform: scale(0.96) !important;
   }
   html[data-theme="dark"] .eli-chat-chip,
   html.dark .eli-chat-chip {
@@ -11193,7 +11298,7 @@ body.dark [class*="eyebrow"], body.dark [class*="kicker"], body.dark [class*="ta
   }
 </style>
 
-<div id="eliChatWidget">
+<div id="eliChatWidget" class="notranslate" translate="no" data-no-translate="1">
   <button type="button" id="eliChatToggle" aria-label="Open ELI Assistant" title="ELI Smart Assistant">
     <span class="eli-chat-online-dot" aria-hidden="true"></span>
     <svg viewBox="0 0 24 24" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -11237,10 +11342,10 @@ body.dark [class*="eyebrow"], body.dark [class*="kicker"], body.dark [class*="ta
 </div>
 
 <script>
-/* ELI: Smart Hybrid Chatbot Widget */
+/* ELI: Smart Hybrid Chatbot Widget V2 (Zero-Lag + Reliable Arabic Chips) */
 (function(){
-  if (window.__ELI_CHAT_V1) return;
-  window.__ELI_CHAT_V1 = true;
+  if (window.__ELI_CHAT_V2) return;
+  window.__ELI_CHAT_V2 = true;
 
   var widget = document.getElementById('eliChatWidget');
   var toggle = document.getElementById('eliChatToggle');
@@ -11264,38 +11369,53 @@ body.dark [class*="eyebrow"], body.dark [class*="kicker"], body.dark [class*="ta
 
   function isAr(){
     var l = (document.documentElement.getAttribute('lang') || '').toLowerCase();
-    var d = (document.documentElement.getAttribute('dir') || '').toLowerCase();
+    var d = (document.documentElement.getAttribute('dir') || document.body.getAttribute('dir') || '').toLowerCase();
     return l.indexOf('ar') === 0 || d === 'rtl';
   }
 
+  var lastLang = null;
   var greeted = false;
-  var busy = false;
+  var reqSeq = 0;
 
-  function addMessage(text, who, links){
+  function scrollBottom(){
+    requestAnimationFrame(function(){
+      body.scrollTop = body.scrollHeight;
+    });
+  }
+
+  function addMessage(text, who, links, isTyping){
     var div = document.createElement('div');
     div.className = 'eli-msg ' + (who === 'user' ? 'eli-msg-user' : 'eli-msg-bot');
-    var pEl = document.createElement('div');
-    pEl.textContent = text;
-    div.appendChild(pEl);
-    if (links && links.length) {
-      var lw = document.createElement('div');
-      lw.className = 'eli-msg-links';
-      links.forEach(function(lk){
-        var a = document.createElement('a');
-        a.className = 'eli-msg-link';
-        a.href = lk.url;
-        a.textContent = lk.label;
-        lw.appendChild(a);
-      });
-      div.appendChild(lw);
+    if (isTyping) {
+      div.innerHTML = '<span class="eli-typing-dots" aria-label="typing"><span></span><span></span><span></span></span>';
+    } else {
+      var pEl = document.createElement('div');
+      pEl.textContent = text;
+      div.appendChild(pEl);
+      if (links && links.length) {
+        var lw = document.createElement('div');
+        lw.className = 'eli-msg-links';
+        links.forEach(function(lk){
+          var a = document.createElement('a');
+          a.className = 'eli-msg-link';
+          a.href = lk.url;
+          a.textContent = lk.label;
+          lw.appendChild(a);
+        });
+        div.appendChild(lw);
+      }
     }
     body.appendChild(div);
-    body.scrollTop = body.scrollHeight;
+    scrollBottom();
     return div;
   }
 
-  function syncLang(){
-    var ar = isAr();
+  function syncLang(force){
+    var curLang = isAr() ? 'ar' : 'en';
+    if (!force && lastLang === curLang) return;
+    lastLang = curLang;
+    var ar = curLang === 'ar';
+
     panel.setAttribute('dir', ar ? 'rtl' : 'ltr');
     titleEl.textContent = ar ? 'مساعد معهد ELI الذكي' : 'ELI Smart Assistant';
     subEl.textContent = ar ? 'متصل الآن · إجابات فورية' : 'Online · Instant Answers';
@@ -11317,15 +11437,23 @@ body.dark [class*="eyebrow"], body.dark [class*="kicker"], body.dark [class*="ta
           { label: 'How to Register', q: 'How can I register for a course?' },
           { label: 'Location & Contact', q: 'Where is ELI Institute located?' }
         ];
+
     chipsEl.innerHTML = '';
     quickList.forEach(function(item){
       var b = document.createElement('button');
       b.type = 'button';
-      b.className = 'eli-chat-chip';
+      b.className = 'eli-chat-chip notranslate';
+      b.setAttribute('translate', 'no');
+      b.setAttribute('data-q', item.q);
       b.textContent = item.label;
-      b.onclick = function(){ sendQuestion(item.q); };
       chipsEl.appendChild(b);
     });
+
+    if (greeted && body.children.length === 1 && body.firstElementChild.classList.contains('eli-msg-bot')) {
+      body.firstElementChild.firstElementChild.textContent = ar
+        ? 'مرحباً بك في معهد ELI بسكرة. اختر سؤالاً سريعاً أدناه أو اكتب استفسارك بالعربية أو الإنجليزية وسأساعدك فوراً.'
+        : 'Welcome to ELI Institute Biskra. Choose a quick topic below or type your question in English or Arabic for an instant answer.';
+    }
   }
 
   function ensureGreeting(){
@@ -11342,38 +11470,63 @@ body.dark [class*="eyebrow"], body.dark [class*="kicker"], body.dark [class*="ta
   }
 
   function sendQuestion(text){
-    var q = (text || '').trim();
-    if (!q || busy) return;
-    busy = true;
+    var q = String(text || '').trim();
+    if (!q) return;
+    ensureGreeting();
+    var mySeq = ++reqSeq;
     addMessage(q, 'user');
     input.value = '';
-    var ar = isAr();
-    var typing = addMessage(ar ? 'جارٍ كتابة الإجابة...' : 'Typing...', 'bot');
+    var ar = isAr() || /[\u0600-\u06FF]/.test(q);
+    var typing = addMessage('', 'bot', null, true);
+
+    var ctrl = (typeof AbortController !== 'undefined') ? new AbortController() : null;
+    var timer = setTimeout(function(){ if (ctrl) try { ctrl.abort(); } catch(e) {} }, 9000);
+
     var url = '/api/eli-chat?q=' + encodeURIComponent(q) + '&lang=' + (ar ? 'ar' : 'en');
-    fetch(url, { method: 'GET', cache: 'no-store' })
+    fetch(url, { method: 'GET', cache: 'no-store', signal: ctrl ? ctrl.signal : undefined })
       .then(function(r){ return r.json(); })
       .then(function(data){
-        typing.remove();
+        clearTimeout(timer);
+        if (typing && typing.parentNode) typing.remove();
         if (data && data.reply) {
           addMessage(data.reply, 'bot', data.links || []);
         } else {
-          addMessage(ar ? 'يمكنك تصفح الدورات أو التواصل معنا مباشرةً.' : 'Please explore our Courses or Contact page for assistance.', 'bot', [{ label: ar ? 'تواصل معنا' : 'Contact Us', url: '/contact' }]);
+          addMessage(
+            ar ? 'يمكنك تصفح الدورات أو التواصل معنا مباشرةً.' : 'Please explore our Courses or Contact page for assistance.',
+            'bot',
+            [{ label: ar ? 'تواصل معنا' : 'Contact Us', url: '/contact' }]
+          );
         }
       })
       .catch(function(){
-        typing.remove();
-        addMessage(ar ? 'تعذر الاتصال مؤقتاً، يرجى المحاولة مجدداً أو زيارة صفحة التواصل.' : 'Connection interrupted. Please try again or visit our Contact page.', 'bot', [{ label: ar ? 'صفحة التواصل' : 'Contact Page', url: '/contact' }]);
-      })
-      .finally(function(){ busy = false; });
+        clearTimeout(timer);
+        if (typing && typing.parentNode) typing.remove();
+        if (mySeq === reqSeq) {
+          addMessage(
+            ar ? 'تعذر الاتصال مؤقتاً، يرجى المحاولة مجدداً أو زيارة صفحة التواصل.' : 'Connection interrupted. Please try again or visit our Contact page.',
+            'bot',
+            [{ label: ar ? 'صفحة التواصل' : 'Contact Page', url: '/contact' }]
+          );
+        }
+      });
   }
+
+  // تفويض النقر على أزرار الخيارات السريعة حتى لا يتأثر بأي تحديث للغة
+  chipsEl.addEventListener('click', function(ev){
+    var btn = ev.target && ev.target.closest ? ev.target.closest('.eli-chat-chip') : null;
+    if (!btn) return;
+    ev.preventDefault();
+    ev.stopPropagation();
+    sendQuestion(btn.getAttribute('data-q') || btn.textContent || '');
+  });
 
   toggle.addEventListener('click', function(){
     var opening = !panel.classList.contains('eli-chat-open');
     panel.classList.toggle('eli-chat-open', opening);
     if (opening) {
-      syncLang();
+      syncLang(false);
       ensureGreeting();
-      setTimeout(function(){ input.focus(); }, 120);
+      setTimeout(function(){ input.focus(); }, 160);
     }
   });
 
@@ -11386,14 +11539,114 @@ body.dark [class*="eyebrow"], body.dark [class*="kicker"], body.dark [class*="ta
     sendQuestion(input.value);
   });
 
-  syncLang();
-  new MutationObserver(syncLang).observe(document.documentElement, {
+  syncLang(true);
+  var _langObsTimer = null;
+  new MutationObserver(function(){
+    clearTimeout(_langObsTimer);
+    _langObsTimer = setTimeout(function(){ syncLang(false); }, 80);
+  }).observe(document.documentElement, {
     attributes: true, attributeFilter: ['lang', 'dir']
   });
 })();
 </script>
 {% endif %}
 <!-- ELI_CHATBOT_WIDGET_END -->
+
+
+<!-- ELI_SMOOTH_FX_START -->
+<div id="eliTopProgress" aria-hidden="true"></div>
+<script>
+/* ELI: Smooth Navigation Progress Bar & Scroll Reveal Animations */
+(function(){
+  if (window.__ELI_SMOOTH_FX_V1) return;
+  window.__ELI_SMOOTH_FX_V1 = true;
+
+  var bar = document.getElementById('eliTopProgress');
+  var progTimer = null;
+
+  function startBar(){
+    if (!bar) return;
+    clearTimeout(progTimer);
+    bar.classList.add('eli-prog-on');
+    bar.style.width = '28%';
+    progTimer = setTimeout(function(){ bar.style.width = '74%'; }, 160);
+  }
+  function finishBar(){
+    if (!bar) return;
+    clearTimeout(progTimer);
+    bar.style.width = '0%';
+    bar.classList.remove('eli-prog-on');
+  }
+
+  document.addEventListener('click', function(ev){
+    var a = ev.target && ev.target.closest ? ev.target.closest('a[href]') : null;
+    if (!a || ev.defaultPrevented || ev.metaKey || ev.ctrlKey || ev.shiftKey || ev.altKey) return;
+    var href = a.getAttribute('href') || '';
+    if (!href || href.charAt(0) === '#' || href.indexOf('javascript:') === 0 || href.indexOf('mailto:') === 0 || href.indexOf('tel:') === 0) return;
+    if (a.target === '_blank' || a.hasAttribute('download')) return;
+    try {
+      var u = new URL(href, window.location.origin);
+      if (u.origin === window.location.origin && (u.pathname !== window.location.pathname || u.search !== window.location.search)) {
+        startBar();
+      }
+    } catch(e) {}
+  }, true);
+
+  window.addEventListener('pageshow', finishBar);
+
+  // أنيميشن ظهور ناعم لأقسام الموقع العام أثناء التمرير (تُستثنى لوحة الأدمن لتبقى فورية)
+  var p = (window.location.pathname || '/').toLowerCase();
+  if (p.indexOf('/admin') === 0 || p.indexOf('/superadmin') === 0) return;
+  if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  if (typeof IntersectionObserver === 'undefined') return;
+
+  function initScrollReveal(){
+    var targets = Array.prototype.slice.call(document.querySelectorAll(
+      '.eli-home-section, main > section, .eli-fac-stage, .eli-pt-card, .course-card, .review-card'
+    ));
+    var pending = [];
+    var vh = window.innerHeight || 800;
+
+    targets.forEach(function(el){
+      if (el.closest('header, nav, footer, .hero, .eli-hero, #eliChatWidget, #eliPromoBubble')) return;
+      var rect = el.getBoundingClientRect();
+      if (rect.top > vh * 0.92 && rect.height > 30) {
+        el.classList.add('eli-reveal-pending');
+        pending.push(el);
+      }
+    });
+
+    if (!pending.length) return;
+
+    var io = new IntersectionObserver(function(entries){
+      entries.forEach(function(entry){
+        if (entry.isIntersecting) {
+          entry.target.classList.remove('eli-reveal-pending');
+          entry.target.classList.add('eli-reveal-visible');
+          io.unobserve(entry.target);
+        }
+      });
+    }, { threshold: 0.06, rootMargin: '0px 0px -30px 0px' });
+
+    pending.forEach(function(el){ io.observe(el); });
+
+    // ضمان أمان حتى لا يبقى أي قسم مخفياً أبداً
+    setTimeout(function(){
+      pending.forEach(function(el){
+        var r = el.getBoundingClientRect();
+        if (r.top < (window.innerHeight || 800) * 1.15) {
+          el.classList.remove('eli-reveal-pending');
+          el.classList.add('eli-reveal-visible');
+        }
+      });
+    }, 1500);
+  }
+
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', initScrollReveal);
+  else initScrollReveal();
+})();
+</script>
+<!-- ELI_SMOOTH_FX_END -->
 </body>
 </html>
 
