@@ -11560,23 +11560,23 @@ body.dark [class*="eyebrow"], body.dark [class*="kicker"], body.dark [class*="ta
     position: relative;
     min-height: 100vh;
     background:
-      radial-gradient(circle at 14% 18%, rgba(124, 58, 237, 0.14) 0%, transparent 42%),
-      radial-gradient(circle at 86% 82%, rgba(250, 204, 21, 0.16) 0%, transparent 44%),
-      radial-gradient(circle at 50% 0%, rgba(109, 40, 217, 0.10) 0%, transparent 55%),
-      linear-gradient(160deg, #faf8ff 0%, #f3ecff 52%, #fdfbf3 100%) !important;
+      radial-gradient(circle at 15% 20%, rgba(250, 204, 21, 0.22) 0%, transparent 38%),
+      radial-gradient(circle at 85% 78%, rgba(168, 85, 247, 0.34) 0%, transparent 44%),
+      radial-gradient(circle at 50% 0%, rgba(124, 58, 237, 0.42) 0%, transparent 55%),
+      linear-gradient(145deg, #24084a 0%, #3b0764 46%, #1e073b 100%) !important;
   }
   html[data-theme="dark"] body.eli-luxury-auth,
   html.dark body.eli-luxury-auth {
     background:
-      radial-gradient(circle at 16% 18%, rgba(124, 58, 237, 0.28) 0%, transparent 44%),
-      radial-gradient(circle at 84% 82%, rgba(250, 204, 21, 0.14) 0%, transparent 42%),
-      linear-gradient(155deg, #0f0520 0%, #1c0a38 52%, #130626 100%) !important;
+      radial-gradient(circle at 16% 18%, rgba(250, 204, 21, 0.16) 0%, transparent 40%),
+      radial-gradient(circle at 84% 82%, rgba(124, 58, 237, 0.34) 0%, transparent 44%),
+      linear-gradient(150deg, #0d041c 0%, #1d093d 50%, #110524 100%) !important;
   }
   body.eli-luxury-auth::before {
     content: "";
     position: fixed;
     inset: 0;
-    background-image: radial-gradient(rgba(76, 29, 149, 0.08) 1px, transparent 1px);
+    background-image: radial-gradient(rgba(250, 204, 21, 0.11) 1px, transparent 1px);
     background-size: 26px 26px;
     pointer-events: none;
     z-index: 0;

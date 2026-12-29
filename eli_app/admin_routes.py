@@ -7889,6 +7889,13 @@ def _eli_norm_text(s):
 
 
 def _eli_meta_set(conn, key, value):
+    try:
+        conn.execute("CREATE TABLE IF NOT EXISTS app_metadata (key TEXT PRIMARY KEY, value TEXT)")
+    except Exception:
+        try:
+            conn.rollback()
+        except Exception:
+            pass
     if conn.execute("SELECT 1 FROM app_metadata WHERE key = ?", (key,)).fetchone():
         conn.execute("UPDATE app_metadata SET value = ? WHERE key = ?", (value, key))
     else:
@@ -8631,7 +8638,7 @@ CHATBOT_ADMIN_HTML = r"""<!DOCTYPE html>
     </h1>
     <div class="top-links">
       <a class="nav-btn" href="/admin">← Admin Dashboard</a>
-      <a class="nav-btn" href="/admin/site-content">Site Content</a> <a href="/admin/chatbot" style="display:inline-flex;align-items:center;padding:6px 12px;border-radius:10px;background:rgba(250,204,21,0.16);color:#facc15;border:1px solid rgba(250,204,21,0.45);font-weight:800;font-size:12.5px;text-decoration:none">Chatbot Manager</a>
+      <a class="nav-btn" href="/admin/site-content">Site Content</a>
       <a class="nav-btn gold" href="/" target="_blank">Preview Website ↗</a>
     </div>
   </div>
@@ -9006,6 +9013,7 @@ CHATBOT_ADMIN_HTML = r"""<!DOCTYPE html>
 def admin_chatbot_manager():
     import json as _json
     if request.method == "POST":
+      try:
         action = request.form.get("form_action", "save_all_chatbot")
         if action == "clear_chatbot_logs":
             with get_db() as conn:
@@ -9101,6 +9109,11 @@ def admin_chatbot_manager():
             conn.commit()
         flash("✓ All ELI Chatbot settings, quick buttons, and custom Q&A rules saved successfully!", "success")
         return redirect(url_for("admin_chatbot_manager"))
+      except Exception as _cb_err:
+        import traceback
+        print(traceback.format_exc(), flush=True)
+        flash(f"Could not save chatbot settings: {_cb_err}", "error")
+        return redirect(url_for("admin_chatbot_manager"))
 
     cfg = _eli_get_chatbot_cfg(force_reload=True)
     logs = _eli_get_chat_logs()
@@ -9110,6 +9123,7 @@ def admin_chatbot_manager():
         logs=logs,
         has_db_key=bool((cfg.get("gemini_api_key") or "").strip()),
         has_env_key=bool((os.environ.get("GEMINI_API_KEY") or "").strip()),
+        csrf_token_value=(session.get("_csrf_token") or session.get("csrf_token") or ""),
     )
 # === /ELI SMART CHATBOT BACKEND ===
 
