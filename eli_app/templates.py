@@ -10329,10 +10329,10 @@ body.dark [class*="eyebrow"], body.dark [class*="kicker"], body.dark [class*="ta
 
 
 <script>
-/* ELI: High-Converting Marketing Promo Bubble V2 */
+/* ELI: High-Converting Marketing Promo Bubble V3 (Grand Swim Entrance + Gentle Float) */
 (function(){
-  if (window.__ELI_PROMO_MKT_V2) return;
-  window.__ELI_PROMO_MKT_V2 = true;
+  if (window.__ELI_PROMO_MKT_V3) return;
+  window.__ELI_PROMO_MKT_V3 = true;
 
   function isHiddenContext(){
     if (window.__ELI_HIDE_PROMO === true) return true;
@@ -10376,16 +10376,93 @@ body.dark [class*="eyebrow"], body.dark [class*="kicker"], body.dark [class*="ta
     return;
   }
 
-
   var CSS_TEXT = `
     @keyframes eliPromoRadar {
       0% { transform: scale(1); opacity: 0.78; }
-      100% { transform: scale(1.48); opacity: 0; }
+      100% { transform: scale(1.52); opacity: 0; }
     }
     @keyframes eliDotPulse {
       0%, 100% { transform: scale(1); opacity: 1; }
       50% { transform: scale(1.38); opacity: 0.5; }
     }
+    /* أنيميشن الدخول التسويقية: فقاعة كبيرة تسبح بحركة بارزة ثم تستقر في مكانها */
+    @keyframes eliBubbleGrandSwim {
+      0% {
+        transform: translate3d(34vw, -36vh, 0) scale(0.35) rotate(-14deg);
+        opacity: 0;
+      }
+      14% {
+        transform: translate3d(32vw, -40vh, 0) scale(1.92) rotate(7deg);
+        opacity: 1;
+      }
+      32% {
+        transform: translate3d(18vw, -48vh, 0) scale(1.78) rotate(-9deg);
+        opacity: 1;
+      }
+      50% {
+        transform: translate3d(26vw, -26vh, 0) scale(1.62) rotate(8deg);
+        opacity: 1;
+      }
+      68% {
+        transform: translate3d(9vw, -18vh, 0) scale(1.34) rotate(-6deg);
+        opacity: 1;
+      }
+      84% {
+        transform: translate3d(3vw, -6vh, 0) scale(1.12) rotate(3deg);
+        opacity: 1;
+      }
+      94% {
+        transform: translate3d(0, 4px, 0) scale(0.95) rotate(-1.5deg);
+        opacity: 1;
+      }
+      100% {
+        transform: translate3d(0, 0, 0) scale(1) rotate(0deg);
+        opacity: 1;
+      }
+    }
+    @keyframes eliBubbleGrandSwimMobile {
+      0% {
+        transform: translate3d(24vw, -30vh, 0) scale(0.4) rotate(-12deg);
+        opacity: 0;
+      }
+      16% {
+        transform: translate3d(22vw, -34vh, 0) scale(1.62) rotate(7deg);
+        opacity: 1;
+      }
+      36% {
+        transform: translate3d(10vw, -40vh, 0) scale(1.52) rotate(-8deg);
+        opacity: 1;
+      }
+      56% {
+        transform: translate3d(18vw, -22vh, 0) scale(1.36) rotate(6deg);
+        opacity: 1;
+      }
+      76% {
+        transform: translate3d(5vw, -10vh, 0) scale(1.14) rotate(-4deg);
+        opacity: 1;
+      }
+      93% {
+        transform: translate3d(0, 4px, 0) scale(0.95) rotate(1deg);
+        opacity: 1;
+      }
+      100% {
+        transform: translate3d(0, 0, 0) scale(1) rotate(0deg);
+        opacity: 1;
+      }
+    }
+    /* حركة طفو هادئة وجميلة بعد الاستقرار */
+    @keyframes eliPromoGentleFloat {
+      0%, 100% { transform: translate3d(0, 0, 0) rotate(0deg); }
+      25% { transform: translate3d(1.5px, -6px, 0) rotate(-1.6deg); }
+      50% { transform: translate3d(0, -9px, 0) rotate(0deg); }
+      75% { transform: translate3d(-1.5px, -5px, 0) rotate(1.6deg); }
+    }
+    @keyframes eliCalloutPop {
+      0% { opacity: 0; transform: translateY(-50%) scale(0.75); }
+      70% { opacity: 1; transform: translateY(-50%) scale(1.05); }
+      100% { opacity: 1; transform: translateY(-50%) scale(1); }
+    }
+
     html body #eliPromoBubble#eliPromoBubble {
       position: fixed !important;
       bottom: 24px;
@@ -10418,6 +10495,24 @@ body.dark [class*="eyebrow"], body.dark [class*="kicker"], body.dark [class*="ta
     }
     html body #eliPromoBubble#eliPromoBubble:not([style*="display: none"]):not([style*="display:none"]):not([hidden]) {
       display: flex !important;
+    }
+    html body #eliPromoBubble#eliPromoBubble.eli-promo-grand-enter {
+      animation: eliBubbleGrandSwim 2.85s cubic-bezier(0.22, 1, 0.36, 1) forwards !important;
+      box-shadow: 0 18px 54px rgba(250, 204, 21, 0.56), 0 14px 36px rgba(59, 7, 100, 0.5) !important;
+      z-index: 10005 !important;
+    }
+    html body #eliPromoBubble#eliPromoBubble.eli-promo-grand-enter::after {
+      animation: eliPromoRadar 1.05s ease-out infinite !important;
+    }
+    html body #eliPromoBubble#eliPromoBubble.eli-promo-grand-enter .eli-promo-callout {
+      opacity: 0 !important;
+      pointer-events: none !important;
+    }
+    html body #eliPromoBubble#eliPromoBubble.eli-promo-callout-pop .eli-promo-callout {
+      animation: eliCalloutPop 0.45s cubic-bezier(0.22, 1, 0.36, 1) forwards !important;
+    }
+    html body #eliPromoBubble#eliPromoBubble.eli-promo-idle-float:not(.eli-bubble-pinned):not(.eli-promo-dragging):not(:hover) {
+      animation: eliPromoGentleFloat 3.8s ease-in-out infinite !important;
     }
     html body #eliPromoBubble#eliPromoBubble::after {
       content: "" !important;
@@ -10565,6 +10660,7 @@ body.dark [class*="eyebrow"], body.dark [class*="kicker"], body.dark [class*="ta
       cursor: pointer !important;
       z-index: 2 !important;
       display: block !important;
+      transition: opacity 0.25s ease !important;
     }
     html[data-theme="dark"] body #eliPromoBubble#eliPromoBubble .eli-promo-callout,
     html.dark body #eliPromoBubble#eliPromoBubble .eli-promo-callout {
@@ -10650,6 +10746,9 @@ body.dark [class*="eyebrow"], body.dark [class*="kicker"], body.dark [class*="ta
         max-width: 62px !important;
         max-height: 62px !important;
       }
+      html body #eliPromoBubble#eliPromoBubble.eli-promo-grand-enter {
+        animation-name: eliBubbleGrandSwimMobile !important;
+      }
       html body #eliPromoBubble#eliPromoBubble > svg,
       html body #eliPromoBubble#eliPromoBubble svg {
         width: 22px !important;
@@ -10657,9 +10756,7 @@ body.dark [class*="eyebrow"], body.dark [class*="kicker"], body.dark [class*="ta
         min-width: 22px !important;
         min-height: 22px !important;
       }
-      html body #eliPromoBubble#eliPromoBubble .eli-promo-inner-lbl {
-        font-size: 10px !important;
-      }
+      html body #eliPromoBubble#eliPromoBubble .eli-promo-inner-lbl { font-size: 10px !important; }
       html body #eliPromoBubble#eliPromoBubble .eli-promo-callout,
       html body #eliPromoBubble#eliPromoBubble.eli-callout-left .eli-promo-callout {
         left: 0 !important;
@@ -10668,6 +10765,10 @@ body.dark [class*="eyebrow"], body.dark [class*="kicker"], body.dark [class*="ta
         bottom: calc(100% + 12px) !important;
         transform: none !important;
         padding: 6px 11px !important;
+      }
+      html body #eliPromoBubble#eliPromoBubble.eli-promo-callout-pop .eli-promo-callout {
+        animation: none !important;
+        opacity: 1 !important;
       }
       html body #eliPromoBubble#eliPromoBubble .eli-promo-callout::before,
       html body #eliPromoBubble#eliPromoBubble.eli-callout-left .eli-promo-callout::before {
@@ -10684,6 +10785,12 @@ body.dark [class*="eyebrow"], body.dark [class*="kicker"], body.dark [class*="ta
       html body #eliPromoBubble#eliPromoBubble .eli-pc-top { font-size: 12px !important; }
       html body #eliPromoBubble#eliPromoBubble .eli-pc-sub { font-size: 10px !important; }
     }
+    @media (prefers-reduced-motion: reduce) {
+      html body #eliPromoBubble#eliPromoBubble.eli-promo-grand-enter,
+      html body #eliPromoBubble#eliPromoBubble.eli-promo-idle-float {
+        animation: none !important;
+      }
+    }
   `;
 
   function ensureStyleAtEnd(){
@@ -10694,24 +10801,21 @@ body.dark [class*="eyebrow"], body.dark [class*="kicker"], body.dark [class*="ta
     }
     st.textContent = CSS_TEXT;
     var host = document.body || document.head || document.documentElement;
-    if (st.parentNode !== host || host.lastElementChild !== st) {
-      host.appendChild(st);
-    }
+    if (st.parentNode !== host || host.lastElementChild !== st) host.appendChild(st);
   }
 
   function isAr(){
     var l = (document.documentElement.getAttribute('lang') || '').toLowerCase();
     var d = (document.documentElement.getAttribute('dir') || '').toLowerCase();
-    return l.startsWith('ar') || d === 'rtl';
+    return l.indexOf('ar') === 0 || d === 'rtl';
   }
 
   function updateSide(){
     var b = document.getElementById('eliPromoBubble');
     if (!b || window.innerWidth <= 640) return;
+    if (b.classList.contains('eli-promo-grand-enter')) return;
     var r = b.getBoundingClientRect();
-    if (r.width > 0) {
-      b.classList.toggle('eli-callout-left', r.left + r.width / 2 > window.innerWidth * 0.55);
-    }
+    if (r.width > 0) b.classList.toggle('eli-callout-left', r.left + r.width / 2 > window.innerWidth * 0.55);
   }
 
   function getCachedPct(){
@@ -10723,6 +10827,43 @@ body.dark [class*="eyebrow"], body.dark [class*="kicker"], body.dark [class*="ta
       return pct;
     }
     try { return sessionStorage.getItem('eli_promo_pct') || ''; } catch(e) { return ''; }
+  }
+
+  var introStarted = false;
+  function playGrandEntrance(b){
+    if (introStarted || !b) return;
+    introStarted = true;
+    var reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    var alreadySeen = false;
+    try { alreadySeen = sessionStorage.getItem('eli_promo_swim_done') === '1'; } catch(e) {}
+    var navEntry = (window.performance && performance.getEntriesByType) ? performance.getEntriesByType('navigation')[0] : null;
+    var isHomeReload = navEntry && navEntry.type === 'reload' && (window.location.pathname === '/' || window.location.pathname === '');
+
+    if (reduced || (alreadySeen && !isHomeReload) || b.classList.contains('eli-bubble-pinned')) {
+      b.classList.add('eli-promo-idle-float');
+      return;
+    }
+    try { sessionStorage.setItem('eli_promo_swim_done', '1'); } catch(e) {}
+    b.classList.remove('eli-promo-idle-float');
+    b.classList.add('eli-promo-grand-enter');
+
+    var finishEntrance = function(){
+      if (!b.classList.contains('eli-promo-grand-enter')) return;
+      b.classList.remove('eli-promo-grand-enter');
+      b.classList.add('eli-promo-callout-pop');
+      b.classList.add('eli-promo-idle-float');
+      updateSide();
+      setTimeout(function(){ b.classList.remove('eli-promo-callout-pop'); }, 600);
+    };
+    b.addEventListener('animationend', function onEnd(ev){
+      if (ev.animationName === 'eliBubbleGrandSwim' || ev.animationName === 'eliBubbleGrandSwimMobile') {
+        b.removeEventListener('animationend', onEnd);
+        finishEntrance();
+      }
+    });
+    b.addEventListener('mousedown', finishEntrance, { once: true });
+    b.addEventListener('touchstart', finishEntrance, { once: true, passive: true });
+    setTimeout(finishEntrance, 3050);
   }
 
   function upgradePromo(){
@@ -10750,6 +10891,14 @@ body.dark [class*="eyebrow"], body.dark [class*="kicker"], body.dark [class*="ta
       b.appendChild(callout);
     }
 
+    if (!b.__eliDragWired) {
+      b.__eliDragWired = true;
+      b.addEventListener('mousedown', function(){ b.classList.add('eli-promo-dragging'); });
+      b.addEventListener('touchstart', function(){ b.classList.add('eli-promo-dragging'); }, { passive: true });
+      window.addEventListener('mouseup', function(){ b.classList.remove('eli-promo-dragging'); updateSide(); });
+      window.addEventListener('touchend', function(){ b.classList.remove('eli-promo-dragging'); updateSide(); });
+    }
+
     var ar = isAr();
     var pct = getCachedPct();
 
@@ -10761,18 +10910,21 @@ body.dark [class*="eyebrow"], body.dark [class*="kicker"], body.dark [class*="ta
       ? 'عرض لفترة محدودة · اضغط هنا'
       : 'Limited offer · Tap to claim';
     callout.setAttribute('dir', ar ? 'rtl' : 'ltr');
+
+    playGrandEntrance(b);
     updateSide();
   }
 
   function init(){
     upgradePromo();
-    setTimeout(upgradePromo, 300);
-    setTimeout(upgradePromo, 1000);
-    setTimeout(upgradePromo, 2200);
-    window.addEventListener('mouseup', updateSide);
-    window.addEventListener('touchend', updateSide);
+    setTimeout(upgradePromo, 350);
+    setTimeout(upgradePromo, 1200);
     window.addEventListener('resize', updateSide);
-    new MutationObserver(upgradePromo).observe(document.documentElement, {
+    var _pmTmr = null;
+    new MutationObserver(function(){
+      clearTimeout(_pmTmr);
+      _pmTmr = setTimeout(upgradePromo, 90);
+    }).observe(document.documentElement, {
       attributes: true, attributeFilter: ['lang', 'dir', 'data-theme', 'class']
     });
   }
@@ -10924,6 +11076,7 @@ body.dark [class*="eyebrow"], body.dark [class*="kicker"], body.dark [class*="ta
 
 <!-- ELI_CHATBOT_WIDGET_START -->
 {% if eli_show_chatbot is not defined or eli_show_chatbot() %}
+{% set _cbcfg = eli_chatbot_public_cfg() if eli_chatbot_public_cfg is defined else {} %}
 <style id="eliChatbotCSS">
   #eliChatWidget, #eliChatWidget * {
     box-sizing: border-box;
@@ -10931,8 +11084,8 @@ body.dark [class*="eyebrow"], body.dark [class*="kicker"], body.dark [class*="ta
   }
   #eliChatToggle {
     position: fixed !important;
-    right: 22px !important;
-    bottom: 84px !important;
+    {{ 'left: 22px !important; right: auto !important;' if _cbcfg.get('position') == 'left' else 'right: 22px !important; left: auto !important;' }}
+    bottom: {{ _cbcfg.get('bottom_offset', 84) }}px !important;
     width: 54px !important;
     height: 54px !important;
     border-radius: 999px !important;
@@ -10970,11 +11123,12 @@ body.dark [class*="eyebrow"], body.dark [class*="kicker"], body.dark [class*="ta
     background: #22c55e;
     border: 2px solid #ffffff;
     box-shadow: 0 0 0 2px rgba(34, 197, 94, 0.25);
+    display: {{ 'block' if _cbcfg.get('show_online_dot', True) else 'none' }};
   }
   #eliChatPanel {
     position: fixed !important;
-    right: 22px !important;
-    bottom: 148px !important;
+    {{ 'left: 22px !important; right: auto !important;' if _cbcfg.get('position') == 'left' else 'right: 22px !important; left: auto !important;' }}
+    bottom: {{ (_cbcfg.get('bottom_offset', 84) | int) + 64 }}px !important;
     width: 360px !important;
     max-width: calc(100vw - 24px) !important;
     height: 490px !important;
@@ -11016,290 +11170,62 @@ body.dark [class*="eyebrow"], body.dark [class*="kicker"], body.dark [class*="ta
     border-bottom: 2px solid #facc15;
     flex-shrink: 0;
   }
-  .eli-chat-head-left {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    min-width: 0;
-  }
+  .eli-chat-head-left { display: flex; align-items: center; gap: 10px; min-width: 0; }
   .eli-chat-avatar {
-    width: 36px;
-    height: 36px;
-    border-radius: 999px;
-    background: rgba(250, 204, 21, 0.16);
-    border: 1.5px solid #facc15;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    flex-shrink: 0;
+    width: 36px; height: 36px; border-radius: 999px;
+    background: rgba(250, 204, 21, 0.16); border: 1.5px solid #facc15;
+    display: flex; align-items: center; justify-content: center; flex-shrink: 0;
   }
-  .eli-chat-avatar svg {
-    width: 19px !important;
-    height: 19px !important;
-    stroke: #facc15 !important;
-    fill: none !important;
-  }
-  .eli-chat-title {
-    font-size: 14px;
-    font-weight: 900;
-    color: #ffffff;
-    line-height: 1.2;
-  }
-  .eli-chat-sub {
-    font-size: 11px;
-    font-weight: 600;
-    color: rgba(255, 255, 255, 0.85);
-    display: flex;
-    align-items: center;
-    gap: 5px;
-    margin-top: 2px;
-  }
-  .eli-chat-sub-dot {
-    width: 7px;
-    height: 7px;
-    border-radius: 999px;
-    background: #4ade80;
-    display: inline-block;
-  }
+  .eli-chat-avatar svg { width: 19px !important; height: 19px !important; stroke: #facc15 !important; fill: none !important; }
+  .eli-chat-title { font-size: 14px; font-weight: 900; color: #ffffff; line-height: 1.2; }
+  .eli-chat-sub { font-size: 11px; font-weight: 600; color: rgba(255, 255, 255, 0.85); display: flex; align-items: center; gap: 5px; margin-top: 2px; }
+  .eli-chat-sub-dot { width: 7px; height: 7px; border-radius: 999px; background: #4ade80; display: inline-block; }
   .eli-chat-close {
-    width: 30px !important;
-    height: 30px !important;
-    border-radius: 999px !important;
-    border: 1px solid rgba(255, 255, 255, 0.28) !important;
-    background: rgba(255, 255, 255, 0.12) !important;
-    color: #ffffff !important;
-    display: flex !important;
-    align-items: center !important;
-    justify-content: center !important;
-    cursor: pointer !important;
-    padding: 0 !important;
-    flex-shrink: 0;
+    width: 30px !important; height: 30px !important; border-radius: 999px !important;
+    border: 1px solid rgba(255, 255, 255, 0.28) !important; background: rgba(255, 255, 255, 0.12) !important;
+    color: #ffffff !important; display: flex !important; align-items: center !important; justify-content: center !important;
+    cursor: pointer !important; padding: 0 !important; flex-shrink: 0;
   }
-  .eli-chat-close svg {
-    width: 16px !important;
-    height: 16px !important;
-    stroke: #ffffff !important;
-    fill: none !important;
-  }
-  .eli-chat-body {
-    flex: 1;
-    overflow-y: auto;
-    padding: 14px;
-    display: flex;
-    flex-direction: column;
-    gap: 10px;
-    background: #faf8ff;
-    scroll-behavior: smooth;
-  }
-  html[data-theme="dark"] .eli-chat-body,
-  html.dark .eli-chat-body {
-    background: #140726;
-  }
-  @keyframes eliMsgPop {
-    from { opacity: 0; transform: translateY(6px); }
-    to { opacity: 1; transform: translateY(0); }
-  }
-  .eli-msg {
-    max-width: 86%;
-    padding: 10px 13px;
-    border-radius: 15px;
-    font-size: 13px;
-    line-height: 1.5;
-    word-wrap: break-word;
-    animation: eliMsgPop 0.2s ease-out;
-  }
-  .eli-msg-bot {
-    align-self: flex-start;
-    background: #ffffff;
-    color: #2e1065;
-    border: 1px solid rgba(109, 40, 217, 0.14);
-    border-bottom-left-radius: 4px;
-    box-shadow: 0 4px 12px rgba(46, 16, 101, 0.06);
-  }
-  html[data-theme="dark"] .eli-msg-bot,
-  html.dark .eli-msg-bot {
-    background: #28124d;
-    color: #f8fafc;
-    border-color: rgba(250, 204, 21, 0.22);
-  }
-  .eli-msg-user {
-    align-self: flex-end;
-    background: linear-gradient(135deg, #4c1d95 0%, #6d28d9 100%);
-    color: #ffffff;
-    border-bottom-right-radius: 4px;
-    box-shadow: 0 4px 12px rgba(76, 29, 149, 0.22);
-  }
-  .eli-typing-dots {
-    display: inline-flex;
-    align-items: center;
-    gap: 5px;
-    height: 16px;
-    padding: 0 2px;
-  }
-  .eli-typing-dots span {
-    width: 6px;
-    height: 6px;
-    border-radius: 999px;
-    background: #6d28d9;
-    animation: eliTypingBounce 1.1s infinite ease-in-out;
-  }
-  html[data-theme="dark"] .eli-typing-dots span,
-  html.dark .eli-typing-dots span {
-    background: #facc15;
-  }
+  .eli-chat-close svg { width: 16px !important; height: 16px !important; stroke: #ffffff !important; fill: none !important; }
+  .eli-chat-body { flex: 1; overflow-y: auto; padding: 14px; display: flex; flex-direction: column; gap: 10px; background: #faf8ff; scroll-behavior: smooth; }
+  html[data-theme="dark"] .eli-chat-body, html.dark .eli-chat-body { background: #140726; }
+  @keyframes eliMsgPop { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+  .eli-msg { max-width: 86%; padding: 10px 13px; border-radius: 15px; font-size: 13px; line-height: 1.5; word-wrap: break-word; animation: eliMsgPop 0.2s ease-out; }
+  .eli-msg-bot { align-self: flex-start; background: #ffffff; color: #2e1065; border: 1px solid rgba(109, 40, 217, 0.14); border-bottom-left-radius: 4px; box-shadow: 0 4px 12px rgba(46, 16, 101, 0.06); }
+  html[data-theme="dark"] .eli-msg-bot, html.dark .eli-msg-bot { background: #28124d; color: #f8fafc; border-color: rgba(250, 204, 21, 0.22); }
+  .eli-msg-user { align-self: flex-end; background: linear-gradient(135deg, #4c1d95 0%, #6d28d9 100%); color: #ffffff; border-bottom-right-radius: 4px; box-shadow: 0 4px 12px rgba(76, 29, 149, 0.22); }
+  .eli-typing-dots { display: inline-flex; align-items: center; gap: 5px; height: 16px; padding: 0 2px; }
+  .eli-typing-dots span { width: 6px; height: 6px; border-radius: 999px; background: #6d28d9; animation: eliTypingBounce 1.1s infinite ease-in-out; }
+  html[data-theme="dark"] .eli-typing-dots span, html.dark .eli-typing-dots span { background: #facc15; }
   .eli-typing-dots span:nth-child(2) { animation-delay: 0.16s; }
   .eli-typing-dots span:nth-child(3) { animation-delay: 0.32s; }
-  @keyframes eliTypingBounce {
-    0%, 80%, 100% { transform: scale(0.7); opacity: 0.4; }
-    40% { transform: scale(1.1); opacity: 1; }
-  }
-  .eli-msg-links {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 6px;
-    margin-top: 8px;
-  }
-  .eli-msg-link {
-    display: inline-flex;
-    align-items: center;
-    padding: 5px 11px;
-    border-radius: 999px;
-    background: #f3e8ff;
-    color: #4c1d95 !important;
-    border: 1px solid rgba(109, 40, 217, 0.25);
-    font-size: 11.5px;
-    font-weight: 800;
-    text-decoration: none !important;
-    transition: background 0.18s ease, color 0.18s ease;
-  }
-  .eli-msg-link:hover {
-    background: #4c1d95;
-    color: #facc15 !important;
-  }
-  html[data-theme="dark"] .eli-msg-link,
-  html.dark .eli-msg-link {
-    background: rgba(250, 204, 21, 0.14);
-    color: #facc15 !important;
-    border-color: rgba(250, 204, 21, 0.4);
-  }
-  html[data-theme="dark"] .eli-msg-link:hover,
-  html.dark .eli-msg-link:hover {
-    background: #facc15;
-    color: #2e1065 !important;
-  }
-  .eli-chat-chips {
-    padding: 8px 12px;
-    display: flex;
-    flex-wrap: wrap;
-    gap: 6px;
-    background: #ffffff;
-    border-top: 1px solid rgba(109, 40, 217, 0.1);
-    flex-shrink: 0;
-  }
-  html[data-theme="dark"] .eli-chat-chips,
-  html.dark .eli-chat-chips {
-    background: #1b0b33;
-    border-top-color: rgba(250, 204, 21, 0.16);
-  }
-  .eli-chat-chip {
-    padding: 6px 11px !important;
-    border-radius: 999px !important;
-    border: 1px solid rgba(109, 40, 217, 0.24) !important;
-    background: #faf5ff !important;
-    color: #3b0764 !important;
-    font-size: 11.5px !important;
-    font-weight: 700 !important;
-    cursor: pointer !important;
-    line-height: 1.2 !important;
-    min-height: 0 !important;
-    user-select: none !important;
-    transition: transform 0.15s ease, background 0.18s ease, color 0.18s ease !important;
-  }
-  .eli-chat-chip:hover {
-    background: #4c1d95 !important;
-    color: #facc15 !important;
-    border-color: #4c1d95 !important;
-    transform: translateY(-1px) !important;
-  }
-  .eli-chat-chip:active {
-    transform: scale(0.96) !important;
-  }
-  html[data-theme="dark"] .eli-chat-chip,
-  html.dark .eli-chat-chip {
-    background: rgba(109, 40, 217, 0.24) !important;
-    color: #f3e8ff !important;
-    border-color: rgba(250, 204, 21, 0.3) !important;
-  }
-  html[data-theme="dark"] .eli-chat-chip:hover,
-  html.dark .eli-chat-chip:hover {
-    background: #facc15 !important;
-    color: #2e1065 !important;
-  }
-  .eli-chat-form {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    padding: 10px 12px;
-    background: #ffffff;
-    border-top: 1px solid rgba(109, 40, 217, 0.12);
-    flex-shrink: 0;
-  }
-  html[data-theme="dark"] .eli-chat-form,
-  html.dark .eli-chat-form {
-    background: #1b0b33;
-    border-top-color: rgba(250, 204, 21, 0.2);
-  }
-  #eliChatInput {
-    flex: 1;
-    min-width: 0;
-    height: 38px !important;
-    padding: 0 13px !important;
-    border-radius: 999px !important;
-    border: 1.5px solid rgba(109, 40, 217, 0.24) !important;
-    background: #faf8ff !important;
-    color: #2e1065 !important;
-    font-size: 13px !important;
-    outline: none !important;
-    margin: 0 !important;
-  }
-  #eliChatInput:focus {
-    border-color: #6d28d9 !important;
-  }
-  html[data-theme="dark"] #eliChatInput,
-  html.dark #eliChatInput {
-    background: #28124d !important;
-    color: #ffffff !important;
-    border-color: rgba(250, 204, 21, 0.32) !important;
-  }
-  #eliChatSend {
-    width: 38px !important;
-    height: 38px !important;
-    border-radius: 999px !important;
-    border: none !important;
-    background: linear-gradient(135deg, #4c1d95 0%, #6d28d9 100%) !important;
-    color: #facc15 !important;
-    display: flex !important;
-    align-items: center !important;
-    justify-content: center !important;
-    cursor: pointer !important;
-    flex-shrink: 0 !important;
-    padding: 0 !important;
-    margin: 0 !important;
-  }
-  #eliChatSend svg {
-    width: 17px !important;
-    height: 17px !important;
-    stroke: #facc15 !important;
-    fill: none !important;
-  }
+  @keyframes eliTypingBounce { 0%, 80%, 100% { transform: scale(0.7); opacity: 0.4; } 40% { transform: scale(1.1); opacity: 1; } }
+  .eli-msg-links { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+  .eli-msg-link { display: inline-flex; align-items: center; padding: 5px 11px; border-radius: 999px; background: #f3e8ff; color: #4c1d95 !important; border: 1px solid rgba(109, 40, 217, 0.25); font-size: 11.5px; font-weight: 800; text-decoration: none !important; transition: background 0.18s ease, color 0.18s ease; }
+  .eli-msg-link:hover { background: #4c1d95; color: #facc15 !important; }
+  html[data-theme="dark"] .eli-msg-link, html.dark .eli-msg-link { background: rgba(250, 204, 21, 0.14); color: #facc15 !important; border-color: rgba(250, 204, 21, 0.4); }
+  html[data-theme="dark"] .eli-msg-link:hover, html.dark .eli-msg-link:hover { background: #facc15; color: #2e1065 !important; }
+  .eli-chat-chips { padding: 8px 12px; display: flex; flex-wrap: wrap; gap: 6px; background: #ffffff; border-top: 1px solid rgba(109, 40, 217, 0.1); flex-shrink: 0; }
+  html[data-theme="dark"] .eli-chat-chips, html.dark .eli-chat-chips { background: #1b0b33; border-top-color: rgba(250, 204, 21, 0.16); }
+  .eli-chat-chip { padding: 6px 11px !important; border-radius: 999px !important; border: 1px solid rgba(109, 40, 217, 0.24) !important; background: #faf5ff !important; color: #3b0764 !important; font-size: 11.5px !important; font-weight: 700 !important; cursor: pointer !important; line-height: 1.2 !important; min-height: 0 !important; user-select: none !important; transition: transform 0.15s ease, background 0.18s ease, color 0.18s ease !important; }
+  .eli-chat-chip:hover { background: #4c1d95 !important; color: #facc15 !important; border-color: #4c1d95 !important; transform: translateY(-1px) !important; }
+  html[data-theme="dark"] .eli-chat-chip, html.dark .eli-chat-chip { background: rgba(109, 40, 217, 0.24) !important; color: #f3e8ff !important; border-color: rgba(250, 204, 21, 0.3) !important; }
+  html[data-theme="dark"] .eli-chat-chip:hover, html.dark .eli-chat-chip:hover { background: #facc15 !important; color: #2e1065 !important; }
+  .eli-chat-form { display: flex; align-items: center; gap: 8px; padding: 10px 12px; background: #ffffff; border-top: 1px solid rgba(109, 40, 217, 0.12); flex-shrink: 0; }
+  html[data-theme="dark"] .eli-chat-form, html.dark .eli-chat-form { background: #1b0b33; border-top-color: rgba(250, 204, 21, 0.2); }
+  #eliChatInput { flex: 1; min-width: 0; height: 38px !important; padding: 0 13px !important; border-radius: 999px !important; border: 1.5px solid rgba(109, 40, 217, 0.24) !important; background: #faf8ff !important; color: #2e1065 !important; font-size: 13px !important; outline: none !important; margin: 0 !important; }
+  #eliChatInput:focus { border-color: #6d28d9 !important; }
+  html[data-theme="dark"] #eliChatInput, html.dark #eliChatInput { background: #28124d !important; color: #ffffff !important; border-color: rgba(250, 204, 21, 0.32) !important; }
+  #eliChatSend { width: 38px !important; height: 38px !important; border-radius: 999px !important; border: none !important; background: linear-gradient(135deg, #4c1d95 0%, #6d28d9 100%) !important; color: #facc15 !important; display: flex !important; align-items: center !important; justify-content: center !important; cursor: pointer !important; flex-shrink: 0 !important; padding: 0 !important; margin: 0 !important; }
+  #eliChatSend svg { width: 17px !important; height: 17px !important; stroke: #facc15 !important; fill: none !important; }
   @media (max-width: 640px) {
-    #eliChatToggle { right: 14px !important; bottom: 78px !important; width: 50px !important; height: 50px !important; }
-    #eliChatPanel { right: 12px !important; bottom: 136px !important; height: 430px !important; }
+    #eliChatToggle { {{ 'left: 14px !important; right: auto !important;' if _cbcfg.get('position') == 'left' else 'right: 14px !important; left: auto !important;' }} bottom: {{ (_cbcfg.get('bottom_offset', 84) | int) - 6 }}px !important; width: 50px !important; height: 50px !important; }
+    #eliChatPanel { {{ 'left: 12px !important; right: auto !important;' if _cbcfg.get('position') == 'left' else 'right: 12px !important; left: auto !important;' }} bottom: {{ (_cbcfg.get('bottom_offset', 84) | int) + 52 }}px !important; height: 430px !important; }
   }
 </style>
 
 <div id="eliChatWidget" class="notranslate" translate="no" data-no-translate="1">
-  <button type="button" id="eliChatToggle" aria-label="Open ELI Assistant" title="ELI Smart Assistant">
+  <button type="button" id="eliChatToggle" aria-label="Open ELI Assistant" title="{{ _cbcfg.get('title_en', 'ELI Smart Assistant') }}">
     <span class="eli-chat-online-dot" aria-hidden="true"></span>
     <svg viewBox="0 0 24 24" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
       <path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/>
@@ -11316,8 +11242,8 @@ body.dark [class*="eyebrow"], body.dark [class*="kicker"], body.dark [class*="ta
           </svg>
         </div>
         <div>
-          <div class="eli-chat-title" id="eliChatTitle">ELI Smart Assistant</div>
-          <div class="eli-chat-sub"><span class="eli-chat-sub-dot"></span><span id="eliChatSub">Online · Instant Answers</span></div>
+          <div class="eli-chat-title" id="eliChatTitle">{{ _cbcfg.get('title_en', 'ELI Smart Assistant') }}</div>
+          <div class="eli-chat-sub"><span class="eli-chat-sub-dot"></span><span id="eliChatSub">{{ _cbcfg.get('subtitle_en', 'Online · Instant Answers') }}</span></div>
         </div>
       </div>
       <button type="button" class="eli-chat-close" id="eliChatClose" aria-label="Close">
@@ -11331,7 +11257,7 @@ body.dark [class*="eyebrow"], body.dark [class*="kicker"], body.dark [class*="ta
     <div class="eli-chat-chips" id="eliChatChips"></div>
 
     <form class="eli-chat-form" id="eliChatForm" autocomplete="off">
-      <input type="text" id="eliChatInput" maxlength="400" placeholder="Ask about courses, levels, registration..." />
+      <input type="text" id="eliChatInput" maxlength="400" placeholder="{{ _cbcfg.get('placeholder_en', 'Ask about courses, levels, registration...') }}" />
       <button type="submit" id="eliChatSend" aria-label="Send">
         <svg viewBox="0 0 24 24" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
           <line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/>
@@ -11342,11 +11268,12 @@ body.dark [class*="eyebrow"], body.dark [class*="kicker"], body.dark [class*="ta
 </div>
 
 <script>
-/* ELI: Smart Hybrid Chatbot Widget V2 (Zero-Lag + Reliable Arabic Chips) */
+/* ELI: Smart Hybrid Chatbot Widget V3 (Admin-Controlled Config) */
 (function(){
-  if (window.__ELI_CHAT_V2) return;
-  window.__ELI_CHAT_V2 = true;
+  if (window.__ELI_CHAT_V3) return;
+  window.__ELI_CHAT_V3 = true;
 
+  var CFG = {{ _cbcfg | tojson }};
   var widget = document.getElementById('eliChatWidget');
   var toggle = document.getElementById('eliChatToggle');
   var panel = document.getElementById('eliChatPanel');
@@ -11360,12 +11287,13 @@ body.dark [class*="eyebrow"], body.dark [class*="kicker"], body.dark [class*="ta
   if (!widget || !toggle || !panel) return;
 
   var p = (window.location.pathname || '/').toLowerCase();
-  var hideExact = ['/admin', '/superadmin', '/teacher', '/placement-test', '/test', '/submit', '/payment', '/checkout'];
-  var hidePref = ['/admin/', '/superadmin/', '/placement-test/', '/test/', '/submit/', '/payment/', '/pay/', '/checkout/', '/chargily/'];
-  if (hideExact.indexOf(p) !== -1 || hidePref.some(function(pr){ return p.indexOf(pr) === 0; }) || (p.indexOf('/teacher/') === 0 && p.indexOf('/teacher/profile/') !== 0)) {
-    widget.remove();
-    return;
-  }
+  var hiddenList = Array.isArray(CFG.hidden_paths) ? CFG.hidden_paths : ['/admin', '/superadmin', '/teacher', '/placement-test', '/test', '/submit', '/payment', '/checkout'];
+  var shouldHide = hiddenList.some(function(hp){
+    if (hp === '/') return p === '/';
+    if (hp === '/teacher') return p === '/teacher' || (p.indexOf('/teacher/') === 0 && p.indexOf('/teacher/profile/') !== 0);
+    return p === hp || p.indexOf(hp + '/') === 0;
+  });
+  if (shouldHide) { widget.remove(); return; }
 
   function isAr(){
     var l = (document.documentElement.getAttribute('lang') || '').toLowerCase();
@@ -11377,11 +11305,7 @@ body.dark [class*="eyebrow"], body.dark [class*="kicker"], body.dark [class*="ta
   var greeted = false;
   var reqSeq = 0;
 
-  function scrollBottom(){
-    requestAnimationFrame(function(){
-      body.scrollTop = body.scrollHeight;
-    });
-  }
+  function scrollBottom(){ requestAnimationFrame(function(){ body.scrollTop = body.scrollHeight; }); }
 
   function addMessage(text, who, links, isTyping){
     var div = document.createElement('div');
@@ -11399,6 +11323,7 @@ body.dark [class*="eyebrow"], body.dark [class*="kicker"], body.dark [class*="ta
           var a = document.createElement('a');
           a.className = 'eli-msg-link';
           a.href = lk.url;
+          if (/^https?:\/\//i.test(lk.url)) { a.target = '_blank'; a.rel = 'noopener'; }
           a.textContent = lk.label;
           lw.appendChild(a);
         });
@@ -11417,42 +11342,26 @@ body.dark [class*="eyebrow"], body.dark [class*="kicker"], body.dark [class*="ta
     var ar = curLang === 'ar';
 
     panel.setAttribute('dir', ar ? 'rtl' : 'ltr');
-    titleEl.textContent = ar ? 'مساعد معهد ELI الذكي' : 'ELI Smart Assistant';
-    subEl.textContent = ar ? 'متصل الآن · إجابات فورية' : 'Online · Instant Answers';
-    input.placeholder = ar ? 'اسأل عن الدورات، المستوى، التسجيل...' : 'Ask about courses, levels, registration...';
-    toggle.setAttribute('title', ar ? 'مساعد معهد ELI الذكي' : 'ELI Smart Assistant');
+    titleEl.textContent = ar ? (CFG.title_ar || 'مساعد معهد ELI الذكي') : (CFG.title_en || 'ELI Smart Assistant');
+    subEl.textContent = ar ? (CFG.subtitle_ar || 'متصل الآن · إجابات فورية') : (CFG.subtitle_en || 'Online · Instant Answers');
+    input.placeholder = ar ? (CFG.placeholder_ar || 'اسأل عن الدورات، المستوى، التسجيل...') : (CFG.placeholder_en || 'Ask about courses, levels, registration...');
+    toggle.setAttribute('title', titleEl.textContent);
 
-    var quickList = ar
-      ? [
-          { label: 'اختبار المستوى', q: 'كيف أجري اختبار تحديد المستوى؟' },
-          { label: 'الدورات المتاحة', q: 'ما هي الدورات المتاحة في المعهد؟' },
-          { label: 'التخفيضات والأسعار', q: 'هل توجد تخفيضات أو تفاصيل الأسعار؟' },
-          { label: 'طريقة التسجيل', q: 'كيف يمكنني التسجيل؟' },
-          { label: 'الموقع والتواصل', q: 'أين يقع المعهد وكيف أتواصل معكم؟' }
-        ]
-      : [
-          { label: 'Placement Test', q: 'How do I take the placement test?' },
-          { label: 'Courses', q: 'What English courses do you offer?' },
-          { label: 'Discounts', q: 'Are there any active discounts or offers?' },
-          { label: 'How to Register', q: 'How can I register for a course?' },
-          { label: 'Location & Contact', q: 'Where is ELI Institute located?' }
-        ];
-
+    var chips = Array.isArray(CFG.chips) ? CFG.chips : [];
     chipsEl.innerHTML = '';
-    quickList.forEach(function(item){
+    chipsEl.style.display = chips.length ? 'flex' : 'none';
+    chips.forEach(function(item){
       var b = document.createElement('button');
       b.type = 'button';
       b.className = 'eli-chat-chip notranslate';
       b.setAttribute('translate', 'no');
-      b.setAttribute('data-q', item.q);
-      b.textContent = item.label;
+      b.setAttribute('data-q', ar ? (item.q_ar || item.label_ar || item.q_en || '') : (item.q_en || item.label_en || item.q_ar || ''));
+      b.textContent = ar ? (item.label_ar || item.label_en || '') : (item.label_en || item.label_ar || '');
       chipsEl.appendChild(b);
     });
 
     if (greeted && body.children.length === 1 && body.firstElementChild.classList.contains('eli-msg-bot')) {
-      body.firstElementChild.firstElementChild.textContent = ar
-        ? 'مرحباً بك في معهد ELI بسكرة. اختر سؤالاً سريعاً أدناه أو اكتب استفسارك بالعربية أو الإنجليزية وسأساعدك فوراً.'
-        : 'Welcome to ELI Institute Biskra. Choose a quick topic below or type your question in English or Arabic for an instant answer.';
+      body.firstElementChild.firstElementChild.textContent = ar ? (CFG.welcome_ar || '') : (CFG.welcome_en || '');
     }
   }
 
@@ -11460,13 +11369,7 @@ body.dark [class*="eyebrow"], body.dark [class*="kicker"], body.dark [class*="ta
     if (greeted) return;
     greeted = true;
     var ar = isAr();
-    addMessage(
-      ar
-        ? 'مرحباً بك في معهد ELI بسكرة. اختر سؤالاً سريعاً أدناه أو اكتب استفسارك بالعربية أو الإنجليزية وسأساعدك فوراً.'
-        : 'Welcome to ELI Institute Biskra. Choose a quick topic below or type your question in English or Arabic for an instant answer.',
-      'bot',
-      []
-    );
+    addMessage(ar ? (CFG.welcome_ar || '') : (CFG.welcome_en || ''), 'bot', []);
   }
 
   function sendQuestion(text){
@@ -11481,37 +11384,23 @@ body.dark [class*="eyebrow"], body.dark [class*="kicker"], body.dark [class*="ta
 
     var ctrl = (typeof AbortController !== 'undefined') ? new AbortController() : null;
     var timer = setTimeout(function(){ if (ctrl) try { ctrl.abort(); } catch(e) {} }, 9000);
-
     var url = '/api/eli-chat?q=' + encodeURIComponent(q) + '&lang=' + (ar ? 'ar' : 'en');
     fetch(url, { method: 'GET', cache: 'no-store', signal: ctrl ? ctrl.signal : undefined })
       .then(function(r){ return r.json(); })
       .then(function(data){
         clearTimeout(timer);
         if (typing && typing.parentNode) typing.remove();
-        if (data && data.reply) {
-          addMessage(data.reply, 'bot', data.links || []);
-        } else {
-          addMessage(
-            ar ? 'يمكنك تصفح الدورات أو التواصل معنا مباشرةً.' : 'Please explore our Courses or Contact page for assistance.',
-            'bot',
-            [{ label: ar ? 'تواصل معنا' : 'Contact Us', url: '/contact' }]
-          );
-        }
+        if (data && data.reply) addMessage(data.reply, 'bot', data.links || []);
       })
       .catch(function(){
         clearTimeout(timer);
         if (typing && typing.parentNode) typing.remove();
         if (mySeq === reqSeq) {
-          addMessage(
-            ar ? 'تعذر الاتصال مؤقتاً، يرجى المحاولة مجدداً أو زيارة صفحة التواصل.' : 'Connection interrupted. Please try again or visit our Contact page.',
-            'bot',
-            [{ label: ar ? 'صفحة التواصل' : 'Contact Page', url: '/contact' }]
-          );
+          addMessage(ar ? 'تعذر الاتصال مؤقتاً، يرجى المحاولة مجدداً.' : 'Connection interrupted. Please try again.', 'bot', [{ label: ar ? 'تواصل معنا' : 'Contact Us', url: '/contact' }]);
         }
       });
   }
 
-  // تفويض النقر على أزرار الخيارات السريعة حتى لا يتأثر بأي تحديث للغة
   chipsEl.addEventListener('click', function(ev){
     var btn = ev.target && ev.target.closest ? ev.target.closest('.eli-chat-chip') : null;
     if (!btn) return;
@@ -11520,33 +11409,41 @@ body.dark [class*="eyebrow"], body.dark [class*="kicker"], body.dark [class*="ta
     sendQuestion(btn.getAttribute('data-q') || btn.textContent || '');
   });
 
+  function openPanel(focusInput){
+    panel.classList.add('eli-chat-open');
+    syncLang(false);
+    ensureGreeting();
+    if (focusInput) setTimeout(function(){ input.focus(); }, 160);
+  }
+
   toggle.addEventListener('click', function(){
-    var opening = !panel.classList.contains('eli-chat-open');
-    panel.classList.toggle('eli-chat-open', opening);
-    if (opening) {
-      syncLang(false);
-      ensureGreeting();
-      setTimeout(function(){ input.focus(); }, 160);
-    }
+    if (panel.classList.contains('eli-chat-open')) panel.classList.remove('eli-chat-open');
+    else openPanel(true);
   });
-
-  closeBtn.addEventListener('click', function(){
-    panel.classList.remove('eli-chat-open');
-  });
-
-  form.addEventListener('submit', function(e){
-    e.preventDefault();
-    sendQuestion(input.value);
-  });
+  closeBtn.addEventListener('click', function(){ panel.classList.remove('eli-chat-open'); });
+  form.addEventListener('submit', function(e){ e.preventDefault(); sendQuestion(input.value); });
 
   syncLang(true);
-  var _langObsTimer = null;
+  var _obsTmr = null;
   new MutationObserver(function(){
-    clearTimeout(_langObsTimer);
-    _langObsTimer = setTimeout(function(){ syncLang(false); }, 80);
-  }).observe(document.documentElement, {
-    attributes: true, attributeFilter: ['lang', 'dir']
-  });
+    clearTimeout(_obsTmr);
+    _obsTmr = setTimeout(function(){ syncLang(false); }, 80);
+  }).observe(document.documentElement, { attributes: true, attributeFilter: ['lang', 'dir'] });
+
+  // الفتح التلقائي الاختياري من إعدادات الأدمن (مرة واحدة في الجلسة)
+  var autoSec = parseInt(CFG.auto_open_seconds || 0, 10);
+  if (autoSec > 0) {
+    try {
+      if (sessionStorage.getItem('eli_chat_auto_opened') !== '1') {
+        setTimeout(function(){
+          if (!panel.classList.contains('eli-chat-open')) {
+            sessionStorage.setItem('eli_chat_auto_opened', '1');
+            openPanel(false);
+          }
+        }, autoSec * 1000);
+      }
+    } catch(e) {}
+  }
 })();
 </script>
 {% endif %}

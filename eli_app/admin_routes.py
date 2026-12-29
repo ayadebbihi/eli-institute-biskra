@@ -6635,14 +6635,14 @@ def admin_site_content():
             · Auto-hidden in Admin, Teacher Portal, Placement Test &amp; Payment pages.
           </div>
         </div>
-        <form method="post" style="margin:0;display:flex;align-items:center;gap:10px">
+        <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap"><a href="/admin/chatbot" class="btn" style="padding:9px 16px;min-height:38px;border-radius:12px;font-weight:800;font-size:13px;background:#facc15;color:#2e1065;text-decoration:none;display:inline-flex;align-items:center">Manage Chatbot Settings →</a><form method="post" style="margin:0;display:flex;align-items:center;gap:10px">
           <input type="hidden" name="_csrf_token" value="{{ csrf_token_value }}">
           <input type="hidden" name="form_action" value="toggle_chatbot">
           <input type="hidden" name="show_eli_chatbot" value="{{ '0' if _cb_on else '1' }}">
           <button type="submit" class="btn" style="padding:9px 16px;min-height:38px;border-radius:12px;font-weight:800;font-size:13px;background:{{ '#b91c1c' if _cb_on else '#4c1d95' }};color:{{ '#ffffff' if _cb_on else '#facc15' }};border:none;cursor:pointer">
             {{ 'Hide Chatbot' if _cb_on else 'Show Chatbot' }}
           </button>
-        </form>
+        </form></div>
       </div>
       <div class="actions" style="display:flex;gap:10px;flex-wrap:wrap">
         <a class="btn btn-yellow" href="{{ url_for('home') }}#eli-world-hub" target="_blank">Preview Footer Section ↗</a>
@@ -7840,44 +7840,181 @@ app.jinja_env.globals["eli_promo_bubble_enabled"] = _eli_get_promo_bubble_enable
 app.jinja_env.globals["eli_show_promo_bubble"] = _eli_should_show_promo_bubble
 
 # === ELI SMART CHATBOT BACKEND ===
-def _eli_get_chatbot_enabled():
+_ELI_CHAT_CFG_CACHE = {"ts": 0.0, "data": None}
+_ELI_CHAT_CTX_CACHE = {"ts": 0.0, "data": None}
+
+_ELI_CHAT_DEFAULT_CFG = {
+    "enabled": True,
+    "mode": "hybrid",
+    "gemini_api_key": "",
+    "gemini_model": "gemini-2.5-flash",
+    "temperature": 0.4,
+    "title_en": "ELI Smart Assistant",
+    "title_ar": "مساعد معهد ELI الذكي",
+    "subtitle_en": "Online · Instant Answers",
+    "subtitle_ar": "متصل الآن · إجابات فورية",
+    "placeholder_en": "Ask about courses, levels, registration...",
+    "placeholder_ar": "اسأل عن الدورات، المستوى، التسجيل...",
+    "welcome_en": "Welcome to ELI Institute Biskra. Choose a quick topic below or type your question in English or Arabic for an instant answer.",
+    "welcome_ar": "مرحباً بك في معهد ELI بسكرة. اختر سؤالاً سريعاً أدناه أو اكتب استفسارك بالعربية أو الإنجليزية وسأساعدك فوراً.",
+    "fallback_en": "Thank you for reaching out to ELI Institute. You can tap any quick topic below, or ask about our courses, placement test, registration steps, discounts, or Biskra location.",
+    "fallback_ar": "شكراً لتواصلك مع معهد ELI. يمكنك اختيار أحد المواضيع السريعة أدناه، أو الاستفسار عن الدورات، اختبار تحديد المستوى، طريقة التسجيل، العروض، أو موقع المعهد وسأرشدك فوراً.",
+    "position": "right",
+    "bottom_offset": 84,
+    "show_online_dot": True,
+    "auto_open_seconds": 0,
+    "hidden_paths": "/admin, /superadmin, /teacher, /placement-test, /test, /submit, /payment, /pay, /checkout, /chargily",
+    "system_prompt": (
+        "ELI Institute (English Language Institute) is located in Biskra (El-Dalaa), Algeria. "
+        "We offer Kids, Teens, Adults General & Intensive English, Business English, and IELTS preparation, plus an online CEFR Placement Test (A0 to C2). "
+        "Be polite, concise (2 to 4 sentences), accurate, avoid emojis, and guide students to /courses, /placement-test, or /contact."
+    ),
+    "chips": [
+        {"label_en": "Placement Test", "label_ar": "اختبار المستوى", "q_en": "How do I take the placement test?", "q_ar": "كيف أجري اختبار تحديد المستوى؟"},
+        {"label_en": "Courses", "label_ar": "الدورات المتاحة", "q_en": "What English courses do you offer?", "q_ar": "ما هي الدورات المتاحة في المعهد؟"},
+        {"label_en": "Discounts", "label_ar": "التخفيضات والأسعار", "q_en": "Are there any active discounts or offers?", "q_ar": "هل توجد تخفيضات أو تفاصيل الأسعار؟"},
+        {"label_en": "How to Register", "label_ar": "طريقة التسجيل", "q_en": "How can I register for a course?", "q_ar": "كيف يمكنني التسجيل؟"},
+        {"label_en": "Location & Contact", "label_ar": "الموقع والتواصل", "q_en": "Where is ELI Institute located?", "q_ar": "أين يقع المعهد وكيف أتواصل معكم؟"},
+    ],
+    "custom_rules": [],
+}
+
+
+def _eli_norm_text(s):
+    s = (s or "").strip().lower()
+    s = re.sub(r"[\u064B-\u065F\u0670]", "", s)
+    s = s.replace("أ", "ا").replace("إ", "ا").replace("آ", "ا").replace("ة", "ه").replace("ى", "ي")
+    return s
+
+
+def _eli_meta_set(conn, key, value):
+    if conn.execute("SELECT 1 FROM app_metadata WHERE key = ?", (key,)).fetchone():
+        conn.execute("UPDATE app_metadata SET value = ? WHERE key = ?", (value, key))
+    else:
+        conn.execute("INSERT INTO app_metadata (key, value) VALUES (?, ?)", (key, value))
+
+
+def _eli_get_chatbot_cfg(force_reload=False):
+    import json as _json
+    import time as _time
+    now_ts = _time.time()
+    if (not force_reload) and _ELI_CHAT_CFG_CACHE["data"] is not None and (now_ts - _ELI_CHAT_CFG_CACHE["ts"]) < 30.0:
+        return _ELI_CHAT_CFG_CACHE["data"]
+
+    cfg = _json.loads(_json.dumps(_ELI_CHAT_DEFAULT_CFG))
     try:
         with get_db() as conn:
-            r = conn.execute("SELECT value FROM app_metadata WHERE key = 'show_eli_chatbot'").fetchone()
-            if r is not None:
-                return str(r["value"]).strip() != "0"
+            r_json = conn.execute("SELECT value FROM app_metadata WHERE key = 'eli_chatbot_config_json'").fetchone()
+            if r_json and r_json["value"]:
+                saved = _json.loads(r_json["value"])
+                if isinstance(saved, dict):
+                    cfg.update(saved)
+            r_en = conn.execute("SELECT value FROM app_metadata WHERE key = 'show_eli_chatbot'").fetchone()
+            if r_en is not None and str(r_en["value"]).strip() in ("0", "1"):
+                cfg["enabled"] = str(r_en["value"]).strip() == "1"
     except Exception:
         pass
-    return True
+
+    if not isinstance(cfg.get("chips"), list):
+        cfg["chips"] = _json.loads(_json.dumps(_ELI_CHAT_DEFAULT_CFG["chips"]))
+    if not isinstance(cfg.get("custom_rules"), list):
+        cfg["custom_rules"] = []
+    try:
+        cfg["bottom_offset"] = max(16, min(260, int(cfg.get("bottom_offset", 84))))
+    except Exception:
+        cfg["bottom_offset"] = 84
+    try:
+        cfg["auto_open_seconds"] = max(0, min(120, int(cfg.get("auto_open_seconds", 0))))
+    except Exception:
+        cfg["auto_open_seconds"] = 0
+    try:
+        cfg["temperature"] = max(0.0, min(1.0, float(cfg.get("temperature", 0.4))))
+    except Exception:
+        cfg["temperature"] = 0.4
+
+    _ELI_CHAT_CFG_CACHE["ts"] = now_ts
+    _ELI_CHAT_CFG_CACHE["data"] = cfg
+    return cfg
+
+
+def _eli_save_chatbot_cfg(conn, cfg):
+    import json as _json
+    _eli_meta_set(conn, "eli_chatbot_config_json", _json.dumps(cfg, ensure_ascii=False))
+    _eli_meta_set(conn, "show_eli_chatbot", "1" if cfg.get("enabled", True) else "0")
+    _ELI_CHAT_CFG_CACHE["data"] = None
+    _ELI_CHAT_CFG_CACHE["ts"] = 0.0
+    _ELI_CHAT_CTX_CACHE["data"] = None
+    _ELI_CHAT_CTX_CACHE["ts"] = 0.0
+
+
+def _eli_get_chatbot_enabled():
+    return bool(_eli_get_chatbot_cfg().get("enabled", True))
 
 
 def _eli_set_chatbot_enabled(conn, enabled):
-    val = "1" if enabled else "0"
-    if conn.execute("SELECT 1 FROM app_metadata WHERE key = 'show_eli_chatbot'").fetchone():
-        conn.execute("UPDATE app_metadata SET value = ? WHERE key = 'show_eli_chatbot'", (val,))
-    else:
-        conn.execute("INSERT INTO app_metadata (key, value) VALUES ('show_eli_chatbot', ?)", (val,))
+    cfg = _eli_get_chatbot_cfg(force_reload=True)
+    cfg["enabled"] = bool(enabled)
+    _eli_save_chatbot_cfg(conn, cfg)
+
+
+def _eli_parse_hidden_paths(raw):
+    items = re.split(r"[,\n;]+", str(raw or ""))
+    out = []
+    for it in items:
+        s = it.strip().lower()
+        if not s:
+            continue
+        if not s.startswith("/"):
+            s = "/" + s
+        out.append(s.rstrip("/") or "/")
+    return out
 
 
 def _eli_should_show_chatbot():
+    cfg = _eli_get_chatbot_cfg()
+    if not cfg.get("enabled", True):
+        return False
     try:
         path = (request.path or "/").strip().lower()
     except Exception:
         path = "/"
-    hidden_exact = {"/admin", "/superadmin", "/teacher", "/placement-test", "/test", "/submit", "/payment", "/checkout"}
-    hidden_prefixes = ("/admin/", "/superadmin/", "/placement-test/", "/test/", "/submit/", "/payment/", "/pay/", "/checkout/", "/chargily/")
-    if path in hidden_exact or path.startswith(hidden_prefixes):
+    if path.startswith("/admin") or path.startswith("/superadmin"):
         return False
-    if path.startswith("/teacher/") and not path.startswith("/teacher/profile/"):
-        return False
-    return _eli_get_chatbot_enabled()
+    for hp in _eli_parse_hidden_paths(cfg.get("hidden_paths")):
+        if hp == "/":
+            if path == "/":
+                return False
+        elif hp == "/teacher":
+            if path == "/teacher" or (path.startswith("/teacher/") and not path.startswith("/teacher/profile/")):
+                return False
+        elif path == hp or path.startswith(hp + "/"):
+            return False
+    return True
+
+
+def _eli_chatbot_public_cfg():
+    cfg = _eli_get_chatbot_cfg()
+    return {
+        "title_en": cfg.get("title_en") or "ELI Smart Assistant",
+        "title_ar": cfg.get("title_ar") or "مساعد معهد ELI الذكي",
+        "subtitle_en": cfg.get("subtitle_en") or "Online · Instant Answers",
+        "subtitle_ar": cfg.get("subtitle_ar") or "متصل الآن · إجابات فورية",
+        "placeholder_en": cfg.get("placeholder_en") or "Ask about courses, levels, registration...",
+        "placeholder_ar": cfg.get("placeholder_ar") or "اسأل عن الدورات، المستوى، التسجيل...",
+        "welcome_en": cfg.get("welcome_en") or _ELI_CHAT_DEFAULT_CFG["welcome_en"],
+        "welcome_ar": cfg.get("welcome_ar") or _ELI_CHAT_DEFAULT_CFG["welcome_ar"],
+        "position": "left" if cfg.get("position") == "left" else "right",
+        "bottom_offset": int(cfg.get("bottom_offset", 84)),
+        "show_online_dot": bool(cfg.get("show_online_dot", True)),
+        "auto_open_seconds": int(cfg.get("auto_open_seconds", 0)),
+        "hidden_paths": _eli_parse_hidden_paths(cfg.get("hidden_paths")),
+        "chips": cfg.get("chips") or [],
+    }
 
 
 app.jinja_env.globals["eli_chatbot_enabled"] = _eli_get_chatbot_enabled
 app.jinja_env.globals["eli_show_chatbot"] = _eli_should_show_chatbot
-
-
-_ELI_CHAT_CTX_CACHE = {"ts": 0.0, "data": None}
+app.jinja_env.globals["eli_chatbot_public_cfg"] = _eli_chatbot_public_cfg
 
 
 def _eli_collect_chatbot_context():
@@ -7946,8 +8083,43 @@ def _eli_collect_chatbot_context():
     return ctx
 
 
-def _eli_try_gemini_reply(user_msg, lang, ctx):
-    api_key = (os.environ.get("GEMINI_API_KEY") or "").strip()
+def _eli_match_custom_rule(user_msg, lang, cfg):
+    qn = _eli_norm_text(user_msg)
+    has_ar = bool(re.search(r"[\u0600-\u06FF]", user_msg or ""))
+    ar = has_ar or (str(lang or "").lower().startswith("ar"))
+
+    best = None
+    best_score = 0
+    for rule in (cfg.get("custom_rules") or []):
+        if not rule.get("active", True):
+            continue
+        kws = [k.strip() for k in re.split(r"[,،\n;]+", str(rule.get("keywords") or "")) if k.strip()]
+        score = 0
+        for kw in kws:
+            kwn = _eli_norm_text(kw)
+            if kwn and kwn in qn:
+                score += max(1, len(kwn))
+        if score > best_score:
+            best_score = score
+            best = rule
+
+    if not best:
+        return None
+
+    rep = (best.get("reply_ar") or best.get("reply_en") or "").strip() if ar else (best.get("reply_en") or best.get("reply_ar") or "").strip()
+    if not rep:
+        return None
+
+    links = []
+    lurl = (best.get("link_url") or "").strip()
+    if lurl:
+        llbl = ((best.get("link_label_ar") or best.get("link_label_en") or "فتح الرابط") if ar else (best.get("link_label_en") or best.get("link_label_ar") or "Open Link")).strip()
+        links.append({"label": llbl, "url": lurl})
+    return {"reply": rep, "links": links}
+
+
+def _eli_try_gemini_reply(user_msg, lang, ctx, cfg):
+    api_key = (cfg.get("gemini_api_key") or os.environ.get("GEMINI_API_KEY") or "").strip()
     if not api_key:
         return None
     import json as _json
@@ -7955,20 +8127,34 @@ def _eli_try_gemini_reply(user_msg, lang, ctx):
 
     progs = ", ".join(ctx["programs"]) if ctx["programs"] else "Kids English, Teens English, Adults General & Intensive English, Business English, IELTS Preparation"
     disc = f"Active until {ctx['discount_end']}" if ctx["discount_active"] else "No active discount right now"
+
+    custom_kb_lines = []
+    for r in (cfg.get("custom_rules") or [])[:25]:
+        if r.get("active", True):
+            k = (r.get("keywords") or "").strip()
+            a_en = (r.get("reply_en") or "").strip()
+            a_ar = (r.get("reply_ar") or "").strip()
+            if k and (a_en or a_ar):
+                custom_kb_lines.append(f"- Topics [{k}]: EN={a_en} | AR={a_ar}")
+    kb_extra = ("\nAdmin Custom Q&A Knowledge:\n" + "\n".join(custom_kb_lines)) if custom_kb_lines else ""
+
     sys_prompt = (
-        "You are the official concise, polite virtual assistant for ELI Institute (English Language Institute) in Biskra, Algeria (El-Dalaa). "
-        f"Available programs: {progs}. Certified instructors: {ctx['instructors_count']}. "
-        f"Current discount status: {disc}. "
-        "Website pages: /courses (Courses & Schedules), /placement-test (Free Online Placement Test A0-C2), /about (About ELI), /contact (Location & Contact). "
-        "Reply in the exact language/dialect of the user (Arabic, Algerian Darija, English, or French). "
-        "Keep answers short (2 to 4 sentences max), helpful, accurate, and DO NOT use emojis. Never invent prices or unverified phone numbers; guide users to /courses, /placement-test, or /contact."
+        f"{cfg.get('system_prompt') or _ELI_CHAT_DEFAULT_CFG['system_prompt']}\n"
+        f"Live Institute Data: Programs={progs}; Certified Instructors={ctx['instructors_count']}; Discount={disc}.\n"
+        "Website pages: /courses, /placement-test, /about, /contact.\n"
+        "Reply in the exact language/dialect of the user (Arabic, Algerian Darija, English, or French), concisely (2 to 4 sentences), and without emojis."
+        + kb_extra
     )
+    model_name = (cfg.get("gemini_model") or "gemini-2.5-flash").strip()
+    if not re.fullmatch(r"[a-zA-Z0-9._-]+", model_name):
+        model_name = "gemini-2.5-flash"
+
     payload = _json.dumps({
         "system_instruction": {"parts": [{"text": sys_prompt}]},
         "contents": [{"role": "user", "parts": [{"text": user_msg}]}],
-        "generationConfig": {"temperature": 0.4, "maxOutputTokens": 240},
+        "generationConfig": {"temperature": float(cfg.get("temperature", 0.4)), "maxOutputTokens": 260},
     }).encode("utf-8")
-    url = f"https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key={api_key}"
+    url = f"https://generativelanguage.googleapis.com/v1beta/models/{model_name}:generateContent?key={api_key}"
     try:
         req = _ureq.Request(url, data=payload, headers={"Content-Type": "application/json"}, method="POST")
         with _ureq.urlopen(req, timeout=8) as resp:
@@ -7984,9 +8170,9 @@ def _eli_try_gemini_reply(user_msg, lang, ctx):
     return None
 
 
-def _eli_rule_based_reply(user_msg, lang, ctx):
+def _eli_rule_based_reply(user_msg, lang, ctx, cfg):
     q = (user_msg or "").strip()
-    ql = q.lower()
+    ql = _eli_norm_text(q)
     has_ar = bool(re.search(r"[\u0600-\u06FF]", q))
     ar = has_ar or (str(lang or "").lower().startswith("ar"))
 
@@ -7994,34 +8180,29 @@ def _eli_rule_based_reply(user_msg, lang, ctx):
     progs_ar = "، ".join(ctx["programs"]) if ctx["programs"] else "الأطفال، المراهقين، الكبار (عام ومكثف)، الإنجليزية للأعمال، والتحضير لاختبار IELTS"
 
     def match_any(words):
-        return any(w in ql for w in words)
+        return any(_eli_norm_text(w) in ql for w in words)
 
-    # 1) تحية
-    if match_any(["hello", "hi", "hey", "salam", "salem", "bonjour", "salut", "السلام", "سلام", "مرحبا", "أهلا", "اهلا", "صباح", "مساء"]):
+    if match_any(["hello", "hi", "hey", "salam", "salem", "bonjour", "salut", "السلام", "سلام", "مرحبا", "اهلا", "صباح", "مساء"]):
         if len(ql.split()) <= 4:
             return {
-                "reply": "أهلاً بك في معهد ELI بسكرة. يسعدني مساعدتك في معرفة الدورات المتاحة، اختبار تحديد المستوى، طريقة التسجيل، أو العروض الحالية. كيف يمكنني خدمتك اليوم؟"
-                if ar else
-                "Welcome to ELI Institute Biskra. I can help you explore our English courses, take the online placement test, check active offers, or register. How can I assist you today?",
+                "reply": cfg.get("welcome_ar") if ar else cfg.get("welcome_en"),
                 "links": [
                     {"label": "اختبار تحديد المستوى" if ar else "Placement Test", "url": "/placement-test"},
                     {"label": "تصفح الدورات" if ar else "Explore Courses", "url": "/courses"},
                 ],
+                "matched": True,
             }
 
-    # 2) اختبار تحديد المستوى
-    if match_any(["placement", "level", "cefr", "test", "niveau", "مستوى", "مستواي", "المستوى", "اختبار", "امتحان", "تقييم", "تيست"]):
+    if match_any(["placement", "level", "cefr", "test", "niveau", "مستوى", "مستواي", "اختبار", "امتحان", "تقييم", "تيست"]):
         return {
             "reply": "يمكنك إجراء اختبار تحديد المستوى الإلكتروني مباشرةً عبر الموقع لتقييم مستواك وفق الإطار الأوروبي (من A0 إلى C2) والحصول على توجيه فوري للدورة المناسبة لعمرك ومستواك."
             if ar else
             "You can take our online Placement Test directly on the website to evaluate your level (CEFR A0 to C2) and receive an immediate recommendation for the course that fits your age group.",
-            "links": [
-                {"label": "ابدأ اختبار المستوى الآن" if ar else "Start Placement Test", "url": "/placement-test"},
-            ],
+            "links": [{"label": "ابدأ اختبار المستوى الآن" if ar else "Start Placement Test", "url": "/placement-test"}],
+            "matched": True,
         }
 
-    # 3) التخفيضات والأسعار
-    if match_any(["discount", "sale", "promo", "offer", "price", "cost", "fee", "prix", "tarif", "تخفيض", "خصم", "عرض", "عروض", "سعر", "اسعار", "أسعار", "ثمن", "قداه", "بقداش", "شحال", "مبلغ", "دفع", "تخفيضات"]):
+    if match_any(["discount", "sale", "promo", "offer", "price", "cost", "fee", "prix", "tarif", "تخفيض", "خصم", "عرض", "عروض", "سعر", "اسعار", "ثمن", "قداه", "بقداش", "شحال", "مبلغ", "دفع", "تخفيضات"]):
         if ctx["discount_active"]:
             rep = (
                 "يوجد تخفيض خاص متاح حالياً لفترة محدودة في معهد ELI. يمكنك الاطلاع على تفاصيل الدورات والرسوم والتسجيل قبل انتهاء العرض من صفحة الدورات أو عبر صفحة التواصل."
@@ -8040,10 +8221,10 @@ def _eli_rule_based_reply(user_msg, lang, ctx):
                 {"label": "عرض الدورات والتسجيل" if ar else "View Courses", "url": "/courses"},
                 {"label": "تواصل مع الإدارة" if ar else "Contact Us", "url": "/contact"},
             ],
+            "matched": True,
         }
 
-    # 4) الدورات والبرامج والمواعيد
-    if match_any(["course", "program", "class", "schedule", "kids", "teen", "adult", "ielts", "business", "cours", "formation", "دورة", "دورات", "برامج", "برنامج", "أطفال", "اطفال", "مراهق", "كبار", "مكثف", "أوقات", "اوقات", "توقيت", "مواعيد", "ساعات", "جدول"]):
+    if match_any(["course", "program", "class", "schedule", "kids", "teen", "adult", "ielts", "business", "cours", "formation", "دورة", "دورات", "برامج", "برنامج", "اطفال", "مراهق", "كبار", "مكثف", "اوقات", "توقيت", "مواعيد", "ساعات", "جدول"]):
         return {
             "reply": f"نقدم في معهد ELI مسارات شاملة لجميع الفئات العمرية والمستويات، تشمل: {progs_ar}. يمكنك الاطلاع على المواعيد القادمة وتفاصيل كل دورة من صفحة الدورات."
             if ar else
@@ -8052,10 +8233,10 @@ def _eli_rule_based_reply(user_msg, lang, ctx):
                 {"label": "تصفح الدورات والمواعيد" if ar else "Courses & Schedules", "url": "/courses"},
                 {"label": "اختبار تحديد المستوى" if ar else "Placement Test", "url": "/placement-test"},
             ],
+            "matched": True,
         }
 
-    # 5) طريقة التسجيل
-    if match_any(["register", "enroll", "sign up", "join", "book", "inscri", "سجل", "نسجل", "تسجيل", "التسجيل", "انضم", "حجز", "كيفاش"]):
+    if match_any(["register", "enroll", "sign up", "join", "book", "inscri", "سجل", "نسجل", "تسجيل", "انضم", "حجز", "كيفاش"]):
         return {
             "reply": "التسجيل في معهد ELI سهل وسريع: ابدأ بإجراء اختبار تحديد المستوى الإلكتروني لمعرفة مستواك المناسب، أو ادخل مباشرةً إلى صفحة الدورات لاختيار المسار وإتمام طلب التسجيل."
             if ar else
@@ -8064,21 +8245,19 @@ def _eli_rule_based_reply(user_msg, lang, ctx):
                 {"label": "صفحة الدورات والتسجيل" if ar else "Register via Courses", "url": "/courses"},
                 {"label": "اختبار تحديد المستوى" if ar else "Take Placement Test", "url": "/placement-test"},
             ],
+            "matched": True,
         }
 
-    # 6) الموقع والعنوان والهاتف والتواصل
-    if match_any(["location", "address", "where", "phone", "call", "contact", "whatsapp", "email", "biskra", "adresse", "lieu", "téléphone", "موقع", "عنوان", "وين", "أين", "اين", "بسكرة", "الضلاع", "هاتف", "رقم", "اتصال", "تواصل", "واتساب", "إيميل", "ايميل"]):
+    if match_any(["location", "address", "where", "phone", "call", "contact", "whatsapp", "email", "biskra", "adresse", "lieu", "telephone", "موقع", "عنوان", "وين", "اين", "بسكرة", "الضلاع", "هاتف", "رقم", "اتصال", "تواصل", "واتساب", "ايميل"]):
         return {
             "reply": "يقع معهد ELI لتعليم اللغة الإنجليزية في بسكرة (الضلاع). يمكنك إيجاد الخريطة وأرقام الهاتف وساعات العمل أو إرسال رسالة مباشرة لفريق الإدارة من صفحة التواصل."
             if ar else
             "ELI Institute is located in Biskra (El-Dalaa). You can view our exact map location, phone numbers, working hours, or send a direct message to our team on the Contact page.",
-            "links": [
-                {"label": "صفحة الموقع والتواصل" if ar else "Location & Contact", "url": "/contact"},
-            ],
+            "links": [{"label": "صفحة الموقع والتواصل" if ar else "Location & Contact", "url": "/contact"}],
+            "matched": True,
         }
 
-    # 7) الأساتذة وعن المعهد
-    if match_any(["teacher", "instructor", "team", "about", "staff", "prof", "أستاذ", "استاذ", "أساتذة", "اساتذة", "معلم", "طاقم", "فريق", "عن المعهد", "معلومات"]):
+    if match_any(["teacher", "instructor", "team", "about", "staff", "prof", "استاذ", "اساتذة", "معلم", "طاقم", "فريق", "عن المعهد", "معلومات"]):
         return {
             "reply": f"يضم معهد ELI فريقاً أكاديمياً متميزاً ({ctx['instructors_count']} أستاذ مؤهل) يركز على تنمية مهارات الاستماع، التحدث، القراءة، والكتابة بأساليب حديثة وعملية."
             if ar else
@@ -8087,19 +8266,53 @@ def _eli_rule_based_reply(user_msg, lang, ctx):
                 {"label": "تعرّف على معهد ELI" if ar else "About ELI Institute", "url": "/about"},
                 {"label": "تصفح الدورات" if ar else "Explore Courses", "url": "/courses"},
             ],
+            "matched": True,
         }
 
-    # 8) رد افتراضي ذكي وموجّه
     return {
-        "reply": "شكراً لتواصلك مع معهد ELI. يمكنك اختيار أحد المواضيع السريعة أدناه، أو الاستفسار عن الدورات، اختبار تحديد المستوى، طريقة التسجيل، العروض، أو موقع المعهد وسأرشدك فوراً."
-        if ar else
-        "Thank you for reaching out to ELI Institute. You can tap any quick topic below, or ask about our courses, placement test, registration steps, discounts, or Biskra location.",
+        "reply": (cfg.get("fallback_ar") if ar else cfg.get("fallback_en")) or _ELI_CHAT_DEFAULT_CFG["fallback_en"],
         "links": [
             {"label": "الدورات" if ar else "Courses", "url": "/courses"},
             {"label": "اختبار المستوى" if ar else "Placement Test", "url": "/placement-test"},
             {"label": "تواصل معنا" if ar else "Contact Us", "url": "/contact"},
         ],
+        "matched": False,
     }
+
+
+def _eli_log_chat_question(question, lang, mode_used):
+    import json as _json
+    try:
+        with get_db() as conn:
+            r = conn.execute("SELECT value FROM app_metadata WHERE key = 'eli_chatbot_logs_json'").fetchone()
+            logs = _json.loads(r["value"]) if (r and r["value"]) else []
+            if not isinstance(logs, list):
+                logs = []
+            logs.insert(0, {
+                "q": (question or "")[:240],
+                "lang": (lang or "en")[:5],
+                "mode": mode_used,
+                "ts": datetime.now().strftime("%Y-%m-%d %H:%M"),
+            })
+            logs = logs[:50]
+            _eli_meta_set(conn, "eli_chatbot_logs_json", _json.dumps(logs, ensure_ascii=False))
+            conn.commit()
+    except Exception:
+        pass
+
+
+def _eli_get_chat_logs():
+    import json as _json
+    try:
+        with get_db() as conn:
+            r = conn.execute("SELECT value FROM app_metadata WHERE key = 'eli_chatbot_logs_json'").fetchone()
+            if r and r["value"]:
+                logs = _json.loads(r["value"])
+                if isinstance(logs, list):
+                    return logs
+    except Exception:
+        pass
+    return []
 
 
 @app.route("/api/eli-chat", methods=["GET", "POST"])
@@ -8107,33 +8320,796 @@ def api_eli_chat():
     from flask import jsonify
     q = ""
     lang = "en"
+    is_admin_test = False
     if request.method == "POST":
         data = request.get_json(silent=True) or {}
         q = (data.get("message") or request.form.get("message") or "").strip()[:450]
         lang = (data.get("lang") or request.form.get("lang") or "en").strip()[:10]
+        is_admin_test = bool(data.get("admin_test"))
     else:
         q = (request.args.get("q") or "").strip()[:450]
         lang = (request.args.get("lang") or "en").strip()[:10]
+        is_admin_test = request.args.get("admin_test") == "1"
 
     if not q:
         return jsonify({"ok": False, "reply": ""}), 400
 
+    cfg = _eli_get_chatbot_cfg()
     ctx = _eli_collect_chatbot_context()
-    rule_res = _eli_rule_based_reply(q, lang, ctx)
-    ai_reply = _eli_try_gemini_reply(q, lang, ctx)
-    if ai_reply:
-        return jsonify({
-            "ok": True,
-            "mode": "ai",
-            "reply": ai_reply,
-            "links": rule_res.get("links", []),
+    mode_cfg = (cfg.get("mode") or "hybrid").strip().lower()
+
+    custom_hit = _eli_match_custom_rule(q, lang, cfg)
+    builtin_res = _eli_rule_based_reply(q, lang, ctx, cfg)
+
+    reply_text = ""
+    links = []
+    used_mode = "smart"
+
+    if mode_cfg == "smart_only":
+        if custom_hit:
+            reply_text, links, used_mode = custom_hit["reply"], custom_hit["links"], "custom_rule"
+        else:
+            reply_text, links = builtin_res["reply"], builtin_res["links"]
+            used_mode = "smart" if builtin_res.get("matched") else "fallback"
+    elif mode_cfg == "ai_first":
+        ai_reply = _eli_try_gemini_reply(q, lang, ctx, cfg)
+        if ai_reply:
+            reply_text = ai_reply
+            links = (custom_hit["links"] if custom_hit else builtin_res["links"])
+            used_mode = "ai"
+        elif custom_hit:
+            reply_text, links, used_mode = custom_hit["reply"], custom_hit["links"], "custom_rule"
+        else:
+            reply_text, links = builtin_res["reply"], builtin_res["links"]
+            used_mode = "smart" if builtin_res.get("matched") else "fallback"
+    else:
+        # hybrid: Custom Rules take highest accuracy priority -> then AI (if configured) -> then Smart Built-in
+        if custom_hit:
+            reply_text, links, used_mode = custom_hit["reply"], custom_hit["links"], "custom_rule"
+        else:
+            ai_reply = _eli_try_gemini_reply(q, lang, ctx, cfg)
+            if ai_reply:
+                reply_text, links, used_mode = ai_reply, builtin_res["links"], "ai"
+            else:
+                reply_text, links = builtin_res["reply"], builtin_res["links"]
+                used_mode = "smart" if builtin_res.get("matched") else "fallback"
+
+    if not is_admin_test:
+        _eli_log_chat_question(q, lang, used_mode)
+
+    return jsonify({"ok": True, "mode": used_mode, "reply": reply_text, "links": links})
+
+
+CHATBOT_ADMIN_HTML = r"""<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>ELI Chatbot Control Center · Admin</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      background: #f6f3fc;
+      color: #23113d;
+      line-height: 1.5;
+    }
+    .top-bar {
+      background: linear-gradient(135deg, #2e1065 0%, #5b21b6 100%);
+      color: #fff;
+      padding: 14px 24px;
+      border-bottom: 3px solid #facc15;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      flex-wrap: wrap;
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      box-shadow: 0 8px 24px rgba(46,16,101,0.22);
+    }
+    .top-bar h1 {
+      margin: 0;
+      font-size: 18px;
+      font-weight: 900;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .top-badge {
+      background: rgba(250,204,21,0.18);
+      color: #facc15;
+      border: 1px solid rgba(250,204,21,0.5);
+      border-radius: 999px;
+      padding: 3px 10px;
+      font-size: 11px;
+      font-weight: 800;
+    }
+    .top-links {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .nav-btn {
+      text-decoration: none;
+      padding: 8px 14px;
+      border-radius: 10px;
+      font-size: 13px;
+      font-weight: 700;
+      color: #fff;
+      background: rgba(255,255,255,0.12);
+      border: 1px solid rgba(255,255,255,0.22);
+      transition: background 0.18s ease;
+    }
+    .nav-btn:hover { background: rgba(255,255,255,0.24); }
+    .nav-btn.gold { background: #facc15; color: #2e1065; border-color: #facc15; }
+    .wrap { max-width: 1140px; margin: 24px auto 64px; padding: 0 18px; }
+    .flash {
+      padding: 12px 16px;
+      border-radius: 12px;
+      margin-bottom: 16px;
+      font-weight: 700;
+      font-size: 13.5px;
+      border: 1px solid transparent;
+    }
+    .flash.success { background: #ecfdf5; color: #065f46; border-color: #a7f3d0; }
+    .flash.error { background: #fef2f2; color: #991b1b; border-color: #fecaca; }
+    .flash.info { background: #eff6ff; color: #1e40af; border-color: #bfdbfe; }
+    .tabs {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 18px;
+    }
+    .tab-btn {
+      border: 1.5px solid #ddd6fe;
+      background: #fff;
+      color: #3b0764;
+      padding: 9px 16px;
+      border-radius: 12px;
+      font-weight: 800;
+      font-size: 13px;
+      cursor: pointer;
+      transition: all 0.18s ease;
+    }
+    .tab-btn.active {
+      background: #4c1d95;
+      color: #facc15;
+      border-color: #4c1d95;
+      box-shadow: 0 6px 16px rgba(76,29,149,0.22);
+    }
+    .tab-pane { display: none; }
+    .tab-pane.active { display: block; }
+    .card {
+      background: #fff;
+      border: 1px solid #e9e1fa;
+      border-radius: 18px;
+      padding: 20px 22px;
+      margin-bottom: 18px;
+      box-shadow: 0 8px 24px rgba(46,16,101,0.05);
+    }
+    .card h2 {
+      margin: 0 0 6px;
+      font-size: 16.5px;
+      color: #2e1065;
+    }
+    .card p.desc {
+      margin: 0 0 16px;
+      font-size: 13px;
+      color: #64537c;
+    }
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 14px;
+    }
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 14px;
+    }
+    @media (max-width: 780px) {
+      .grid-2, .grid-3 { grid-template-columns: 1fr; }
+    }
+    label.fld {
+      display: block;
+      font-size: 12.5px;
+      font-weight: 800;
+      color: #3b0764;
+      margin-bottom: 5px;
+    }
+    input[type="text"], input[type="password"], input[type="number"], select, textarea {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 11px;
+      border: 1.5px solid #dcd1f5;
+      background: #fcfbff;
+      color: #1f0e38;
+      font-size: 13.5px;
+      font-family: inherit;
+      outline: none;
+    }
+    input:focus, select:focus, textarea:focus { border-color: #6d28d9; background: #fff; }
+    textarea { min-height: 82px; resize: vertical; }
+    .chk-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 12px 14px;
+      border-radius: 12px;
+      background: #faf7ff;
+      border: 1px solid #e9d5ff;
+      font-weight: 800;
+      font-size: 13.5px;
+      color: #2e1065;
+      cursor: pointer;
+    }
+    .chk-row input { width: 18px; height: 18px; accent-color: #5b21b6; }
+    .item-box {
+      border: 1.5px solid #e9d5ff;
+      background: #fdfcff;
+      border-radius: 14px;
+      padding: 14px;
+      margin-bottom: 12px;
+      position: relative;
+    }
+    .item-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+    .item-title { font-size: 13px; font-weight: 900; color: #4c1d95; }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 10px 18px;
+      border-radius: 12px;
+      border: none;
+      font-weight: 800;
+      font-size: 13.5px;
+      cursor: pointer;
+      transition: transform 0.14s ease, opacity 0.16s ease;
+    }
+    .btn:hover { opacity: 0.94; transform: translateY(-1px); }
+    .btn-primary { background: linear-gradient(135deg, #4c1d95, #6d28d9); color: #facc15; box-shadow: 0 8px 20px rgba(76,29,149,0.24); }
+    .btn-soft { background: #f3e8ff; color: #4c1d95; border: 1px solid #d8b4fe; }
+    .btn-danger { background: #fee2e2; color: #b91c1c; border: 1px solid #fecaca; padding: 6px 11px; font-size: 12px; border-radius: 9px; }
+    .save-bar {
+      position: sticky;
+      bottom: 14px;
+      background: rgba(46,16,101,0.96);
+      color: #fff;
+      padding: 12px 18px;
+      border-radius: 16px;
+      border: 1.5px solid #facc15;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      box-shadow: 0 14px 36px rgba(30,10,64,0.34);
+      z-index: 40;
+    }
+    .log-tbl { width: 100%; border-collapse: collapse; font-size: 13px; }
+    .log-tbl th, .log-tbl td { padding: 9px 10px; border-bottom: 1px solid #eee7fb; text-align: left; }
+    .log-tbl th { background: #f5f0ff; color: #3b0764; font-weight: 800; }
+    .pill {
+      display: inline-block;
+      padding: 2px 9px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 800;
+      background: #ede9fe;
+      color: #4c1d95;
+    }
+    .pill.ai { background: #dcfce7; color: #166534; }
+    .pill.custom_rule { background: #fef9c3; color: #854d0e; }
+    .pill.fallback { background: #fee2e2; color: #991b1b; }
+    .test-out {
+      margin-top: 12px;
+      padding: 14px;
+      border-radius: 12px;
+      background: #faf7ff;
+      border: 1.5px solid #ddd6fe;
+      display: none;
+    }
+  </style>
+</head>
+<body>
+  <div class="top-bar">
+    <h1>
+      ELI Chatbot Control Center
+      <span class="top-badge">{{ 'ACTIVE' if cfg.enabled else 'HIDDEN' }}</span>
+    </h1>
+    <div class="top-links">
+      <a class="nav-btn" href="/admin">← Admin Dashboard</a>
+      <a class="nav-btn" href="/admin/site-content">Site Content</a> <a href="/admin/chatbot" style="display:inline-flex;align-items:center;padding:6px 12px;border-radius:10px;background:rgba(250,204,21,0.16);color:#facc15;border:1px solid rgba(250,204,21,0.45);font-weight:800;font-size:12.5px;text-decoration:none">Chatbot Manager</a>
+      <a class="nav-btn gold" href="/" target="_blank">Preview Website ↗</a>
+    </div>
+  </div>
+
+  <div class="wrap">
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% if messages %}
+        {% for cat, msg in messages %}
+          <div class="flash {{ cat }}">{{ msg }}</div>
+        {% endfor %}
+      {% endif %}
+    {% endwith %}
+
+    <div class="tabs" id="cbTabs">
+      <button type="button" class="tab-btn active" data-tab="general">1. Identity, Texts &amp; Position</button>
+      <button type="button" class="tab-btn" data-tab="ai">2. AI Engine &amp; Knowledge Base</button>
+      <button type="button" class="tab-btn" data-tab="chips">3. Quick Buttons ({{ cfg.chips|length }})</button>
+      <button type="button" class="tab-btn" data-tab="rules">4. Custom Q&amp;A Rules ({{ cfg.custom_rules|length }})</button>
+      <button type="button" class="tab-btn" data-tab="logs">5. Live Tester &amp; Visitor Logs ({{ logs|length }})</button>
+    </div>
+
+    <form method="post" id="chatbotMainForm">
+      <input type="hidden" name="_csrf_token" value="{{ csrf_token_value }}">
+      <input type="hidden" name="form_action" value="save_all_chatbot">
+      <input type="hidden" name="chips_json" id="chipsJsonInput">
+      <input type="hidden" name="rules_json" id="rulesJsonInput">
+
+      <!-- TAB 1: GENERAL -->
+      <div class="tab-pane active" data-pane="general">
+        <div class="card">
+          <h2>Visibility, Placement &amp; Behavior</h2>
+          <p class="desc">Control whether the chatbot is visible, where it floats, and which pages exclude it.</p>
+          <div class="grid-2" style="margin-bottom:14px">
+            <label class="chk-row">
+              <input type="checkbox" name="enabled" value="1" {% if cfg.enabled %}checked{% endif %}>
+              <span>Enable ELI Chatbot on public website</span>
+            </label>
+            <label class="chk-row">
+              <input type="checkbox" name="show_online_dot" value="1" {% if cfg.show_online_dot %}checked{% endif %}>
+              <span>Show green online status indicator dot</span>
+            </label>
+          </div>
+          <div class="grid-3">
+            <div>
+              <label class="fld">Widget Corner Position</label>
+              <select name="position">
+                <option value="right" {% if cfg.position != 'left' %}selected{% endif %}>Bottom Right (Above Dark Mode)</option>
+                <option value="left" {% if cfg.position == 'left' %}selected{% endif %}>Bottom Left</option>
+              </select>
+            </div>
+            <div>
+              <label class="fld">Distance from Bottom (px)</label>
+              <input type="number" name="bottom_offset" min="16" max="240" value="{{ cfg.bottom_offset }}">
+            </div>
+            <div>
+              <label class="fld">Auto-Open After Seconds (0 = Disabled)</label>
+              <input type="number" name="auto_open_seconds" min="0" max="120" value="{{ cfg.auto_open_seconds }}">
+            </div>
+          </div>
+          <div style="margin-top:14px">
+            <label class="fld">Hidden Pages / Path Prefixes (comma-separated)</label>
+            <input type="text" name="hidden_paths" value="{{ cfg.hidden_paths }}">
+          </div>
+        </div>
+
+        <div class="card">
+          <h2>Bilingual Identity &amp; Messages (English &amp; Arabic)</h2>
+          <p class="desc">Every visible label and default message updates instantly across both languages.</p>
+          <div class="grid-2">
+            <div>
+              <label class="fld">Assistant Title (English)</label>
+              <input type="text" name="title_en" value="{{ cfg.title_en }}">
+            </div>
+            <div>
+              <label class="fld">Assistant Title (Arabic)</label>
+              <input type="text" name="title_ar" dir="rtl" value="{{ cfg.title_ar }}">
+            </div>
+            <div>
+              <label class="fld">Subtitle / Status (English)</label>
+              <input type="text" name="subtitle_en" value="{{ cfg.subtitle_en }}">
+            </div>
+            <div>
+              <label class="fld">Subtitle / Status (Arabic)</label>
+              <input type="text" name="subtitle_ar" dir="rtl" value="{{ cfg.subtitle_ar }}">
+            </div>
+            <div>
+              <label class="fld">Input Placeholder (English)</label>
+              <input type="text" name="placeholder_en" value="{{ cfg.placeholder_en }}">
+            </div>
+            <div>
+              <label class="fld">Input Placeholder (Arabic)</label>
+              <input type="text" name="placeholder_ar" dir="rtl" value="{{ cfg.placeholder_ar }}">
+            </div>
+            <div>
+              <label class="fld">Welcome Greeting (English)</label>
+              <textarea name="welcome_en">{{ cfg.welcome_en }}</textarea>
+            </div>
+            <div>
+              <label class="fld">Welcome Greeting (Arabic)</label>
+              <textarea name="welcome_ar" dir="rtl">{{ cfg.welcome_ar }}</textarea>
+            </div>
+            <div>
+              <label class="fld">Fallback Reply When Unknown (English)</label>
+              <textarea name="fallback_en">{{ cfg.fallback_en }}</textarea>
+            </div>
+            <div>
+              <label class="fld">Fallback Reply When Unknown (Arabic)</label>
+              <textarea name="fallback_ar" dir="rtl">{{ cfg.fallback_ar }}</textarea>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- TAB 2: AI & KNOWLEDGE -->
+      <div class="tab-pane" data-pane="ai">
+        <div class="card">
+          <h2>Response Engine &amp; AI Settings</h2>
+          <p class="desc">Choose how the chatbot prioritizes your Custom Q&amp;A Rules, built-in smart answers, and optional Gemini AI.</p>
+          <div class="grid-3">
+            <div>
+              <label class="fld">Response Mode</label>
+              <select name="mode">
+                <option value="hybrid" {% if cfg.mode == 'hybrid' %}selected{% endif %}>Hybrid (Custom Q&amp;A → AI if set → Built-in Smart)</option>
+                <option value="ai_first" {% if cfg.mode == 'ai_first' %}selected{% endif %}>AI First (Gemini AI → Custom Q&amp;A → Smart)</option>
+                <option value="smart_only" {% if cfg.mode == 'smart_only' %}selected{% endif %}>Smart Only (100% Local Free Rules, No External AI)</option>
+              </select>
+            </div>
+            <div>
+              <label class="fld">Gemini Model Name</label>
+              <input type="text" name="gemini_model" value="{{ cfg.gemini_model }}">
+            </div>
+            <div>
+              <label class="fld">Creativity / Temperature (0.0 – 1.0)</label>
+              <input type="number" step="0.1" min="0" max="1" name="temperature" value="{{ cfg.temperature }}">
+            </div>
+          </div>
+          <div class="grid-2" style="margin-top:14px">
+            <div>
+              <label class="fld">Gemini API Key (Optional — leave blank to keep current)</label>
+              <input type="password" name="gemini_api_key" autocomplete="new-password" placeholder="{{ 'Saved in settings (leave blank to keep)' if has_db_key else ('Using Render ENV GEMINI_API_KEY' if has_env_key else 'Paste AIza... key here (optional)') }}">
+            </div>
+            <div style="display:flex;align-items:flex-end">
+              <label class="chk-row" style="width:100%">
+                <input type="checkbox" name="clear_gemini_key" value="1">
+                <span>Clear saved API key from database</span>
+              </label>
+            </div>
+          </div>
+          <div style="margin-top:14px">
+            <label class="fld">Institute Knowledge Base &amp; AI Instructions (Prices, Hours, Phones, Address, Policies)</label>
+            <textarea name="system_prompt" style="min-height:150px">{{ cfg.system_prompt }}</textarea>
+          </div>
+        </div>
+      </div>
+
+      <!-- TAB 3: QUICK CHIPS -->
+      <div class="tab-pane" data-pane="chips">
+        <div class="card">
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:12px">
+            <div>
+              <h2 style="margin:0">Quick Suggestion Buttons</h2>
+              <p class="desc" style="margin:4px 0 0">Buttons shown above the chat input so visitors can tap instead of typing.</p>
+            </div>
+            <button type="button" class="btn btn-soft" id="addChipBtn">+ Add Quick Button</button>
+          </div>
+          <div id="chipsContainer"></div>
+        </div>
+      </div>
+
+      <!-- TAB 4: CUSTOM RULES -->
+      <div class="tab-pane" data-pane="rules">
+        <div class="card">
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:12px">
+            <div>
+              <h2 style="margin:0">Custom Q&amp;A Rules (Keyword Auto-Replies)</h2>
+              <p class="desc" style="margin:4px 0 0">Define exact answers for prices, working hours, WhatsApp, certificates, or Darija questions. Matched automatically before built-in replies.</p>
+            </div>
+            <button type="button" class="btn btn-soft" id="addRuleBtn">+ Add Custom Q&amp;A Rule</button>
+          </div>
+          <div id="rulesContainer"></div>
+        </div>
+      </div>
+
+      <!-- TAB 5: TESTER & LOGS -->
+      <div class="tab-pane" data-pane="logs">
+        <div class="card">
+          <h2>Live Chatbot Tester</h2>
+          <p class="desc">Test your saved chatbot configuration right here without logging into visitor analytics.</p>
+          <div style="display:flex;gap:10px;flex-wrap:wrap">
+            <input type="text" id="testQInput" style="flex:1;min-width:220px" placeholder="Type any question in English, Arabic, or Darija...">
+            <select id="testLangSel" style="width:140px">
+              <option value="en">English</option>
+              <option value="ar">العربية</option>
+            </select>
+            <button type="button" class="btn btn-primary" id="runTestBtn">Test Reply</button>
+          </div>
+          <div class="test-out" id="testOutBox"></div>
+        </div>
+
+        <div class="card">
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:12px">
+            <div>
+              <h2 style="margin:0">Recent Visitor Questions (Last 50)</h2>
+              <p class="desc" style="margin:4px 0 0">See what visitors actually ask and turn any question into a Custom Q&amp;A rule with one click.</p>
+            </div>
+            <button type="button" class="btn btn-danger" id="clearLogsBtn">Clear Logs</button>
+          </div>
+          {% if logs %}
+          <div style="overflow-x:auto">
+            <table class="log-tbl">
+              <thead>
+                <tr>
+                  <th>Time</th>
+                  <th>Visitor Question</th>
+                  <th>Lang</th>
+                  <th>Engine</th>
+                  <th>Action</th>
+                </tr>
+              </thead>
+              <tbody>
+                {% for lg in logs %}
+                <tr>
+                  <td style="white-space:nowrap;color:#6b5b82">{{ lg.ts }}</td>
+                  <td style="font-weight:700">{{ lg.q }}</td>
+                  <td>{{ lg.lang }}</td>
+                  <td><span class="pill {{ lg.mode }}">{{ lg.mode }}</span></td>
+                  <td>
+                    <button type="button" class="btn btn-soft" style="padding:5px 10px;font-size:11.5px" onclick='createRuleFromLog({{ lg.q | tojson }})'>+ Make Rule</button>
+                  </td>
+                </tr>
+                {% endfor %}
+              </tbody>
+            </table>
+          </div>
+          {% else %}
+          <p style="color:#6b5b82;font-size:13.5px;margin:6px 0 0">No visitor questions logged yet.</p>
+          {% endif %}
+        </div>
+      </div>
+
+      <div class="save-bar">
+        <div style="font-size:13px;font-weight:700">Remember to save after modifying any tab (texts, AI, buttons, or custom rules).</div>
+        <button type="submit" class="btn" style="background:#facc15;color:#2e1065">Save All Chatbot Settings</button>
+      </div>
+    </form>
+
+    <form method="post" id="clearLogsForm" style="display:none">
+      <input type="hidden" name="_csrf_token" value="{{ csrf_token_value }}">
+      <input type="hidden" name="form_action" value="clear_chatbot_logs">
+    </form>
+  </div>
+
+  <script>
+    var CHIPS_DATA = {{ cfg.chips | tojson }};
+    var RULES_DATA = {{ cfg.custom_rules | tojson }};
+
+    // Tabs
+    document.querySelectorAll('#cbTabs .tab-btn').forEach(function(btn){
+      btn.addEventListener('click', function(){
+        var t = btn.getAttribute('data-tab');
+        document.querySelectorAll('#cbTabs .tab-btn').forEach(function(b){ b.classList.toggle('active', b === btn); });
+        document.querySelectorAll('.tab-pane').forEach(function(p){ p.classList.toggle('active', p.getAttribute('data-pane') === t); });
+      });
+    });
+
+    function esc(v){
+      return String(v == null ? '' : v).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+    }
+
+    function renderChips(){
+      var box = document.getElementById('chipsContainer');
+      if (!CHIPS_DATA.length) {
+        box.innerHTML = '<p style="color:#6b5b82;font-size:13px">No quick buttons yet. Click "+ Add Quick Button" to create one.</p>';
+        return;
+      }
+      box.innerHTML = CHIPS_DATA.map(function(c, i){
+        return '<div class="item-box">' +
+          '<div class="item-head"><span class="item-title">Quick Button #' + (i+1) + '</span>' +
+          '<button type="button" class="btn btn-danger" onclick="removeChip(' + i + ')">Delete</button></div>' +
+          '<div class="grid-2">' +
+            '<div><label class="fld">Button Label (EN)</label><input type="text" value="' + esc(c.label_en) + '" oninput="CHIPS_DATA[' + i + '].label_en=this.value"></div>' +
+            '<div><label class="fld">Button Label (AR)</label><input type="text" dir="rtl" value="' + esc(c.label_ar) + '" oninput="CHIPS_DATA[' + i + '].label_ar=this.value"></div>' +
+            '<div><label class="fld">Message Sent on Click (EN)</label><input type="text" value="' + esc(c.q_en) + '" oninput="CHIPS_DATA[' + i + '].q_en=this.value"></div>' +
+            '<div><label class="fld">Message Sent on Click (AR)</label><input type="text" dir="rtl" value="' + esc(c.q_ar) + '" oninput="CHIPS_DATA[' + i + '].q_ar=this.value"></div>' +
+          '</div></div>';
+      }).join('');
+    }
+    window.removeChip = function(i){ CHIPS_DATA.splice(i, 1); renderChips(); };
+    document.getElementById('addChipBtn').addEventListener('click', function(){
+      CHIPS_DATA.push({ label_en: '', label_ar: '', q_en: '', q_ar: '' });
+      renderChips();
+    });
+
+    function renderRules(){
+      var box = document.getElementById('rulesContainer');
+      if (!RULES_DATA.length) {
+        box.innerHTML = '<p style="color:#6b5b82;font-size:13px">No custom Q&amp;A rules yet. Click "+ Add Custom Q&amp;A Rule" to add exact answers for prices, working hours, WhatsApp, etc.</p>';
+        return;
+      }
+      box.innerHTML = RULES_DATA.map(function(r, i){
+        return '<div class="item-box">' +
+          '<div class="item-head">' +
+            '<label style="display:flex;align-items:center;gap:8px;font-weight:900;font-size:13px;color:#4c1d95;cursor:pointer">' +
+              '<input type="checkbox" ' + (r.active !== false ? 'checked' : '') + ' onchange="RULES_DATA[' + i + '].active=this.checked" style="width:16px;height:16px;accent-color:#5b21b6">' +
+              '<span>Custom Rule #' + (i+1) + ' (Active)</span>' +
+            '</label>' +
+            '<button type="button" class="btn btn-danger" onclick="removeRule(' + i + ')">Delete</button>' +
+          '</div>' +
+          '<div style="margin-bottom:10px"><label class="fld">Trigger Keywords (comma-separated: Arabic, Darija, English, French)</label>' +
+            '<input type="text" placeholder="e.g. price, fee, prix, سعر, اسعار, قداه, شحال" value="' + esc(r.keywords) + '" oninput="RULES_DATA[' + i + '].keywords=this.value"></div>' +
+          '<div class="grid-2">' +
+            '<div><label class="fld">Reply (English)</label><textarea oninput="RULES_DATA[' + i + '].reply_en=this.value">' + esc(r.reply_en) + '</textarea></div>' +
+            '<div><label class="fld">Reply (Arabic)</label><textarea dir="rtl" oninput="RULES_DATA[' + i + '].reply_ar=this.value">' + esc(r.reply_ar) + '</textarea></div>' +
+          '</div>' +
+          '<div class="grid-3" style="margin-top:10px">' +
+            '<div><label class="fld">Optional Button Label (EN)</label><input type="text" placeholder="View Courses" value="' + esc(r.link_label_en) + '" oninput="RULES_DATA[' + i + '].link_label_en=this.value"></div>' +
+            '<div><label class="fld">Optional Button Label (AR)</label><input type="text" dir="rtl" placeholder="عرض الدورات" value="' + esc(r.link_label_ar) + '" oninput="RULES_DATA[' + i + '].link_label_ar=this.value"></div>' +
+            '<div><label class="fld">Optional Button URL</label><input type="text" placeholder="/courses or https://wa.me/..." value="' + esc(r.link_url) + '" oninput="RULES_DATA[' + i + '].link_url=this.value"></div>' +
+          '</div></div>';
+      }).join('');
+    }
+    window.removeRule = function(i){ RULES_DATA.splice(i, 1); renderRules(); };
+    document.getElementById('addRuleBtn').addEventListener('click', function(){
+      RULES_DATA.push({ active: true, keywords: '', reply_en: '', reply_ar: '', link_label_en: '', link_label_ar: '', link_url: '' });
+      renderRules();
+    });
+
+    window.createRuleFromLog = function(qText){
+      RULES_DATA.unshift({ active: true, keywords: qText, reply_en: '', reply_ar: '', link_label_en: '', link_label_ar: '', link_url: '' });
+      renderRules();
+      document.querySelector('#cbTabs .tab-btn[data-tab="rules"]').click();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    };
+
+    document.getElementById('chatbotMainForm').addEventListener('submit', function(){
+      document.getElementById('chipsJsonInput').value = JSON.stringify(CHIPS_DATA);
+      document.getElementById('rulesJsonInput').value = JSON.stringify(RULES_DATA);
+    });
+
+    document.getElementById('clearLogsBtn').addEventListener('click', function(){
+      if (confirm('Clear all logged visitor questions?')) {
+        document.getElementById('clearLogsForm').submit();
+      }
+    });
+
+    document.getElementById('runTestBtn').addEventListener('click', function(){
+      var q = document.getElementById('testQInput').value.trim();
+      var lg = document.getElementById('testLangSel').value;
+      var out = document.getElementById('testOutBox');
+      if (!q) return;
+      out.style.display = 'block';
+      out.innerHTML = 'Testing...';
+      fetch('/api/eli-chat?admin_test=1&lang=' + encodeURIComponent(lg) + '&q=' + encodeURIComponent(q), { cache: 'no-store' })
+        .then(function(r){ return r.json(); })
+        .then(function(d){
+          var linksHtml = (d.links || []).map(function(l){ return '<span class="pill" style="margin-inline-end:6px">' + esc(l.label) + ' → ' + esc(l.url) + '</span>'; }).join('');
+          out.innerHTML = '<div style="margin-bottom:6px"><span class="pill ' + esc(d.mode) + '">Engine: ' + esc(d.mode) + '</span></div>' +
+            '<div style="font-weight:700;margin-bottom:8px">' + esc(d.reply) + '</div>' + linksHtml;
         })
-    return jsonify({
-        "ok": True,
-        "mode": "smart",
-        "reply": rule_res["reply"],
-        "links": rule_res.get("links", []),
-    })
+        .catch(function(){ out.innerHTML = 'Could not reach /api/eli-chat.'; });
+    });
+
+    renderChips();
+    renderRules();
+  </script>
+</body>
+</html>"""
+
+
+@app.route("/admin/chatbot", methods=["GET", "POST"])
+@admin_required
+def admin_chatbot_manager():
+    import json as _json
+    if request.method == "POST":
+        action = request.form.get("form_action", "save_all_chatbot")
+        if action == "clear_chatbot_logs":
+            with get_db() as conn:
+                _eli_meta_set(conn, "eli_chatbot_logs_json", "[]")
+                conn.commit()
+            flash("✓ Visitor question logs cleared.", "info")
+            return redirect(url_for("admin_chatbot_manager"))
+
+        cfg = _eli_get_chatbot_cfg(force_reload=True)
+        cfg["enabled"] = request.form.get("enabled") == "1"
+        cfg["show_online_dot"] = request.form.get("show_online_dot") == "1"
+        cfg["position"] = "left" if request.form.get("position") == "left" else "right"
+        try:
+            cfg["bottom_offset"] = max(16, min(240, int(request.form.get("bottom_offset") or 84)))
+        except Exception:
+            cfg["bottom_offset"] = 84
+        try:
+            cfg["auto_open_seconds"] = max(0, min(120, int(request.form.get("auto_open_seconds") or 0)))
+        except Exception:
+            cfg["auto_open_seconds"] = 0
+
+        cfg["hidden_paths"] = (request.form.get("hidden_paths") or "").strip()[:800]
+        cfg["title_en"] = (request.form.get("title_en") or "").strip()[:100] or "ELI Smart Assistant"
+        cfg["title_ar"] = (request.form.get("title_ar") or "").strip()[:100] or "مساعد معهد ELI الذكي"
+        cfg["subtitle_en"] = (request.form.get("subtitle_en") or "").strip()[:120] or "Online · Instant Answers"
+        cfg["subtitle_ar"] = (request.form.get("subtitle_ar") or "").strip()[:120] or "متصل الآن · إجابات فورية"
+        cfg["placeholder_en"] = (request.form.get("placeholder_en") or "").strip()[:160]
+        cfg["placeholder_ar"] = (request.form.get("placeholder_ar") or "").strip()[:160]
+        cfg["welcome_en"] = (request.form.get("welcome_en") or "").strip()[:800]
+        cfg["welcome_ar"] = (request.form.get("welcome_ar") or "").strip()[:800]
+        cfg["fallback_en"] = (request.form.get("fallback_en") or "").strip()[:800]
+        cfg["fallback_ar"] = (request.form.get("fallback_ar") or "").strip()[:800]
+
+        mode_val = (request.form.get("mode") or "hybrid").strip().lower()
+        cfg["mode"] = mode_val if mode_val in ("hybrid", "ai_first", "smart_only") else "hybrid"
+        cfg["gemini_model"] = (request.form.get("gemini_model") or "gemini-2.5-flash").strip()[:80]
+        try:
+            cfg["temperature"] = max(0.0, min(1.0, float(request.form.get("temperature") or 0.4)))
+        except Exception:
+            cfg["temperature"] = 0.4
+        cfg["system_prompt"] = (request.form.get("system_prompt") or "").strip()[:4000]
+
+        if request.form.get("clear_gemini_key") == "1":
+            cfg["gemini_api_key"] = ""
+        else:
+            new_key = (request.form.get("gemini_api_key") or "").strip()
+            if new_key:
+                cfg["gemini_api_key"] = new_key[:200]
+
+        try:
+            raw_chips = _json.loads(request.form.get("chips_json") or "[]")
+            clean_chips = []
+            if isinstance(raw_chips, list):
+                for c in raw_chips[:20]:
+                    if not isinstance(c, dict):
+                        continue
+                    le = (c.get("label_en") or "").strip()[:60]
+                    la = (c.get("label_ar") or "").strip()[:60]
+                    qe = (c.get("q_en") or le).strip()[:240]
+                    qa = (c.get("q_ar") or la).strip()[:240]
+                    if le or la:
+                        clean_chips.append({"label_en": le or la, "label_ar": la or le, "q_en": qe or qa, "q_ar": qa or qe})
+            cfg["chips"] = clean_chips
+        except Exception:
+            pass
+
+        try:
+            raw_rules = _json.loads(request.form.get("rules_json") or "[]")
+            clean_rules = []
+            if isinstance(raw_rules, list):
+                for r in raw_rules[:80]:
+                    if not isinstance(r, dict):
+                        continue
+                    kw = (r.get("keywords") or "").strip()[:400]
+                    re_en = (r.get("reply_en") or "").strip()[:1200]
+                    re_ar = (r.get("reply_ar") or "").strip()[:1200]
+                    if kw and (re_en or re_ar):
+                        clean_rules.append({
+                            "active": bool(r.get("active", True)),
+                            "keywords": kw,
+                            "reply_en": re_en,
+                            "reply_ar": re_ar,
+                            "link_label_en": (r.get("link_label_en") or "").strip()[:60],
+                            "link_label_ar": (r.get("link_label_ar") or "").strip()[:60],
+                            "link_url": (r.get("link_url") or "").strip()[:260],
+                        })
+            cfg["custom_rules"] = clean_rules
+        except Exception:
+            pass
+
+        with get_db() as conn:
+            _eli_save_chatbot_cfg(conn, cfg)
+            conn.commit()
+        flash("✓ All ELI Chatbot settings, quick buttons, and custom Q&A rules saved successfully!", "success")
+        return redirect(url_for("admin_chatbot_manager"))
+
+    cfg = _eli_get_chatbot_cfg(force_reload=True)
+    logs = _eli_get_chat_logs()
+    return render_template_string(
+        CHATBOT_ADMIN_HTML,
+        cfg=cfg,
+        logs=logs,
+        has_db_key=bool((cfg.get("gemini_api_key") or "").strip()),
+        has_env_key=bool((os.environ.get("GEMINI_API_KEY") or "").strip()),
+    )
 # === /ELI SMART CHATBOT BACKEND ===
 
 
