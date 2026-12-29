@@ -10716,6 +10716,144 @@ body.dark [class*="eyebrow"], body.dark [class*="kicker"], body.dark [class*="ta
   else init();
 })();
 </script>
+
+<style id="eliLightPurpleGlowCSS">
+  /* ELI: Fancy Purple Glow on Light/White Sections (Light Mode Only) */
+  html:not([data-theme="dark"]):not(.dark) .eli-light-glow-head {
+    position: relative !important;
+    isolation: isolate !important;
+  }
+  html:not([data-theme="dark"]):not(.dark) .eli-light-glow-head::before {
+    content: "" !important;
+    position: absolute !important;
+    left: 50% !important;
+    top: 50% !important;
+    transform: translate(-50%, -52%) !important;
+    width: min(880px, 96vw) !important;
+    height: calc(100% + 76px) !important;
+    background: radial-gradient(
+      ellipse 64% 88% at 50% 44%,
+      rgba(124, 58, 237, 0.14) 0%,
+      rgba(139, 92, 246, 0.07) 44%,
+      rgba(255, 255, 255, 0) 76%
+    ) !important;
+    pointer-events: none !important;
+    z-index: -1 !important;
+  }
+  html:not([data-theme="dark"]):not(.dark) .eli-light-glow-title {
+    color: #2e1065 !important;
+    text-shadow:
+      0 6px 24px rgba(109, 40, 217, 0.22),
+      0 2px 7px rgba(76, 29, 149, 0.12) !important;
+  }
+  html:not([data-theme="dark"]):not(.dark) .eli-light-glow-sub {
+    text-shadow: 0 2px 14px rgba(109, 40, 217, 0.13) !important;
+  }
+  html:not([data-theme="dark"]):not(.dark) .eli-light-glow-card-title {
+    text-shadow:
+      0 4px 16px rgba(109, 40, 217, 0.15),
+      0 1px 3px rgba(76, 29, 149, 0.08) !important;
+  }
+</style>
+<script>
+/* ELI: Apply Fancy Purple Glow Automatically to All White/Light Sections */
+(function(){
+  if (window.__ELI_LIGHT_GLOW_V1) return;
+  window.__ELI_LIGHT_GLOW_V1 = true;
+
+  function parseRgba(str){
+    var m = String(str || '').match(/rgba?\(\s*([\d.]+)\s*,\s*([\d.]+)\s*,\s*([\d.]+)(?:\s*,\s*([\d.]+))?\s*\)/i);
+    if (!m) return null;
+    return { r: +m[1], g: +m[2], b: +m[3], a: m[4] === undefined ? 1 : +m[4] };
+  }
+  function lum(c){ return 0.299 * c.r + 0.587 * c.g + 0.114 * c.b; }
+
+  function hasDarkBgImage(bgImg){
+    if (!bgImg || bgImg === 'none') return false;
+    if (/url\(/i.test(bgImg)) return true;
+    var matches = bgImg.match(/rgba?\([^)]+\)/gi);
+    if (!matches || !matches.length) return false;
+    for (var i = 0; i < matches.length; i++) {
+      var c = parseRgba(matches[i]);
+      if (c && c.a > 0.35 && lum(c) < 175) return true;
+    }
+    return false;
+  }
+
+  function isOnLightBg(el){
+    var cur = el;
+    while (cur && cur.nodeType === 1) {
+      var cs = window.getComputedStyle(cur);
+      if (hasDarkBgImage(cs.backgroundImage)) return false;
+      var c = parseRgba(cs.backgroundColor);
+      if (c && c.a > 0.18) return lum(c) >= 205;
+      if (cur === document.body) break;
+      cur = cur.parentElement;
+    }
+    return true;
+  }
+
+  function applyGlow(){
+    var p = (window.location.pathname || '/').toLowerCase();
+    if (p.indexOf('/admin') === 0 || p.indexOf('/superadmin') === 0) return;
+
+    var isDark = document.documentElement.getAttribute('data-theme') === 'dark' ||
+                 document.documentElement.classList.contains('dark');
+    if (isDark) return;
+
+    // 1) تطبيق الهالة البنفسجية الناعمة على كل رؤوس الأقسام ذات الخلفية البيضاء/الفاتحة
+    var heads = document.querySelectorAll(
+      '.eli-section-heading, .eli-home-section > header, section > .section-header, section > .section-head'
+    );
+    heads.forEach(function(h){
+      if (!isOnLightBg(h)) return;
+      h.classList.add('eli-light-glow-head');
+      h.querySelectorAll('h1, h2').forEach(function(t){
+        if (!t.closest('a, button, .eli-eyebrow, .badge, .pill') && isOnLightBg(t)) {
+          t.classList.add('eli-light-glow-title');
+        }
+      });
+      h.querySelectorAll('p').forEach(function(sub){
+        if (!sub.closest('a, button, .eli-eyebrow, .badge, .pill') && isOnLightBg(sub)) {
+          sub.classList.add('eli-light-glow-sub');
+        }
+      });
+    });
+
+    // 2) تطبيق الظل البنفسجي الناعم على بقية عناوين الأقسام والبطاقات فوق الخلفية البيضاء
+    document.querySelectorAll('main h1, main h2, section h1, section h2').forEach(function(el){
+      if (el.closest('header, nav, footer, a, button, #eliPromoBubble, #eliPromoCard, .hero, .eli-hero, .eli-eyebrow')) return;
+      if (!isOnLightBg(el)) return;
+      el.classList.add('eli-light-glow-title');
+      var par = el.parentElement;
+      if (par && par.tagName !== 'BODY' && par.tagName !== 'MAIN' && !par.classList.contains('eli-light-glow-head')) {
+        var pcs = window.getComputedStyle(par);
+        if (pcs.textAlign === 'center' && isOnLightBg(par) && par.children.length <= 5) {
+          par.classList.add('eli-light-glow-head');
+        }
+      }
+    });
+
+    document.querySelectorAll('.eli-home-section h3, section .card h3, .eli-fac-name').forEach(function(el){
+      if (el.closest('header, nav, footer, a, button, .hero, .eli-hero')) return;
+      if (isOnLightBg(el)) el.classList.add('eli-light-glow-card-title');
+    });
+  }
+
+  function run(){
+    applyGlow();
+    setTimeout(applyGlow, 350);
+    setTimeout(applyGlow, 1200);
+  }
+
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', run);
+  else run();
+
+  new MutationObserver(function(){ setTimeout(applyGlow, 60); }).observe(document.documentElement, {
+    attributes: true, attributeFilter: ['data-theme', 'class', 'lang', 'dir']
+  });
+})();
+</script>
 </body>
 </html>
 
