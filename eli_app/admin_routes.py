@@ -7438,6 +7438,43 @@ def admin_notification_templates():
     return page("Manage Automated Messages & Emails", content)
 
 
+
+def _eli_encode_teacher_avatar(up_file, required=True):
+    """Validate and encode an uploaded teacher photo into a compact base64 Data URI stored permanently in PostgreSQL."""
+    import base64
+    from io import BytesIO
+    if not up_file or not getattr(up_file, "filename", "").strip():
+        return ("", "Please upload a Profile Photo (JPG, PNG, or WEBP). A photo is required to create the teacher profile and homepage card.") if required else ("", "")
+    fname = up_file.filename.strip().lower()
+    ext = fname.rsplit(".", 1)[-1] if "." in fname else ""
+    allowed = {"jpg": "image/jpeg", "jpeg": "image/jpeg", "png": "image/png", "webp": "image/webp", "gif": "image/gif"}
+    if ext not in allowed:
+        return "", "Invalid photo format. Please upload a JPG, PNG, WEBP, or GIF image."
+    raw = up_file.read()
+    if not raw:
+        return "", "Uploaded photo file is empty. Please choose a valid image."
+    if len(raw) > 6 * 1024 * 1024:
+        return "", "Photo is too large (max 6 MB). Please upload a smaller image."
+    try:
+        from PIL import Image, ImageOps
+        img = Image.open(BytesIO(raw))
+        img = ImageOps.exif_transpose(img)
+        if img.mode not in ("RGB", "L"):
+            img = img.convert("RGB")
+        elif img.mode == "L":
+            img = img.convert("RGB")
+        img.thumbnail((420, 420))
+        buf = BytesIO()
+        img.save(buf, format="JPEG", quality=82, optimize=True)
+        b64 = base64.b64encode(buf.getvalue()).decode("ascii")
+        return f"data:image/jpeg;base64,{b64}", ""
+    except Exception:
+        if len(raw) > 2 * 1024 * 1024:
+            return "", "Photo is too large (max 2 MB). Please resize it and try again."
+        b64 = base64.b64encode(raw).decode("ascii")
+        return f"data:{allowed[ext]};base64,{b64}", ""
+
+
 @app.route("/admin/teachers", methods=["GET", "POST"])
 @admin_required
 def admin_teachers():
@@ -7500,8 +7537,12 @@ def admin_teachers():
                 specialization = f"{categories_str} ({groups_str})"[:120]
                 password = request.form.get("password", "").strip() or "eli123456"
                 note = request.form.get("custom_permissions_note", "").strip()[:500]
+                bio_adm = request.form.get("bio", "").strip()[:600]
+                avatar_uri_adm, av_err_adm = _eli_encode_teacher_avatar(request.files.get("avatar_file"), required=True)
                 if not full_name or not username:
                     flash("Please enter the teacher's Full Name and Username.", "error")
+                elif av_err_adm:
+                    flash(av_err_adm, "error")
                 else:
                     conflict = conn.execute(
                         "SELECT id FROM teacher_accounts WHERE LOWER(TRIM(username))=LOWER(?)",
@@ -7515,8 +7556,8 @@ def admin_teachers():
                                (full_name, username, email, phone, specialization, password_hash, active,
                                 perm_view_groups, perm_view_students, perm_manage_meet, perm_chat_students,
                                 perm_manage_lessons, perm_view_tests, custom_permissions_note, created_at,
-                                categories_taught, groups_taught, telegram_handle, telegram_group_url)
-                               VALUES (?, ?, ?, ?, ?, ?, 1, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)""",
+                                categories_taught, groups_taught, telegram_handle, telegram_group_url, bio, avatar_image)
+                               VALUES (?, ?, ?, ?, ?, ?, 1, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)""",
                             (
                                 full_name, username, email, phone, specialization,
                                 generate_password_hash(password),
@@ -7527,7 +7568,7 @@ def admin_teachers():
                                 1 if request.form.get("perm_manage_lessons") == "1" else 0,
                                 1 if request.form.get("perm_view_tests") == "1" else 0,
                                 note, now_str,
-                                categories_str, groups_str, telegram_handle, telegram_group_url,
+                                categories_str, groups_str, telegram_handle, telegram_group_url, bio_adm, avatar_uri_adm,
                             ),
                         )
                         new_tid = cur.lastrowid
@@ -7726,7 +7767,7 @@ def admin_teachers():
 
         <section class="card" style="margin:0">
           <h2>2. Add Teacher Manually (Multi-Category, Multi-Group &amp; Telegram)</h2>
-          <form method="post">
+          <form method="post" enctype="multipart/form-data">
             <input type="hidden" name="_csrf_token" value="{{ csrf_token_value }}">
             <input type="hidden" name="action" value="add_teacher">
             <div class="grid" style="grid-template-columns:repeat(2,minmax(0,1fr));gap:12px">
@@ -7764,6 +7805,8 @@ def admin_teachers():
               </div>
 
               <div class="field" style="grid-column:1/-1;margin:0"><label>Custom Responsibilities / Note for this Teacher</label><input type="text" name="custom_permissions_note" placeholder="e.g. Evening Groups A1 & B1"></div>
+              <div class="field" style="grid-column:1/-1;margin:0"><label>Teacher Profile Photo * (Required — displays automatically on Homepage &amp; Profile)</label><input id="eli-adm-teacher-avatar" type="file" name="avatar_file" accept="image/png,image/jpeg,image/webp,image/gif" required style="background:#fff;padding:8px;border:1.5px solid #c4b5fd;border-radius:10px;width:100%"></div>
+              <div class="field" style="grid-column:1/-1;margin:0"><label>Short Bio (Optional — shown on Homepage Instructor Card)</label><textarea name="bio" rows="2" maxlength="600" placeholder="e.g. Senior English &amp; IELTS specialist with 7+ years of experience..."></textarea></div>
             </div>
             <div style="display:flex;gap:14px;flex-wrap:wrap;margin:12px 0">
               <label style="display:inline-flex;align-items:center;gap:6px"><input type="checkbox" name="perm_view_groups" value="1" checked> View Groups</label>
@@ -10614,14 +10657,9 @@ def admin_instructors():
         sort_order = int(request.form.get("sort_order", "0") or 0)
 
         if "image_file" in request.files and request.files["image_file"].filename:
-            f = request.files["image_file"]
-            import os, time
-            from werkzeug.utils import secure_filename
-            fname = f"inst_{int(time.time())}_{secure_filename(f.filename)}"
-            save_dir = os.path.join("static", "instructors")
-            os.makedirs(save_dir, exist_ok=True)
-            f.save(os.path.join(save_dir, fname))
-            image_url = f"/static/instructors/{fname}"
+            enc_uri, _enc_err = _eli_encode_teacher_avatar(request.files["image_file"], required=False)
+            if enc_uri:
+                image_url = enc_uri
 
         if name:
             if inst_id:

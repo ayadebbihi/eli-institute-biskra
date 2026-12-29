@@ -10952,48 +10952,616 @@ HOME = r"""
   </div>
 </section>
 
-<section class="eli-home-section eli-teachers-section" aria-labelledby="eli-teachers-heading">
-  <div class="eli-section-heading">
-    <span class="eli-eyebrow">ELI Academic Team</span>
+<section class="eli-home-section eli-teachers-section eli-fac-v2" id="eliFacultySection" aria-labelledby="eli-teachers-heading">
+  <div class="eli-fac-orb eli-fac-orb-a"></div>
+  <div class="eli-fac-orb eli-fac-orb-b"></div>
+  <div class="eli-section-heading eli-fac-head">
+    <span class="eli-eyebrow eli-yellow-eyebrow" id="eliFacEyebrow">✨ ELI Academic Team</span>
     <h2 id="eli-teachers-heading">Meet Our Expert Instructors</h2>
-    <p>Experienced educators dedicated to guiding every student to English fluency.</p>
+    <p id="eliFacSub">Experienced educators dedicated to guiding every student to English fluency.</p>
   </div>
-  <div class="eli-orbit-wrap" id="eliOrbitWrap">
-    <button type="button" class="eli-orbit-nav eli-orbit-prev" aria-label="Previous instructor" onclick="eliOrbitStep(-1)">‹</button>
-    <div class="eli-orbit-stage" id="eliOrbitStage">
-      <article class="eli-teacher-card" data-idx="0">
-        <div class="eli-teacher-avatar-ring"><img src="/static/student-man.jpg" alt="Mr. Yacine Benali" /></div>
-        <span class="eli-teacher-exp">8+ Years Experience</span>
-        <h3>Mr. Yacine Benali</h3>
-        <p class="eli-teacher-role">Senior IELTS &amp; Academic English Lead</p>
-        <p class="eli-teacher-bio">Specializes in spoken fluency, academic writing, and CEFR B1–C1 exam preparation for adults.</p>
-      </article>
-      <article class="eli-teacher-card" data-idx="1">
-        <div class="eli-teacher-avatar-ring"><img src="/static/course-options/take-a-test.jpg" alt="Ms. Sara Mansouri" /></div>
-        <span class="eli-teacher-exp">6+ Years Experience</span>
-        <h3>Ms. Sara Mansouri</h3>
-        <p class="eli-teacher-role">Teens &amp; Interactive Communication Specialist</p>
-        <p class="eli-teacher-bio">Focuses on confidence-building conversation labs, listening skills, and modern grammar for teens.</p>
-      </article>
-      <article class="eli-teacher-card" data-idx="2">
-        <div class="eli-teacher-avatar-ring"><img src="/static/course-options/start-from-beginning.jpg" alt="Ms. Lina Khelifi" /></div>
-        <span class="eli-teacher-exp">7+ Years Experience</span>
-        <h3>Ms. Lina Khelifi</h3>
-        <p class="eli-teacher-role">Kids Phonics &amp; Early Learners Coordinator</p>
-        <p class="eli-teacher-bio">Creates playful, visual storytelling lessons that help young learners master pronunciation naturally.</p>
-      </article>
-      <article class="eli-teacher-card" data-idx="3">
-        <div class="eli-teacher-avatar-ring"><img src="/static/big-ben.jpg" alt="Mr. Adam Zerrouki" /></div>
-        <span class="eli-teacher-exp">9+ Years Experience</span>
-        <h3>Mr. Adam Zerrouki</h3>
-        <p class="eli-teacher-role">Business English &amp; Executive Coaching</p>
-        <p class="eli-teacher-bio">Trains professionals and university students in presentations, interviews, and workplace fluency.</p>
-      </article>
+
+  <div class="eli-fac-stage-wrap" id="eliFacStageWrap">
+    <button type="button" class="eli-fac-nav eli-fac-prev" id="eliFacPrev" aria-label="Previous instructor">‹</button>
+    <div class="eli-fac-stage" id="eliFacStage">
+      <article class="eli-fac-card is-prev" id="eliFacSlotPrev" aria-hidden="true"></article>
+      <article class="eli-fac-card is-active" id="eliFacSlotActive"></article>
+      <article class="eli-fac-card is-next" id="eliFacSlotNext" aria-hidden="true"></article>
     </div>
-    <button type="button" class="eli-orbit-nav eli-orbit-next" aria-label="Next instructor" onclick="eliOrbitStep(1)">›</button>
+    <button type="button" class="eli-fac-nav eli-fac-next" id="eliFacNext" aria-label="Next instructor">›</button>
   </div>
-  <div class="eli-orbit-dots" id="eliOrbitDots"></div>
+
+  <div class="eli-fac-controls">
+    <div class="eli-fac-meta-pill">
+      <span class="eli-fac-count" id="eliFacCounter">1 / 4</span>
+      <span class="eli-fac-sep">·</span>
+      <span class="eli-fac-timer-lbl" id="eliFacTimerLbl">Auto 10s</span>
+      <button type="button" class="eli-fac-playbtn" id="eliFacPlayBtn" aria-label="Pause auto rotation">❚❚</button>
+    </div>
+    <div class="eli-fac-dots" id="eliFacDots"></div>
+    <div class="eli-fac-jump-wrap" id="eliFacJumpWrap" style="display:none">
+      <input type="search" id="eliFacSearch" class="eli-fac-search" placeholder="🔍 Find an instructor by name..." autocomplete="off">
+      <div class="eli-fac-results" id="eliFacResults"></div>
+    </div>
+  </div>
 </section>
+<style>
+  .eli-fac-v2 {
+    position: relative !important;
+    overflow: hidden !important;
+    padding: 76px 16px 84px !important;
+    background: linear-gradient(180deg, #faf7ff 0%, #f3ecff 50%, #faf7ff 100%) !important;
+  }
+  html[data-theme="dark"] .eli-fac-v2,
+  html.dark .eli-fac-v2 {
+    background: linear-gradient(180deg, #170a2e 0%, #241046 50%, #170a2e 100%) !important;
+  }
+  .eli-fac-orb {
+    position: absolute;
+    border-radius: 999px;
+    filter: blur(60px);
+    pointer-events: none;
+    opacity: 0.45;
+  }
+  .eli-fac-orb-a {
+    width: 340px; height: 340px; top: -70px; left: -60px;
+    background: radial-gradient(circle, rgba(250,204,21,0.34), transparent 70%);
+  }
+  .eli-fac-orb-b {
+    width: 380px; height: 380px; bottom: -90px; right: -70px;
+    background: radial-gradient(circle, rgba(124,58,237,0.28), transparent 70%);
+  }
+  .eli-fac-head { position: relative; z-index: 2; }
+  .eli-fac-stage-wrap {
+    position: relative;
+    z-index: 2;
+    max-width: 1120px;
+    margin: 22px auto 0;
+    min-height: 445px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .eli-fac-stage {
+    position: relative;
+    width: 100%;
+    height: 435px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    perspective: 1200px;
+  }
+  .eli-fac-card {
+    position: absolute;
+    width: min(410px, 86vw);
+    min-height: 392px;
+    padding: 32px 28px 26px;
+    border-radius: 28px;
+    background: #ffffff;
+    border: 2px solid rgba(96, 49, 139, 0.14);
+    box-shadow: 0 22px 52px rgba(46, 16, 101, 0.14);
+    text-align: center;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: space-between;
+    overflow: hidden;
+    transition: transform 0.6s cubic-bezier(.22,1,.36,1), opacity 0.55s ease, box-shadow 0.4s ease;
+    user-select: none;
+  }
+  html[data-theme="dark"] .eli-fac-card,
+  html.dark .eli-fac-card {
+    background: linear-gradient(160deg, #27114b 0%, #1d0c3a 100%);
+    border-color: rgba(250, 204, 21, 0.28);
+    box-shadow: 0 24px 55px rgba(0, 0, 0, 0.48);
+  }
+  .eli-fac-card::before {
+    content: "";
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 6px;
+    background: linear-gradient(90deg, #4c1d95 0%, #9333ea 50%, #facc15 100%);
+  }
+  .eli-fac-card.is-active {
+    z-index: 6;
+    opacity: 1;
+    transform: translateX(0) scale(1);
+    border-color: #facc15;
+    box-shadow: 0 26px 64px rgba(76, 29, 149, 0.2), 0 0 0 4px rgba(250, 204, 21, 0.18);
+  }
+  .eli-fac-card.is-active.is-entering {
+    animation: eliFacPop 0.48s cubic-bezier(.22,1,.36,1);
+  }
+  @keyframes eliFacPop {
+    0% { opacity: 0.45; transform: scale(0.95) translateY(10px); }
+    100% { opacity: 1; transform: scale(1) translateY(0); }
+  }
+  .eli-fac-card.is-prev {
+    z-index: 3;
+    opacity: 0.58;
+    transform: translateX(-82%) scale(0.84) rotateY(10deg);
+    cursor: pointer;
+    filter: saturate(0.88);
+  }
+  .eli-fac-card.is-next {
+    z-index: 3;
+    opacity: 0.58;
+    transform: translateX(82%) scale(0.84) rotateY(-10deg);
+    cursor: pointer;
+    filter: saturate(0.88);
+  }
+  .eli-fac-card.is-prev:hover,
+  .eli-fac-card.is-next:hover { opacity: 0.85; }
+  .eli-fac-card.is-hidden { opacity: 0 !important; pointer-events: none !important; transform: scale(0.75) !important; }
+  @media (max-width: 960px) {
+    .eli-fac-card.is-prev, .eli-fac-card.is-next { display: none !important; }
+  }
+  .eli-fac-avatar-wrap {
+    position: relative;
+    width: 126px;
+    height: 126px;
+    margin: 2px auto 14px;
+    padding: 4px;
+    border-radius: 999px;
+    background: linear-gradient(135deg, #facc15 0%, #9333ea 55%, #4c1d95 100%);
+    box-shadow: 0 12px 28px rgba(76, 29, 149, 0.28);
+    flex-shrink: 0;
+  }
+  .eli-fac-avatar-img,
+  .eli-fac-avatar-initials {
+    width: 100%;
+    height: 100%;
+    border-radius: 999px;
+    object-fit: cover;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border: 3px solid #ffffff;
+    background: linear-gradient(135deg, #4c1d95, #7c3aed);
+    color: #facc15;
+    font-size: 38px;
+    font-weight: 900;
+  }
+  html[data-theme="dark"] .eli-fac-avatar-img,
+  html[data-theme="dark"] .eli-fac-avatar-initials { border-color: #241046; }
+  .eli-fac-verified {
+    position: absolute;
+    bottom: 4px;
+    right: 4px;
+    width: 28px;
+    height: 28px;
+    border-radius: 999px;
+    background: #facc15;
+    color: #2e1065;
+    border: 2.5px solid #ffffff;
+    font-size: 13px;
+    font-weight: 900;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 4px 10px rgba(46, 16, 101, 0.25);
+  }
+  .eli-fac-badge {
+    display: inline-block;
+    padding: 5px 13px;
+    border-radius: 999px;
+    background: #fef9c3;
+    color: #4c1d95;
+    border: 1px solid rgba(250, 204, 21, 0.85);
+    font-size: 11.5px;
+    font-weight: 800;
+    margin-bottom: 10px;
+    max-width: 92%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  html[data-theme="dark"] .eli-fac-badge,
+  html.dark .eli-fac-badge {
+    background: rgba(250, 204, 21, 0.16);
+    color: #fde047;
+    border-color: rgba(250, 204, 21, 0.55);
+  }
+  .eli-fac-name {
+    margin: 0 0 5px;
+    font-size: 22px;
+    font-weight: 900;
+    color: #2e1065;
+    line-height: 1.2;
+  }
+  html[data-theme="dark"] .eli-fac-name,
+  html.dark .eli-fac-name { color: #facc15; }
+  .eli-fac-role {
+    margin: 0 0 10px;
+    font-size: 13.5px;
+    font-weight: 800;
+    color: #6d28d9;
+  }
+  html[data-theme="dark"] .eli-fac-role,
+  html.dark .eli-fac-role { color: #e9d5ff; }
+  .eli-fac-bio {
+    margin: 0 0 14px;
+    font-size: 13.5px;
+    line-height: 1.55;
+    color: #524763;
+    display: -webkit-box;
+    -webkit-line-clamp: 3;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+  html[data-theme="dark"] .eli-fac-bio,
+  html.dark .eli-fac-bio { color: rgba(255, 255, 255, 0.86); }
+  .eli-fac-profile-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 8px 18px;
+    border-radius: 999px;
+    background: linear-gradient(135deg, #4c1d95 0%, #6d28d9 100%);
+    color: #facc15 !important;
+    font-size: 12.5px;
+    font-weight: 800;
+    text-decoration: none !important;
+    box-shadow: 0 8px 18px rgba(76, 29, 149, 0.25);
+    transition: transform 0.2s ease, filter 0.2s ease;
+  }
+  .eli-fac-profile-btn:hover { transform: translateY(-2px); filter: brightness(1.1); }
+  .eli-fac-progress-track {
+    position: absolute;
+    bottom: 0; left: 0; right: 0;
+    height: 5px;
+    background: rgba(96, 49, 139, 0.12);
+    overflow: hidden;
+  }
+  html[data-theme="dark"] .eli-fac-progress-track { background: rgba(255,255,255,0.12); }
+  .eli-fac-progress-fill {
+    height: 100%;
+    width: 0%;
+    background: linear-gradient(90deg, #facc15 0%, #f59e0b 60%, #9333ea 100%);
+  }
+  .eli-fac-nav {
+    position: absolute;
+    top: 50%;
+    transform: translateY(-50%);
+    z-index: 12;
+    width: 48px;
+    height: 48px;
+    border-radius: 999px;
+    border: 1.5px solid rgba(96, 49, 139, 0.22);
+    background: #ffffff;
+    color: #2e1065;
+    font-size: 26px;
+    font-weight: 900;
+    line-height: 1;
+    cursor: pointer;
+    box-shadow: 0 10px 26px rgba(46, 16, 101, 0.15);
+    transition: transform 0.2s ease, background 0.2s ease;
+  }
+  html[data-theme="dark"] .eli-fac-nav,
+  html.dark .eli-fac-nav {
+    background: #2e1065;
+    color: #facc15;
+    border-color: rgba(250, 204, 21, 0.45);
+  }
+  .eli-fac-nav:hover { background: #facc15; color: #2e1065; transform: translateY(-50%) scale(1.08); }
+  .eli-fac-prev { left: 6px; }
+  .eli-fac-next { right: 6px; }
+  .eli-fac-controls {
+    position: relative;
+    z-index: 5;
+    max-width: 720px;
+    margin: 18px auto 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 12px;
+  }
+  .eli-fac-meta-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    padding: 6px 14px;
+    border-radius: 999px;
+    background: #ffffff;
+    border: 1.5px solid rgba(96, 49, 139, 0.18);
+    color: #2e1065;
+    font-size: 12.5px;
+    font-weight: 800;
+    box-shadow: 0 6px 18px rgba(46, 16, 101, 0.08);
+  }
+  html[data-theme="dark"] .eli-fac-meta-pill,
+  html.dark .eli-fac-meta-pill {
+    background: #27114b;
+    color: #facc15;
+    border-color: rgba(250, 204, 21, 0.35);
+  }
+  .eli-fac-playbtn {
+    border: 0;
+    background: #facc15;
+    color: #2e1065;
+    width: 26px;
+    height: 26px;
+    border-radius: 999px;
+    font-size: 11px;
+    font-weight: 900;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .eli-fac-dots {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    flex-wrap: wrap;
+    max-width: 100%;
+  }
+  .eli-fac-dots button {
+    width: 9px; height: 9px; border-radius: 999px; border: 0; padding: 0;
+    background: rgba(96, 49, 139, 0.25); cursor: pointer; transition: all 0.25s ease;
+  }
+  html[data-theme="dark"] .eli-fac-dots button { background: rgba(255,255,255,0.28); }
+  .eli-fac-dots button.active { width: 28px; background: #6d28d9; }
+  html[data-theme="dark"] .eli-fac-dots button.active { background: #facc15; }
+  .eli-fac-range {
+    width: min(320px, 78vw);
+    accent-color: #6d28d9;
+    cursor: pointer;
+  }
+  html[data-theme="dark"] .eli-fac-range { accent-color: #facc15; }
+  .eli-fac-jump-wrap { position: relative; width: min(360px, 90vw); }
+  .eli-fac-search {
+    width: 100%;
+    padding: 9px 16px;
+    border-radius: 999px;
+    border: 1.5px solid rgba(96, 49, 139, 0.24);
+    background: #ffffff;
+    color: #2e1065;
+    font-size: 13px;
+    font-weight: 700;
+    outline: none;
+  }
+  html[data-theme="dark"] .eli-fac-search,
+  html.dark .eli-fac-search {
+    background: #241046;
+    color: #ffffff;
+    border-color: rgba(250, 204, 21, 0.35);
+  }
+  .eli-fac-results {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 6px;
+    margin-top: 8px;
+  }
+  .eli-fac-res-chip {
+    border: 1px solid rgba(96, 49, 139, 0.25);
+    background: #ffffff;
+    color: #2e1065;
+    border-radius: 999px;
+    padding: 5px 12px;
+    font-size: 12px;
+    font-weight: 800;
+    cursor: pointer;
+  }
+  .eli-fac-res-chip:hover { background: #facc15; border-color: #facc15; }
+</style>
+<script>
+/* ELI: Scalable Instructors Carousel V2 (Up to 250+ Instructors, Exact 10s Auto-Rotate) */
+(function(){
+  if (window.__ELI_FACULTY_V2) return;
+  window.__ELI_FACULTY_V2 = true;
+
+  var dbList = {{ (homepage_instructors or []) | tojson }};
+  var fallbackList = [
+    { name: "Mr. Yacine Benali", badge: "8+ Years Experience", role: "Senior IELTS & Academic English Lead", bio: "Specializes in spoken fluency, academic writing, and CEFR B1–C1 exam preparation for adults.", avatar: "/static/student-man.jpg", profile_url: "" },
+    { name: "Ms. Sara Mansouri", badge: "6+ Years Experience", role: "Teens & Interactive Communication Specialist", bio: "Focuses on confidence-building conversation labs, listening skills, and modern grammar for teens.", avatar: "/static/course-options/take-a-test.jpg", profile_url: "" },
+    { name: "Ms. Lina Khelifi", badge: "7+ Years Experience", role: "Kids Phonics & Early Learners Coordinator", bio: "Creates playful, visual storytelling lessons that help young learners master pronunciation naturally.", avatar: "/static/course-options/start-from-beginning.jpg", profile_url: "" },
+    { name: "Mr. Adam Zerrouki", badge: "9+ Years Experience", role: "Business English & Executive Coaching", bio: "Trains professionals and university students in presentations, interviews, and workplace fluency.", avatar: "/static/big-ben.jpg", profile_url: "" }
+  ];
+  var items = (Array.isArray(dbList) && dbList.length > 0) ? dbList : fallbackList;
+
+  var slotPrev = document.getElementById('eliFacSlotPrev');
+  var slotActive = document.getElementById('eliFacSlotActive');
+  var slotNext = document.getElementById('eliFacSlotNext');
+  var stageWrap = document.getElementById('eliFacStageWrap');
+  var prevBtn = document.getElementById('eliFacPrev');
+  var nextBtn = document.getElementById('eliFacNext');
+  var counterEl = document.getElementById('eliFacCounter');
+  var timerLbl = document.getElementById('eliFacTimerLbl');
+  var playBtn = document.getElementById('eliFacPlayBtn');
+  var dotsWrap = document.getElementById('eliFacDots');
+  var jumpWrap = document.getElementById('eliFacJumpWrap');
+  var searchInput = document.getElementById('eliFacSearch');
+  var resultsWrap = document.getElementById('eliFacResults');
+  if (!slotActive) return;
+
+  var DURATION = 10000;
+  var idx = 0, paused = false, hovered = false, elapsed = 0, lastTs = 0;
+
+  function isAr(){
+    var l = (document.documentElement.getAttribute('lang') || '').toLowerCase();
+    var d = (document.documentElement.getAttribute('dir') || '').toLowerCase();
+    return l.startsWith('ar') || d === 'rtl';
+  }
+  function esc(s){
+    return String(s || '').replace(/[&<>"']/g, function(c){
+      return ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c];
+    });
+  }
+  function initials(name){
+    var parts = String(name || 'EL').trim().split(/\s+/);
+    return ((parts[0] ? parts[0][0] : '') + (parts[1] ? parts[1][0] : '')).toUpperCase() || 'EL';
+  }
+
+  function cardHTML(item, isActiveCard){
+    var ar = isAr();
+    var avatarHtml = item.avatar
+      ? '<img class="eli-fac-avatar-img" src="' + esc(item.avatar) + '" alt="' + esc(item.name) + '" loading="lazy">'
+      : '<div class="eli-fac-avatar-initials">' + esc(initials(item.name)) + '</div>';
+    var ctaHtml = item.profile_url
+      ? '<a class="eli-fac-profile-btn" href="' + esc(item.profile_url) + '">' + (ar ? 'عرض بروفايل الأستاذ ←' : 'View Instructor Profile →') + '</a>'
+      : '';
+    var barHtml = isActiveCard
+      ? '<div class="eli-fac-progress-track"><div class="eli-fac-progress-fill" id="eliFacBarFill"></div></div>'
+      : '';
+    return (
+      '<div style="width:100%">' +
+        '<div class="eli-fac-avatar-wrap">' + avatarHtml + '<span class="eli-fac-verified" title="ELI Certified">✓</span></div>' +
+        '<span class="eli-fac-badge">' + esc(item.badge || (ar ? 'أستاذ معتمد في ELI' : 'ELI Certified Instructor')) + '</span>' +
+        '<h3 class="eli-fac-name">' + esc(item.name) + '</h3>' +
+        '<p class="eli-fac-role">' + esc(item.role || (ar ? 'أستاذ لغة إنجليزية' : 'English Instructor')) + '</p>' +
+        '<p class="eli-fac-bio">' + esc(item.bio || '') + '</p>' +
+      '</div>' +
+      '<div style="width:100%;padding-bottom:6px">' + ctaHtml + '</div>' +
+      barHtml
+    );
+  }
+
+  function renderControls(){
+    var ar = isAr();
+    var n = items.length;
+    counterEl.textContent = (idx + 1) + ' / ' + n;
+    timerLbl.textContent = paused
+      ? (ar ? 'متوقف مؤقتاً' : 'Paused')
+      : (ar ? 'تغيير تلقائي كل 10 ثوانٍ' : 'Auto · 10s');
+    playBtn.textContent = paused ? '▶' : '❚❚';
+    if (searchInput) {
+      searchInput.placeholder = ar ? '🔍 ابحث عن أستاذ بالاسم...' : '🔍 Find an instructor by name...';
+    }
+    if (jumpWrap) jumpWrap.style.display = n >= 4 ? 'block' : 'none';
+
+    dotsWrap.innerHTML = '';
+    if (n <= 10) {
+      for (var i = 0; i < n; i++) {
+        (function(k){
+          var b = document.createElement('button');
+          b.type = 'button';
+          if (k === idx) b.className = 'active';
+          b.setAttribute('aria-label', 'Instructor ' + (k + 1));
+          b.onclick = function(){ goTo(k); };
+          dotsWrap.appendChild(b);
+        })(i);
+      }
+    } else {
+      var rng = document.createElement('input');
+      rng.type = 'range';
+      rng.className = 'eli-fac-range';
+      rng.min = 0;
+      rng.max = n - 1;
+      rng.value = idx;
+      rng.oninput = function(){ goTo(Number(this.value)); };
+      dotsWrap.appendChild(rng);
+    }
+  }
+
+  function render(animate){
+    var n = items.length;
+    var activeItem = items[idx];
+    slotActive.innerHTML = cardHTML(activeItem, true);
+    if (animate) {
+      slotActive.classList.remove('is-entering');
+      void slotActive.offsetWidth;
+      slotActive.classList.add('is-entering');
+    }
+    if (n <= 1) {
+      slotPrev.classList.add('is-hidden');
+      slotNext.classList.add('is-hidden');
+      prevBtn.style.display = 'none';
+      nextBtn.style.display = 'none';
+    } else if (n === 2) {
+      var other = items[(idx + 1) % 2];
+      slotPrev.classList.add('is-hidden');
+      slotNext.classList.remove('is-hidden');
+      slotNext.innerHTML = cardHTML(other, false);
+    } else {
+      slotPrev.classList.remove('is-hidden');
+      slotNext.classList.remove('is-hidden');
+      slotPrev.innerHTML = cardHTML(items[(idx - 1 + n) % n], false);
+      slotNext.innerHTML = cardHTML(items[(idx + 1) % n], false);
+    }
+    renderControls();
+  }
+
+  function goTo(newIdx){
+    var n = items.length;
+    idx = ((newIdx % n) + n) % n;
+    elapsed = 0;
+    render(true);
+  }
+  function step(delta){ goTo(idx + delta); }
+
+  prevBtn.onclick = function(){ step(-1); };
+  nextBtn.onclick = function(){ step(1); };
+  slotPrev.onclick = function(){ step(-1); };
+  slotNext.onclick = function(){ step(1); };
+  playBtn.onclick = function(){ paused = !paused; renderControls(); };
+
+  stageWrap.addEventListener('mouseenter', function(){ hovered = true; });
+  stageWrap.addEventListener('mouseleave', function(){ hovered = false; });
+
+  var touchX = 0;
+  stageWrap.addEventListener('touchstart', function(e){
+    hovered = true;
+    touchX = e.touches && e.touches[0] ? e.touches[0].clientX : 0;
+  }, { passive: true });
+  stageWrap.addEventListener('touchend', function(e){
+    hovered = false;
+    var endX = e.changedTouches && e.changedTouches[0] ? e.changedTouches[0].clientX : 0;
+    if (Math.abs(endX - touchX) > 45) step(endX < touchX ? 1 : -1);
+  }, { passive: true });
+
+  if (searchInput && resultsWrap) {
+    searchInput.addEventListener('input', function(){
+      var q = this.value.trim().toLowerCase();
+      resultsWrap.innerHTML = '';
+      if (!q) return;
+      var found = [];
+      for (var i = 0; i < items.length; i++) {
+        var hay = ((items[i].name || '') + ' ' + (items[i].role || '') + ' ' + (items[i].badge || '')).toLowerCase();
+        if (hay.indexOf(q) !== -1) found.push({ idx: i, item: items[i] });
+        if (found.length >= 8) break;
+      }
+      found.forEach(function(entry){
+        var chip = document.createElement('button');
+        chip.type = 'button';
+        chip.className = 'eli-fac-res-chip';
+        chip.textContent = entry.item.name;
+        chip.onclick = function(){
+          goTo(entry.idx);
+          searchInput.value = '';
+          resultsWrap.innerHTML = '';
+        };
+        resultsWrap.appendChild(chip);
+      });
+    });
+  }
+
+  function tickLoop(ts){
+    if (!lastTs) lastTs = ts;
+    var dt = ts - lastTs;
+    lastTs = ts;
+    if (items.length > 1 && !paused && !hovered && !document.hidden) {
+      elapsed += dt;
+      if (elapsed >= DURATION) {
+        elapsed = 0;
+        idx = (idx + 1) % items.length;
+        render(true);
+      }
+    }
+    var bar = document.getElementById('eliFacBarFill');
+    if (bar) bar.style.width = Math.min(100, (elapsed / DURATION) * 100) + '%';
+    requestAnimationFrame(tickLoop);
+  }
+
+  render(false);
+  requestAnimationFrame(tickLoop);
+  new MutationObserver(function(){ render(false); }).observe(document.documentElement, {
+    attributes: true, attributeFilter: ['lang', 'dir', 'data-theme']
+  });
+})();
+</script>
 <style>
   .eli-orbit-wrap{position:relative;max-width:1040px;margin:18px auto 0;height:400px;display:flex;align-items:center;justify-content:center;perspective:1200px;overflow:hidden}
   .eli-orbit-stage{position:relative;width:100%;height:100%;display:flex;align-items:center;justify-content:center}

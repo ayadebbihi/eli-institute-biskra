@@ -27,6 +27,43 @@ def listening_audio(category, position):
     )
 
 
+
+def _eli_encode_teacher_avatar(up_file, required=True):
+    """Validate and encode an uploaded teacher photo into a compact base64 Data URI stored permanently in PostgreSQL."""
+    import base64
+    from io import BytesIO
+    if not up_file or not getattr(up_file, "filename", "").strip():
+        return ("", "Please upload a Profile Photo (JPG, PNG, or WEBP). A photo is required to create the teacher profile and homepage card.") if required else ("", "")
+    fname = up_file.filename.strip().lower()
+    ext = fname.rsplit(".", 1)[-1] if "." in fname else ""
+    allowed = {"jpg": "image/jpeg", "jpeg": "image/jpeg", "png": "image/png", "webp": "image/webp", "gif": "image/gif"}
+    if ext not in allowed:
+        return "", "Invalid photo format. Please upload a JPG, PNG, WEBP, or GIF image."
+    raw = up_file.read()
+    if not raw:
+        return "", "Uploaded photo file is empty. Please choose a valid image."
+    if len(raw) > 6 * 1024 * 1024:
+        return "", "Photo is too large (max 6 MB). Please upload a smaller image."
+    try:
+        from PIL import Image, ImageOps
+        img = Image.open(BytesIO(raw))
+        img = ImageOps.exif_transpose(img)
+        if img.mode not in ("RGB", "L"):
+            img = img.convert("RGB")
+        elif img.mode == "L":
+            img = img.convert("RGB")
+        img.thumbnail((420, 420))
+        buf = BytesIO()
+        img.save(buf, format="JPEG", quality=82, optimize=True)
+        b64 = base64.b64encode(buf.getvalue()).decode("ascii")
+        return f"data:image/jpeg;base64,{b64}", ""
+    except Exception:
+        if len(raw) > 2 * 1024 * 1024:
+            return "", "Photo is too large (max 2 MB). Please resize it and try again."
+        b64 = base64.b64encode(raw).decode("ascii")
+        return f"data:{allowed[ext]};base64,{b64}", ""
+
+
 @app.route("/", methods=["GET"])
 def home():
     with get_db() as conn:
@@ -41,6 +78,61 @@ def home():
         schedule_rows = conn.execute("""SELECT s.*, (SELECT COUNT(*) FROM course_bookings b WHERE b.schedule_id=s.id) AS booked
             FROM course_schedules s WHERE s.active=1 ORDER BY s.start_date, s.start_time, s.id""").fetchall()
         homepage_schedules = [dict(row) | {"places_left": max(0, int(row["capacity"]) - int(row["booked"]))} for row in schedule_rows if int(row["booked"]) < int(row["capacity"])][:3]
+        homepage_instructors = []
+        seen_inst_names = set()
+        try:
+            t_rows = conn.execute(
+                """SELECT id, full_name, username, specialization, categories_taught, groups_taught, bio, avatar_image
+                   FROM teacher_accounts
+                   WHERE active=1
+                   ORDER BY id DESC
+                   LIMIT 250"""
+            ).fetchall()
+            for r in t_rows:
+                av = (r["avatar_image"] or "").strip()
+                if av and not av.startswith(("data:", "http://", "https://", "/")):
+                    av_url = url_for("static", filename=av)
+                else:
+                    av_url = av
+                role_txt = (r["categories_taught"] or r["specialization"] or "English Instructor").strip()
+                bio_txt = (r["bio"] or "").strip() or f"ELI Institute instructor guiding learners in {role_txt}."
+                nm = (r["full_name"] or r["username"] or "ELI Instructor").strip()
+                seen_inst_names.add(nm.lower())
+                homepage_instructors.append({
+                    "id": r["id"],
+                    "name": nm,
+                    "username": (r["username"] or "").strip(),
+                    "badge": (r["groups_taught"] or "ELI Instructor").strip(),
+                    "role": role_txt,
+                    "bio": bio_txt[:220],
+                    "avatar": av_url,
+                    "profile_url": url_for("public_teacher_profile", username=r["username"]) if r["username"] else "",
+                })
+        except Exception:
+            pass
+        try:
+            if len(homepage_instructors) < 250:
+                i_rows = conn.execute(
+                    "SELECT id, name, experience, role, bio, image_url FROM instructors ORDER BY sort_order ASC, id DESC LIMIT ?",
+                    (250 - len(homepage_instructors),),
+                ).fetchall()
+                for r in i_rows:
+                    nm = (r["name"] or "").strip()
+                    if not nm or nm.lower() in seen_inst_names:
+                        continue
+                    seen_inst_names.add(nm.lower())
+                    homepage_instructors.append({
+                        "id": f"inst_{r['id']}",
+                        "name": nm,
+                        "username": "",
+                        "badge": (r["experience"] or "ELI Instructor").strip(),
+                        "role": (r["role"] or "English Instructor").strip(),
+                        "bio": ((r["bio"] or "").strip() or "Dedicated ELI Institute English educator.")[:220],
+                        "avatar": (r["image_url"] or "").strip(),
+                        "profile_url": "",
+                    })
+        except Exception:
+            pass
     homepage_reviews_data = get_reviews_summary(limit=get_homepage_reviews_limit())
     review_challenge = get_human_security_challenge("review")
     content = render_template_string(
@@ -51,6 +143,7 @@ def home():
         homepage_category_cards=homepage_category_cards,
         homepage_news=homepage_news,
         homepage_schedules=homepage_schedules,
+        homepage_instructors=homepage_instructors,
         homepage_reviews_data=homepage_reviews_data,
         review_challenge=review_challenge,
         site_pages_cfg=get_site_pages_settings(),
@@ -1764,7 +1857,10 @@ def teacher_portal():
                 return redirect(url_for("teacher_portal"))
             else:
                 session["teacher_account_id"] = t_row["id"]
-                flash(f"Welcome back, {t_row['full_name']}!||You are now signed in to the ELI Teacher Workspace.", "welcome")
+                if not (t_row["avatar_image"] or "").strip():
+                    flash(f"Welcome back, {t_row['full_name']}!||Please upload your Profile Photo below so your card appears automatically on the Homepage.", "warning")
+                else:
+                    flash(f"Welcome back, {t_row['full_name']}!||You are now signed in to the ELI Teacher Workspace.", "welcome")
                 return redirect(url_for("teacher_portal"))
 
         elif form_action == "register":
@@ -1786,9 +1882,14 @@ def teacher_portal():
             levels_str = ", ".join(selected_lvls) if selected_lvls else "A0, A1, A2, B1, B2, C1"
             specialization = f"{categories_str} ({groups_str})"[:120]
             password = request.form.get("password", "")
+            bio_reg = request.form.get("bio", "").strip()[:600]
+            avatar_uri_reg, av_err_reg = _eli_encode_teacher_avatar(request.files.get("avatar_file"), required=True)
 
             if not full_name or not username or len(password) < 6:
                 flash("Please enter your full name, a valid username, and a password (at least 6 characters).", "error")
+                return redirect(url_for("teacher_portal"))
+            if av_err_reg:
+                flash(av_err_reg, "error")
                 return redirect(url_for("teacher_portal"))
 
             with get_db() as conn:
@@ -1804,8 +1905,8 @@ def teacher_portal():
                        (full_name, username, email, phone, specialization, password_hash, active,
                         perm_view_groups, perm_view_students, perm_manage_meet, perm_chat_students,
                         perm_manage_lessons, perm_view_tests, custom_permissions_note, created_at,
-                        categories_taught, groups_taught, levels_taught, telegram_handle, telegram_group_url)
-                       VALUES (?, ?, ?, ?, ?, ?, 1, ?, ?, ?, ?, ?, ?, '', ?, ?, ?, ?, '', '')""",
+                        categories_taught, groups_taught, levels_taught, telegram_handle, telegram_group_url, bio, avatar_image)
+                       VALUES (?, ?, ?, ?, ?, ?, 1, ?, ?, ?, ?, ?, ?, '', ?, ?, ?, ?, '', '', ?, ?)""",
                     (
                         full_name,
                         username,
@@ -1823,6 +1924,8 @@ def teacher_portal():
                         categories_str,
                         groups_str,
                         levels_str,
+                        bio_reg,
+                        avatar_uri_reg,
                     ),
                 )
                 new_tid = cur.lastrowid
@@ -1924,18 +2027,18 @@ def teacher_portal():
                     qr_path = f"teacher_uploads/{stored_qr}"
 
             avatar_path = teacher.get("avatar_image") or ""
-            if request.form.get("remove_avatar_image") == "1":
-                delete_local_static_file(avatar_path)
-                avatar_path = ""
             up_av = request.files.get("avatar_file")
-            if up_av and up_av.filename:
-                ext = os.path.splitext(secure_filename(up_av.filename))[1].lower()
-                if ext in {".png", ".jpg", ".jpeg", ".webp", ".gif"}:
-                    stored_av = f"teacher_av_{tid}_{uuid.uuid4().hex[:10]}{ext}"
-                    up_av.save(os.path.join(teacher_upload_dir, stored_av))
-                    if avatar_path:
-                        delete_local_static_file(avatar_path)
-                    avatar_path = f"teacher_uploads/{stored_av}"
+            if up_av and getattr(up_av, "filename", ""):
+                new_av_uri, av_err = _eli_encode_teacher_avatar(up_av, required=True)
+                if av_err:
+                    flash(av_err, "error")
+                    return redirect(url_for("teacher_portal"))
+                if avatar_path and not avatar_path.startswith("data:"):
+                    delete_local_static_file(avatar_path)
+                avatar_path = new_av_uri
+            if not (avatar_path or "").strip():
+                flash("Profile Photo is required! Please upload your photo so your instructor card appears on the Homepage.", "error")
+                return redirect(url_for("teacher_portal"))
 
             push_notif_on = 1 if request.form.get("push_notifications_enabled") == "1" else 0
             with get_db() as conn:
@@ -2033,7 +2136,7 @@ def teacher_portal():
             <span class="pill" style="background:#f3ebfc;color:#47257A;margin-bottom:10px">✨ NEW INSTRUCTOR REGISTRATION</span>
             <h2 style="margin:0 0 8px">Register as an ELI Teacher</h2>
             <p class="muted" style="margin:0 0 16px">Select all categories, groups, and levels you teach. Once signed in, you can add extra details in your Teacher Profile.</p>
-            <form method="post">
+            <form method="post" enctype="multipart/form-data">
               <input type="hidden" name="_csrf_token" value="{{ csrf_token_value }}">
               <input type="hidden" name="form_action" value="register">
               <div class="grid" style="grid-template-columns:repeat(2,minmax(0,1fr));gap:12px">
@@ -2098,6 +2201,14 @@ def teacher_portal():
                   <label>Create Password *</label>
                   <input type="password" name="password" required minlength="6" maxlength="128" placeholder="Min 6 characters">
                 </div>
+                <div class="field" style="grid-column:1/-1;margin:0">
+                  <label>Profile Photo * (Required — shown on your Profile &amp; Homepage Card)</label>
+                  <input id="eli-reg-avatar-file" type="file" name="avatar_file" accept="image/png,image/jpeg,image/webp,image/gif" required style="background:#fff;padding:8px;border:1.5px solid #c4b5fd;border-radius:10px;width:100%">
+                </div>
+                <div class="field" style="grid-column:1/-1;margin:0">
+                  <label>Short Teacher Bio (Optional — shown on Homepage Card)</label>
+                  <textarea name="bio" rows="2" maxlength="600" placeholder="e.g. 6+ years teaching English speaking &amp; IELTS preparation..."></textarea>
+                </div>
               </div>
               <button type="submit" class="btn btn-purple full" style="margin-top:16px">Create Teacher Account &amp; Enter →</button>
             </form>
@@ -2161,7 +2272,7 @@ def teacher_portal():
       <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:16px;flex-wrap:wrap">
         <div style="display:flex;gap:16px;align-items:center;flex-wrap:wrap">
           {% if teacher.avatar_image %}
-            <img src="{{ url_for('static', filename=teacher.avatar_image) }}" alt="{{ teacher.full_name }}" style="width:74px;height:74px;border-radius:20px;object-fit:cover;border:2.5px solid #ffde00">
+            <img src="{{ teacher.avatar_image if teacher.avatar_image.startswith(('data:', 'http://', 'https://', '/')) else url_for('static', filename=teacher.avatar_image) }}" alt="{{ teacher.full_name }}" style="width:74px;height:74px;border-radius:20px;object-fit:cover;border:2.5px solid #ffde00">
           {% else %}
             <div style="width:74px;height:74px;border-radius:20px;background:#ffde00;color:#28104f;display:grid;place-items:center;font-size:30px;font-weight:900">{{ (teacher.full_name or 'T')[0]|upper }}</div>
           {% endif %}
@@ -2207,6 +2318,11 @@ def teacher_portal():
         <h2 style="margin:4px 0 6px">Edit My Profile, Telegram &amp; Class Announcements</h2>
         <p class="muted" style="margin:0 0 16px">Update your personal details, categories, groups, Telegram links, QR code image, announcements, and study resources below.</p>
 
+        {% if not teacher.avatar_image %}
+          <div style="margin:0 0 14px;padding:13px 16px;border-radius:14px;background:#fef9c3;border:1.5px solid #facc15;color:#2e1065;font-weight:700;font-size:13.5px">
+            📸 <strong>Profile Photo Required:</strong> Please upload your profile photo below and save so your card appears automatically on the ELI Homepage.
+          </div>
+        {% endif %}
         <form method="post" enctype="multipart/form-data">
           <input type="hidden" name="_csrf_token" value="{{ csrf_token_value }}">
           <input type="hidden" name="form_action" value="save_profile">
@@ -2304,8 +2420,8 @@ def teacher_portal():
             </div>
 
             <div class="field" style="margin:0">
-              <label>Profile Photo / Avatar (optional)</label>
-              <input type="file" name="avatar_file" accept="image/png,image/jpeg,image/webp,image/gif" style="background:#fff;padding:8px;border:1px solid #d9d0e9;border-radius:10px;width:100%">
+              <label>Profile Photo / Avatar * (Required for Homepage Instructor Card)</label>
+              <input type="file" name="avatar_file" accept="image/png,image/jpeg,image/webp,image/gif" {% if not teacher.avatar_image %}required{% endif %} style="background:#fff;padding:8px;border:1.5px solid #c4b5fd;border-radius:10px;width:100%">
             </div>
             <div class="field" style="margin:0">
               <label>Email Address</label>
@@ -2459,7 +2575,7 @@ def public_teacher_profile(username):
     <section class="hero" style="max-width:1040px;margin:0 auto 24px;background:linear-gradient(135deg,#28104f 0%,#47257A 58%,#6a3ab2 100%)">
       <div style="display:flex;align-items:center;gap:20px;flex-wrap:wrap">
         {% if t.avatar_image %}
-          <img src="{{ url_for('static', filename=t.avatar_image) }}" alt="{{ t.full_name }}" style="width:92px;height:92px;border-radius:24px;object-fit:cover;border:3px solid #ffde00;box-shadow:0 10px 26px rgba(0,0,0,.3)">
+          <img src="{{ t.avatar_image if t.avatar_image.startswith(('data:', 'http://', 'https://', '/')) else url_for('static', filename=t.avatar_image) }}" alt="{{ t.full_name }}" style="width:92px;height:92px;border-radius:24px;object-fit:cover;border:3px solid #ffde00;box-shadow:0 10px 26px rgba(0,0,0,.3)">
         {% else %}
           <div style="width:92px;height:92px;border-radius:24px;background:#ffde00;color:#28104f;display:grid;place-items:center;font-size:38px;font-weight:900;box-shadow:0 10px 26px rgba(0,0,0,.3)">{{ (t.full_name or 'T')[0]|upper }}</div>
         {% endif %}
