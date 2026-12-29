@@ -9922,7 +9922,555 @@ body.dark [class*="eyebrow"], body.dark [class*="kicker"], body.dark [class*="ta
   else init();
 })();
 </script>
-<script>/* ELI: Adaptive Students Title Contrast */(function(){if(!document.getElementById("eliStuContrastCSS")){var s=document.createElement("style");s.id="eliStuContrastCSS";s.textContent="html body .eli-students-heading-white,html[data-theme=light] body .eli-students-heading-white{color:#4c1d95!important;-webkit-text-fill-color:#4c1d95!important;}html body .eli-students-sub-white,html[data-theme=light] body .eli-students-sub-white{color:#475569!important;-webkit-text-fill-color:#475569!important;}html[data-theme=dark] body .eli-students-heading-white,html.dark body .eli-students-heading-white,html body .eli-students-dark-bg .eli-students-heading-white{color:#ffffff!important;-webkit-text-fill-color:#ffffff!important;}html[data-theme=dark] body .eli-students-sub-white,html.dark body .eli-students-sub-white,html body .eli-students-dark-bg .eli-students-sub-white{color:rgba(255,255,255,0.92)!important;-webkit-text-fill-color:rgba(255,255,255,0.92)!important;}";(document.head||document.documentElement).appendChild(s);}function isDark(el){var cs=getComputedStyle(el),bi=cs.backgroundImage||"";if(bi&&bi!=="none"&&bi.indexOf("rgb")!==-1){var parts=bi.split("rgb").slice(1),sum=0,cnt=0;parts.forEach(function(x){var n=x.split(")")[0].split(/[^0-9.]+/).filter(Boolean).map(Number);if(n.length>=3){sum+=0.299*n[0]+0.587*n[1]+0.114*n[2];cnt++;}});if(cnt)return(sum/cnt)<145;}var n=(cs.backgroundColor||"").split(/[^0-9.]+/).filter(Boolean).map(Number);if(n.length<3||(n.length>=4&&n[3]<0.25))return false;return(0.299*n[0]+0.587*n[1]+0.114*n[2])<145;}function sync(){document.querySelectorAll("section").forEach(function(sec){if(/What Our Students Say|ماذا يقول طلابنا/i.test(sec.textContent||"")){sec.classList.toggle("eli-students-dark-bg",isDark(sec));}});}if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",sync);else sync();setTimeout(sync,300);new MutationObserver(sync).observe(document.documentElement,{attributes:true,attributeFilter:["data-theme","class"]});})();</script></body>
+<script>/* ELI: Adaptive Students Title Contrast */(function(){if(!document.getElementById("eliStuContrastCSS")){var s=document.createElement("style");s.id="eliStuContrastCSS";s.textContent="html body .eli-students-heading-white,html[data-theme=light] body .eli-students-heading-white{color:#4c1d95!important;-webkit-text-fill-color:#4c1d95!important;}html body .eli-students-sub-white,html[data-theme=light] body .eli-students-sub-white{color:#475569!important;-webkit-text-fill-color:#475569!important;}html[data-theme=dark] body .eli-students-heading-white,html.dark body .eli-students-heading-white,html body .eli-students-dark-bg .eli-students-heading-white{color:#ffffff!important;-webkit-text-fill-color:#ffffff!important;}html[data-theme=dark] body .eli-students-sub-white,html.dark body .eli-students-sub-white,html body .eli-students-dark-bg .eli-students-sub-white{color:rgba(255,255,255,0.92)!important;-webkit-text-fill-color:rgba(255,255,255,0.92)!important;}";(document.head||document.documentElement).appendChild(s);}function isDark(el){var cs=getComputedStyle(el),bi=cs.backgroundImage||"";if(bi&&bi!=="none"&&bi.indexOf("rgb")!==-1){var parts=bi.split("rgb").slice(1),sum=0,cnt=0;parts.forEach(function(x){var n=x.split(")")[0].split(/[^0-9.]+/).filter(Boolean).map(Number);if(n.length>=3){sum+=0.299*n[0]+0.587*n[1]+0.114*n[2];cnt++;}});if(cnt)return(sum/cnt)<145;}var n=(cs.backgroundColor||"").split(/[^0-9.]+/).filter(Boolean).map(Number);if(n.length<3||(n.length>=4&&n[3]<0.25))return false;return(0.299*n[0]+0.587*n[1]+0.114*n[2])<145;}function sync(){document.querySelectorAll("section").forEach(function(sec){if(/What Our Students Say|ماذا يقول طلابنا/i.test(sec.textContent||"")){sec.classList.toggle("eli-students-dark-bg",isDark(sec));}});}if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",sync);else sync();setTimeout(sync,300);new MutationObserver(sync).observe(document.documentElement,{attributes:true,attributeFilter:["data-theme","class"]});})();</script>
+<script>
+/* ELI: Placement Test Section Split Redesign V1 */
+(function(){
+  if (window.__ELI_TEST_V1_LOADED) return;
+  window.__ELI_TEST_V1_LOADED = true;
+
+  if (!document.getElementById('eliTestRedesignCSS')) {
+    var st = document.createElement('style');
+    st.id = 'eliTestRedesignCSS';
+    st.textContent = `
+      @keyframes eliFloatSoft {
+        0%, 100% { transform: translateY(0px); }
+        50% { transform: translateY(-7px); }
+      }
+      @keyframes eliBtnSheen {
+        0% { left: -75%; }
+        45%, 100% { left: 130%; }
+      }
+      .eli-test-v2-section {
+        position: relative !important;
+        overflow: hidden !important;
+        padding-top: 78px !important;
+        padding-bottom: 78px !important;
+        background-image:
+          radial-gradient(circle at 82% 28%, rgba(250, 204, 21, 0.16) 0%, rgba(250, 204, 21, 0) 44%),
+          radial-gradient(circle at 14% 78%, rgba(168, 85, 247, 0.28) 0%, rgba(59, 7, 100, 0) 50%),
+          linear-gradient(135deg, #2b0f5c 0%, #4c1d95 52%, #6d28d9 100%) !important;
+      }
+      .eli-test-v2-grid {
+        position: relative !important;
+        z-index: 2 !important;
+        max-width: 1160px !important;
+        margin: 0 auto !important;
+        padding: 0 24px !important;
+        display: grid !important;
+        grid-template-columns: minmax(0, 1.08fr) minmax(0, 0.92fr) !important;
+        gap: 44px !important;
+        align-items: center !important;
+      }
+      .eli-test-v2-left {
+        text-align: start !important;
+        margin: 0 !important;
+        max-width: 100% !important;
+        display: flex !important;
+        flex-direction: column !important;
+        align-items: flex-start !important;
+      }
+      .eli-test-v2-left h1,
+      .eli-test-v2-left h2 {
+        text-align: start !important;
+        line-height: 1.12 !important;
+        margin-bottom: 14px !important;
+        text-shadow: 0 6px 26px rgba(15, 5, 36, 0.35) !important;
+      }
+      .eli-test-v2-left p {
+        text-align: start !important;
+        max-width: 520px !important;
+        color: rgba(255, 255, 255, 0.9) !important;
+      }
+      .eli-test-v2-left .eli-accent-line,
+      .eli-test-v2-left > div:empty {
+        margin-inline: 0 !important;
+      }
+      .eli-test-v2-left .eli-pills-row {
+        justify-content: flex-start !important;
+        gap: 10px !important;
+      }
+      .eli-test-v2-left a[href*="test"],
+      .eli-test-v2-left a[href*="placement"],
+      .eli-test-v2-left a[href*="login"],
+      .eli-test-v2-left button {
+        position: relative !important;
+        overflow: hidden !important;
+        transition: transform 0.22s ease, box-shadow 0.22s ease !important;
+        box-shadow: 0 12px 30px rgba(250, 204, 21, 0.38) !important;
+      }
+      .eli-test-v2-left a[href*="test"]::after,
+      .eli-test-v2-left a[href*="placement"]::after,
+      .eli-test-v2-left a[href*="login"]::after {
+        content: "" !important;
+        position: absolute !important;
+        top: 0 !important;
+        left: -75% !important;
+        width: 45% !important;
+        height: 100% !important;
+        background: linear-gradient(90deg, transparent, rgba(255,255,255,0.55), transparent) !important;
+        transform: skewX(-20deg) !important;
+        animation: eliBtnSheen 3.6s ease-in-out infinite !important;
+        pointer-events: none !important;
+      }
+      .eli-test-v2-left a[href*="test"]:hover,
+      .eli-test-v2-left a[href*="placement"]:hover,
+      .eli-test-v2-left a[href*="login"]:hover {
+        transform: translateY(-2px) scale(1.02) !important;
+        box-shadow: 0 16px 36px rgba(250, 204, 21, 0.5) !important;
+      }
+
+      /* البطاقة التفاعلية لمستويات CEFR */
+      .eli-test-v2-right {
+        position: relative !important;
+        display: flex !important;
+        justify-content: center !important;
+        align-items: center !important;
+      }
+      .eli-cefr-glow {
+        position: absolute !important;
+        width: 320px !important;
+        height: 320px !important;
+        border-radius: 999px !important;
+        background: radial-gradient(circle, rgba(250, 204, 21, 0.28) 0%, rgba(168, 85, 247, 0.14) 52%, transparent 72%) !important;
+        filter: blur(22px) !important;
+        pointer-events: none !important;
+      }
+      .eli-cefr-card {
+        position: relative !important;
+        z-index: 2 !important;
+        width: 100% !important;
+        max-width: 440px !important;
+        border-radius: 24px !important;
+        padding: 24px !important;
+        background: rgba(255, 255, 255, 0.1) !important;
+        border: 1.5px solid rgba(250, 204, 21, 0.35) !important;
+        backdrop-filter: blur(16px) !important;
+        -webkit-backdrop-filter: blur(16px) !important;
+        box-shadow: 0 24px 55px rgba(17, 5, 42, 0.45), inset 0 1px 0 rgba(255,255,255,0.22) !important;
+        color: #ffffff !important;
+        text-align: start !important;
+      }
+      .eli-cefr-head {
+        display: flex !important;
+        align-items: center !important;
+        justify-content: space-between !important;
+        gap: 10px !important;
+        margin-bottom: 18px !important;
+      }
+      .eli-cefr-head-title {
+        font-size: 13px !important;
+        font-weight: 800 !important;
+        letter-spacing: 0.4px !important;
+        color: #facc15 !important;
+        text-transform: uppercase !important;
+      }
+      .eli-cefr-live {
+        display: inline-flex !important;
+        align-items: center !important;
+        gap: 6px !important;
+        font-size: 11px !important;
+        font-weight: 700 !important;
+        padding: 4px 10px !important;
+        border-radius: 999px !important;
+        background: rgba(34, 197, 94, 0.18) !important;
+        border: 1px solid rgba(74, 222, 128, 0.45) !important;
+        color: #bbf7d0 !important;
+      }
+      .eli-cefr-live-dot {
+        width: 7px !important;
+        height: 7px !important;
+        border-radius: 999px !important;
+        background: #4ade80 !important;
+        box-shadow: 0 0 8px #4ade80 !important;
+      }
+      .eli-cefr-main {
+        display: flex !important;
+        align-items: center !important;
+        gap: 18px !important;
+        margin-bottom: 18px !important;
+      }
+      .eli-cefr-ring {
+        width: 86px !important;
+        height: 86px !important;
+        border-radius: 999px !important;
+        flex-shrink: 0 !important;
+        display: flex !important;
+        align-items: center !important;
+        justify-content: center !important;
+        background: conic-gradient(#facc15 var(--eli-pct, 74%), rgba(255,255,255,0.14) 0) !important;
+        padding: 6px !important;
+        box-shadow: 0 8px 24px rgba(250, 204, 21, 0.25) !important;
+        transition: all 0.35s ease !important;
+      }
+      .eli-cefr-ring-in {
+        width: 100% !important;
+        height: 100% !important;
+        border-radius: 999px !important;
+        background: #35126e !important;
+        display: flex !important;
+        flex-direction: column !important;
+        align-items: center !important;
+        justify-content: center !important;
+        line-height: 1.05 !important;
+      }
+      .eli-cefr-code {
+        font-size: 23px !important;
+        font-weight: 900 !important;
+        color: #facc15 !important;
+      }
+      .eli-cefr-score {
+        font-size: 11px !important;
+        font-weight: 700 !important;
+        color: rgba(255,255,255,0.8) !important;
+      }
+      .eli-cefr-name {
+        font-size: 18px !important;
+        font-weight: 800 !important;
+        color: #ffffff !important;
+        margin-bottom: 4px !important;
+      }
+      .eli-cefr-desc {
+        font-size: 12.5px !important;
+        line-height: 1.45 !important;
+        color: rgba(255,255,255,0.82) !important;
+      }
+      .eli-cefr-chips {
+        display: grid !important;
+        grid-template-columns: repeat(6, 1fr) !important;
+        gap: 6px !important;
+        margin-bottom: 18px !important;
+      }
+      .eli-cefr-chip {
+        border: 1px solid rgba(255,255,255,0.22) !important;
+        background: rgba(255,255,255,0.08) !important;
+        color: rgba(255,255,255,0.88) !important;
+        border-radius: 10px !important;
+        padding: 7px 0 !important;
+        font-size: 12px !important;
+        font-weight: 800 !important;
+        cursor: pointer !important;
+        transition: all 0.2s ease !important;
+      }
+      .eli-cefr-chip:hover {
+        background: rgba(250, 204, 21, 0.2) !important;
+        border-color: rgba(250, 204, 21, 0.7) !important;
+      }
+      .eli-cefr-chip.is-active {
+        background: #facc15 !important;
+        color: #2e1065 !important;
+        border-color: #facc15 !important;
+        transform: translateY(-2px) !important;
+        box-shadow: 0 6px 14px rgba(250, 204, 21, 0.35) !important;
+      }
+      .eli-cefr-bars {
+        display: flex !important;
+        flex-direction: column !important;
+        gap: 10px !important;
+        margin-bottom: 16px !important;
+      }
+      .eli-cefr-bar-row {
+        display: flex !important;
+        flex-direction: column !important;
+        gap: 4px !important;
+      }
+      .eli-cefr-bar-lbl {
+        display: flex !important;
+        justify-content: space-between !important;
+        font-size: 11.5px !important;
+        font-weight: 700 !important;
+        color: rgba(255,255,255,0.88) !important;
+      }
+      .eli-cefr-track {
+        height: 7px !important;
+        border-radius: 999px !important;
+        background: rgba(255,255,255,0.14) !important;
+        overflow: hidden !important;
+      }
+      .eli-cefr-fill {
+        height: 100% !important;
+        border-radius: 999px !important;
+        background: linear-gradient(90deg, #facc15 0%, #fb7185 100%) !important;
+        transition: width 0.45s cubic-bezier(.22,1,.36,1) !important;
+      }
+      .eli-cefr-foot {
+        display: flex !important;
+        align-items: center !important;
+        justify-content: space-between !important;
+        gap: 8px !important;
+        padding-top: 12px !important;
+        border-top: 1px solid rgba(255,255,255,0.14) !important;
+        font-size: 12px !important;
+      }
+      .eli-cefr-foot-lbl { color: rgba(255,255,255,0.75) !important; font-weight: 600 !important; }
+      .eli-cefr-foot-val {
+        color: #2e1065 !important;
+        background: #facc15 !important;
+        padding: 4px 10px !important;
+        border-radius: 999px !important;
+        font-weight: 800 !important;
+        font-size: 11.5px !important;
+      }
+      .eli-cefr-float-top {
+        position: absolute !important;
+        top: -16px !important;
+        inset-inline-end: 14px !important;
+        z-index: 4 !important;
+        background: #2e1065 !important;
+        color: #facc15 !important;
+        border: 1.5px solid #facc15 !important;
+        border-radius: 999px !important;
+        padding: 5px 12px !important;
+        font-size: 11.5px !important;
+        font-weight: 800 !important;
+        box-shadow: 0 10px 24px rgba(17, 5, 42, 0.4) !important;
+        animation: eliFloatSoft 4s ease-in-out infinite !important;
+      }
+      @media (max-width: 920px) {
+        .eli-test-v2-grid {
+          grid-template-columns: 1fr !important;
+          gap: 34px !important;
+        }
+        .eli-test-v2-left {
+          align-items: center !important;
+          text-align: center !important;
+        }
+        .eli-test-v2-left h1,
+        .eli-test-v2-left h2,
+        .eli-test-v2-left p {
+          text-align: center !important;
+        }
+        .eli-test-v2-left .eli-accent-line,
+        .eli-test-v2-left > div:empty {
+          margin-inline: auto !important;
+        }
+        .eli-test-v2-left .eli-pills-row {
+          justify-content: center !important;
+        }
+      }
+    `;
+    (document.head || document.documentElement).appendChild(st);
+  }
+
+  var LEVELS = [
+    { code:'A0', pct:18, g:22, v:18, r:15,
+      enName:'Absolute Beginner', arName:'مبتدئ تأسيسي',
+      enDesc:'Start from the alphabet, phonics, and everyday basics.', arDesc:'ابدأ من الأساسيات والنطق والجمل اليومية البسيطة.',
+      enCourse:'ELI Starter Foundation', arCourse:'مسار التأسيس ELI' },
+    { code:'A1', pct:34, g:38, v:35, r:30,
+      enName:'Elementary', arName:'أساسي A1',
+      enDesc:'Introduce yourself and handle simple daily conversations.', arDesc:'التعريف بالنفس وإدارة المحادثات اليومية البسيطة.',
+      enCourse:'ELI Elementary Track', arCourse:'المسار الأساسي A1' },
+    { code:'A2', pct:52, g:55, v:50, r:54,
+      enName:'Pre-Intermediate', arName:'ما قبل المتوسط A2',
+      enDesc:'Communicate clearly in familiar travel, study, and work topics.', arDesc:'التواصل بوضوح في مواقف الدراسة والعمل والسفر.',
+      enCourse:'ELI Pre-Intermediate', arCourse:'ما قبل المتوسط A2' },
+    { code:'B1', pct:74, g:76, v:72, r:75,
+      enName:'Intermediate', arName:'متوسط B1',
+      enDesc:'Speak with growing fluency and express ideas confidently.', arDesc:'التحدث بطلاقة متنامية والتعبير عن أفكارك بثقة.',
+      enCourse:'ELI Fluency Builder B1', arCourse:'تطوير الطلاقة B1' },
+    { code:'B2', pct:88, g:86, v:90, r:88,
+      enName:'Upper-Intermediate', arName:'فوق المتوسط B2',
+      enDesc:'Debate, present, and succeed in academic or job interviews.', arDesc:'المناقشة والعروض التقديمية ومقابلات العمل بثقة.',
+      enCourse:'ELI Pro & IELTS Prep', arCourse:'التحضير المهني و IELTS' },
+    { code:'C1', pct:96, g:95, v:97, r:96,
+      enName:'Advanced Fluency', arName:'متقدم C1',
+      enDesc:'Master nuanced expression, leadership, and executive English.', arDesc:'إتقان التعبير الدقيق والإنجليزية الأكاديمية والمهنية.',
+      enCourse:'ELI Executive Mastery', arCourse:'الإتقان المتقدم C1' }
+  ];
+
+  var STATIC_DICT = [
+    ['FREE ONLINE ASSESSMENT · 10–15 MIN', 'تقييم مجاني أونلاين · 10–15 دقيقة'],
+    ['FREE ONLINE ASSESSMENT · 10-15 MIN', 'تقييم مجاني أونلاين · 10–15 دقيقة'],
+    ['Take the Test...', 'اجتز الاختبار...'],
+    ['Discover Your Level', 'اكتشف مستواك'],
+    ['Sign in to your ELI account, choose your age group, and discover your English level.', 'سجّل الدخول إلى حسابك في معهد ELI، اختر فئتك العمرية، واكتشف مستواك في الإنجليزية.'],
+    ['Kids, Teens & Adults Tracks', 'مسارات الأطفال والمراهقين والكبار'],
+    ['CEFR Levels A0 to C1', 'مستويات CEFR من A0 إلى C1'],
+    ['Instant Score & Course Match', 'نتيجة فورية وتوجيه للدورة المناسبة'],
+    ['Continue to Placement Test →', 'المتابعة إلى اختبار تحديد المستوى ←'],
+    ['Continue to Placement Test', 'المتابعة إلى اختبار تحديد المستوى']
+  ];
+
+  function isAr(){
+    var l = (document.documentElement.getAttribute('lang') || '').toLowerCase();
+    var d = (document.documentElement.getAttribute('dir') || '').toLowerCase();
+    return l.startsWith('ar') || d === 'rtl';
+  }
+
+  function translateLeft(left){
+    var ar = isAr();
+    var walker = document.createTreeWalker(left, NodeFilter.SHOW_TEXT, null);
+    var nodes = [], n;
+    while ((n = walker.nextNode())) {
+      if (n.nodeValue && n.nodeValue.trim()) nodes.push(n);
+    }
+    nodes.forEach(function(node){
+      var raw = node.nodeValue;
+      var trimmed = raw.trim();
+      var prefixMatch = trimmed.match(/^([✦✨✓✔•·]+\s*)/);
+      var prefix = prefixMatch ? prefixMatch[1] : '';
+      var body = prefix ? trimmed.slice(prefix.length).trim() : trimmed;
+      for (var i = 0; i < STATIC_DICT.length; i++) {
+        var en = STATIC_DICT[i][0], arTxt = STATIC_DICT[i][1];
+        if (ar && body.toLowerCase() === en.toLowerCase()) {
+          node.nodeValue = raw.replace(trimmed, prefix + arTxt);
+          break;
+        }
+        if (!ar && body === arTxt) {
+          node.nodeValue = raw.replace(trimmed, prefix + en);
+          break;
+        }
+      }
+    });
+  }
+
+  function buildSection(){
+    var targetSec = null, targetH = null;
+    document.querySelectorAll('section').forEach(function(sec){
+      if (targetSec) return;
+      var h = sec.querySelector('h1, h2, h3');
+      if (h && /Take the Test|Discover Your Level|اجتز الاختبار/i.test(sec.textContent || '')) {
+        targetSec = sec;
+        targetH = h;
+      }
+    });
+    if (!targetSec || targetSec.dataset.eliTestV2 === '1') return;
+    targetSec.dataset.eliTestV2 = '1';
+    targetSec.classList.add('eli-test-v2-section');
+
+    // إيجاد الحاوية المباشرة للعنوان داخل السكشن دون المساس بطبقات الخلفية
+    var inner = targetH;
+    while (inner && inner.parentElement && inner.parentElement !== targetSec) {
+      inner = inner.parentElement;
+    }
+
+    var grid = document.createElement('div');
+    grid.className = 'eli-test-v2-grid';
+
+    var left;
+    if (inner && inner !== targetH) {
+      left = inner;
+      left.classList.add('eli-test-v2-left');
+      targetSec.insertBefore(grid, left);
+      grid.appendChild(left);
+    } else {
+      left = document.createElement('div');
+      left.className = 'eli-test-v2-left';
+      Array.prototype.slice.call(targetSec.children).forEach(function(ch){
+        var pos = getComputedStyle(ch).position;
+        if (pos !== 'absolute' && ch.tagName !== 'SCRIPT' && ch.tagName !== 'STYLE') {
+          left.appendChild(ch);
+        }
+      });
+      targetSec.appendChild(grid);
+      grid.appendChild(left);
+    }
+
+    // تحديد صف الشارات الصغيرة لتنسيق محاذاته
+    left.querySelectorAll('div').forEach(function(d){
+      if (/Kids, Teens|CEFR Levels|مسارات الأطفال/i.test(d.textContent || '') && d.children.length >= 2) {
+        d.classList.add('eli-pills-row');
+      }
+    });
+
+    // بناء البطاقة التفاعلية لمستويات CEFR
+    var right = document.createElement('div');
+    right.className = 'eli-test-v2-right';
+    right.innerHTML =
+      '<div class="eli-cefr-glow"></div>' +
+      '<div class="eli-cefr-card">' +
+        '<div class="eli-cefr-float-top" data-role="floatBadge">✨ CEFR Official Scale</div>' +
+        '<div class="eli-cefr-head">' +
+          '<span class="eli-cefr-head-title" data-role="headTitle">Live Level Preview</span>' +
+          '<span class="eli-cefr-live"><span class="eli-cefr-live-dot"></span><span data-role="liveTxt">Instant Result</span></span>' +
+        '</div>' +
+        '<div class="eli-cefr-main">' +
+          '<div class="eli-cefr-ring" data-role="ring">' +
+            '<div class="eli-cefr-ring-in">' +
+              '<span class="eli-cefr-code" data-role="code">B1</span>' +
+              '<span class="eli-cefr-score" data-role="score">74%</span>' +
+            '</div>' +
+          '</div>' +
+          '<div>' +
+            '<div class="eli-cefr-name" data-role="lvlName">Intermediate</div>' +
+            '<div class="eli-cefr-desc" data-role="lvlDesc"></div>' +
+          '</div>' +
+        '</div>' +
+        '<div class="eli-cefr-chips">' +
+          LEVELS.map(function(lv, idx){
+            return '<button type="button" class="eli-cefr-chip" data-idx="' + idx + '">' + lv.code + '</button>';
+          }).join('') +
+        '</div>' +
+        '<div class="eli-cefr-bars">' +
+          '<div class="eli-cefr-bar-row"><div class="eli-cefr-bar-lbl"><span data-role="b1">Grammar & Structure</span><span data-role="b1v">76%</span></div><div class="eli-cefr-track"><div class="eli-cefr-fill" data-role="b1f"></div></div></div>' +
+          '<div class="eli-cefr-bar-row"><div class="eli-cefr-bar-lbl"><span data-role="b2">Vocabulary & Usage</span><span data-role="b2v">72%</span></div><div class="eli-cefr-track"><div class="eli-cefr-fill" data-role="b2f"></div></div></div>' +
+          '<div class="eli-cefr-bar-row"><div class="eli-cefr-bar-lbl"><span data-role="b3">Reading Comprehension</span><span data-role="b3v">75%</span></div><div class="eli-cefr-track"><div class="eli-cefr-fill" data-role="b3f"></div></div></div>' +
+        '</div>' +
+        '<div class="eli-cefr-foot">' +
+          '<span class="eli-cefr-foot-lbl" data-role="footLbl">Matched Course</span>' +
+          '<span class="eli-cefr-foot-val" data-role="footVal">ELI Fluency Builder B1</span>' +
+        '</div>' +
+      '</div>';
+
+    grid.appendChild(right);
+
+    var curIdx = 3; // نبدأ بعرض مستوى B1
+    var userClicked = false;
+
+    function renderCard(){
+      var ar = isAr();
+      var lv = LEVELS[curIdx];
+      var q = function(r){ return right.querySelector('[data-role="' + r + '"]'); };
+
+      q('floatBadge').textContent = ar ? '✨ مقياس CEFR المعتمد' : '✨ CEFR Official Scale';
+      q('headTitle').textContent = ar ? 'معاينة نتيجة الاختبار' : 'Live Level Preview';
+      q('liveTxt').textContent = ar ? 'نتيجة فورية' : 'Instant Result';
+      q('ring').style.setProperty('--eli-pct', lv.pct + '%');
+      q('code').textContent = lv.code;
+      q('score').textContent = lv.pct + '%';
+      q('lvlName').textContent = ar ? lv.arName : lv.enName;
+      q('lvlDesc').textContent = ar ? lv.arDesc : lv.enDesc;
+      q('b1').textContent = ar ? 'القواعد والتراكيب' : 'Grammar & Structure';
+      q('b2').textContent = ar ? 'المفردات والاستخدام' : 'Vocabulary & Usage';
+      q('b3').textContent = ar ? 'الفهم القرائي' : 'Reading Comprehension';
+      q('b1v').textContent = lv.g + '%'; q('b1f').style.width = lv.g + '%';
+      q('b2v').textContent = lv.v + '%'; q('b2f').style.width = lv.v + '%';
+      q('b3v').textContent = lv.r + '%'; q('b3f').style.width = lv.r + '%';
+      q('footLbl').textContent = ar ? 'الدورة المقترحة لك' : 'Matched Course';
+      q('footVal').textContent = ar ? lv.arCourse : lv.enCourse;
+
+      right.querySelectorAll('.eli-cefr-chip').forEach(function(btn){
+        btn.classList.toggle('is-active', Number(btn.getAttribute('data-idx')) === curIdx);
+      });
+      translateLeft(left);
+    }
+
+    right.addEventListener('click', function(e){
+      var chip = e.target && e.target.closest ? e.target.closest('.eli-cefr-chip') : null;
+      if (!chip) return;
+      userClicked = true;
+      curIdx = Number(chip.getAttribute('data-idx'));
+      renderCard();
+    });
+
+    renderCard();
+    setInterval(function(){
+      if (userClicked || document.hidden) return;
+      curIdx = (curIdx + 1) % LEVELS.length;
+      renderCard();
+    }, 3400);
+
+    new MutationObserver(renderCard).observe(document.documentElement, {
+      attributes: true, attributeFilter: ['lang', 'dir', 'data-theme']
+    });
+  }
+
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', buildSection);
+  else buildSection();
+})();
+</script>
+</body>
 </html>
 
 
