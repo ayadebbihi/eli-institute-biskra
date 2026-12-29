@@ -7475,6 +7475,25 @@ def _eli_encode_teacher_avatar(up_file, required=True):
         return f"data:{allowed[ext]};base64,{b64}", ""
 
 
+
+def _eli_get_instructors_badge_cfg():
+    show = True
+    count = "50+"
+    try:
+        with get_db() as conn:
+            r1 = conn.execute("SELECT value FROM app_metadata WHERE key = 'homepage_instructors_badge_show'").fetchone()
+            if r1 is not None:
+                show = str(r1["value"]).strip() != "0"
+            r2 = conn.execute("SELECT value FROM app_metadata WHERE key = 'homepage_instructors_badge_count'").fetchone()
+            if r2 is not None and str(r2["value"]).strip():
+                count = str(r2["value"]).strip()[:20]
+    except Exception:
+        pass
+    return {"show": show, "count": count}
+
+app.jinja_env.globals["eli_instructors_badge_cfg"] = _eli_get_instructors_badge_cfg
+
+
 @app.route("/admin/teachers", methods=["GET", "POST"])
 @admin_required
 def admin_teachers():
@@ -7761,7 +7780,21 @@ def admin_teachers():
               <label style="display:inline-flex;align-items:center;gap:6px"><input type="checkbox" name="default_perm_manage_lessons" value="1" {% if t_cfg.default_perm_manage_lessons %}checked{% endif %}> View Online Courses</label>
               <label style="display:inline-flex;align-items:center;gap:6px"><input type="checkbox" name="default_perm_view_tests" value="1" {% if t_cfg.default_perm_view_tests %}checked{% endif %}> View Placement Tests</label>
             </div>
-            <button type="submit" class="btn btn-yellow" style="color:#28104f">Save Portal Settings ✓</button>
+            
+            {% set _ib = eli_instructors_badge_cfg() %}
+            <div style="grid-column:1/-1;width:100%;margin:14px 0;padding:14px 16px;border-radius:14px;background:linear-gradient(135deg,#faf5ff 0%,#fefce8 100%);border:1.5px solid #e9d5ff">
+              <div style="font-weight:900;color:#2e1065;font-size:13.5px;margin-bottom:8px">🏆 Homepage Instructors Counter Badge (e.g. 50+ / 200+ Instructors)</div>
+              <label style="display:inline-flex;align-items:center;gap:8px;margin:0 0 10px;cursor:pointer;font-weight:700;color:#2e1065">
+                <input type="checkbox" name="show_instructors_count_badge" value="1" {% if _ib.show %}checked{% endif %} style="width:18px;height:18px;accent-color:#47257A">
+                <span>Show Instructors Counter Badge on Homepage (Uncheck to hide completely)</span>
+              </label>
+              <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
+                <label style="margin:0;font-size:12.5px;font-weight:800;color:#47257A">Displayed Number:</label>
+                <input type="text" name="instructors_count_display" maxlength="20" value="{{ _ib.count }}" placeholder="e.g. 50+ or 200+" style="max-width:170px;min-height:38px;padding:7px 12px;font-size:13.5px;font-weight:800;color:#28104f;background:#fff;border:1.5px solid #c4b5fd;border-radius:10px">
+                <span style="font-size:12px;color:#5b4d6e">Example: type <b>50</b> or <b>200+</b> — displays automatically in English &amp; Arabic.</span>
+              </div>
+            </div>
+<button type="submit" class="btn btn-yellow" style="color:#28104f">Save Portal Settings ✓</button>
           </form>
         </section>
 

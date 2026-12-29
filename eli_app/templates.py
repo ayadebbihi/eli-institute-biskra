@@ -10959,6 +10959,20 @@ HOME = r"""
     <span class="eli-eyebrow eli-yellow-eyebrow" id="eliFacEyebrow">✨ ELI Academic Team</span>
     <h2 id="eli-teachers-heading">Meet Our Expert Instructors</h2>
     <p id="eliFacSub">Experienced educators dedicated to guiding every student to English fluency.</p>
+    {% set _ib = eli_instructors_badge_cfg() %}
+    {% if _ib.show %}
+      <div class="eli-fac-stat-wrap">
+        <div class="eli-fac-stat-pill" id="eliFacStatPill" data-raw-count="{{ _ib.count }}">
+          <span class="eli-fac-stat-avatars" aria-hidden="true">
+            <span class="eli-fac-mini-av">👩‍🏫</span>
+            <span class="eli-fac-mini-av">👨‍🏫</span>
+            <span class="eli-fac-mini-av">🎓</span>
+          </span>
+          <span class="eli-fac-stat-num" id="eliFacStatNum" dir="ltr">{{ _ib.count }}</span>
+          <span class="eli-fac-stat-txt" id="eliFacStatTxt">Certified Instructors at ELI Institute</span>
+        </div>
+      </div>
+    {% endif %}
   </div>
 
   <div class="eli-fac-stage-wrap" id="eliFacStageWrap">
@@ -10972,12 +10986,6 @@ HOME = r"""
   </div>
 
   <div class="eli-fac-controls">
-    <div class="eli-fac-meta-pill">
-      <span class="eli-fac-count" id="eliFacCounter">1 / 4</span>
-      <span class="eli-fac-sep">·</span>
-      <span class="eli-fac-timer-lbl" id="eliFacTimerLbl">Auto 10s</span>
-      <button type="button" class="eli-fac-playbtn" id="eliFacPlayBtn" aria-label="Pause auto rotation">❚❚</button>
-    </div>
     <div class="eli-fac-dots" id="eliFacDots"></div>
     <div class="eli-fac-jump-wrap" id="eliFacJumpWrap" style="display:none">
       <input type="search" id="eliFacSearch" class="eli-fac-search" placeholder="🔍 Find an instructor by name..." autocomplete="off">
@@ -11346,6 +11354,78 @@ HOME = r"""
     cursor: pointer;
   }
   .eli-fac-res-chip:hover { background: #facc15; border-color: #facc15; }
+  .eli-fac-stat-wrap {
+    display: flex;
+    justify-content: center;
+    margin-top: 16px;
+  }
+  .eli-fac-stat-pill {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 10px;
+    padding: 8px 18px 8px 10px;
+    border-radius: 999px;
+    background: #ffffff;
+    border: 1.5px solid rgba(109, 40, 217, 0.22);
+    box-shadow: 0 12px 30px rgba(76, 29, 149, 0.11);
+  }
+  html[data-theme="dark"] .eli-fac-stat-pill,
+  html.dark .eli-fac-stat-pill {
+    background: rgba(39, 17, 75, 0.92);
+    border-color: rgba(250, 204, 21, 0.45);
+    box-shadow: 0 14px 32px rgba(0, 0, 0, 0.42);
+  }
+  .eli-fac-stat-avatars {
+    display: inline-flex;
+    align-items: center;
+  }
+  .eli-fac-mini-av {
+    width: 28px;
+    height: 28px;
+    border-radius: 999px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 13px;
+    background: linear-gradient(135deg, #f3e8ff, #fef9c3);
+    border: 2px solid #ffffff;
+    box-shadow: 0 2px 6px rgba(46, 16, 101, 0.14);
+  }
+  .eli-fac-mini-av + .eli-fac-mini-av { margin-inline-start: -8px; }
+  html[data-theme="dark"] .eli-fac-mini-av,
+  html.dark .eli-fac-mini-av {
+    background: linear-gradient(135deg, #4c1d95, #6d28d9);
+    border-color: #27114b;
+  }
+  .eli-fac-stat-num {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 3px 12px;
+    border-radius: 999px;
+    background: linear-gradient(135deg, #4c1d95 0%, #6d28d9 100%);
+    color: #facc15;
+    font-size: 15px;
+    font-weight: 900;
+    letter-spacing: 0.3px;
+    box-shadow: 0 4px 12px rgba(76, 29, 149, 0.25);
+  }
+  html[data-theme="dark"] .eli-fac-stat-num,
+  html.dark .eli-fac-stat-num {
+    background: #facc15;
+    color: #2e1065;
+  }
+  .eli-fac-stat-txt {
+    font-size: 13.5px;
+    font-weight: 800;
+    color: #2e1065;
+  }
+  html[data-theme="dark"] .eli-fac-stat-txt,
+  html.dark .eli-fac-stat-txt {
+    color: #ffffff;
+  }
 </style>
 <script>
 /* ELI: Scalable Instructors Carousel V2 (Up to 250+ Instructors, Exact 10s Auto-Rotate) */
@@ -11422,11 +11502,27 @@ HOME = r"""
   function renderControls(){
     var ar = isAr();
     var n = items.length;
-    counterEl.textContent = (idx + 1) + ' / ' + n;
-    timerLbl.textContent = paused
+    if (counterEl) counterEl.textContent = (idx + 1) + ' / ' + n;
+    if (timerLbl) timerLbl.textContent = paused
       ? (ar ? 'متوقف مؤقتاً' : 'Paused')
       : (ar ? 'تغيير تلقائي كل 10 ثوانٍ' : 'Auto · 10s');
-    playBtn.textContent = paused ? '▶' : '❚❚';
+    if (playBtn) playBtn.textContent = paused ? '▶' : '❚❚';
+    var statPill = document.getElementById('eliFacStatPill');
+    var statNum = document.getElementById('eliFacStatNum');
+    var statTxt = document.getElementById('eliFacStatTxt');
+    if (statPill && statNum && statTxt) {
+      var rawCnt = (statPill.getAttribute('data-raw-count') || '50+').trim();
+      var dm = rawCnt.match(/^\+?\s*(\d[\d,.\s]*)\s*\+?$/);
+      if (dm) {
+        var cleanNum = dm[1].replace(/\s+/g, '');
+        statNum.textContent = ar ? ('+' + cleanNum) : (cleanNum + '+');
+      } else {
+        statNum.textContent = rawCnt;
+      }
+      statTxt.textContent = ar
+        ? 'أستاذ خبير ومعتمد في معهد ELI'
+        : 'Certified Instructors at ELI Institute';
+    }
     if (searchInput) {
       searchInput.placeholder = ar ? '🔍 ابحث عن أستاذ بالاسم...' : '🔍 Find an instructor by name...';
     }
@@ -11496,7 +11592,7 @@ HOME = r"""
   nextBtn.onclick = function(){ step(1); };
   slotPrev.onclick = function(){ step(-1); };
   slotNext.onclick = function(){ step(1); };
-  playBtn.onclick = function(){ paused = !paused; renderControls(); };
+  if (playBtn) playBtn.onclick = function(){ paused = !paused; renderControls(); };
 
   stageWrap.addEventListener('mouseenter', function(){ hovered = true; });
   stageWrap.addEventListener('mouseleave', function(){ hovered = false; });
