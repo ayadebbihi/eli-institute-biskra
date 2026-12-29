@@ -984,6 +984,7 @@ main, .container, .page-shell, .content-wrap, .wrap, .hero, .hero-home, section.
             <a role="menuitem" href="{{ url_for('admin_contact_settings') }}"><span style="background:#fce7f3;color:#9d174d">📍</span><span><b>Manage Contact Us &amp; FAQs</b><small>Address, phones, map, FAQs &amp; inquiries</small></span></a>
             <a role="menuitem" href="{{ url_for('admin_legal_settings') }}"><span style="background:#f3ebfc;color:#47257A">⚖️</span><span><b>Terms &amp; Privacy Policy</b><small>Edit bilingual legal &amp; privacy page</small></span></a>
             <a role="menuitem" href="{{ url_for('admin_site_content') }}"><span style="background:#ede9fe;color:#5b21b6">🏛️</span><span><b>Manage About &amp; Site Texts</b><small>Edit Hero, About ELI &amp; Footer offers</small></span></a>
+<a role="menuitem" href="/admin/chatbot">Chatbot Manager</a>
             <a role="menuitem" href="{{ url_for('admin_notification_templates') }}"><span style="background:#dcfce7;color:#166534">✉️</span><span><b>Automated Messages &amp; Emails</b><small>Control &amp; edit all student notifications</small></span></a>
             <a role="menuitem" href="{{ url_for('admin_teachers') }}"><span style="background:#fef9c3;color:#854d0e">👨‍🏫</span><span><b>Manage Teachers &amp; Table</b><small>Organized teachers table, groups &amp; button</small></span></a>
             <a role="menuitem" href="{{ url_for('admin_chargily_settings') }}"><span style="background:#fef3c7;color:#92400e">💳</span><span><b>Chargily Pay (Edahabia &amp; Visa)</b><small>Online payment gateway &amp; API keys</small></span></a>
@@ -12052,6 +12053,36 @@ body.dark [class*="eyebrow"], body.dark [class*="kicker"], body.dark [class*="ta
 })();
 </script>
 <!-- ELI_LUXURY_AUTH_END -->
+
+<!-- ELI_ADMIN_CB_NAV_START -->
+<script>
+(function(){
+  var p = (window.location.pathname || '').toLowerCase();
+  if (p.indexOf('/admin') !== 0 || p.indexOf('/admin/chatbot') === 0) return;
+  function addBtn(){
+    if (document.querySelector('a[href="/admin/chatbot"]')) return;
+    var ref = document.querySelector('a[href="/admin/site-content"]');
+    if (ref && ref.parentNode) {
+      var a = ref.cloneNode(false);
+      a.href = '/admin/chatbot';
+      a.textContent = 'Chatbot Manager';
+      ref.insertAdjacentElement('afterend', a);
+      return;
+    }
+    var fb = document.createElement('a');
+    fb.href = '/admin/chatbot';
+    fb.textContent = 'Chatbot Manager';
+    fb.style.cssText = 'position:fixed;bottom:18px;right:18px;z-index:99999;'
+      + 'padding:10px 16px;border-radius:12px;background:#4c1d95;color:#facc15;'
+      + 'border:2px solid #facc15;font-weight:800;font-size:13px;'
+      + 'text-decoration:none;box-shadow:0 8px 22px rgba(46,16,101,0.35);';
+    document.body.appendChild(fb);
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', addBtn);
+  else addBtn();
+})();
+</script>
+<!-- ELI_ADMIN_CB_NAV_END -->
 </body>
 </html>
 

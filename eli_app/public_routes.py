@@ -607,6 +607,7 @@ def about_eli():
         <a class="btn" style="background:rgba(255,255,255,0.14);color:#fff;border:1.5px solid rgba(255,255,255,0.35)" href="/courses">All Courses</a>
         {% if admin_logged_in %}
           <a class="btn btn-yellow" href="{{ url_for('admin_site_content') }}">✏️ Edit About Page in Admin →</a>
+<a class="btn btn-yellow" href="/admin/chatbot">Chatbot Manager</a>
         {% endif %}
       </div>
     </section>
