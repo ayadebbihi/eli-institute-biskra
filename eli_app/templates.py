@@ -12545,7 +12545,12 @@ body.dark [class*="eyebrow"], body.dark [class*="kicker"], body.dark [class*="ta
     border: 1px solid rgba(250, 204, 21, 0.55) !important;
     backdrop-filter: blur(10px) !important;
     -webkit-backdrop-filter: blur(10px) !important;
-    letter-spacing: 0.9px !important;
+    color: #ffde00 !important;
+    font-size: 11px !important;
+    font-weight: 900 !important;
+    line-height: 1.2 !important;
+    text-transform: uppercase !important;
+    letter-spacing: 1.3px !important;
     box-shadow: 0 4px 16px rgba(15, 5, 34, 0.18) !important;
   }
   body.eli-unified-inner-hero :is(section.hero, .hero, .page-intro, .eli-hero, .tinfo-hero, .eli-pt-clean-hero, .events-hero, .contact-hero) :is(.kicker, .eli-eyebrow)::after {
@@ -12672,7 +12677,7 @@ body.dark [class*="eyebrow"], body.dark [class*="kicker"], body.dark [class*="ta
 
   if (!isHome && !isAdmin) {
     document.body.classList.add('eli-unified-inner-hero');
-    if (isEvents || isContact) {
+    if (isEvents) {
       document.body.classList.add('eli-tall-hero');
     }
   }
