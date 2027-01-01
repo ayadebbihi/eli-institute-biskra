@@ -2416,56 +2416,44 @@ def category_details(card_id):
                 default_student_name = s_row["full_name"]
     content = render_template_string("""
     <style>
-      @keyframes eliDetailFadeUp {
-        from { opacity: 0; transform: translateY(14px); }
+      @keyframes eliDetailRise {
+        from { opacity: 0; transform: translateY(16px); }
         to { opacity: 1; transform: translateY(0); }
       }
       .eli-detail-wrap {
         max-width: 1180px;
-        margin: 16px auto 38px;
+        margin: 24px auto 40px;
         padding: 0 14px;
-        animation: eliDetailFadeUp 0.5s cubic-bezier(0.22, 1, 0.36, 1) both;
+        animation: eliDetailRise 0.55s cubic-bezier(0.22, 1, 0.36, 1) both;
       }
-      .eli-detail-backbar {
-        margin-bottom: 14px;
-        display: flex;
-        align-items: center;
-      }
-      .eli-detail-backlink {
-        display: inline-flex;
-        align-items: center;
-        gap: 6px;
-        font-size: 13.5px;
-        font-weight: 800;
-        color: #5b21b6;
-        text-decoration: none;
-        padding: 7px 14px;
-        border-radius: 999px;
-        background: rgba(109, 40, 217, 0.07);
-        border: 1px solid rgba(109, 40, 217, 0.14);
-        transition: all 0.2s ease;
-      }
-      .eli-detail-backlink:hover {
-        background: #5b21b6;
-        color: #facc15;
-        transform: translateX(-2px);
-      }
-
       .eli-detail-showcase {
+        position: relative;
+        overflow: hidden;
         max-width: 1180px;
         margin: 0 auto 36px;
-        padding: clamp(26px, 4vw, 48px);
+        padding: clamp(28px, 4vw, 52px);
         border: 1.5px solid rgba(109, 40, 217, 0.14);
-        border-radius: 28px;
-        background: linear-gradient(155deg, #ffffff 0%, #faf6ff 100%);
-        box-shadow: 0 22px 54px rgba(46, 16, 101, 0.09);
+        border-radius: 30px;
+        background: linear-gradient(155deg, #ffffff 0%, #faf6ff 65%, #fffdf5 100%);
+        box-shadow: 0 24px 60px rgba(46, 16, 101, 0.09);
+      }
+      .eli-detail-showcase::before {
+        content: "";
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        height: 4px;
+        background: linear-gradient(90deg, #2e1065 0%, #6d28d9 48%, #facc15 100%);
       }
       .eli-detail-grid {
         display: grid;
-        grid-template-columns: minmax(0, 1.08fr) minmax(300px, 0.92fr);
-        gap: clamp(28px, 4vw, 52px);
+        grid-template-columns: minmax(0, 1.12fr) minmax(300px, 0.88fr);
+        gap: clamp(30px, 4.2vw, 56px);
         align-items: center;
       }
+
+      /* Top Badges */
       .eli-detail-badges {
         display: flex;
         align-items: center;
@@ -2476,42 +2464,76 @@ def category_details(card_id):
       .eli-detail-tag {
         display: inline-flex;
         align-items: center;
-        padding: 6px 14px;
+        gap: 6px;
+        padding: 6px 15px;
         border-radius: 999px;
-        background: linear-gradient(135deg, #3b0764, #6d28d9);
+        background: linear-gradient(135deg, #2e1065, #6d28d9);
         color: #facc15;
         font-size: 11.5px;
         font-weight: 900;
         letter-spacing: 1px;
         text-transform: uppercase;
         border: 1px solid rgba(250, 204, 21, 0.45);
+        box-shadow: 0 6px 16px rgba(46, 16, 101, 0.16);
       }
       .eli-detail-format-pill {
         display: inline-flex;
         align-items: center;
+        gap: 6px;
         padding: 6px 13px;
         border-radius: 999px;
-        background: rgba(109, 40, 217, 0.08);
+        background: rgba(109, 40, 217, 0.07);
         color: #4c1d95;
         font-size: 12px;
         font-weight: 800;
-        border: 1px solid rgba(109, 40, 217, 0.15);
+        border: 1px solid rgba(109, 40, 217, 0.14);
       }
+
       .eli-detail-copy h1 {
         margin: 0 0 12px;
         color: #24084a;
-        font-size: clamp(30px, 3.6vw, 44px);
+        font-size: clamp(30px, 3.8vw, 46px);
         font-weight: 900;
-        letter-spacing: -0.02em;
-        line-height: 1.14;
+        letter-spacing: -0.025em;
+        line-height: 1.12;
       }
       .eli-detail-desc {
-        font-size: 16px;
-        line-height: 1.7;
+        font-size: 15.8px;
+        line-height: 1.72;
         color: #5b4b73;
         margin: 0 0 22px;
         white-space: pre-line;
       }
+
+      /* UX Quick Highlights Strip */
+      .eli-detail-highlights {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 10px;
+        margin: 0 0 24px;
+      }
+      .eli-hl-chip {
+        padding: 11px 13px;
+        border-radius: 14px;
+        background: #ffffff;
+        border: 1px solid rgba(109, 40, 217, 0.13);
+        box-shadow: 0 6px 18px rgba(46, 16, 101, 0.04);
+      }
+      .eli-hl-chip strong {
+        display: block;
+        font-size: 13px;
+        font-weight: 900;
+        color: #2e1065;
+        margin-bottom: 2px;
+      }
+      .eli-hl-chip span {
+        display: block;
+        font-size: 11.5px;
+        font-weight: 650;
+        color: #6f5f87;
+      }
+
+      /* Feature Points */
       .eli-detail-points {
         list-style: none;
         padding: 0;
@@ -2523,39 +2545,42 @@ def category_details(card_id):
         display: flex;
         align-items: flex-start;
         gap: 12px;
-        font-size: 15.2px;
+        font-size: 15px;
         font-weight: 700;
         color: #24084a;
-        line-height: 1.5;
+        line-height: 1.55;
       }
       .eli-detail-points li .check-icon {
         flex: 0 0 26px;
         width: 26px;
         height: 26px;
         border-radius: 50%;
-        background: linear-gradient(135deg, #ede4ff, #f5f0ff);
-        border: 1.5px solid rgba(109, 40, 217, 0.25);
+        background: linear-gradient(135deg, #f3ebff, #ffffff);
+        border: 1.5px solid rgba(109, 40, 217, 0.28);
         color: #5b21b6;
         display: grid;
         place-items: center;
-        font-weight: 900;
-        font-size: 13px;
         margin-top: 1px;
+        box-shadow: 0 4px 10px rgba(109, 40, 217, 0.10);
       }
+
+      /* Teaching Method Card */
       .eli-method-box {
         padding: 18px 20px;
         border-inline-start: 4px solid #facc15;
         border-radius: 16px;
-        background: rgba(109, 40, 217, 0.05);
+        background: linear-gradient(135deg, rgba(109, 40, 217, 0.055), rgba(250, 204, 21, 0.05));
         border-top: 1px solid rgba(109, 40, 217, 0.10);
         border-right: 1px solid rgba(109, 40, 217, 0.10);
         border-bottom: 1px solid rgba(109, 40, 217, 0.10);
-        margin: 0 0 26px;
+        margin: 0 0 28px;
       }
-      .eli-method-box strong {
-        display: block;
+      .eli-method-head {
+        display: flex;
+        align-items: center;
+        gap: 8px;
         color: #5b21b6;
-        font-size: 12px;
+        font-size: 11.8px;
         font-weight: 900;
         text-transform: uppercase;
         letter-spacing: 1px;
@@ -2564,9 +2589,11 @@ def category_details(card_id):
       .eli-method-box p {
         margin: 0;
         color: #36254f;
-        font-size: 14.5px;
+        font-size: 14.3px;
         line-height: 1.65;
       }
+
+      /* Action Buttons */
       .eli-detail-actions {
         display: flex;
         gap: 12px;
@@ -2578,20 +2605,20 @@ def category_details(card_id):
         align-items: center;
         justify-content: center;
         gap: 8px;
-        min-height: 48px;
-        padding: 0 28px;
-        border-radius: 14px;
-        background: #facc15;
+        min-height: 50px;
+        padding: 0 30px;
+        border-radius: 15px;
+        background: linear-gradient(135deg, #facc15 0%, #fde047 100%);
         color: #24084a !important;
-        font-size: 15px;
+        font-size: 15.2px;
         font-weight: 900;
         text-decoration: none;
-        box-shadow: 0 10px 24px rgba(250, 204, 21, 0.38);
+        box-shadow: 0 12px 26px rgba(250, 204, 21, 0.40);
         transition: transform 0.22s ease, box-shadow 0.22s ease, filter 0.22s ease;
       }
       .eli-detail-cta-primary:hover {
         transform: translateY(-2px);
-        box-shadow: 0 14px 30px rgba(250, 204, 21, 0.52);
+        box-shadow: 0 16px 34px rgba(250, 204, 21, 0.54);
         filter: brightness(1.03);
       }
       .eli-detail-cta-secondary {
@@ -2599,12 +2626,12 @@ def category_details(card_id):
         align-items: center;
         justify-content: center;
         gap: 8px;
-        min-height: 48px;
-        padding: 0 22px;
-        border-radius: 14px;
-        background: transparent;
+        min-height: 50px;
+        padding: 0 24px;
+        border-radius: 15px;
+        background: #ffffff;
         color: #4c1d95 !important;
-        border: 1.5px solid rgba(109, 40, 217, 0.30);
+        border: 1.5px solid rgba(109, 40, 217, 0.28);
         font-size: 14.5px;
         font-weight: 850;
         text-decoration: none;
@@ -2617,88 +2644,102 @@ def category_details(card_id):
         transform: translateY(-2px);
       }
 
-      /* Right Photo Frame */
+      /* Right Photo Showcase */
       .eli-detail-photo-frame {
         position: relative;
-        background: linear-gradient(145deg, #f3ecfb, #fff9e6);
+        background: linear-gradient(145deg, #f3ecfb 0%, #fff8dc 100%);
         padding: 14px;
-        border-radius: 26px;
-        box-shadow: 0 20px 44px rgba(46, 16, 101, 0.14);
+        border-radius: 28px;
+        box-shadow: 0 22px 48px rgba(46, 16, 101, 0.14);
         border: 1.5px solid rgba(109, 40, 217, 0.14);
-        overflow: hidden;
       }
       .eli-detail-photo-inner {
         position: relative;
-        border-radius: 18px;
+        border-radius: 20px;
         overflow: hidden;
         background: #ffffff;
       }
       .eli-detail-photo-inner img {
         display: block;
         width: 100%;
-        height: clamp(290px, 34vw, 430px);
+        height: clamp(320px, 38vw, 470px);
         object-fit: cover;
-        transition: transform 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+        transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
       }
       .eli-detail-photo-frame:hover .eli-detail-photo-inner img {
         transform: scale(1.04);
       }
-      .eli-detail-photo-badge {
+      .eli-detail-photo-overlay {
         position: absolute;
-        left: 14px;
-        bottom: 14px;
-        display: inline-flex;
+        inset: auto 14px 14px 14px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+        flex-wrap: wrap;
+        padding: 12px 16px;
+        border-radius: 16px;
+        background: rgba(24, 8, 49, 0.78);
+        backdrop-filter: blur(12px);
+        -webkit-backdrop-filter: blur(12px);
+        border: 1px solid rgba(250, 204, 21, 0.40);
+        color: #ffffff;
+        box-shadow: 0 10px 24px rgba(0, 0, 0, 0.28);
+      }
+      .eli-photo-stat {
+        display: flex;
         align-items: center;
         gap: 8px;
-        padding: 8px 14px;
-        border-radius: 999px;
-        background: rgba(24, 8, 49, 0.78);
-        backdrop-filter: blur(10px);
-        -webkit-backdrop-filter: blur(10px);
-        border: 1px solid rgba(250, 204, 21, 0.45);
-        color: #ffffff;
-        font-size: 12px;
+        font-size: 12.5px;
         font-weight: 800;
-        box-shadow: 0 8px 20px rgba(0, 0, 0, 0.25);
       }
-      .eli-detail-photo-badge span {
+      .eli-photo-stat .gold {
         color: #facc15;
+        font-size: 14px;
+      }
+      .eli-photo-sub {
+        font-size: 11.5px;
+        font-weight: 700;
+        color: rgba(243, 236, 255, 0.84);
       }
 
-      /* Dark Mode Support */
+      /* Dark Mode */
       html[data-theme="dark"] .eli-detail-showcase,
       html.dark .eli-detail-showcase {
-        background: linear-gradient(155deg, #1b0b36 0%, #140729 100%) !important;
+        background: linear-gradient(155deg, #1b0b36 0%, #130626 100%) !important;
         border-color: rgba(250, 204, 21, 0.22) !important;
-        box-shadow: 0 24px 56px rgba(0, 0, 0, 0.48) !important;
-      }
-      html[data-theme="dark"] .eli-detail-backlink,
-      html.dark .eli-detail-backlink {
-        background: rgba(250, 204, 21, 0.12);
-        border-color: rgba(250, 204, 21, 0.28);
-        color: #facc15;
+        box-shadow: 0 24px 60px rgba(0, 0, 0, 0.48) !important;
       }
       html[data-theme="dark"] .eli-detail-format-pill,
       html.dark .eli-detail-format-pill {
         background: rgba(255, 255, 255, 0.08);
-        border-color: rgba(255, 255, 255, 0.18);
+        border-color: rgba(255, 255, 255, 0.16);
         color: #f3ecff;
       }
       html[data-theme="dark"] .eli-detail-copy h1,
       html.dark .eli-detail-copy h1,
       html[data-theme="dark"] .eli-detail-points li,
-      html.dark .eli-detail-points li {
+      html.dark .eli-detail-points li,
+      html[data-theme="dark"] .eli-hl-chip strong,
+      html.dark .eli-hl-chip strong {
         color: #ffffff !important;
       }
       html[data-theme="dark"] .eli-detail-desc,
       html.dark .eli-detail-desc,
       html[data-theme="dark"] .eli-method-box p,
-      html.dark .eli-method-box p {
-        color: rgba(241, 236, 255, 0.82) !important;
+      html.dark .eli-method-box p,
+      html[data-theme="dark"] .eli-hl-chip span,
+      html.dark .eli-hl-chip span {
+        color: rgba(241, 236, 255, 0.80) !important;
+      }
+      html[data-theme="dark"] .eli-hl-chip,
+      html.dark .eli-hl-chip {
+        background: rgba(255, 255, 255, 0.05);
+        border-color: rgba(250, 204, 21, 0.18);
       }
       html[data-theme="dark"] .eli-detail-points li .check-icon,
       html.dark .eli-detail-points li .check-icon {
-        background: rgba(250, 204, 21, 0.16);
+        background: rgba(250, 204, 21, 0.15);
         border-color: rgba(250, 204, 21, 0.45);
         color: #facc15;
       }
@@ -2708,12 +2749,13 @@ def category_details(card_id):
         border-color: rgba(250, 204, 21, 0.20);
         border-inline-start-color: #facc15;
       }
-      html[data-theme="dark"] .eli-method-box strong,
-      html.dark .eli-method-box strong {
+      html[data-theme="dark"] .eli-method-head,
+      html.dark .eli-method-head {
         color: #facc15;
       }
       html[data-theme="dark"] .eli-detail-cta-secondary,
       html.dark .eli-detail-cta-secondary {
+        background: rgba(255, 255, 255, 0.05);
         color: #facc15 !important;
         border-color: rgba(250, 204, 21, 0.42);
       }
@@ -2728,15 +2770,16 @@ def category_details(card_id):
         border-color: rgba(250, 204, 21, 0.25);
       }
 
-      @media (max-width: 860px) {
+      @media (max-width: 880px) {
         .eli-detail-grid { grid-template-columns: 1fr; }
         .eli-detail-photo-frame { order: -1; }
       }
+      @media (max-width: 560px) {
+        .eli-detail-highlights { grid-template-columns: 1fr; }
+        .eli-detail-actions { flex-direction: column; align-items: stretch; }
+      }
     </style>
     <div class="eli-detail-wrap">
-      <div class="eli-detail-backbar">
-        <a class="eli-detail-backlink" href="{{ url_for('courses') }}">← Back to Courses</a>
-      </div>
       <section class="eli-detail-showcase">
         <div class="eli-detail-grid">
           <div class="eli-detail-copy">
@@ -2746,20 +2789,47 @@ def category_details(card_id):
             </div>
             <h1>{{ card.title }}</h1>
             <p class="eli-detail-desc">{{ card.description }}</p>
+
+            <div class="eli-detail-highlights">
+              <div class="eli-hl-chip">
+                <strong>CEFR {{ card.minimum_level or 'A0' }}–C1</strong>
+                <span>Structured Levels</span>
+              </div>
+              <div class="eli-hl-chip">
+                <strong>Groups &amp; 1-on-1</strong>
+                <span>Flexible Classes</span>
+              </div>
+              <div class="eli-hl-chip">
+                <strong>ELI Biskra</strong>
+                <span>Certified Teachers</span>
+              </div>
+            </div>
+
             <ul class="eli-detail-points">
               {% for pt in points %}
-              <li><span class="check-icon">✓</span><span>{{ pt }}</span></li>
+              <li>
+                <span class="check-icon" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+                </span>
+                <span>{{ pt }}</span>
+              </li>
               {% endfor %}
             </ul>
+
             <div class="eli-method-box">
-              <strong>Our Teaching Method</strong>
+              <div class="eli-method-head">
+                <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>
+                <span>Our Teaching Method</span>
+              </div>
               <p>{{ teaching_method }}</p>
             </div>
+
             <div class="eli-detail-actions">
               <a class="eli-detail-cta-primary" href="{{ url_for('start_learning_choice', card_id=card.id) }}">Start Now →</a>
               <a class="eli-detail-cta-secondary" href="{{ url_for('placement_test_page') }}">Take Placement Test</a>
             </div>
           </div>
+
           <div class="eli-detail-photo-frame">
             <div class="eli-detail-photo-inner">
               {% if card.image_path %}
@@ -2767,7 +2837,17 @@ def category_details(card_id):
               {% else %}
                 <img src="{{ url_for('static', filename='big-ben.jpg') }}" alt="{{ card.title }}">
               {% endif %}
-              <div class="eli-detail-photo-badge"><span>★</span> CEFR A0–C1 · Certified Teachers</div>
+              <div class="eli-detail-photo-overlay">
+                <div class="eli-photo-stat">
+                  <span class="gold">★</span>
+                  {% if reviews_data.count > 0 %}
+                    <span>{{ "%.1f"|format(reviews_data.avg) }} · {{ reviews_data.count }} Student Review{{ 's' if reviews_data.count != 1 else '' }}</span>
+                  {% else %}
+                    <span>Certified ELI Program</span>
+                  {% endif %}
+                </div>
+                <span class="eli-photo-sub">Biskra &amp; Online</span>
+              </div>
             </div>
           </div>
         </div>
