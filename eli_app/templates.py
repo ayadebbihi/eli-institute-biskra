@@ -12494,37 +12494,55 @@ body.dark [class*="eyebrow"], body.dark [class*="kicker"], body.dark [class*="ta
     }
   }
 
-  /* === 2) توحيد طول وعرض الهيرو في كل الصفحات (باستثناء الرئيسية و Events) === */
+  /* === 2) توحيد طول وعرض الهيرو بكامل عرض الصفحة وتوسيط الشارة الصفراء === */
+  body.eli-unified-inner-hero {
+    overflow-x: clip !important;
+  }
   body.eli-unified-inner-hero :is(section.hero, .hero, .page-intro, .eli-hero, .tinfo-hero, .eli-pt-clean-hero) {
-    width: 100% !important;
-    max-width: 1180px !important;
+    width: 100vw !important;
+    max-width: 100vw !important;
     min-height: 190px !important;
     max-height: 280px !important;
-    margin: 14px auto 24px !important;
-    padding: 32px 30px !important;
-    border-radius: 24px !important;
+    margin-top: 0 !important;
+    margin-bottom: 26px !important;
+    margin-left: calc(50% - 50vw) !important;
+    margin-right: calc(50% - 50vw) !important;
+    padding: 32px 24px !important;
+    border-radius: 0 !important;
+    border-left: none !important;
+    border-right: none !important;
     box-sizing: border-box !important;
     display: flex !important;
     flex-direction: column !important;
+    align-items: center !important;
     justify-content: center !important;
+    text-align: center !important;
+  }
+  body.eli-unified-inner-hero :is(section.hero, .hero, .page-intro, .eli-hero, .tinfo-hero, .eli-pt-clean-hero) :is(.kicker, .eli-eyebrow, .hero-eyebrow, .hero-badge, .eyebrow, .badge) {
+    margin-left: auto !important;
+    margin-right: auto !important;
+    align-self: center !important;
+    text-align: center !important;
   }
   body.eli-unified-inner-hero :is(section.hero, .hero, .page-intro, .eli-hero, .tinfo-hero, .eli-pt-clean-hero) h1 {
     font-size: clamp(1.65rem, 2.8vw, 2.35rem) !important;
     line-height: 1.18 !important;
-    margin: 6px 0 8px !important;
+    margin: 6px auto 8px !important;
+    text-align: center !important;
   }
   body.eli-unified-inner-hero :is(section.hero, .hero, .page-intro, .eli-hero, .tinfo-hero, .eli-pt-clean-hero) p {
     font-size: clamp(0.92rem, 1.25vw, 1.04rem) !important;
     line-height: 1.5 !important;
     margin: 0 auto !important;
     max-width: 680px !important;
+    text-align: center !important;
   }
   @media (max-width: 640px) {
     body.eli-unified-inner-hero :is(section.hero, .hero, .page-intro, .eli-hero, .tinfo-hero, .eli-pt-clean-hero) {
       min-height: 160px !important;
       max-height: none !important;
-      padding: 24px 18px !important;
-      border-radius: 20px !important;
+      padding: 24px 16px !important;
+      border-radius: 0 !important;
     }
   }
 
