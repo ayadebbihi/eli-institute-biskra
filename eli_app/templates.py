@@ -12106,6 +12106,20 @@ body.dark [class*="eyebrow"], body.dark [class*="kicker"], body.dark [class*="ta
       linear-gradient(180deg, #0e041f 0%, #180831 52%, #110524 100%) !important;
   }
 
+  /* === 1) هيرو نظيف وبسيط بدون ازدحام === */
+  body.eli-pt-ux-v2 .eli-pt-clean-hero {
+    padding-top: 34px !important;
+    padding-bottom: 34px !important;
+    text-align: center !important;
+  }
+  body.eli-pt-ux-v2 .eli-pt-clean-hero h1 {
+    margin-bottom: 8px !important;
+    letter-spacing: -0.025em !important;
+  }
+  .eli-pt-hidden-clutter {
+    display: none !important;
+  }
+
   /* شارات سريعة مختصرة تحت العنوان */
   .eli-pt-meta-pills {
     display: flex;
@@ -12113,7 +12127,7 @@ body.dark [class*="eyebrow"], body.dark [class*="kicker"], body.dark [class*="ta
     justify-content: center;
     gap: 10px;
     flex-wrap: wrap;
-    margin: 14px auto 26px;
+    margin: 16px auto 28px;
     animation: eliUxUp 0.35s ease-out both;
   }
   .eli-pt-meta-pill {
@@ -12122,8 +12136,8 @@ body.dark [class*="eyebrow"], body.dark [class*="kicker"], body.dark [class*="ta
     gap: 6px;
     padding: 6px 14px;
     border-radius: 999px;
-    background: rgba(255, 255, 255, 0.9);
-    border: 1px solid rgba(109, 40, 217, 0.18);
+    background: rgba(255, 255, 255, 0.92);
+    border: 1px solid rgba(109, 40, 217, 0.16);
     color: #3b0764;
     font-size: 12.5px;
     font-weight: 800;
@@ -12143,16 +12157,16 @@ body.dark [class*="eyebrow"], body.dark [class*="kicker"], body.dark [class*="ta
     box-shadow: 0 0 0 2px rgba(109, 40, 217, 0.25);
   }
 
-  /* === 1) بطاقات الفئات الثلاث (Kids / Teens / Adults) === */
+  /* === 2) بطاقات الفئات الثلاث الفخمة (Kids / Teens / Adults) === */
   .eli-ux-cat-grid {
     display: grid !important;
     grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
-    gap: 22px !important;
+    gap: 24px !important;
     align-items: stretch !important;
-    margin: 10px auto 38px !important;
+    margin: 10px auto 40px !important;
   }
   @media (max-width: 900px) {
-    .eli-ux-cat-grid { grid-template-columns: 1fr !important; gap: 16px !important; }
+    .eli-ux-cat-grid { grid-template-columns: 1fr !important; gap: 18px !important; }
   }
 
   .eli-ux-cat-card {
@@ -12161,42 +12175,100 @@ body.dark [class*="eyebrow"], body.dark [class*="kicker"], body.dark [class*="ta
     display: flex !important;
     flex-direction: column !important;
     justify-content: space-between !important;
-    background: rgba(255, 255, 255, 0.96) !important;
-    border: 1.5px solid rgba(109, 40, 217, 0.14) !important;
-    border-radius: 24px !important;
-    padding: 26px 22px 22px !important;
-    box-shadow: 0 12px 32px rgba(46, 16, 101, 0.07) !important;
-    transition: transform 0.26s cubic-bezier(0.22, 1, 0.36, 1),
-                box-shadow 0.26s ease,
-                border-color 0.26s ease !important;
+    background: linear-gradient(165deg, #ffffff 0%, #fcfaff 65%, #f6f0ff 100%) !important;
+    border: 1.5px solid rgba(109, 40, 217, 0.15) !important;
+    border-radius: 26px !important;
+    padding: 30px 24px 24px !important;
+    box-shadow:
+      0 14px 34px rgba(46, 16, 101, 0.08),
+      inset 0 1px 0 rgba(255, 255, 255, 0.95) !important;
+    transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1),
+                box-shadow 0.28s ease,
+                border-color 0.28s ease !important;
     animation: eliUxUp 0.45s cubic-bezier(0.22, 1, 0.36, 1) both;
+    cursor: pointer;
   }
-  .eli-ux-cat-card:nth-child(2) { animation-delay: 0.07s; }
-  .eli-ux-cat-card:nth-child(3) { animation-delay: 0.14s; }
+  .eli-ux-cat-card:nth-child(2) { animation-delay: 0.08s; }
+  .eli-ux-cat-card:nth-child(3) { animation-delay: 0.16s; }
   .eli-ux-cat-card::before {
     content: "";
     position: absolute;
     top: 0; left: 0; right: 0;
-    height: 4px;
+    height: 5px;
     background: linear-gradient(90deg, #3b0764 0%, #7c3aed 52%, #facc15 100%);
+    pointer-events: none;
+  }
+  .eli-ux-cat-card::after {
+    content: "";
+    position: absolute;
+    top: -54px;
+    inset-inline-end: -54px;
+    width: 140px;
+    height: 140px;
+    border-radius: 999px;
+    background: radial-gradient(circle, rgba(250, 204, 21, 0.20) 0%, rgba(124, 58, 237, 0.06) 55%, transparent 72%);
+    pointer-events: none;
+    transition: transform 0.35s ease, opacity 0.35s ease;
   }
   .eli-ux-cat-card:hover {
-    transform: translateY(-7px) !important;
+    transform: translateY(-9px) !important;
     border-color: #facc15 !important;
-    box-shadow: 0 22px 48px rgba(46, 16, 101, 0.15), 0 0 0 3px rgba(250, 204, 21, 0.18) !important;
+    box-shadow:
+      0 24px 54px rgba(46, 16, 101, 0.16),
+      0 0 0 3px rgba(250, 204, 21, 0.22) !important;
+  }
+  .eli-ux-cat-card:hover::after {
+    transform: scale(1.18);
+  }
+  .eli-ux-cat-card:has(input:checked),
+  .eli-ux-cat-card.selected,
+  .eli-ux-cat-card.active {
+    border-color: #facc15 !important;
+    box-shadow:
+      0 20px 46px rgba(76, 29, 149, 0.22),
+      0 0 0 3px rgba(250, 204, 21, 0.40) !important;
   }
   html[data-theme="dark"] .eli-ux-cat-card,
   html.dark .eli-ux-cat-card {
-    background: rgba(31, 13, 62, 0.90) !important;
+    background: linear-gradient(165deg, rgba(38, 16, 76, 0.94) 0%, rgba(24, 9, 49, 0.96) 100%) !important;
     border-color: rgba(250, 204, 21, 0.22) !important;
-    box-shadow: 0 16px 38px rgba(0, 0, 0, 0.44) !important;
+    box-shadow: 0 18px 42px rgba(0, 0, 0, 0.46) !important;
   }
+  html[data-theme="dark"] .eli-ux-cat-card:hover,
+  html.dark .eli-ux-cat-card:hover {
+    border-color: #facc15 !important;
+    box-shadow: 0 24px 56px rgba(0, 0, 0, 0.62), 0 0 0 3px rgba(250, 204, 21, 0.24) !important;
+  }
+
+  /* أيقونة الفئة الفخمة أعلى البطاقة */
+  .eli-ux-cat-badge {
+    width: 54px;
+    height: 54px;
+    border-radius: 17px;
+    background: linear-gradient(145deg, #3b0764 0%, #6d28d9 100%);
+    border: 2px solid #facc15;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: 16px;
+    box-shadow: 0 10px 24px rgba(59, 7, 100, 0.24), 0 0 0 4px rgba(250, 204, 21, 0.14);
+    flex-shrink: 0;
+  }
+  .eli-ux-cat-badge svg {
+    width: 26px !important;
+    height: 26px !important;
+    stroke: #facc15 !important;
+    fill: none !important;
+    display: block !important;
+  }
+
   .eli-ux-cat-card h2,
   .eli-ux-cat-card h3 {
     color: #2e1065 !important;
     font-weight: 900 !important;
+    font-size: 1.38rem !important;
     letter-spacing: -0.02em;
-    margin-bottom: 6px !important;
+    margin: 0 0 8px !important;
   }
   html[data-theme="dark"] .eli-ux-cat-card h2,
   html[data-theme="dark"] .eli-ux-cat-card h3,
@@ -12214,7 +12286,7 @@ body.dark [class*="eyebrow"], body.dark [class*="kicker"], body.dark [class*="ta
   html[data-theme="dark"] .eli-ux-cat-card p,
   html.dark .eli-ux-cat-card p { color: rgba(241, 236, 255, 0.80) !important; }
 
-  /* === 2) قسم 4 Simple Steps كمسار بصري أفقي نظيف (Timeline Stepper) === */
+  /* === 3) قسم 4 Simple Steps كمسار بصري أفقي نظيف === */
   .eli-test-steps-section {
     position: relative !important;
     margin: 42px auto 28px !important;
@@ -12258,7 +12330,6 @@ body.dark [class*="eyebrow"], body.dark [class*="kicker"], body.dark [class*="ta
     grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
     gap: 18px !important;
   }
-  /* الخط الأفقي الرابط بين الخطوات الأربع على الشاشات الكبيرة */
   @media (min-width: 961px) {
     .eli-test-steps-grid::before {
       content: "";
@@ -12303,7 +12374,6 @@ body.dark [class*="eyebrow"], body.dark [class*="kicker"], body.dark [class*="ta
     background: rgba(39, 17, 77, 0.92) !important;
     border-color: rgba(250, 204, 21, 0.20) !important;
   }
-
   .eli-test-step-card .step-num {
     position: absolute !important;
     top: 12px !important;
@@ -12321,7 +12391,6 @@ body.dark [class*="eyebrow"], body.dark [class*="kicker"], body.dark [class*="ta
     background: rgba(250, 204, 21, 0.14) !important;
     color: #facc15 !important;
   }
-
   .eli-test-step-card .step-icon {
     width: 48px !important;
     height: 48px !important;
@@ -12334,7 +12403,6 @@ body.dark [class*="eyebrow"], body.dark [class*="kicker"], body.dark [class*="ta
     justify-content: center !important;
     margin: 0 auto 14px !important;
     box-shadow: 0 10px 22px rgba(59, 7, 100, 0.24) !important;
-    font-size: 20px !important;
   }
   .eli-test-step-card .step-icon svg {
     width: 22px !important;
@@ -12342,7 +12410,6 @@ body.dark [class*="eyebrow"], body.dark [class*="kicker"], body.dark [class*="ta
     stroke: #facc15 !important;
     fill: none !important;
   }
-
   .eli-test-step-card h3 {
     font-size: 15px !important;
     font-weight: 900 !important;
@@ -12352,8 +12419,6 @@ body.dark [class*="eyebrow"], body.dark [class*="kicker"], body.dark [class*="ta
   }
   html[data-theme="dark"] .eli-test-step-card h3,
   html.dark .eli-test-step-card h3 { color: #ffffff !important; }
-
-  /* تقليص النص إلى سطرين أنيقين فقط ليبقى التصميم نظيفاً وسريع القراءة */
   .eli-test-step-card p {
     margin: 0 !important;
     font-size: 12.5px !important;
@@ -12369,16 +12434,41 @@ body.dark [class*="eyebrow"], body.dark [class*="kicker"], body.dark [class*="ta
 </style>
 <script>
 (function(){
-  if (window.__ELI_PT_UX_V2) return;
-  window.__ELI_PT_UX_V2 = true;
+  if (window.__ELI_PT_UX_V3) return;
+  window.__ELI_PT_UX_V3 = true;
 
   var p = (window.location.pathname || '/').toLowerCase().replace(/\/+$/, '') || '/';
   if (p !== '/placement-test' && p !== '/test') return;
+
+  var CAT_ICONS = {
+    kids: '<svg viewBox="0 0 24 24" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>',
+    teens: '<svg viewBox="0 0 24 24" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 10L12 5 2 10l10 5 10-5z"/><path d="M6 12.5V17c0 1.4 2.7 2.5 6 2.5s6-1.1 6-2.5v-4.5"/></svg>',
+    adults: '<svg viewBox="0 0 24 24" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>'
+  };
 
   function isAr() {
     var l = (document.documentElement.getAttribute('lang') || '').toLowerCase();
     var d = (document.documentElement.getAttribute('dir') || document.body.getAttribute('dir') || '').toLowerCase();
     return l.indexOf('ar') === 0 || d === 'rtl';
+  }
+
+  function cleanHeroClutter() {
+    var h1 = document.querySelector('main h1, .hero h1, section h1');
+    if (!h1) return;
+    var hero = h1.closest('section, .hero, .eli-hero, header, div');
+    if (!hero || hero === document.body) return;
+    hero.classList.add('eli-pt-clean-hero');
+
+    // إخفاء أي فقرة أو شارات تحتوي على reading / grammar / vocabulary / audio داخل الهيرو فقط
+    var clutterRe = /(reading|grammar|vocabulary|audio|listening|القراءة|القواعد|المفردات|الاستماع|الصوت)/i;
+    hero.querySelectorAll('p, ul, .pills, .badges, .tags, .chips, .hero-meta, .meta, div > span').forEach(function(el) {
+      if (el.contains(h1) || el === h1) return;
+      if (el.closest('form, .eli-ux-cat-grid')) return;
+      var txt = (el.textContent || '').trim();
+      if (txt && clutterRe.test(txt)) {
+        el.classList.add('eli-pt-hidden-clutter');
+      }
+    });
   }
 
   function syncPills() {
@@ -12395,8 +12485,8 @@ body.dark [class*="eyebrow"], body.dark [class*="kicker"], body.dark [class*="ta
 
   function enhance() {
     document.body.classList.add('eli-pt-ux-v2');
+    cleanHeroClutter();
 
-    // البحث عن حاوية الفئات الثلاث (Kids / Teens / Adults) وتطبيق الشبكة الأنيقة عليها
     var allEls = Array.prototype.slice.call(
       document.querySelectorAll('main article, main .card, main label, section article, section .card, section label, form label')
     );
@@ -12416,11 +12506,21 @@ body.dark [class*="eyebrow"], body.dark [class*="kicker"], body.dark [class*="ta
       if (arr.length === 3 && !grid) {
         grid = par;
         par.classList.add('eli-ux-cat-grid');
-        arr.forEach(function(card) { card.classList.add('eli-ux-cat-card'); });
+        arr.forEach(function(card) {
+          card.classList.add('eli-ux-cat-card');
+          if (!card.querySelector('.eli-ux-cat-badge')) {
+            var low = (card.textContent || '').toLowerCase();
+            var svg = /(kids|أطفال)/.test(low) ? CAT_ICONS.kids : /(teens|مراهق)/.test(low) ? CAT_ICONS.teens : CAT_ICONS.adults;
+            var badge = document.createElement('div');
+            badge.className = 'eli-ux-cat-badge';
+            badge.setAttribute('aria-hidden', 'true');
+            badge.innerHTML = svg;
+            card.insertBefore(badge, card.firstChild);
+          }
+        });
       }
     });
 
-    // إضافة الشارات الثلاث السريعة أعلى البطاقات
     if (grid && !document.getElementById('eliPtMetaPills')) {
       var pills = document.createElement('div');
       pills.id = 'eliPtMetaPills';
@@ -12440,7 +12540,7 @@ body.dark [class*="eyebrow"], body.dark [class*="kicker"], body.dark [class*="ta
   var tmr = null;
   new MutationObserver(function(){
     clearTimeout(tmr);
-    tmr = setTimeout(syncPills, 80);
+    tmr = setTimeout(function(){ cleanHeroClutter(); syncPills(); }, 80);
   }).observe(document.documentElement, { attributes: true, attributeFilter: ['lang', 'dir'] });
 })();
 </script>
