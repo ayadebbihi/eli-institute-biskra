@@ -297,60 +297,79 @@ def placement_test_page():
         backdrop-filter: blur(8px) !important;
       }
 
-      /* حاوية اختيار الفئة العمرية */
+      /* قسم اختيار الفئة العمرية — عرض كامل للشاشة بدون بطاقة منفصلة */
       .placement-choice-wrap {
-        max-width: 1220px !important;
-        margin: 34px auto 44px !important;
-        padding: 40px 32px 38px !important;
-        border-radius: 28px !important;
+        width: 100vw !important;
+        max-width: 100vw !important;
+        margin: 0 calc(50% - 50vw) !important;
+        padding: 54px clamp(20px, 4vw, 64px) 62px !important;
+        border-radius: 0 !important;
+        border: none !important;
+        border-bottom: 1px solid rgba(109, 40, 217, 0.08) !important;
+        box-shadow: none !important;
         background: linear-gradient(180deg, #ffffff 0%, #faf6ff 100%) !important;
-        border: 1.5px solid rgba(109, 40, 217, 0.12) !important;
-        box-shadow: 0 22px 58px rgba(46, 16, 101, 0.08) !important;
       }
+      .placement-choice-wrap form {
+        max-width: 1320px !important;
+        margin: 0 auto !important;
+      }
+
+      /* ترويسات الأقسام الموحّدة مع صفحة تفاصيل الدورات */
       .placement-choice-wrap .eli-section-heading,
       .eli-test-steps-section .eli-section-heading {
         text-align: center !important;
-        max-width: 700px !important;
-        margin: 0 auto 32px !important;
+        max-width: 740px !important;
+        margin: 0 auto 40px !important;
       }
       .placement-choice-wrap .eli-eyebrow,
       .eli-test-steps-section .eli-eyebrow {
         display: inline-flex !important;
         align-items: center !important;
-        gap: 6px !important;
-        padding: 6px 16px !important;
+        gap: 8px !important;
+        padding: 7px 18px !important;
         border-radius: 999px !important;
         background: rgba(250, 204, 21, 0.16) !important;
-        border: 1.5px solid rgba(250, 204, 21, 0.52) !important;
+        border: 1.5px solid rgba(250, 204, 21, 0.55) !important;
         color: #5b21b6 !important;
-        font-size: 11.5px !important;
+        font-size: 11.8px !important;
         font-weight: 900 !important;
-        letter-spacing: 1.15px !important;
+        letter-spacing: 1.2px !important;
         text-transform: uppercase !important;
-        margin-bottom: 12px !important;
+        margin-bottom: 14px !important;
       }
       .placement-choice-wrap .eli-section-heading h2,
       .eli-test-steps-section .eli-section-heading h2 {
-        margin: 0 0 10px !important;
-        font-size: clamp(24px, 3vw, 34px) !important;
+        margin: 0 0 14px !important;
+        font-size: clamp(28px, 3.4vw, 40px) !important;
         font-weight: 900 !important;
         color: #24084a !important;
         letter-spacing: -0.02em !important;
+        line-height: 1.16 !important;
+      }
+      .placement-choice-wrap .eli-section-heading h2::after,
+      .eli-test-steps-section .eli-section-heading h2::after {
+        content: "" !important;
+        display: block !important;
+        width: 78px !important;
+        height: 4px !important;
+        border-radius: 999px !important;
+        margin: 14px auto 0 !important;
+        background: linear-gradient(90deg, #5b21b6 0%, #facc15 100%) !important;
       }
       .placement-choice-wrap .eli-section-heading p,
       .eli-test-steps-section .eli-section-heading p {
         margin: 0 !important;
         color: #61507a !important;
-        font-size: 15.2px !important;
-        line-height: 1.65 !important;
+        font-size: 15.6px !important;
+        line-height: 1.7 !important;
       }
 
-      /* بطاقات الفئات الثلاث */
+      /* بطاقات الفئات الثلاث — UX واضح وتفاعلي */
       .placement-category-grid {
         display: grid !important;
         grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
-        gap: 24px !important;
-        margin-bottom: 30px !important;
+        gap: 26px !important;
+        margin-bottom: 36px !important;
       }
       .placement-category-grid label.category {
         position: relative !important;
@@ -361,26 +380,26 @@ def placement_test_page():
         overflow: hidden !important;
         background: #ffffff !important;
         border: 2px solid rgba(109, 40, 217, 0.12) !important;
-        box-shadow: 0 14px 34px rgba(46, 16, 101, 0.07) !important;
+        box-shadow: 0 14px 36px rgba(46, 16, 101, 0.06) !important;
         cursor: pointer !important;
         transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.35s ease, border-color 0.3s ease !important;
       }
       .placement-category-grid label.category:hover {
         transform: translateY(-7px) !important;
-        border-color: rgba(109, 40, 217, 0.38) !important;
-        box-shadow: 0 24px 50px rgba(46, 16, 101, 0.14) !important;
+        border-color: rgba(109, 40, 217, 0.36) !important;
+        box-shadow: 0 24px 52px rgba(46, 16, 101, 0.13) !important;
       }
       .placement-category-grid label.category:has(input:checked) {
-        transform: translateY(-6px) !important;
+        transform: translateY(-7px) !important;
         border-color: #facc15 !important;
         box-shadow:
-          0 0 0 4px rgba(250, 204, 21, 0.28),
-          0 24px 52px rgba(46, 16, 101, 0.18) !important;
+          0 0 0 4px rgba(250, 204, 21, 0.30),
+          0 26px 56px rgba(46, 16, 101, 0.18) !important;
       }
       .placement-category-grid label.category .category-photo {
         position: relative !important;
         display: block !important;
-        height: 215px !important;
+        height: 230px !important;
         overflow: hidden !important;
         background: #1e0b3a !important;
       }
@@ -419,25 +438,25 @@ def placement_test_page():
         display: flex !important;
         flex-direction: column !important;
         gap: 6px !important;
-        padding: 22px 22px 24px !important;
+        padding: 24px 24px 26px !important;
         flex: 1 !important;
       }
       .placement-category-grid label.category .category-copy strong {
-        font-size: 20px !important;
+        font-size: 21px !important;
         font-weight: 900 !important;
         color: #24084a !important;
         line-height: 1.25 !important;
       }
       .placement-category-grid label.category .category-copy small {
         display: inline-block !important;
-        font-size: 12.8px !important;
+        font-size: 13px !important;
         font-weight: 800 !important;
         color: #6d28d9 !important;
         margin-bottom: 4px !important;
       }
       .placement-category-grid label.category .category-copy .category-hint {
-        font-size: 14px !important;
-        line-height: 1.62 !important;
+        font-size: 14.3px !important;
+        line-height: 1.66 !important;
         color: #5d4d75 !important;
       }
       .placement-category-grid label.category .category-check {
@@ -445,14 +464,14 @@ def placement_test_page():
         top: 14px !important;
         inset-inline-end: 14px !important;
         z-index: 3 !important;
-        width: 34px !important;
-        height: 34px !important;
+        width: 36px !important;
+        height: 36px !important;
         border-radius: 50% !important;
         display: grid !important;
         place-items: center !important;
         font-size: 16px !important;
         font-weight: 900 !important;
-        background: rgba(255, 255, 255, 0.85) !important;
+        background: rgba(255, 255, 255, 0.88) !important;
         color: transparent !important;
         border: 2px solid rgba(109, 40, 217, 0.24) !important;
         transition: all 0.25s ease !important;
@@ -461,7 +480,7 @@ def placement_test_page():
         background: linear-gradient(135deg, #facc15 0%, #eab308 100%) !important;
         color: #24084a !important;
         border-color: #ffffff !important;
-        transform: scale(1.08) !important;
+        transform: scale(1.1) !important;
         box-shadow: 0 8px 20px rgba(234, 179, 8, 0.45) !important;
       }
 
@@ -470,76 +489,120 @@ def placement_test_page():
         display: flex !important;
         align-items: center !important;
         justify-content: center !important;
-        max-width: 440px !important;
-        margin: 6px auto 0 !important;
-        padding: 16px 32px !important;
+        max-width: 460px !important;
+        margin: 0 auto !important;
+        padding: 17px 34px !important;
         border-radius: 16px !important;
-        font-size: 16.5px !important;
+        font-size: 17px !important;
         font-weight: 900 !important;
         background: linear-gradient(135deg, #facc15 0%, #f59e0b 100%) !important;
         color: #24084a !important;
         border: none !important;
-        box-shadow: 0 14px 32px rgba(245, 158, 11, 0.34) !important;
+        box-shadow: 0 16px 34px rgba(245, 158, 11, 0.34) !important;
         transition: transform 0.25s ease, box-shadow 0.25s ease !important;
       }
       .placement-start-btn:hover {
         transform: translateY(-3px) !important;
-        box-shadow: 0 20px 40px rgba(245, 158, 11, 0.44) !important;
+        box-shadow: 0 22px 44px rgba(245, 158, 11, 0.46) !important;
       }
 
-      /* قسم الخطوات الأربع */
+      /* قسم How It Works — مطابق تماماً لتصميم What You'll Learn في صفحة التفاصيل */
       .eli-test-steps-section {
-        max-width: 1220px !important;
-        margin: 10px auto 64px !important;
-        padding: 0 20px !important;
+        width: 100vw !important;
+        max-width: 100vw !important;
+        margin: 0 calc(50% - 50vw) !important;
+        padding: 62px clamp(20px, 4vw, 64px) 74px !important;
+        background: linear-gradient(180deg, #faf6ff 0%, #ffffff 100%) !important;
       }
       .eli-test-steps-grid {
+        max-width: 1320px !important;
+        margin: 0 auto !important;
         display: grid !important;
         grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
-        gap: 20px !important;
+        gap: 22px !important;
       }
       .eli-test-step-card {
         position: relative !important;
         overflow: hidden !important;
-        padding: 26px 22px 24px !important;
-        border-radius: 22px !important;
-        background: linear-gradient(165deg, #ffffff 0%, #faf6ff 100%) !important;
+        padding: 28px 26px 26px !important;
+        border-radius: 24px !important;
+        background: linear-gradient(160deg, #ffffff 0%, #faf6ff 100%) !important;
         border: 1.5px solid rgba(109, 40, 217, 0.12) !important;
-        box-shadow: 0 12px 30px rgba(46, 16, 101, 0.06) !important;
-        transition: transform 0.3s ease, border-color 0.3s ease, box-shadow 0.3s ease !important;
+        box-shadow: 0 14px 36px rgba(46, 16, 101, 0.06) !important;
+        transition: transform 0.4s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.35s ease, border-color 0.35s ease !important;
+      }
+      .eli-test-step-card::before {
+        content: "" !important;
+        position: absolute !important;
+        top: 0 !important;
+        left: 0 !important;
+        right: 0 !important;
+        height: 4px !important;
+        background: linear-gradient(90deg, #5b21b6, #facc15) !important;
+        transform: scaleX(0) !important;
+        transform-origin: left !important;
+        transition: transform 0.4s cubic-bezier(0.22, 1, 0.36, 1) !important;
       }
       .eli-test-step-card:hover {
-        transform: translateY(-6px) !important;
+        transform: translateY(-7px) !important;
         border-color: rgba(250, 204, 21, 0.65) !important;
-        box-shadow: 0 22px 44px rgba(46, 16, 101, 0.12) !important;
+        box-shadow: 0 24px 52px rgba(46, 16, 101, 0.13) !important;
+      }
+      .eli-test-step-card:hover::before {
+        transform: scaleX(1) !important;
       }
       .eli-test-step-card .step-icon {
-        width: 48px !important;
-        height: 48px !important;
-        border-radius: 14px !important;
+        width: 52px !important;
+        height: 52px !important;
+        border-radius: 16px !important;
         display: grid !important;
         place-items: center !important;
         background: linear-gradient(135deg, #2e1065 0%, #6d28d9 100%) !important;
         color: #facc15 !important;
-        margin-bottom: 16px !important;
-        box-shadow: 0 10px 20px rgba(91, 33, 182, 0.22) !important;
+        margin-bottom: 18px !important;
+        box-shadow: 0 10px 22px rgba(91, 33, 182, 0.24) !important;
+        transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1) !important;
+      }
+      .eli-test-step-card:hover .step-icon {
+        transform: scale(1.08) rotate(-4deg) !important;
       }
       .eli-test-step-card .step-num {
         position: absolute !important;
-        top: 18px !important;
-        inset-inline-end: 20px !important;
+        top: 24px !important;
+        inset-inline-end: 24px !important;
         font-size: 26px !important;
         font-weight: 900 !important;
-        color: rgba(109, 40, 217, 0.15) !important;
+        letter-spacing: -0.04em !important;
+        color: rgba(109, 40, 217, 0.16) !important;
         line-height: 1 !important;
+        transition: color 0.3s ease !important;
+      }
+      .eli-test-step-card:hover .step-num {
+        color: rgba(234, 179, 8, 0.55) !important;
+      }
+      .eli-test-step-card h3 {
+        margin: 0 0 9px !important;
+        color: #24084a !important;
+        font-size: 18.5px !important;
+        font-weight: 900 !important;
+        line-height: 1.3 !important;
+      }
+      .eli-test-step-card p {
+        margin: 0 !important;
+        color: #5d4d75 !important;
+        font-size: 14.3px !important;
+        line-height: 1.68 !important;
       }
 
       /* دعم الوضع الداكن (Dark Mode) */
       html[data-theme="dark"] .placement-choice-wrap,
       html.dark .placement-choice-wrap {
-        background: linear-gradient(180deg, #1b0b36 0%, #130627 100%) !important;
-        border-color: rgba(250, 204, 21, 0.20) !important;
-        box-shadow: 0 24px 58px rgba(0, 0, 0, 0.45) !important;
+        background: linear-gradient(180deg, #130627 0%, #190933 100%) !important;
+        border-bottom-color: rgba(250, 204, 21, 0.12) !important;
+      }
+      html[data-theme="dark"] .eli-test-steps-section,
+      html.dark .eli-test-steps-section {
+        background: linear-gradient(180deg, #190933 0%, #110522 100%) !important;
       }
       html[data-theme="dark"] .placement-choice-wrap .eli-eyebrow,
       html.dark .placement-choice-wrap .eli-eyebrow,
@@ -573,9 +636,13 @@ def placement_test_page():
       html.dark .placement-category-grid label.category,
       html[data-theme="dark"] .eli-test-step-card,
       html.dark .eli-test-step-card {
-        background: linear-gradient(165deg, #210e42 0%, #16082c 100%) !important;
+        background: linear-gradient(160deg, #1d0c3a 0%, #140728 100%) !important;
         border-color: rgba(250, 204, 21, 0.18) !important;
-        box-shadow: 0 16px 38px rgba(0, 0, 0, 0.42) !important;
+        box-shadow: 0 18px 40px rgba(0, 0, 0, 0.38) !important;
+      }
+      html[data-theme="dark"] .eli-test-step-card:hover,
+      html.dark .eli-test-step-card:hover {
+        border-color: rgba(250, 204, 21, 0.55) !important;
       }
       html[data-theme="dark"] .placement-category-grid label.category .category-copy small,
       html.dark .placement-category-grid label.category .category-copy small {
@@ -586,13 +653,13 @@ def placement_test_page():
         color: rgba(250, 204, 21, 0.18) !important;
       }
 
-      @media (max-width: 960px) {
+      @media (max-width: 1024px) {
         .placement-category-grid { grid-template-columns: 1fr !important; }
         .eli-test-steps-grid { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; }
-        .placement-choice-wrap { padding: 28px 18px !important; }
       }
-      @media (max-width: 580px) {
+      @media (max-width: 600px) {
         .eli-test-steps-grid { grid-template-columns: 1fr !important; }
+        .placement-choice-wrap, .eli-test-steps-section { padding-inline: 18px !important; }
       }
     </style>
     <section class="hero page-intro placement-hero">
