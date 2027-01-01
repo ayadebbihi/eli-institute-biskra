@@ -12545,6 +12545,40 @@ body.dark [class*="eyebrow"], body.dark [class*="kicker"], body.dark [class*="ta
       border-radius: 0 !important;
     }
   }
+  /* === 2b) Hero Spotlight & Gold Accent === */
+  body.eli-unified-inner-hero :is(section.hero, .hero, .page-intro, .eli-hero, .tinfo-hero, .eli-pt-clean-hero) {
+    position: relative !important;
+    overflow: hidden !important;
+  }
+  body.eli-unified-inner-hero :is(section.hero, .hero, .page-intro, .eli-hero, .tinfo-hero, .eli-pt-clean-hero) > * {
+    position: relative;
+    z-index: 2;
+  }
+  body.eli-unified-inner-hero :is(section.hero, .hero, .page-intro, .eli-hero, .tinfo-hero, .eli-pt-clean-hero)::before {
+    content: "" !important;
+    position: absolute !important;
+    inset: 0 !important;
+    background:
+      radial-gradient(ellipse 65% 85% at 50% 45%, rgba(46, 16, 101, 0.36) 0%, transparent 72%),
+      radial-gradient(circle at 50% 100%, rgba(250, 204, 21, 0.14) 0%, transparent 55%) !important;
+    pointer-events: none !important;
+    z-index: 1 !important;
+  }
+  body.eli-unified-inner-hero :is(section.hero, .hero, .page-intro, .eli-hero, .tinfo-hero, .eli-pt-clean-hero)::after {
+    content: "" !important;
+    position: absolute !important;
+    top: auto !important;
+    left: 0 !important;
+    right: 0 !important;
+    bottom: 0 !important;
+    width: auto !important;
+    height: 2px !important;
+    border-radius: 0 !important;
+    background: linear-gradient(90deg, transparent 0%, rgba(250, 204, 21, 0.35) 20%, rgba(250, 204, 21, 0.95) 50%, rgba(250, 204, 21, 0.35) 80%, transparent 100%) !important;
+    box-shadow: 0 0 12px rgba(250, 204, 21, 0.45) !important;
+    pointer-events: none !important;
+    z-index: 3 !important;
+  }
 
   /* === 3) لمسة فخامة إضافية لصفحة الاختبار وبطاقات الصور الأصلية === */
   body.eli-pt-clean .eli-pt-anim-card {
