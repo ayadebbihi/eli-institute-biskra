@@ -903,66 +903,409 @@ def contact():
     </section>
 
     <style>
-      .eli-contact-hero{position:relative;isolation:isolate;overflow:hidden;padding:clamp(38px,5vw,66px) clamp(24px,4vw,54px)!important;margin-bottom:28px;background:linear-gradient(120deg,rgba(35,14,67,.94),rgba(78,39,127,.88) 58%,rgba(113,77,158,.78)),url("{{ url_for('static', filename='big-ben.jpg') }}") center 45%/cover;border-radius:28px;box-shadow:0 20px 50px rgba(48,20,82,.2)}
-      .eli-contact-orb{position:absolute;border-radius:50%;filter:blur(50px);opacity:.38;pointer-events:none;z-index:-1;animation:eliContactOrb 8s ease-in-out infinite alternate}
-      .eli-contact-orb.orb-1{width:260px;height:260px;top:-70px;left:-50px;background:radial-gradient(circle,#ffde00,transparent 70%)}
-      .eli-contact-orb.orb-2{width:300px;height:300px;bottom:-90px;right:-50px;background:radial-gradient(circle,#f20b59,#a463f2,transparent 70%);animation-delay:-4s}
-      @keyframes eliContactOrb{0%{transform:translate3d(0,0,0) scale(1)}100%{transform:translate3d(24px,18px,0) scale(1.12)}}
-      .eli-contact-hero-inner{max-width:780px;margin:0 auto;text-align:center}
-      .eli-contact-live-badge{display:inline-flex;align-items:center;gap:8px;padding:7px 16px;border-radius:999px;background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.28);color:#ffde00;font-size:11px;font-weight:900;letter-spacing:1.5px;margin-bottom:14px;backdrop-filter:blur(8px)}
-      .eli-contact-live-badge .pulse-dot{width:8px;height:8px;border-radius:50%;background:#22c55e;box-shadow:0 0 0 0 rgba(34,197,94,.7);animation:eliGreenPulse 2s infinite}
-      @keyframes eliGreenPulse{0%{box-shadow:0 0 0 0 rgba(34,197,94,.7)}70%{box-shadow:0 0 0 9px rgba(34,197,94,0)}100%{box-shadow:0 0 0 0 rgba(34,197,94,0)}}
-      .eli-contact-hero h1{margin:0 0 14px;font-size:clamp(32px,4.4vw,54px);line-height:1.1}
-      .eli-contact-hero p{margin:0 auto 24px;max-width:650px;font-size:clamp(16px,1.25vw,18.5px);color:rgba(255,255,255,.92)}
-      .eli-contact-hero-actions{display:flex;justify-content:center;gap:12px;flex-wrap:wrap}
+      /* === ELI Contact Us — Clean Organized Luxury Layout === */
+      .eli-contact-orb { display: none !important; }
 
-      /* 4 Contact Channel Cards */
-      .eli-contact-channels{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:18px;margin-bottom:30px}
-      .eli-channel-card{display:flex;flex-direction:column;padding:24px 22px;border-radius:22px;border:1px solid #e7dcf3;background:linear-gradient(160deg,#ffffff 0%,#fcfaff 100%);box-shadow:0 10px 28px rgba(48,16,91,.06)}
-      .eli-channel-card::before{content:"";position:absolute;inset:0 0 auto;height:4px;background:linear-gradient(90deg,#5d2d86,#ffde00)}
-      .eli-channel-top{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px}
-      .eli-channel-top .info-icon{margin:0;width:50px;height:50px;border-radius:16px;font-size:23px}
-      .eli-channel-tag{padding:5px 11px;border-radius:999px;background:#f3ebfc;color:#5d2d86;font-size:11px;font-weight:850;letter-spacing:.4px}
-      .eli-channel-card h3{margin:0 0 8px;font-size:20px;color:var(--purple-dark)}
-      .eli-channel-card p{margin:0 0 18px;font-size:14.5px;line-height:1.75;color:var(--muted);flex:1}
-      .eli-phone-links{display:grid;gap:6px}
-      .eli-phone-links a{font-size:18px;font-weight:850;color:var(--purple);text-decoration:none}
-      .eli-phone-links a:hover{color:#28104f;text-decoration:underline}
-      .eli-channel-btn{display:inline-flex;align-items:center;justify-content:space-between;gap:8px;padding:11px 15px;border-radius:13px;background:#f5effc;color:var(--purple)!important;font-size:13px;font-weight:850;text-decoration:none;border:1px solid #e6daf5;transition:all .2s ease}
-      .eli-channel-btn:hover{background:var(--purple);color:#fff!important;transform:translateY(-2px)}
+      .eli-contact-hero {
+        position: relative;
+        isolation: isolate;
+        overflow: hidden;
+        background:
+          linear-gradient(125deg, rgba(35, 14, 67, 0.93), rgba(78, 39, 127, 0.86) 58%, rgba(113, 77, 158, 0.78)),
+          url("{{ url_for('static', filename='big-ben.jpg') }}") center 45% / cover;
+      }
+      .eli-contact-hero-inner {
+        max-width: 780px;
+        margin: 0 auto;
+        text-align: center;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 10px;
+      }
+      .eli-contact-live-badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        padding: 6px 16px;
+        border-radius: 999px;
+        background: rgba(250, 204, 21, 0.14);
+        border: 1px solid rgba(250, 204, 21, 0.55);
+        color: #ffde00;
+        font-size: 11px;
+        font-weight: 900;
+        letter-spacing: 1.4px;
+        backdrop-filter: blur(8px);
+      }
+      .eli-contact-live-badge .pulse-dot {
+        width: 8px;
+        height: 8px;
+        border-radius: 50%;
+        background: #22c55e;
+        box-shadow: 0 0 0 0 rgba(34, 197, 94, 0.7);
+        animation: eliGreenPulse 2s infinite;
+      }
+      @keyframes eliGreenPulse {
+        0% { box-shadow: 0 0 0 0 rgba(34, 197, 94, 0.7); }
+        70% { box-shadow: 0 0 0 9px rgba(34, 197, 94, 0); }
+        100% { box-shadow: 0 0 0 0 rgba(34, 197, 94, 0); }
+      }
+      .eli-contact-hero-actions {
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        gap: 12px;
+        flex-wrap: wrap;
+        margin-top: 8px;
+      }
 
-      /* Split Form & Visual Showcase */
-      .eli-contact-split-section{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(300px,.9fr);gap:24px;align-items:start;margin-bottom:30px}
-      .eli-contact-form-card{margin:0;padding:clamp(24px,3.5vw,38px);border-radius:26px}
-      .eli-contact-eyebrow{display:inline-block;color:var(--purple);font-size:11px;font-weight:900;letter-spacing:1.6px;text-transform:uppercase;margin-bottom:6px}
-      .eli-contact-form-card h2{font-size:clamp(26px,2.8vw,34px);margin:4px 0 10px}
-      .eli-form-row{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
-      .eli-contact-visual-stack{display:grid;gap:20px}
-      .eli-contact-image-wrap{background:linear-gradient(145deg,#f4edfb,#fff9e6);border:1px solid #eadff4;border-radius:26px;padding:16px;box-shadow:0 16px 38px rgba(48,16,91,.1)}
-      .eli-poster-badge{font-size:10px;letter-spacing:1.6px;font-weight:900;color:#5d2d86;padding:6px 8px 12px}
-      .eli-contact-image{display:block;width:100%;height:clamp(220px,25vw,310px);object-fit:contain;border-radius:18px;background:#fff}
-      .eli-map-showcase-card{margin:0;padding:24px;border-radius:24px;background:linear-gradient(145deg,#ffffff,#faf6ff)}
+      /* 1) 4 Contact Channel Cards — Equal Height & Crisp Alignment */
+      .eli-contact-channels {
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 20px;
+        align-items: stretch;
+        max-width: 1180px;
+        margin: 8px auto 34px;
+      }
+      .eli-channel-card {
+        position: relative !important;
+        overflow: hidden !important;
+        display: flex !important;
+        flex-direction: column !important;
+        height: 100%;
+        padding: 24px 20px 20px !important;
+        border-radius: 22px !important;
+        border: 1.5px solid rgba(109, 40, 217, 0.14) !important;
+        background: linear-gradient(165deg, #ffffff 0%, #faf7ff 100%) !important;
+        box-shadow: 0 10px 28px rgba(46, 16, 101, 0.06) !important;
+        transition: transform 0.25s ease, box-shadow 0.25s ease, border-color 0.25s ease;
+      }
+      .eli-channel-card::before {
+        content: "";
+        position: absolute;
+        top: 0; left: 0; right: 0;
+        height: 4px;
+        background: linear-gradient(90deg, #3b0764 0%, #7c3aed 55%, #facc15 100%);
+      }
+      .eli-channel-card:hover {
+        transform: translateY(-5px);
+        border-color: rgba(250, 204, 21, 0.85) !important;
+        box-shadow: 0 18px 38px rgba(46, 16, 101, 0.12) !important;
+      }
+      .eli-channel-top {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+        margin-bottom: 14px;
+      }
+      .eli-channel-top .info-icon {
+        margin: 0;
+        width: 46px;
+        height: 46px;
+        border-radius: 14px;
+        font-size: 21px;
+        display: grid;
+        place-items: center;
+        background: linear-gradient(145deg, #f5effd, #ede4fb);
+        border: 1px solid rgba(109, 40, 217, 0.14);
+      }
+      .eli-channel-tag {
+        padding: 4px 11px;
+        border-radius: 999px;
+        background: rgba(109, 40, 217, 0.08);
+        color: #5b21b6;
+        font-size: 11px;
+        font-weight: 850;
+        letter-spacing: 0.3px;
+      }
+      .eli-channel-card h3 {
+        margin: 0 0 8px;
+        font-size: 18px;
+        font-weight: 900;
+        color: var(--purple-dark, #2e1065);
+      }
+      .eli-channel-card p {
+        margin: 0 0 18px;
+        font-size: 13.8px;
+        line-height: 1.65;
+        color: var(--muted, #5b4b73);
+        flex: 1;
+      }
+      .eli-phone-links {
+        display: flex;
+        flex-direction: column;
+        gap: 5px;
+      }
+      .eli-phone-links a {
+        font-size: 16.5px;
+        font-weight: 850;
+        color: var(--purple, #4c1d95);
+        text-decoration: none;
+      }
+      .eli-phone-links a:hover { text-decoration: underline; }
+      .eli-channel-btn {
+        margin-top: auto;
+        display: inline-flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+        padding: 10px 14px;
+        border-radius: 12px;
+        background: #f5effc;
+        color: var(--purple, #4c1d95) !important;
+        font-size: 12.8px;
+        font-weight: 850;
+        text-decoration: none;
+        border: 1px solid rgba(109, 40, 217, 0.16);
+        transition: all 0.2s ease;
+      }
+      .eli-channel-btn:hover {
+        background: linear-gradient(135deg, #3b0764, #6d28d9);
+        color: #facc15 !important;
+        border-color: #facc15;
+        transform: translateY(-1px);
+      }
 
-      /* FAQ Accordion */
-      .eli-faq-section{padding:clamp(26px,4vw,42px);border-radius:26px;margin-bottom:28px}
-      .eli-faq-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;max-width:1180px;margin:0 auto}
-      .eli-faq-item{padding:18px 20px;border:1px solid #e7dcf3;border-radius:18px;background:#fcfaff;transition:border-color .2s,box-shadow .2s}
-      .eli-faq-item[open]{background:#fff;border-color:#b897e0;box-shadow:0 10px 26px rgba(77,42,135,.08)}
-      .eli-faq-item summary{font-weight:850;color:var(--purple-dark);font-size:15.5px;cursor:pointer;list-style:none;display:flex;align-items:center;justify-content:space-between;gap:12px}
-      .eli-faq-item summary::-webkit-details-marker{display:none}
-      .eli-faq-item summary::after{content:"＋";flex-shrink:0;width:28px;height:28px;border-radius:50%;background:#f1e8fb;color:var(--purple);display:grid;place-items:center;font-weight:900;transition:transform .2s,background .2s}
-      .eli-faq-item[open] summary::after{content:"−";background:var(--yellow);color:#28104f;transform:rotate(180deg)}
-      .eli-faq-item p{margin:12px 0 0;color:var(--muted);font-size:14.5px;line-height:1.7}
+      /* 2) Main Split Section: Inquiry Form + Campus Visual Stack */
+      .eli-contact-split-section {
+        display: grid;
+        grid-template-columns: minmax(0, 1.18fr) minmax(300px, 0.82fr);
+        gap: 26px;
+        align-items: stretch;
+        max-width: 1180px;
+        margin: 0 auto 36px;
+      }
+      .eli-contact-form-card {
+        margin: 0 !important;
+        padding: clamp(24px, 3vw, 36px) !important;
+        border-radius: 24px !important;
+        border: 1.5px solid rgba(109, 40, 217, 0.14) !important;
+        box-shadow: 0 14px 36px rgba(46, 16, 101, 0.07) !important;
+      }
+      .eli-contact-eyebrow {
+        display: inline-block;
+        color: #6d28d9;
+        font-size: 11px;
+        font-weight: 900;
+        letter-spacing: 1.5px;
+        text-transform: uppercase;
+        margin-bottom: 6px;
+      }
+      .eli-contact-form-card h2 {
+        font-size: clamp(24px, 2.5vw, 30px);
+        font-weight: 900;
+        margin: 2px 0 8px;
+        color: var(--purple-dark, #2e1065);
+      }
+      .eli-form-row {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 14px;
+      }
+      .eli-contact-form-card .field {
+        margin-bottom: 14px;
+      }
+      .eli-contact-form-card label {
+        display: block;
+        font-size: 13px;
+        font-weight: 800;
+        margin-bottom: 6px;
+        color: var(--purple-dark, #2e1065);
+      }
+      .eli-contact-form-card input,
+      .eli-contact-form-card select,
+      .eli-contact-form-card textarea {
+        width: 100% !important;
+        padding: 12px 14px !important;
+        border: 1.5px solid rgba(109, 40, 217, 0.18) !important;
+        border-radius: 12px !important;
+        background: #fcfaff !important;
+        font-size: 14px !important;
+        transition: border-color 0.2s ease, box-shadow 0.2s ease, background 0.2s ease;
+        box-sizing: border-box;
+      }
+      .eli-contact-form-card input:focus,
+      .eli-contact-form-card select:focus,
+      .eli-contact-form-card textarea:focus {
+        outline: none !important;
+        border-color: #7c3aed !important;
+        background: #ffffff !important;
+        box-shadow: 0 0 0 3px rgba(124, 58, 237, 0.14) !important;
+      }
 
-      .eli-contact-cta{display:flex;align-items:center;justify-content:space-between;gap:24px;flex-wrap:wrap;padding:clamp(26px,4vw,42px);background:linear-gradient(120deg,#fff 0%,#f5effb 100%);border:1px solid #e9def3;border-radius:26px}
-      .eli-contact-cta h2{margin:4px 0 8px;font-size:clamp(25px,2.8vw,34px)}
-      .eli-contact-cta p{margin:0;color:var(--muted)}
+      .eli-contact-visual-stack {
+        display: flex;
+        flex-direction: column;
+        gap: 20px;
+      }
+      .eli-contact-image-wrap {
+        background: linear-gradient(145deg, #f5effd, #fffbeb);
+        border: 1.5px solid rgba(109, 40, 217, 0.14);
+        border-radius: 24px;
+        padding: 16px;
+        box-shadow: 0 12px 32px rgba(46, 16, 101, 0.08);
+      }
+      .eli-poster-badge {
+        font-size: 10.5px;
+        letter-spacing: 1.4px;
+        font-weight: 900;
+        color: #5b21b6;
+        padding: 4px 6px 10px;
+      }
+      .eli-contact-image {
+        display: block;
+        width: 100%;
+        height: clamp(210px, 22vw, 270px);
+        object-fit: contain;
+        border-radius: 16px;
+        background: #ffffff;
+      }
+      .eli-map-showcase-card {
+        margin: 0 !important;
+        padding: 24px !important;
+        border-radius: 24px !important;
+        border: 1.5px solid rgba(109, 40, 217, 0.14) !important;
+        background: linear-gradient(155deg, #ffffff, #faf6ff) !important;
+        box-shadow: 0 12px 30px rgba(46, 16, 101, 0.07) !important;
+        flex: 1;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+      }
 
-      html[data-theme="dark"] .eli-channel-card,html[data-theme="dark"] .eli-map-showcase-card,html[data-theme="dark"] .eli-faq-item,html[data-theme="dark"] .eli-contact-cta{background:#241d30!important;border-color:#493a5d!important;color:#eee8f7}
-      html[data-theme="dark"] .eli-channel-card h3,html[data-theme="dark"] .eli-faq-item summary,html[data-theme="dark"] .eli-map-showcase-card h3{color:#f5efff!important}
+      /* 3) FAQ Accordion — Clean 2-Column Alignment */
+      .eli-faq-section {
+        max-width: 1180px;
+        margin: 0 auto 32px !important;
+        padding: clamp(26px, 3.5vw, 40px) !important;
+        border-radius: 24px !important;
+        border: 1.5px solid rgba(109, 40, 217, 0.13) !important;
+      }
+      .eli-faq-grid {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 14px;
+        align-items: start;
+      }
+      .eli-faq-item {
+        padding: 18px 20px;
+        border: 1.5px solid rgba(109, 40, 217, 0.13);
+        border-radius: 16px;
+        background: #fcfaff;
+        transition: border-color 0.2s ease, box-shadow 0.2s ease;
+      }
+      .eli-faq-item[open] {
+        background: #ffffff;
+        border-color: rgba(124, 58, 237, 0.45);
+        box-shadow: 0 10px 24px rgba(46, 16, 101, 0.07);
+      }
+      .eli-faq-item summary {
+        font-weight: 850;
+        color: var(--purple-dark, #2e1065);
+        font-size: 15px;
+        cursor: pointer;
+        list-style: none;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+      }
+      .eli-faq-item summary::-webkit-details-marker { display: none; }
+      .eli-faq-item summary::after {
+        content: "＋";
+        flex-shrink: 0;
+        width: 28px;
+        height: 28px;
+        border-radius: 50%;
+        background: #f1e8fb;
+        color: #5b21b6;
+        display: grid;
+        place-items: center;
+        font-weight: 900;
+        transition: transform 0.2s ease, background 0.2s ease;
+      }
+      .eli-faq-item[open] summary::after {
+        content: "−";
+        background: #facc15;
+        color: #2e1065;
+        transform: rotate(180deg);
+      }
+      .eli-faq-item p {
+        margin: 12px 0 0;
+        color: var(--muted, #5b4b73);
+        font-size: 14px;
+        line-height: 1.65;
+      }
 
-      @media(max-width:1020px){.eli-contact-channels{grid-template-columns:repeat(2,minmax(0,1fr))}.eli-contact-split-section{grid-template-columns:1fr}}
-      @media(max-width:650px){.eli-contact-channels,.eli-form-row,.eli-faq-grid{grid-template-columns:1fr}}
+      /* 4) Bottom CTA Banner */
+      .eli-contact-cta {
+        max-width: 1180px;
+        margin: 0 auto 20px !important;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 24px;
+        flex-wrap: wrap;
+        padding: clamp(24px, 3.5vw, 38px) !important;
+        background: linear-gradient(135deg, #ffffff 0%, #f5effc 100%) !important;
+        border: 1.5px solid rgba(109, 40, 217, 0.16) !important;
+        border-radius: 24px !important;
+      }
+      .eli-contact-cta h2 { margin: 4px 0 6px; font-size: clamp(23px, 2.5vw, 30px); font-weight: 900; }
+      .eli-contact-cta p { margin: 0; color: var(--muted, #5b4b73); }
+
+      /* Dark Mode Support */
+      html[data-theme="dark"] .eli-channel-card,
+      html[data-theme="dark"] .eli-contact-form-card,
+      html[data-theme="dark"] .eli-contact-image-wrap,
+      html[data-theme="dark"] .eli-map-showcase-card,
+      html[data-theme="dark"] .eli-faq-section,
+      html[data-theme="dark"] .eli-faq-item,
+      html[data-theme="dark"] .eli-contact-cta {
+        background: rgba(31, 13, 62, 0.92) !important;
+        border-color: rgba(250, 204, 21, 0.22) !important;
+        color: #f3ecff !important;
+      }
+      html[data-theme="dark"] .eli-channel-card h3,
+      html[data-theme="dark"] .eli-contact-form-card h2,
+      html[data-theme="dark"] .eli-contact-form-card label,
+      html[data-theme="dark"] .eli-faq-item summary,
+      html[data-theme="dark"] .eli-map-showcase-card h3,
+      html[data-theme="dark"] .eli-contact-cta h2 {
+        color: #ffffff !important;
+      }
+      html[data-theme="dark"] .eli-contact-eyebrow,
+      html[data-theme="dark"] .eli-channel-tag,
+      html[data-theme="dark"] .eli-poster-badge {
+        color: #facc15 !important;
+      }
+      html[data-theme="dark"] .eli-channel-tag {
+        background: rgba(250, 204, 21, 0.14) !important;
+      }
+      html[data-theme="dark"] .eli-contact-form-card input,
+      html[data-theme="dark"] .eli-contact-form-card select,
+      html[data-theme="dark"] .eli-contact-form-card textarea {
+        background: rgba(20, 8, 42, 0.85) !important;
+        border-color: rgba(250, 204, 21, 0.26) !important;
+        color: #ffffff !important;
+      }
+      html[data-theme="dark"] .eli-channel-btn {
+        background: rgba(250, 204, 21, 0.12) !important;
+        color: #facc15 !important;
+        border-color: rgba(250, 204, 21, 0.35) !important;
+      }
+
+      @media (max-width: 1020px) {
+        .eli-contact-channels { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+        .eli-contact-split-section { grid-template-columns: 1fr; }
+      }
+      @media (max-width: 650px) {
+        .eli-contact-channels,
+        .eli-form-row,
+        .eli-faq-grid { grid-template-columns: 1fr; }
+      }
     </style>
     """, cfg=cfg, faqs=faqs, all_cats=get_all_categories(), admin_logged_in=bool(session.get("admin_logged_in")), csrf_token_value=get_csrf_token())
     return page("Contact Us", content)
