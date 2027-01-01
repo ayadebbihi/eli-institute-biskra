@@ -2035,11 +2035,12 @@ def init_db():
                          AND (TRIM(video_url) = '' OR video_url LIKE '%dQw4w9WgXcQ%')""",
                     (oc["video_url"], oc["id"]),
                 )
-                # Auto-migrate legacy 'Courses for ...' titles to 'English for ...'
-                conn.execute("UPDATE course_page_cards SET title='English for Adults' WHERE LOWER(TRIM(card_key)) LIKE '%adult%' OR LOWER(TRIM(title)) LIKE '%courses for adult%'")
-                conn.execute("UPDATE course_page_cards SET title='English for Teens' WHERE LOWER(TRIM(card_key)) LIKE '%teen%' OR LOWER(TRIM(title)) LIKE '%courses for teen%'")
-                conn.execute("UPDATE course_page_cards SET title='English for Kids' WHERE LOWER(TRIM(card_key)) LIKE '%kid%' OR LOWER(TRIM(title)) LIKE '%courses for kid%'")
                 conn.commit()
+        # Auto-migrate legacy 'Courses for ...' titles to 'English for ...'
+        conn.execute("UPDATE course_page_cards SET title='English for Adults' WHERE LOWER(TRIM(card_key)) LIKE '%adult%' OR LOWER(TRIM(title)) LIKE '%courses for adult%'")
+        conn.execute("UPDATE course_page_cards SET title='English for Teens' WHERE LOWER(TRIM(card_key)) LIKE '%teen%' OR LOWER(TRIM(title)) LIKE '%courses for teen%'")
+        conn.execute("UPDATE course_page_cards SET title='English for Kids' WHERE LOWER(TRIM(card_key)) LIKE '%kid%' OR LOWER(TRIM(title)) LIKE '%courses for kid%'")
+        conn.commit()
         conn.execute("""CREATE TABLE IF NOT EXISTS course_bookings (
             id INTEGER PRIMARY KEY AUTOINCREMENT,
             schedule_id INTEGER NOT NULL,
