@@ -12249,9 +12249,7 @@ body.dark [class*="eyebrow"], body.dark [class*="kicker"], body.dark [class*="ta
     from { opacity: 0; transform: translateY(22px); }
     to { opacity: 1; transform: translateY(0); }
   }
-  @keyframes eliPtShimmer {
-    0% { transform: translateX(-140%) skewX(-20deg); }
-    100% { transform: translateX(260%) skewX(-20deg); }
+100% { transform: translateX(260%) skewX(-20deg); }
   }
 
   body.eli-pt-clean .eli-pt-clean-hero {
@@ -12262,18 +12260,7 @@ body.dark [class*="eyebrow"], body.dark [class*="kicker"], body.dark [class*="ta
     position: relative;
     overflow: hidden;
   }
-  body.eli-pt-clean .eli-pt-clean-hero .eli-eyebrow::after,
-  body.eli-pt-clean .eli-pt-clean-hero .kicker::after {
-    content: "";
-    position: absolute;
-    inset: 0;
-    width: 45%;
-    background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.45), transparent);
-    animation: eliPtShimmer 3.6s ease-in-out infinite;
-    pointer-events: none;
-  }
-
-  /* حركة دخول متتالية + Hover ناعم لبطاقات الصور الأصلية */
+/* حركة دخول متتالية + Hover ناعم لبطاقات الصور الأصلية */
   body.eli-pt-clean .eli-pt-anim-card {
     animation: eliPtCardRise 0.58s cubic-bezier(0.22, 1, 0.36, 1) both;
     transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1),
@@ -12494,20 +12481,20 @@ body.dark [class*="eyebrow"], body.dark [class*="kicker"], body.dark [class*="ta
     }
   }
 
-  /* === 2) توحيد طول وعرض الهيرو بكامل عرض الصفحة وتوسيط الكتابة بدقة === */
+  /* === 2) توحيد طول وعرض الهيرو بدون أشعة ورفع الكتابة للأعلى === */
   body.eli-unified-inner-hero {
     overflow-x: clip !important;
   }
   body.eli-unified-inner-hero :is(section.hero, .hero, .page-intro, .eli-hero, .tinfo-hero, .eli-pt-clean-hero) {
     width: 100vw !important;
     max-width: 100vw !important;
-    min-height: 175px !important;
-    max-height: 260px !important;
+    min-height: 155px !important;
+    max-height: 235px !important;
     margin-top: 0 !important;
-    margin-bottom: 24px !important;
+    margin-bottom: 10px !important;
     margin-left: calc(50% - 50vw) !important;
     margin-right: calc(50% - 50vw) !important;
-    padding: 22px 24px 28px !important;
+    padding: 12px 24px 28px !important;
     border-radius: 0 !important;
     border-left: none !important;
     border-right: none !important;
@@ -12515,33 +12502,47 @@ body.dark [class*="eyebrow"], body.dark [class*="kicker"], body.dark [class*="ta
     display: flex !important;
     flex-direction: column !important;
     align-items: center !important;
-    justify-content: center !important;
-    gap: 8px !important;
+    justify-content: flex-start !important;
+    gap: 6px !important;
     text-align: center !important;
+  }
+  body.eli-unified-inner-hero :is(section.hero, .hero, .page-intro, .eli-hero, .tinfo-hero, .eli-pt-clean-hero)::before,
+  body.eli-unified-inner-hero :is(section.hero, .hero, .page-intro, .eli-hero, .tinfo-hero, .eli-pt-clean-hero)::after {
+    display: none !important;
+    content: none !important;
   }
   body.eli-unified-inner-hero :is(section.hero, .hero, .page-intro, .eli-hero, .tinfo-hero, .eli-pt-clean-hero) :is(.kicker, .eli-eyebrow, .hero-eyebrow, .hero-badge, .eyebrow, .badge) {
     margin: 0 auto !important;
     align-self: center !important;
     text-align: center !important;
   }
+  body.eli-unified-inner-hero :is(section.hero, .hero, .page-intro, .eli-hero, .tinfo-hero, .eli-pt-clean-hero) :is(.kicker, .eli-eyebrow)::after {
+    display: none !important;
+    animation: none !important;
+  }
   body.eli-unified-inner-hero :is(section.hero, .hero, .page-intro, .eli-hero, .tinfo-hero, .eli-pt-clean-hero) h1 {
-    font-size: clamp(1.65rem, 2.8vw, 2.35rem) !important;
-    line-height: 1.18 !important;
+    font-size: clamp(1.65rem, 2.8vw, 2.3rem) !important;
+    line-height: 1.16 !important;
     margin: 0 auto !important;
     text-align: center !important;
   }
   body.eli-unified-inner-hero :is(section.hero, .hero, .page-intro, .eli-hero, .tinfo-hero, .eli-pt-clean-hero) p {
-    font-size: clamp(0.92rem, 1.25vw, 1.04rem) !important;
-    line-height: 1.5 !important;
+    font-size: clamp(0.92rem, 1.25vw, 1.03rem) !important;
+    line-height: 1.48 !important;
     margin: 0 auto !important;
     max-width: 680px !important;
     text-align: center !important;
   }
+  /* رفع الكتابة والقسم الموجود أسفل الهيرو مباشرةً للأعلى */
+  body.eli-unified-inner-hero :is(section.hero, .hero, .page-intro, .eli-hero, .tinfo-hero, .eli-pt-clean-hero) + * {
+    margin-top: 0 !important;
+    padding-top: 6px !important;
+  }
   @media (max-width: 640px) {
     body.eli-unified-inner-hero :is(section.hero, .hero, .page-intro, .eli-hero, .tinfo-hero, .eli-pt-clean-hero) {
-      min-height: 150px !important;
+      min-height: 140px !important;
       max-height: none !important;
-      padding: 20px 16px 24px !important;
+      padding: 14px 16px 22px !important;
       border-radius: 0 !important;
     }
   }
