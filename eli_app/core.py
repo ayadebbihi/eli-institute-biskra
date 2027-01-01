@@ -1904,7 +1904,7 @@ def init_db():
             conn.execute("ALTER TABLE course_page_cards ADD COLUMN placement_test_category TEXT NOT NULL DEFAULT 'adults'")
         # Optional per-category images for custom In-Class Individual/Group choices.
         # Keep them empty by default so admins choose the right images themselves.
-        for column in ("inclass_individual_image", "inclass_group_image", "bullet_points", "teaching_method"):
+        for column in ("inclass_individual_image", "inclass_group_image", "bullet_points", "teaching_method", "what_you_learn_title", "what_you_learn"):
             if column not in course_card_columns:
                 conn.execute(f"ALTER TABLE course_page_cards ADD COLUMN {column} TEXT NOT NULL DEFAULT ''")
         if "minimum_level" not in course_card_columns:
@@ -2036,6 +2036,45 @@ def init_db():
                     (oc["video_url"], oc["id"]),
                 )
                 conn.commit()
+        # Seed default What You'll Learn content per category if empty
+        _default_wyl = {
+            "adults": (
+                "What You'll Learn",
+                "Real-Life Fluency & Confidence | Speak naturally in meetings, interviews, travel, and daily conversations without hesitation.\n"
+                "Pronunciation & Accent Clarity | Master clear articulation, stress patterns, and natural intonation for effortless communication.\n"
+                "Practical Grammar in Action | Apply core and advanced grammar directly in speaking and writing instead of memorizing dry rules.\n"
+                "Active Listening Comprehension | Understand fast native and international English accents across podcasts, videos, and discussions.\n"
+                "Professional Writing & Emails | Craft clear emails, summaries, reports, and structured paragraphs with confidence.\n"
+                "Guided CEFR Progression | Advance step by step from A0 to C1 with continuous teacher feedback and milestone assessments."
+            ),
+            "teens": (
+                "What You'll Learn",
+                "Confident Everyday Speaking | Express opinions, tell stories, and hold lively conversations with peers and teachers.\n"
+                "School & Exam Excellence | Strengthen reading comprehension, essay writing, and grammar to excel in school exams.\n"
+                "Expanded Modern Vocabulary | Build rich vocabulary for technology, culture, presentations, and real-world topics.\n"
+                "Clear Pronunciation & Listening | Train your ear on authentic English dialogues while refining natural pronunciation.\n"
+                "Team Projects & Presentations | Develop public speaking and critical thinking through creative group challenges.\n"
+                "Structured Level Growth | Progress smoothly across CEFR levels in an energetic, supportive classroom environment."
+            ),
+            "kids": (
+                "What You'll Learn",
+                "Phonics & Early Reading | Connect letters and sounds naturally to read stories aloud with joy and confidence.\n"
+                "Playful Speaking & Songs | Practice everyday English phrases through songs, role-play, and interactive games.\n"
+                "Core Everyday Vocabulary | Learn colors, numbers, family, school, and daily themes through visual flashcards.\n"
+                "Natural Pronunciation | Pick up clear, accurate English pronunciation early through guided repetition and listening.\n"
+                "Creative Mini-Dialogues | Build simple sentences and answer questions comfortably in small, caring groups.\n"
+                "Love for Learning English | Develop lasting curiosity and positive confidence from the very first class."
+            ),
+        }
+        for _w_key, (_w_title, _w_items) in _default_wyl.items():
+            conn.execute(
+                """UPDATE course_page_cards
+                   SET what_you_learn_title = CASE WHEN TRIM(what_you_learn_title) = '' THEN ? ELSE what_you_learn_title END,
+                       what_you_learn = CASE WHEN TRIM(what_you_learn) = '' THEN ? ELSE what_you_learn END
+                   WHERE LOWER(TRIM(card_key)) LIKE ?""",
+                (_w_title, _w_items, f"%{_w_key[:-1]}%"),
+            )
+
         # Auto-migrate legacy 'Courses for ...' titles to 'English for ...'
         conn.execute("UPDATE course_page_cards SET title='English for Adults' WHERE LOWER(TRIM(card_key)) LIKE '%adult%' OR LOWER(TRIM(title)) LIKE '%courses for adult%'")
         conn.execute("UPDATE course_page_cards SET title='English for Teens' WHERE LOWER(TRIM(card_key)) LIKE '%teen%' OR LOWER(TRIM(title)) LIKE '%courses for teen%'")

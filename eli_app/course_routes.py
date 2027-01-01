@@ -2188,6 +2188,8 @@ def admin_course_page_cards():
                 description = request.form.get("description", "").strip()[:1200]
                 bullet_points = request.form.get("bullet_points", "").strip()[:2000]
                 teaching_method = request.form.get("teaching_method", "").strip()[:1000]
+                what_you_learn_title = request.form.get("what_you_learn_title", "").strip()[:120] or "What You'll Learn"
+                what_you_learn = request.form.get("what_you_learn", "").strip()[:4000]
                 destination = request.form.get("destination", "/courses").strip()
                 if not destination.startswith("/") or destination.startswith("//"):
                     destination = "/courses"
@@ -2244,12 +2246,12 @@ def admin_course_page_cards():
                                 delete_local_static_file(prev_card["inclass_group_image"])
                         conn.execute(
                             """UPDATE course_page_cards
-                               SET title=?, subtitle=?, description=?, bullet_points=?, teaching_method=?,
+                               SET title=?, subtitle=?, description=?, bullet_points=?, teaching_method=?, what_you_learn_title=?, what_you_learn=?,
                                    image_path=?, destination=?, display_on_courses=?, display_for_students=?,
                                    placement_test_category=?, inclass_individual_image=?, inclass_group_image=?,
                                    minimum_level=?, show_start_beginning=?, show_take_test=?
                                WHERE id=?""",
-                            (title, subtitle, description, bullet_points, teaching_method,
+                            (title, subtitle, description, bullet_points, teaching_method, what_you_learn_title, what_you_learn,
                              image_path, destination, display_on, display_students,
                              placement_test_category, inclass_images["inclass_individual_image"],
                              inclass_images["inclass_group_image"],
@@ -2259,12 +2261,12 @@ def admin_course_page_cards():
                         key = "custom_" + uuid.uuid4().hex[:12]
                         conn.execute(
                             """INSERT INTO course_page_cards
-                               (card_key, title, subtitle, description, bullet_points, teaching_method,
+                               (card_key, title, subtitle, description, bullet_points, teaching_method, what_you_learn_title, what_you_learn,
                                 image_path, destination, is_default, display_on_courses, display_for_students,
                                 active, position, placement_test_category, inclass_individual_image, inclass_group_image,
                                 minimum_level, show_start_beginning, show_take_test)
-                               VALUES(?,?,?,?,?,?,?,?,0,?,?,1,50,?,?,?,?,?,?)""",
-                            (key, title, subtitle, description, bullet_points, teaching_method,
+                               VALUES(?,?,?,?,?,?,?,?,?,?,0,?,?,1,50,?,?,?,?,?,?)""",
+                            (key, title, subtitle, description, bullet_points, teaching_method, what_you_learn_title, what_you_learn,
                              image_path, destination, display_on, display_students,
                              placement_test_category, inclass_images["inclass_individual_image"],
                              inclass_images["inclass_group_image"],
@@ -2288,6 +2290,8 @@ def admin_course_page_cards():
       <div class="field" style="grid-column:1/-1"><label>Details about course or category (Description)</label><textarea name="description" rows="3" maxlength="1200">{{editing.description if editing else ''}}</textarea></div>
       <div class="field" style="grid-column:1/-1"><label>Checkmark Points (✓) — one point per line</label><textarea name="bullet_points" rows="4" maxlength="2000" placeholder="Speak confidently in everyday situations&#10;Build grammar and vocabulary step by step&#10;Small interactive groups">{{editing.bullet_points if editing else ''}}</textarea></div>
       <div class="field" style="grid-column:1/-1"><label>Our Teaching Method (short explanation)</label><textarea name="teaching_method" rows="2" maxlength="1000" placeholder="Short summary of our teaching method for this category...">{{editing.teaching_method if editing else ''}}</textarea></div>
+      <div class="field" style="grid-column:1/-1"><label>What You'll Learn — Section Title</label><input type="text" name="what_you_learn_title" maxlength="120" placeholder="What You'll Learn" value="{{editing.what_you_learn_title if editing and editing.what_you_learn_title else "What You'll Learn"}}"></div>
+      <div class="field" style="grid-column:1/-1"><label>What You'll Learn — Items (one per line, use Title | Description)</label><textarea name="what_you_learn" rows="6" maxlength="4000" placeholder="Real-Life Fluency | Speak naturally in daily and workplace situations&#10;Pronunciation Clarity | Master clear accent and intonation&#10;Practical Grammar | Use grammar naturally in speaking and writing">{{editing.what_you_learn if editing else ''}}</textarea></div>
       <div class="field">
         <label>Category / Details Photo (JPG, PNG, WEBP)</label>
         <input type="file" name="image" accept=".jpg,.jpeg,.png,.webp,.gif">
@@ -2406,6 +2410,45 @@ def category_details(card_id):
     teaching_method = (card.get("teaching_method") or "").strip() or (
         "Communicative, student-centered lessons with practical speaking activities and continuous teacher guidance."
     )
+    what_you_learn_title = (card.get("what_you_learn_title") or "").strip() or "What You'll Learn"
+    raw_wyl = (card.get("what_you_learn") or "").strip()
+    if not raw_wyl:
+        _ck = (card.get("card_key") or "").lower()
+        if "kid" in _ck:
+            raw_wyl = (
+                "Phonics & Early Reading | Connect letters and sounds naturally to read stories aloud with joy and confidence.\n"
+                "Playful Speaking & Songs | Practice everyday English phrases through songs, role-play, and interactive games.\n"
+                "Core Everyday Vocabulary | Learn colors, numbers, family, school, and daily themes through visual flashcards.\n"
+                "Natural Pronunciation | Pick up clear, accurate English pronunciation early through guided repetition and listening.\n"
+                "Creative Mini-Dialogues | Build simple sentences and answer questions comfortably in small, caring groups.\n"
+                "Love for Learning English | Develop lasting curiosity and positive confidence from the very first class."
+            )
+        elif "teen" in _ck:
+            raw_wyl = (
+                "Confident Everyday Speaking | Express opinions, tell stories, and hold lively conversations with peers and teachers.\n"
+                "School & Exam Excellence | Strengthen reading comprehension, essay writing, and grammar to excel in school exams.\n"
+                "Expanded Modern Vocabulary | Build rich vocabulary for technology, culture, presentations, and real-world topics.\n"
+                "Clear Pronunciation & Listening | Train your ear on authentic English dialogues while refining natural pronunciation.\n"
+                "Team Projects & Presentations | Develop public speaking and critical thinking through creative group challenges.\n"
+                "Structured Level Growth | Progress smoothly across CEFR levels in an energetic, supportive classroom environment."
+            )
+        else:
+            raw_wyl = (
+                "Real-Life Fluency & Confidence | Speak naturally in meetings, interviews, travel, and daily conversations without hesitation.\n"
+                "Pronunciation & Accent Clarity | Master clear articulation, stress patterns, and natural intonation for effortless communication.\n"
+                "Practical Grammar in Action | Apply core and advanced grammar directly in speaking and writing instead of memorizing dry rules.\n"
+                "Active Listening Comprehension | Understand fast native and international English accents across podcasts, videos, and discussions.\n"
+                "Professional Writing & Emails | Craft clear emails, summaries, reports, and structured paragraphs with confidence.\n"
+                "Guided CEFR Progression | Advance step by step from A0 to C1 with continuous teacher feedback and milestone assessments."
+            )
+    learn_items = []
+    for _idx, _line in enumerate([ln.strip() for ln in raw_wyl.splitlines() if ln.strip()]):
+        if "|" in _line:
+            _t, _d = _line.split("|", 1)
+            learn_items.append({"num": f"{_idx+1:02d}", "title": _t.strip(), "desc": _d.strip(), "icon_idx": _idx % 6})
+        else:
+            learn_items.append({"num": f"{_idx+1:02d}", "title": _line, "desc": "", "icon_idx": _idx % 6})
+
     reviews_data = get_reviews_summary("category", card["id"], limit=10)
     review_challenge = get_human_security_challenge("review")
     default_student_name = ""
@@ -2861,6 +2904,323 @@ def category_details(card_id):
       </div>
     </div>
 
+    
+    <!-- What You'll Learn Luxury Section -->
+    <style>
+      .eli-wyl-section {
+        position: relative;
+        max-width: 1220px;
+        margin: 12px auto 64px;
+        padding: 0 20px;
+      }
+      .eli-wyl-header {
+        text-align: center;
+        max-width: 720px;
+        margin: 0 auto 40px;
+      }
+      .eli-wyl-kicker {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        padding: 7px 18px;
+        border-radius: 999px;
+        background: rgba(250, 204, 21, 0.16);
+        color: #5b21b6;
+        border: 1.5px solid rgba(250, 204, 21, 0.55);
+        font-size: 11.8px;
+        font-weight: 900;
+        letter-spacing: 1.2px;
+        text-transform: uppercase;
+        margin-bottom: 14px;
+      }
+      .eli-wyl-header h2 {
+        margin: 0 0 12px;
+        color: #24084a;
+        font-size: clamp(28px, 3.6vw, 42px);
+        font-weight: 900;
+        letter-spacing: -0.02em;
+        line-height: 1.15;
+      }
+      .eli-wyl-accent {
+        width: 78px;
+        height: 4px;
+        border-radius: 999px;
+        margin: 0 auto 14px;
+        background: linear-gradient(90deg, #5b21b6 0%, #facc15 100%);
+      }
+      .eli-wyl-sub {
+        margin: 0;
+        color: #61507a;
+        font-size: 15.5px;
+        line-height: 1.7;
+      }
+
+      .eli-wyl-grid {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 22px;
+      }
+      .eli-wyl-card {
+        position: relative;
+        overflow: hidden;
+        padding: 28px 26px 26px;
+        border-radius: 24px;
+        background: linear-gradient(160deg, #ffffff 0%, #faf6ff 100%);
+        border: 1.5px solid rgba(109, 40, 217, 0.12);
+        box-shadow: 0 14px 36px rgba(46, 16, 101, 0.06);
+        opacity: 0;
+        transform: translateY(24px);
+        transition:
+          opacity 0.6s cubic-bezier(0.22, 1, 0.36, 1),
+          transform 0.45s cubic-bezier(0.22, 1, 0.36, 1),
+          box-shadow 0.35s ease,
+          border-color 0.35s ease;
+      }
+      .eli-wyl-card.is-visible {
+        opacity: 1;
+        transform: translateY(0);
+      }
+      .eli-wyl-card::before {
+        content: "";
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        height: 4px;
+        background: linear-gradient(90deg, #5b21b6, #facc15);
+        transform: scaleX(0);
+        transform-origin: left;
+        transition: transform 0.4s cubic-bezier(0.22, 1, 0.36, 1);
+      }
+      .eli-wyl-card:hover {
+        transform: translateY(-7px);
+        border-color: rgba(250, 204, 21, 0.65);
+        box-shadow: 0 24px 52px rgba(46, 16, 101, 0.13);
+      }
+      .eli-wyl-card:hover::before {
+        transform: scaleX(1);
+      }
+
+      .eli-wyl-card-top {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        margin-bottom: 18px;
+      }
+      .eli-wyl-icon {
+        width: 52px;
+        height: 52px;
+        border-radius: 16px;
+        display: grid;
+        place-items: center;
+        background: linear-gradient(135deg, #2e1065 0%, #6d28d9 100%);
+        color: #facc15;
+        box-shadow: 0 10px 22px rgba(91, 33, 182, 0.24);
+        transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+      }
+      .eli-wyl-card:hover .eli-wyl-icon {
+        transform: scale(1.08) rotate(-4deg);
+      }
+      .eli-wyl-num {
+        font-size: 26px;
+        font-weight: 900;
+        letter-spacing: -0.04em;
+        color: rgba(109, 40, 217, 0.16);
+        line-height: 1;
+        transition: color 0.3s ease;
+      }
+      .eli-wyl-card:hover .eli-wyl-num {
+        color: rgba(234, 179, 8, 0.55);
+      }
+      .eli-wyl-card h3 {
+        margin: 0 0 9px;
+        color: #24084a;
+        font-size: 18.5px;
+        font-weight: 900;
+        line-height: 1.3;
+      }
+      .eli-wyl-card p {
+        margin: 0;
+        color: #5d4d75;
+        font-size: 14.3px;
+        line-height: 1.68;
+      }
+
+      /* شريط مسار المستويات CEFR التفاعلي أسفل المهارات */
+      .eli-wyl-roadmap {
+        margin-top: 34px;
+        padding: 24px 28px;
+        border-radius: 24px;
+        background: linear-gradient(135deg, #24084a 0%, #3b1278 58%, #2e1065 100%);
+        border: 1.5px solid rgba(250, 204, 21, 0.38);
+        box-shadow: 0 20px 48px rgba(36, 8, 74, 0.22);
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 24px;
+        flex-wrap: wrap;
+        color: #ffffff;
+      }
+      .eli-wyl-road-copy {
+        flex: 1 1 260px;
+      }
+      .eli-wyl-road-copy strong {
+        display: block;
+        color: #facc15;
+        font-size: 12px;
+        font-weight: 900;
+        letter-spacing: 1.1px;
+        text-transform: uppercase;
+        margin-bottom: 5px;
+      }
+      .eli-wyl-road-copy h4 {
+        margin: 0 0 4px;
+        font-size: 20px;
+        font-weight: 900;
+        color: #ffffff;
+      }
+      .eli-wyl-road-copy span {
+        font-size: 13.8px;
+        color: rgba(243, 236, 255, 0.84);
+      }
+      .eli-wyl-levels {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        flex-wrap: wrap;
+      }
+      .eli-wyl-lvl-pill {
+        padding: 8px 14px;
+        border-radius: 12px;
+        background: rgba(255, 255, 255, 0.10);
+        border: 1px solid rgba(250, 204, 21, 0.30);
+        color: #ffffff;
+        font-size: 13px;
+        font-weight: 900;
+        letter-spacing: 0.4px;
+        transition: transform 0.22s ease, background 0.22s ease, color 0.22s ease;
+      }
+      .eli-wyl-lvl-pill:hover {
+        transform: translateY(-3px);
+        background: #facc15;
+        color: #24084a;
+      }
+
+      /* الوضع الداكن */
+      html[data-theme="dark"] .eli-wyl-kicker,
+      html.dark .eli-wyl-kicker {
+        background: rgba(250, 204, 21, 0.14);
+        color: #facc15;
+        border-color: rgba(250, 204, 21, 0.40);
+      }
+      html[data-theme="dark"] .eli-wyl-header h2,
+      html.dark .eli-wyl-header h2,
+      html[data-theme="dark"] .eli-wyl-card h3,
+      html.dark .eli-wyl-card h3 {
+        color: #ffffff !important;
+      }
+      html[data-theme="dark"] .eli-wyl-sub,
+      html.dark .eli-wyl-sub,
+      html[data-theme="dark"] .eli-wyl-card p,
+      html.dark .eli-wyl-card p {
+        color: rgba(241, 236, 255, 0.78) !important;
+      }
+      html[data-theme="dark"] .eli-wyl-card,
+      html.dark .eli-wyl-card {
+        background: linear-gradient(160deg, #1d0c3a 0%, #140728 100%) !important;
+        border-color: rgba(250, 204, 21, 0.18) !important;
+        box-shadow: 0 18px 40px rgba(0, 0, 0, 0.38) !important;
+      }
+      html[data-theme="dark"] .eli-wyl-card:hover,
+      html.dark .eli-wyl-card:hover {
+        border-color: rgba(250, 204, 21, 0.55) !important;
+      }
+      html[data-theme="dark"] .eli-wyl-num,
+      html.dark .eli-wyl-num {
+        color: rgba(250, 204, 21, 0.18);
+      }
+
+      @media (max-width: 960px) {
+        .eli-wyl-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      }
+      @media (max-width: 620px) {
+        .eli-wyl-grid { grid-template-columns: 1fr; }
+        .eli-wyl-roadmap { padding: 20px; }
+      }
+    </style>
+
+    <section class="eli-wyl-section" aria-label="{{ what_you_learn_title }}">
+      <div class="eli-wyl-header">
+        <span class="eli-wyl-kicker">✦ Curriculum &amp; Key Outcomes</span>
+        <h2>{{ what_you_learn_title }}</h2>
+        <div class="eli-wyl-accent" aria-hidden="true"></div>
+        <p class="eli-wyl-sub">Practical skills, real confidence, and measurable progress designed specifically for every stage of your English journey.</p>
+      </div>
+
+      <div class="eli-wyl-grid">
+        {% for item in learn_items %}
+        <article class="eli-wyl-card" style="transition-delay: {{ loop.index0 * 75 }}ms">
+          <div class="eli-wyl-card-top">
+            <div class="eli-wyl-icon" aria-hidden="true">
+              {% if item.icon_idx == 0 %}
+                <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+              {% elif item.icon_idx == 1 %}
+                <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="23"/><line x1="8" y1="23" x2="16" y2="23"/></svg>
+              {% elif item.icon_idx == 2 %}
+                <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+              {% elif item.icon_idx == 3 %}
+                <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 18v-6a9 9 0 0 1 18 0v6"/><path d="M21 19a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3zM3 19a2 2 0 0 0 2 2h1a2 2 0 0 0 2-2v-3a2 2 0 0 0-2-2H3z"/></svg>
+              {% elif item.icon_idx == 4 %}
+                <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
+              {% else %}
+                <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="7"/><polyline points="8.21 13.89 7 23 12 20 17 23 15.79 13.88"/></svg>
+              {% endif %}
+            </div>
+            <span class="eli-wyl-num">{{ item.num }}</span>
+          </div>
+          <h3>{{ item.title }}</h3>
+          {% if item.desc %}<p>{{ item.desc }}</p>{% endif %}
+        </article>
+        {% endfor %}
+      </div>
+
+      <div class="eli-wyl-roadmap">
+        <div class="eli-wyl-road-copy">
+          <strong>CEFR Progression Path</strong>
+          <h4>Step-by-Step Mastery from {{ card.minimum_level or 'A0' }} to C1</h4>
+          <span>Every level ends with a clear milestone evaluation so you can see your real progress.</span>
+        </div>
+        <div class="eli-wyl-levels" aria-label="CEFR Levels">
+          <span class="eli-wyl-lvl-pill">A0</span>
+          <span class="eli-wyl-lvl-pill">A1</span>
+          <span class="eli-wyl-lvl-pill">A2</span>
+          <span class="eli-wyl-lvl-pill">B1</span>
+          <span class="eli-wyl-lvl-pill">B2</span>
+          <span class="eli-wyl-lvl-pill">C1</span>
+        </div>
+      </div>
+    </section>
+
+    <script>
+      (function () {
+        var cards = document.querySelectorAll('.eli-wyl-card');
+        if (!cards.length) return;
+        if ('IntersectionObserver' in window) {
+          var io = new IntersectionObserver(function (entries) {
+            entries.forEach(function (entry) {
+              if (entry.isIntersecting) {
+                entry.target.classList.add('is-visible');
+                io.unobserve(entry.target);
+              }
+            });
+          }, { threshold: 0.12 });
+          cards.forEach(function (c) { io.observe(c); });
+        } else {
+          cards.forEach(function (c) { c.classList.add('is-visible'); });
+        }
+      })();
+    </script>
+
     <!-- Course Star Ratings & Student Reviews Section (Protected Against Robots) -->
     <section class="eli-detail-showcase eli-reviews-showcase" id="course-reviews">
       <div class="eli-reviews-header">
@@ -2948,7 +3308,7 @@ def category_details(card_id):
         </div>
       </div>
     </section>
-    """, card=card, points=points, teaching_method=teaching_method,
+    """, card=card, points=points, teaching_method=teaching_method, what_you_learn_title=what_you_learn_title, learn_items=learn_items,
        reviews_data=reviews_data, review_challenge=review_challenge,
        default_student_name=default_student_name, csrf_token_value=get_csrf_token())
     return page(card["title"], content)
