@@ -2991,6 +2991,109 @@ def start_learning_choice(card_id):
     tt_card = jcards["take_test"]
 
     content = render_template_string(JOURNEY_LUXURY_CSS + """
+    <style>
+      /* === ELI Start Media Upgrade === */
+      @keyframes eliStartFloat {
+        0%, 100% { transform: translateY(0); }
+        50% { transform: translateY(-6px); }
+      }
+
+      .eli-pro-start-media {
+        position: relative !important;
+        height: 205px !important;
+        margin: 14px 20px 6px !important;
+        border-radius: 22px !important;
+        display: flex !important;
+        align-items: center !important;
+        justify-content: center !important;
+        overflow: hidden !important;
+        background:
+          radial-gradient(circle at 20% 25%, rgba(250, 204, 21, 0.24) 0%, transparent 55%),
+          radial-gradient(circle at 82% 80%, rgba(124, 58, 237, 0.16) 0%, transparent 58%),
+          linear-gradient(145deg, #f8f3ff 0%, #fffdf5 100%) !important;
+        border: 1.5px solid rgba(109, 40, 217, 0.12) !important;
+        box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.85) !important;
+      }
+
+      .eli-pro-start-card.is-featured-test .eli-pro-start-media {
+        background:
+          radial-gradient(circle at 80% 22%, rgba(250, 204, 21, 0.22) 0%, transparent 52%),
+          radial-gradient(circle at 18% 82%, rgba(91, 33, 182, 0.22) 0%, transparent 58%),
+          linear-gradient(145deg, #f3ebff 0%, #faf6ff 100%) !important;
+        border-color: rgba(109, 40, 217, 0.18) !important;
+      }
+
+      /* شبكة نقاط خفيفة جداً تعطي عمقاً عصرياً */
+      .eli-pro-start-media::before {
+        content: "" !important;
+        position: absolute !important;
+        inset: 0 !important;
+        background-image: radial-gradient(rgba(91, 33, 182, 0.14) 1px, transparent 1px) !important;
+        background-size: 18px 18px !important;
+        opacity: 0.55 !important;
+        pointer-events: none !important;
+      }
+
+      /* هالة دائرية ناعمة خلف الصورة */
+      .eli-pro-start-media::after {
+        content: "" !important;
+        position: absolute !important;
+        width: 158px !important;
+        height: 158px !important;
+        border-radius: 50% !important;
+        background: radial-gradient(circle, rgba(250, 204, 21, 0.22) 0%, rgba(124, 58, 237, 0.08) 65%, transparent 75%) !important;
+        pointer-events: none !important;
+      }
+
+      .eli-pro-start-media img {
+        position: relative !important;
+        z-index: 2 !important;
+        width: 136px !important;
+        height: 136px !important;
+        max-width: 136px !important;
+        max-height: 136px !important;
+        object-fit: contain !important;
+        padding: 14px !important;
+        border-radius: 26px !important;
+        background: #ffffff !important;
+        border: 2px solid rgba(250, 204, 21, 0.55) !important;
+        box-shadow:
+          0 16px 34px rgba(46, 16, 101, 0.14),
+          0 4px 12px rgba(250, 204, 21, 0.18) !important;
+        animation: eliStartFloat 4.2s ease-in-out infinite !important;
+        transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.35s ease !important;
+      }
+
+      .eli-pro-start-card:hover .eli-pro-start-media img {
+        animation-play-state: paused !important;
+        transform: translateY(-4px) scale(1.06) !important;
+        box-shadow:
+          0 22px 42px rgba(46, 16, 101, 0.20),
+          0 6px 16px rgba(250, 204, 21, 0.28) !important;
+      }
+
+      /* دعم الوضع الداكن (Dark Mode) */
+      html[data-theme="dark"] .eli-pro-start-media,
+      html.dark .eli-pro-start-media {
+        background:
+          radial-gradient(circle at 20% 25%, rgba(250, 204, 21, 0.16) 0%, transparent 55%),
+          radial-gradient(circle at 82% 80%, rgba(124, 58, 237, 0.28) 0%, transparent 60%),
+          linear-gradient(145deg, #210d42 0%, #16072d 100%) !important;
+        border-color: rgba(250, 204, 21, 0.22) !important;
+        box-shadow: none !important;
+      }
+      html[data-theme="dark"] .eli-pro-start-media::before,
+      html.dark .eli-pro-start-media::before {
+        background-image: radial-gradient(rgba(250, 204, 21, 0.18) 1px, transparent 1px) !important;
+        opacity: 0.4 !important;
+      }
+      html[data-theme="dark"] .eli-pro-start-media img,
+      html.dark .eli-pro-start-media img {
+        background: #ffffff !important;
+        border-color: rgba(250, 204, 21, 0.72) !important;
+        box-shadow: 0 18px 38px rgba(0, 0, 0, 0.45) !important;
+      }
+    </style>
     <section class="hero page-intro eli-journey-hero">
       <div class="eli-journey-orb orb-1" aria-hidden="true"></div>
       <div class="eli-journey-orb orb-2" aria-hidden="true"></div>
