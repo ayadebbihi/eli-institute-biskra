@@ -12494,20 +12494,20 @@ body.dark [class*="eyebrow"], body.dark [class*="kicker"], body.dark [class*="ta
     }
   }
 
-  /* === 2) توحيد طول وعرض الهيرو بكامل عرض الصفحة وتوسيط الشارة الصفراء === */
+  /* === 2) توحيد طول وعرض الهيرو بكامل عرض الصفحة وتوسيط الكتابة بدقة === */
   body.eli-unified-inner-hero {
     overflow-x: clip !important;
   }
   body.eli-unified-inner-hero :is(section.hero, .hero, .page-intro, .eli-hero, .tinfo-hero, .eli-pt-clean-hero) {
     width: 100vw !important;
     max-width: 100vw !important;
-    min-height: 190px !important;
-    max-height: 280px !important;
+    min-height: 175px !important;
+    max-height: 260px !important;
     margin-top: 0 !important;
-    margin-bottom: 26px !important;
+    margin-bottom: 24px !important;
     margin-left: calc(50% - 50vw) !important;
     margin-right: calc(50% - 50vw) !important;
-    padding: 32px 24px !important;
+    padding: 22px 24px 28px !important;
     border-radius: 0 !important;
     border-left: none !important;
     border-right: none !important;
@@ -12516,18 +12516,18 @@ body.dark [class*="eyebrow"], body.dark [class*="kicker"], body.dark [class*="ta
     flex-direction: column !important;
     align-items: center !important;
     justify-content: center !important;
+    gap: 8px !important;
     text-align: center !important;
   }
   body.eli-unified-inner-hero :is(section.hero, .hero, .page-intro, .eli-hero, .tinfo-hero, .eli-pt-clean-hero) :is(.kicker, .eli-eyebrow, .hero-eyebrow, .hero-badge, .eyebrow, .badge) {
-    margin-left: auto !important;
-    margin-right: auto !important;
+    margin: 0 auto !important;
     align-self: center !important;
     text-align: center !important;
   }
   body.eli-unified-inner-hero :is(section.hero, .hero, .page-intro, .eli-hero, .tinfo-hero, .eli-pt-clean-hero) h1 {
     font-size: clamp(1.65rem, 2.8vw, 2.35rem) !important;
     line-height: 1.18 !important;
-    margin: 6px auto 8px !important;
+    margin: 0 auto !important;
     text-align: center !important;
   }
   body.eli-unified-inner-hero :is(section.hero, .hero, .page-intro, .eli-hero, .tinfo-hero, .eli-pt-clean-hero) p {
@@ -12539,45 +12539,11 @@ body.dark [class*="eyebrow"], body.dark [class*="kicker"], body.dark [class*="ta
   }
   @media (max-width: 640px) {
     body.eli-unified-inner-hero :is(section.hero, .hero, .page-intro, .eli-hero, .tinfo-hero, .eli-pt-clean-hero) {
-      min-height: 160px !important;
+      min-height: 150px !important;
       max-height: none !important;
-      padding: 24px 16px !important;
+      padding: 20px 16px 24px !important;
       border-radius: 0 !important;
     }
-  }
-  /* === 2b) Hero Spotlight & Gold Accent === */
-  body.eli-unified-inner-hero :is(section.hero, .hero, .page-intro, .eli-hero, .tinfo-hero, .eli-pt-clean-hero) {
-    position: relative !important;
-    overflow: hidden !important;
-  }
-  body.eli-unified-inner-hero :is(section.hero, .hero, .page-intro, .eli-hero, .tinfo-hero, .eli-pt-clean-hero) > * {
-    position: relative;
-    z-index: 2;
-  }
-  body.eli-unified-inner-hero :is(section.hero, .hero, .page-intro, .eli-hero, .tinfo-hero, .eli-pt-clean-hero)::before {
-    content: "" !important;
-    position: absolute !important;
-    inset: 0 !important;
-    background:
-      radial-gradient(ellipse 65% 85% at 50% 45%, rgba(46, 16, 101, 0.36) 0%, transparent 72%),
-      radial-gradient(circle at 50% 100%, rgba(250, 204, 21, 0.14) 0%, transparent 55%) !important;
-    pointer-events: none !important;
-    z-index: 1 !important;
-  }
-  body.eli-unified-inner-hero :is(section.hero, .hero, .page-intro, .eli-hero, .tinfo-hero, .eli-pt-clean-hero)::after {
-    content: "" !important;
-    position: absolute !important;
-    top: auto !important;
-    left: 0 !important;
-    right: 0 !important;
-    bottom: 0 !important;
-    width: auto !important;
-    height: 2px !important;
-    border-radius: 0 !important;
-    background: linear-gradient(90deg, transparent 0%, rgba(250, 204, 21, 0.35) 20%, rgba(250, 204, 21, 0.95) 50%, rgba(250, 204, 21, 0.35) 80%, transparent 100%) !important;
-    box-shadow: 0 0 12px rgba(250, 204, 21, 0.45) !important;
-    pointer-events: none !important;
-    z-index: 3 !important;
   }
 
   /* === 3) لمسة فخامة إضافية لصفحة الاختبار وبطاقات الصور الأصلية === */
