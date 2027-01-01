@@ -7805,8 +7805,8 @@ def _eli_should_show_promo_bubble():
         path = "/"
 
     # 1) Hide on Admin, Superadmin, Teacher portal, Placement Test, Payment & Learning pages
-    hidden_exact = {"/admin", "/superadmin", "/teacher", "/placement-test", "/test", "/submit", "/payment", "/checkout", "/learn"}
-    hidden_prefixes = ("/admin/", "/superadmin/", "/placement-test/", "/test/", "/submit/", "/payment/", "/pay/", "/checkout/", "/chargily/", "/learn/")
+    hidden_exact = {"/admin", "/superadmin", "/teacher", "/test", "/submit", "/payment", "/checkout", "/learn"}
+    hidden_prefixes = ("/admin/", "/superadmin/", "/test/", "/submit/", "/payment/", "/pay/", "/checkout/", "/chargily/", "/learn/")
     if path in hidden_exact or path.startswith(hidden_prefixes):
         return False
     if path.startswith("/teacher/") and not path.startswith("/teacher/profile/"):
@@ -7864,7 +7864,7 @@ _ELI_CHAT_DEFAULT_CFG = {
     "bottom_offset": 84,
     "show_online_dot": True,
     "auto_open_seconds": 0,
-    "hidden_paths": "/admin, /superadmin, /teacher, /placement-test, /test, /submit, /payment, /pay, /checkout, /chargily",
+    "hidden_paths": "/admin, /superadmin, /teacher, /test, /submit, /register, /login, /payment, /pay, /checkout, /chargily",
     "system_prompt": (
         "ELI Institute (English Language Institute) is located in Biskra (El-Dalaa), Algeria. "
         "We offer Kids, Teens, Adults General & Intensive English, Business English, and IELTS preparation, plus an online CEFR Placement Test (A0 to C2). "
@@ -7923,6 +7923,8 @@ def _eli_get_chatbot_cfg(force_reload=False):
     except Exception:
         pass
 
+    if "/placement-test" in str(cfg.get("hidden_paths") or ""):
+        cfg["hidden_paths"] = re.sub(r",?\s*/placement-test\b", "", str(cfg["hidden_paths"])).strip(", ")
     if not isinstance(cfg.get("chips"), list):
         cfg["chips"] = _json.loads(_json.dumps(_ELI_CHAT_DEFAULT_CFG["chips"]))
     if not isinstance(cfg.get("custom_rules"), list):

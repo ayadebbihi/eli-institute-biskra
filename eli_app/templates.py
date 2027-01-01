@@ -10342,8 +10342,8 @@ body.dark [class*="eyebrow"], body.dark [class*="kicker"], body.dark [class*="ta
       if (sessionStorage.getItem('eli_promo_dismissed') === '1') return true;
     } catch(e) {}
     var p = (window.location.pathname || '/').toLowerCase();
-    var exact = ['/admin', '/superadmin', '/teacher', '/placement-test', '/test', '/submit', '/payment', '/checkout', '/learn'];
-    var prefixes = ['/admin/', '/superadmin/', '/placement-test/', '/test/', '/submit/', '/payment/', '/pay/', '/checkout/', '/chargily/', '/learn/'];
+    var exact = ['/admin', '/superadmin', '/teacher', '/test', '/submit', '/register', '/signup', '/login', '/payment', '/checkout', '/learn'];
+    var prefixes = ['/admin/', '/superadmin/', '/test/', '/submit/', '/register/', '/login/', '/payment/', '/pay/', '/checkout/', '/chargily/', '/learn/'];
     if (exact.indexOf(p) !== -1) return true;
     for (var i = 0; i < prefixes.length; i++) {
       if (p.indexOf(prefixes[i]) === 0) return true;
@@ -11289,7 +11289,7 @@ body.dark [class*="eyebrow"], body.dark [class*="kicker"], body.dark [class*="ta
   if (!widget || !toggle || !panel) return;
 
   var p = (window.location.pathname || '/').toLowerCase();
-  var hiddenList = Array.isArray(CFG.hidden_paths) ? CFG.hidden_paths : ['/admin', '/superadmin', '/teacher', '/placement-test', '/test', '/submit', '/payment', '/checkout'];
+  var hiddenList = Array.isArray(CFG.hidden_paths) ? CFG.hidden_paths : ['/admin', '/superadmin', '/teacher', '/test', '/submit', '/register', '/login', '/payment', '/checkout'];
   var shouldHide = hiddenList.some(function(hp){
     if (hp === '/') return p === '/';
     if (hp === '/teacher') return p === '/teacher' || (p.indexOf('/teacher/') === 0 && p.indexOf('/teacher/profile/') !== 0);
@@ -12390,6 +12390,114 @@ body.dark [class*="eyebrow"], body.dark [class*="kicker"], body.dark [class*="ta
 })();
 </script>
 <!-- ELI_PT_UX_V2_END -->
+
+<!-- ELI_UNIFORM_DARK_BTN_START -->
+<style id="eliUniformDarkBtnCSS">
+  button.eli-uniform-dark-btn,
+  a.eli-uniform-dark-btn {
+    position: fixed !important;
+    right: 22px !important;
+    bottom: 22px !important;
+    left: auto !important;
+    top: auto !important;
+    width: auto !important;
+    min-width: 96px !important;
+    height: 42px !important;
+    min-height: 42px !important;
+    max-height: 42px !important;
+    padding: 0 16px !important;
+    margin: 0 !important;
+    border-radius: 999px !important;
+    border: 1.5px solid rgba(109, 40, 217, 0.28) !important;
+    background: rgba(255, 255, 255, 0.94) !important;
+    color: #2e1065 !important;
+    font-size: 13.5px !important;
+    font-weight: 800 !important;
+    line-height: 1 !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    gap: 8px !important;
+    box-shadow: 0 8px 22px rgba(46, 16, 101, 0.16) !important;
+    backdrop-filter: blur(10px) !important;
+    cursor: pointer !important;
+    z-index: 9994 !important;
+    transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1),
+                box-shadow 0.24s ease,
+                border-color 0.24s ease,
+                background 0.24s ease !important;
+  }
+  button.eli-uniform-dark-btn:hover,
+  a.eli-uniform-dark-btn:hover {
+    transform: translateY(-3px) scale(1.04) !important;
+    border-color: #facc15 !important;
+    box-shadow: 0 12px 28px rgba(76, 29, 149, 0.28), 0 0 0 3px rgba(250, 204, 21, 0.22) !important;
+  }
+  button.eli-uniform-dark-btn:active,
+  a.eli-uniform-dark-btn:active {
+    transform: scale(0.96) !important;
+  }
+  button.eli-uniform-dark-btn svg,
+  a.eli-uniform-dark-btn svg {
+    width: 17px !important;
+    height: 17px !important;
+    flex-shrink: 0 !important;
+    transition: transform 0.38s cubic-bezier(0.22, 1, 0.36, 1) !important;
+  }
+  button.eli-uniform-dark-btn:hover svg,
+  a.eli-uniform-dark-btn:hover svg {
+    transform: rotate(-20deg) scale(1.12) !important;
+  }
+  html[data-theme="dark"] button.eli-uniform-dark-btn,
+  html.dark button.eli-uniform-dark-btn,
+  html[data-theme="dark"] a.eli-uniform-dark-btn,
+  html.dark a.eli-uniform-dark-btn {
+    background: linear-gradient(135deg, #2e1065 0%, #4c1d95 100%) !important;
+    color: #facc15 !important;
+    border-color: rgba(250, 204, 21, 0.55) !important;
+    box-shadow: 0 10px 26px rgba(0, 0, 0, 0.45) !important;
+  }
+  @media (max-width: 640px) {
+    button.eli-uniform-dark-btn,
+    a.eli-uniform-dark-btn {
+      right: 14px !important;
+      bottom: 18px !important;
+      height: 38px !important;
+      min-height: 38px !important;
+      max-height: 38px !important;
+      padding: 0 13px !important;
+      font-size: 12.5px !important;
+    }
+  }
+</style>
+<script>
+(function(){
+  if (window.__ELI_UNIFORM_DARK_V1) return;
+  window.__ELI_UNIFORM_DARK_V1 = true;
+
+  function lockDarkBtn() {
+    var btns = Array.prototype.slice.call(document.querySelectorAll('button, a'));
+    btns.forEach(function(el) {
+      if (el.id === 'eliChatToggle' || el.closest('#eliChatWidget, #eliPromoBubble')) return;
+      var txt = (el.textContent || '').trim().toLowerCase();
+      var idCls = ((el.id || '') + ' ' + (el.className || '')).toLowerCase();
+      var isThemeId = /theme|darkmode|dark-toggle|mode-toggle/.test(idCls);
+      var isThemeTxt = /^(dark|light|داكن|فاتح|ليلي|نهاري)$/.test(txt);
+      if (!isThemeId && !isThemeTxt) return;
+
+      var st = window.getComputedStyle(el);
+      if (st.position === 'fixed' || isThemeId) {
+        el.classList.add('eli-uniform-dark-btn');
+      }
+    });
+  }
+
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', lockDarkBtn);
+  else lockDarkBtn();
+  setTimeout(lockDarkBtn, 300);
+})();
+</script>
+<!-- ELI_UNIFORM_DARK_BTN_END -->
 </body>
 </html>
 
