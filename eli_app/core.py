@@ -2027,15 +2027,6 @@ def init_db():
                 default_v = oc["video_url"] or ""
                 conn.execute("INSERT INTO course_lessons(chapter_id, title, video_url, description, duration_mins, position) VALUES(?, '1.1 Welcome & Overview', ?, 'Introduction to this course and learning objectives.', 8, 0)", (c_id, default_v))
                 conn.execute("INSERT INTO course_lessons(chapter_id, title, video_url, description, duration_mins, position) VALUES(?, '1.2 Core Concepts & Practice', ?, 'Detailed walkthrough with interactive exercises and examples.', 15, 1)", (c_id, default_v))
-                # Auto-migrate legacy 'Courses for ...' titles to 'English for ...'
-                for _old_t, _new_t in (
-                    ("Courses for Adults", "English for Adults"),
-                    ("Courses for Teens", "English for Teens"),
-                    ("Courses for Kids", "English for Kids"),
-                ):
-                    conn.execute("UPDATE course_page_cards SET title=? WHERE title=?", (_new_t, _old_t))
-                conn.commit()
-            elif oc["video_url"]:
                 # Sync course video_url into any lesson still holding the old placeholder or empty URL
                 conn.execute(
                     """UPDATE course_lessons
@@ -2044,6 +2035,10 @@ def init_db():
                          AND (TRIM(video_url) = '' OR video_url LIKE '%dQw4w9WgXcQ%')""",
                     (oc["video_url"], oc["id"]),
                 )
+                # Auto-migrate legacy 'Courses for ...' titles to 'English for ...'
+                conn.execute("UPDATE course_page_cards SET title='English for Adults' WHERE LOWER(TRIM(card_key))='adults' OR LOWER(TRIM(title))='courses for adults'")
+                conn.execute("UPDATE course_page_cards SET title='English for Teens' WHERE LOWER(TRIM(card_key))='teens' OR LOWER(TRIM(title))='courses for teens'")
+                conn.execute("UPDATE course_page_cards SET title='English for Kids' WHERE LOWER(TRIM(card_key))='kids' OR LOWER(TRIM(title))='courses for kids'")
                 conn.commit()
         conn.execute("""CREATE TABLE IF NOT EXISTS course_bookings (
             id INTEGER PRIMARY KEY AUTOINCREMENT,
