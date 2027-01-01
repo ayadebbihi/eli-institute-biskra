@@ -12481,87 +12481,132 @@ body.dark [class*="eyebrow"], body.dark [class*="kicker"], body.dark [class*="ta
     }
   }
 
-  /* === 2) توحيد طول وعرض الهيرو بدون أشعة ورفع الكتابة للأعلى === */
+  /* === 2) هيرو عصري وفخم موحّد لكل الصفحات + ارتفاع أكبر لـ Events و Contact Us === */
+  @keyframes eliHeroContentIn {
+    from { opacity: 0; transform: translateY(8px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
   body.eli-unified-inner-hero {
     overflow-x: clip !important;
   }
-  body.eli-unified-inner-hero :is(section.hero, .hero, .page-intro, .eli-hero, .tinfo-hero, .eli-pt-clean-hero) {
+  body.eli-unified-inner-hero :is(section.hero, .hero, .page-intro, .eli-hero, .tinfo-hero, .eli-pt-clean-hero, .events-hero, .contact-hero) {
+    position: relative !important;
     width: 100vw !important;
     max-width: 100vw !important;
-    min-height: 155px !important;
-    max-height: 235px !important;
+    min-height: 170px !important;
+    max-height: none !important;
     margin-top: 0 !important;
-    margin-bottom: 10px !important;
+    margin-bottom: 18px !important;
     margin-left: calc(50% - 50vw) !important;
     margin-right: calc(50% - 50vw) !important;
-    padding: 12px 24px 28px !important;
+    padding: 24px 24px 28px !important;
     border-radius: 0 !important;
     border-left: none !important;
     border-right: none !important;
+    border-bottom: 1.5px solid rgba(250, 204, 21, 0.42) !important;
+    box-shadow: 0 12px 32px rgba(24, 8, 49, 0.14) !important;
     box-sizing: border-box !important;
     display: flex !important;
     flex-direction: column !important;
     align-items: center !important;
-    justify-content: flex-start !important;
-    gap: 6px !important;
+    justify-content: center !important;
+    gap: 10px !important;
     text-align: center !important;
   }
-  body.eli-unified-inner-hero :is(section.hero, .hero, .page-intro, .eli-hero, .tinfo-hero, .eli-pt-clean-hero)::before,
-  body.eli-unified-inner-hero :is(section.hero, .hero, .page-intro, .eli-hero, .tinfo-hero, .eli-pt-clean-hero)::after {
+
+  /* ارتفاع أكبر ومساحة تنفس مريحة لصفحتي Events و Contact Us فقط */
+  body.eli-unified-inner-hero.eli-tall-hero :is(section.hero, .hero, .page-intro, .eli-hero, .events-hero, .contact-hero) {
+    min-height: 255px !important;
+    padding: 38px 24px 44px !important;
+    gap: 14px !important;
+  }
+
+  /* منع أي أشعة أو لمعات دخيلة */
+  body.eli-unified-inner-hero :is(section.hero, .hero, .page-intro, .eli-hero, .tinfo-hero, .eli-pt-clean-hero, .events-hero, .contact-hero)::before,
+  body.eli-unified-inner-hero :is(section.hero, .hero, .page-intro, .eli-hero, .tinfo-hero, .eli-pt-clean-hero, .events-hero, .contact-hero)::after {
     display: none !important;
     content: none !important;
   }
-  body.eli-unified-inner-hero :is(section.hero, .hero, .page-intro, .eli-hero, .tinfo-hero, .eli-pt-clean-hero) :is(.kicker, .eli-eyebrow, .hero-eyebrow, .hero-badge, .eyebrow, .badge) {
+
+  /* حركة دخول ناعمة لمحتوى الهيرو */
+  body.eli-unified-inner-hero :is(section.hero, .hero, .page-intro, .eli-hero, .tinfo-hero, .eli-pt-clean-hero, .events-hero, .contact-hero) > * {
+    animation: eliHeroContentIn 0.45s cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+
+  /* الشارة الصفراء الزجاجية العصرية */
+  body.eli-unified-inner-hero :is(section.hero, .hero, .page-intro, .eli-hero, .tinfo-hero, .eli-pt-clean-hero, .events-hero, .contact-hero) :is(.kicker, .eli-eyebrow, .hero-eyebrow, .hero-badge, .eyebrow, .badge) {
     margin: 0 auto !important;
     align-self: center !important;
     text-align: center !important;
+    padding: 6px 16px !important;
+    border-radius: 999px !important;
+    background: rgba(250, 204, 21, 0.13) !important;
+    border: 1px solid rgba(250, 204, 21, 0.55) !important;
+    backdrop-filter: blur(10px) !important;
+    -webkit-backdrop-filter: blur(10px) !important;
+    letter-spacing: 0.9px !important;
+    box-shadow: 0 4px 16px rgba(15, 5, 34, 0.18) !important;
   }
-  body.eli-unified-inner-hero :is(section.hero, .hero, .page-intro, .eli-hero, .tinfo-hero, .eli-pt-clean-hero) :is(.kicker, .eli-eyebrow)::after {
+  body.eli-unified-inner-hero :is(section.hero, .hero, .page-intro, .eli-hero, .tinfo-hero, .eli-pt-clean-hero, .events-hero, .contact-hero) :is(.kicker, .eli-eyebrow)::after {
     display: none !important;
     animation: none !important;
   }
-  body.eli-unified-inner-hero :is(section.hero, .hero, .page-intro, .eli-hero, .tinfo-hero, .eli-pt-clean-hero) h1 {
-    font-size: clamp(1.65rem, 2.8vw, 2.3rem) !important;
-    line-height: 1.16 !important;
+
+  /* العنوان الرئيسي بتباين واضح وفخم */
+  body.eli-unified-inner-hero :is(section.hero, .hero, .page-intro, .eli-hero, .tinfo-hero, .eli-pt-clean-hero, .events-hero, .contact-hero) h1 {
+    font-size: clamp(1.7rem, 2.9vw, 2.4rem) !important;
+    line-height: 1.18 !important;
+    letter-spacing: -0.02em !important;
     margin: 0 auto !important;
     text-align: center !important;
+    text-shadow: 0 4px 18px rgba(18, 5, 38, 0.42) !important;
   }
-  body.eli-unified-inner-hero :is(section.hero, .hero, .page-intro, .eli-hero, .tinfo-hero, .eli-pt-clean-hero) p {
-    font-size: clamp(0.92rem, 1.25vw, 1.03rem) !important;
-    line-height: 1.48 !important;
+
+  /* النص التوضيحي أسفل العنوان */
+  body.eli-unified-inner-hero :is(section.hero, .hero, .page-intro, .eli-hero, .tinfo-hero, .eli-pt-clean-hero, .events-hero, .contact-hero) p {
+    font-size: clamp(0.93rem, 1.25vw, 1.04rem) !important;
+    line-height: 1.62 !important;
     margin: 0 auto !important;
     max-width: 680px !important;
     text-align: center !important;
+    text-shadow: 0 2px 10px rgba(18, 5, 38, 0.35) !important;
   }
-  /* رفع الكتابة والقسم الموجود أسفل الهيرو مباشرةً للأعلى */
-  body.eli-unified-inner-hero :is(section.hero, .hero, .page-intro, .eli-hero, .tinfo-hero, .eli-pt-clean-hero) + * {
-    margin-top: 0 !important;
-    padding-top: 6px !important;
-  }
-  @media (max-width: 640px) {
-    body.eli-unified-inner-hero :is(section.hero, .hero, .page-intro, .eli-hero, .tinfo-hero, .eli-pt-clean-hero) {
-      min-height: 140px !important;
-      max-height: none !important;
-      padding: 14px 16px 22px !important;
-      border-radius: 0 !important;
-    }
-  }
-  /* === 2b) إبعاد الشارات والأيقونات أسفل نص الهيرو في Events و Contact Us لمنع التداخل === */
-  :is(section.hero, .hero, .page-intro, .eli-hero, .events-hero, .contact-hero) {
-    max-height: none !important;
-  }
-  :is(section.hero, .hero, .page-intro, .eli-hero, .events-hero, .contact-hero) p {
-    line-height: 1.6 !important;
-    margin-bottom: 10px !important;
-  }
-  :is(section.hero, .hero, .page-intro, .eli-hero, .events-hero, .contact-hero) p + :is(div, ul) {
-    margin-top: 14px !important;
-    position: relative !important;
-    z-index: 2 !important;
+
+  /* الشارات والأزرار أسفل النص (Events / Contact Us) بتأثير زجاجي أنيق بدون تداخل */
+  body.eli-unified-inner-hero :is(section.hero, .hero, .page-intro, .eli-hero, .events-hero, .contact-hero) p + :is(div, ul) {
+    margin-top: 10px !important;
     display: flex !important;
     flex-wrap: wrap !important;
     justify-content: center !important;
     gap: 10px !important;
+  }
+  body.eli-unified-inner-hero.eli-tall-hero :is(section.hero, .hero, .page-intro, .eli-hero, .events-hero, .contact-hero) p + :is(div, ul) > * {
+    backdrop-filter: blur(12px) !important;
+    -webkit-backdrop-filter: blur(12px) !important;
+    border-color: rgba(255, 255, 255, 0.28) !important;
+    transition: transform 0.22s ease, border-color 0.22s ease, background 0.22s ease !important;
+  }
+  body.eli-unified-inner-hero.eli-tall-hero :is(section.hero, .hero, .page-intro, .eli-hero, .events-hero, .contact-hero) p + :is(div, ul) > *:hover {
+    transform: translateY(-2px) !important;
+    border-color: rgba(250, 204, 21, 0.7) !important;
+  }
+
+  /* مسافة نظيفة للقسم الذي يلي الهيرو */
+  body.eli-unified-inner-hero :is(section.hero, .hero, .page-intro, .eli-hero, .tinfo-hero, .eli-pt-clean-hero, .events-hero, .contact-hero) + * {
+    margin-top: 0 !important;
+    padding-top: 10px !important;
+  }
+
+  @media (max-width: 640px) {
+    body.eli-unified-inner-hero :is(section.hero, .hero, .page-intro, .eli-hero, .tinfo-hero, .eli-pt-clean-hero, .events-hero, .contact-hero) {
+      min-height: 150px !important;
+      padding: 20px 16px 24px !important;
+    }
+    body.eli-unified-inner-hero.eli-tall-hero :is(section.hero, .hero, .page-intro, .eli-hero, .events-hero, .contact-hero) {
+      min-height: 220px !important;
+      padding: 28px 16px 32px !important;
+    }
   }
 
   /* === 3) لمسة فخامة إضافية لصفحة الاختبار وبطاقات الصور الأصلية === */
@@ -12622,10 +12667,14 @@ body.dark [class*="eyebrow"], body.dark [class*="kicker"], body.dark [class*="ta
   var p = (window.location.pathname || '/').toLowerCase().replace(/\/+$/, '') || '/';
   var isHome = (p === '/' || p === '/home');
   var isEvents = (p === '/events' || p.indexOf('/events/') === 0);
+  var isContact = (p === '/contact' || p === '/contact-us' || p.indexOf('/contact/') === 0);
   var isAdmin = (p.indexOf('/admin') === 0 || p.indexOf('/superadmin') === 0);
 
-  if (!isHome && !isEvents && !isAdmin) {
+  if (!isHome && !isAdmin) {
     document.body.classList.add('eli-unified-inner-hero');
+    if (isEvents || isContact) {
+      document.body.classList.add('eli-tall-hero');
+    }
   }
 
   function wrapMoonIfText(el) {
