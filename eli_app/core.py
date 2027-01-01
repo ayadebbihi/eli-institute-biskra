@@ -2027,6 +2027,13 @@ def init_db():
                 default_v = oc["video_url"] or ""
                 conn.execute("INSERT INTO course_lessons(chapter_id, title, video_url, description, duration_mins, position) VALUES(?, '1.1 Welcome & Overview', ?, 'Introduction to this course and learning objectives.', 8, 0)", (c_id, default_v))
                 conn.execute("INSERT INTO course_lessons(chapter_id, title, video_url, description, duration_mins, position) VALUES(?, '1.2 Core Concepts & Practice', ?, 'Detailed walkthrough with interactive exercises and examples.', 15, 1)", (c_id, default_v))
+                # Auto-migrate legacy 'Courses for ...' titles to 'English for ...'
+                for _old_t, _new_t in (
+                    ("Courses for Adults", "English for Adults"),
+                    ("Courses for Teens", "English for Teens"),
+                    ("Courses for Kids", "English for Kids"),
+                ):
+                    conn.execute("UPDATE course_page_cards SET title=? WHERE title=?", (_new_t, _old_t))
                 conn.commit()
             elif oc["video_url"]:
                 # Sync course video_url into any lesson still holding the old placeholder or empty URL
