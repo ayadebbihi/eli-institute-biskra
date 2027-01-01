@@ -2416,50 +2416,363 @@ def category_details(card_id):
                 default_student_name = s_row["full_name"]
     content = render_template_string("""
     <style>
-      .eli-detail-showcase{max-width:1180px;margin:10px auto 36px;padding:clamp(26px,4vw,48px);border:1px solid #e8def5;border-radius:28px;background:linear-gradient(145deg,#ffffff 0%,#fbf8ff 100%);box-shadow:0 18px 46px rgba(48,16,91,.09)}
-      .eli-detail-grid{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(280px,.85fr);gap:clamp(28px,4vw,54px);align-items:center}
-      .eli-detail-tag{display:inline-block;padding:7px 14px;border-radius:999px;background:var(--purple-light);color:var(--purple);font-size:12px;font-weight:850;letter-spacing:1px;text-transform:uppercase;margin-bottom:12px}
-      .eli-detail-copy h1{margin:0 0 14px;color:var(--purple-dark);font-size:clamp(30px,3.8vw,46px);line-height:1.15}
-      .eli-detail-desc{font-size:17px;line-height:1.75;color:var(--muted);margin:0 0 20px;white-space:pre-line}
-      .eli-detail-points{list-style:none;padding:0;margin:0 0 24px;display:grid;gap:12px}
-      .eli-detail-points li{display:flex;align-items:flex-start;gap:12px;font-size:16px;font-weight:650;color:var(--ink);line-height:1.55}
-      .eli-detail-points li .check-icon{flex:0 0 28px;width:28px;height:28px;border-radius:9px;background:#efe6ff;color:var(--purple);display:grid;place-items:center;font-weight:900;font-size:15px}
-      .eli-method-box{padding:18px 20px;border-left:4px solid var(--yellow);border-radius:14px;background:#f7f2fc;margin:0 0 26px}
-      .eli-method-box strong{display:block;color:var(--purple);font-size:14px;text-transform:uppercase;letter-spacing:.8px;margin-bottom:6px}
-      .eli-method-box p{margin:0;color:var(--ink);font-size:15px;line-height:1.65}
-      .eli-detail-photo-frame{background:linear-gradient(145deg,#f3ecfb,#fff9e6);padding:16px;border-radius:26px;box-shadow:0 16px 38px rgba(48,16,91,.13);border:1px solid #eadff4}
-      .eli-detail-photo-frame img{display:block;width:100%;height:clamp(280px,34vw,430px);object-fit:cover;border-radius:18px;background:#fff}
-      @media(max-width:800px){.eli-detail-grid{grid-template-columns:1fr}.eli-detail-photo-frame{order:-1}}
+      @keyframes eliDetailFadeUp {
+        from { opacity: 0; transform: translateY(14px); }
+        to { opacity: 1; transform: translateY(0); }
+      }
+      .eli-detail-wrap {
+        max-width: 1180px;
+        margin: 16px auto 38px;
+        padding: 0 14px;
+        animation: eliDetailFadeUp 0.5s cubic-bezier(0.22, 1, 0.36, 1) both;
+      }
+      .eli-detail-backbar {
+        margin-bottom: 14px;
+        display: flex;
+        align-items: center;
+      }
+      .eli-detail-backlink {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        font-size: 13.5px;
+        font-weight: 800;
+        color: #5b21b6;
+        text-decoration: none;
+        padding: 7px 14px;
+        border-radius: 999px;
+        background: rgba(109, 40, 217, 0.07);
+        border: 1px solid rgba(109, 40, 217, 0.14);
+        transition: all 0.2s ease;
+      }
+      .eli-detail-backlink:hover {
+        background: #5b21b6;
+        color: #facc15;
+        transform: translateX(-2px);
+      }
+
+      .eli-detail-showcase {
+        max-width: 1180px;
+        margin: 0 auto 36px;
+        padding: clamp(26px, 4vw, 48px);
+        border: 1.5px solid rgba(109, 40, 217, 0.14);
+        border-radius: 28px;
+        background: linear-gradient(155deg, #ffffff 0%, #faf6ff 100%);
+        box-shadow: 0 22px 54px rgba(46, 16, 101, 0.09);
+      }
+      .eli-detail-grid {
+        display: grid;
+        grid-template-columns: minmax(0, 1.08fr) minmax(300px, 0.92fr);
+        gap: clamp(28px, 4vw, 52px);
+        align-items: center;
+      }
+      .eli-detail-badges {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        flex-wrap: wrap;
+        margin-bottom: 14px;
+      }
+      .eli-detail-tag {
+        display: inline-flex;
+        align-items: center;
+        padding: 6px 14px;
+        border-radius: 999px;
+        background: linear-gradient(135deg, #3b0764, #6d28d9);
+        color: #facc15;
+        font-size: 11.5px;
+        font-weight: 900;
+        letter-spacing: 1px;
+        text-transform: uppercase;
+        border: 1px solid rgba(250, 204, 21, 0.45);
+      }
+      .eli-detail-format-pill {
+        display: inline-flex;
+        align-items: center;
+        padding: 6px 13px;
+        border-radius: 999px;
+        background: rgba(109, 40, 217, 0.08);
+        color: #4c1d95;
+        font-size: 12px;
+        font-weight: 800;
+        border: 1px solid rgba(109, 40, 217, 0.15);
+      }
+      .eli-detail-copy h1 {
+        margin: 0 0 12px;
+        color: #24084a;
+        font-size: clamp(30px, 3.6vw, 44px);
+        font-weight: 900;
+        letter-spacing: -0.02em;
+        line-height: 1.14;
+      }
+      .eli-detail-desc {
+        font-size: 16px;
+        line-height: 1.7;
+        color: #5b4b73;
+        margin: 0 0 22px;
+        white-space: pre-line;
+      }
+      .eli-detail-points {
+        list-style: none;
+        padding: 0;
+        margin: 0 0 24px;
+        display: grid;
+        gap: 12px;
+      }
+      .eli-detail-points li {
+        display: flex;
+        align-items: flex-start;
+        gap: 12px;
+        font-size: 15.2px;
+        font-weight: 700;
+        color: #24084a;
+        line-height: 1.5;
+      }
+      .eli-detail-points li .check-icon {
+        flex: 0 0 26px;
+        width: 26px;
+        height: 26px;
+        border-radius: 50%;
+        background: linear-gradient(135deg, #ede4ff, #f5f0ff);
+        border: 1.5px solid rgba(109, 40, 217, 0.25);
+        color: #5b21b6;
+        display: grid;
+        place-items: center;
+        font-weight: 900;
+        font-size: 13px;
+        margin-top: 1px;
+      }
+      .eli-method-box {
+        padding: 18px 20px;
+        border-inline-start: 4px solid #facc15;
+        border-radius: 16px;
+        background: rgba(109, 40, 217, 0.05);
+        border-top: 1px solid rgba(109, 40, 217, 0.10);
+        border-right: 1px solid rgba(109, 40, 217, 0.10);
+        border-bottom: 1px solid rgba(109, 40, 217, 0.10);
+        margin: 0 0 26px;
+      }
+      .eli-method-box strong {
+        display: block;
+        color: #5b21b6;
+        font-size: 12px;
+        font-weight: 900;
+        text-transform: uppercase;
+        letter-spacing: 1px;
+        margin-bottom: 6px;
+      }
+      .eli-method-box p {
+        margin: 0;
+        color: #36254f;
+        font-size: 14.5px;
+        line-height: 1.65;
+      }
+      .eli-detail-actions {
+        display: flex;
+        gap: 12px;
+        flex-wrap: wrap;
+        align-items: center;
+      }
+      .eli-detail-cta-primary {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        min-height: 48px;
+        padding: 0 28px;
+        border-radius: 14px;
+        background: #facc15;
+        color: #24084a !important;
+        font-size: 15px;
+        font-weight: 900;
+        text-decoration: none;
+        box-shadow: 0 10px 24px rgba(250, 204, 21, 0.38);
+        transition: transform 0.22s ease, box-shadow 0.22s ease, filter 0.22s ease;
+      }
+      .eli-detail-cta-primary:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 14px 30px rgba(250, 204, 21, 0.52);
+        filter: brightness(1.03);
+      }
+      .eli-detail-cta-secondary {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        min-height: 48px;
+        padding: 0 22px;
+        border-radius: 14px;
+        background: transparent;
+        color: #4c1d95 !important;
+        border: 1.5px solid rgba(109, 40, 217, 0.30);
+        font-size: 14.5px;
+        font-weight: 850;
+        text-decoration: none;
+        transition: all 0.22s ease;
+      }
+      .eli-detail-cta-secondary:hover {
+        background: #4c1d95;
+        color: #ffffff !important;
+        border-color: #4c1d95;
+        transform: translateY(-2px);
+      }
+
+      /* Right Photo Frame */
+      .eli-detail-photo-frame {
+        position: relative;
+        background: linear-gradient(145deg, #f3ecfb, #fff9e6);
+        padding: 14px;
+        border-radius: 26px;
+        box-shadow: 0 20px 44px rgba(46, 16, 101, 0.14);
+        border: 1.5px solid rgba(109, 40, 217, 0.14);
+        overflow: hidden;
+      }
+      .eli-detail-photo-inner {
+        position: relative;
+        border-radius: 18px;
+        overflow: hidden;
+        background: #ffffff;
+      }
+      .eli-detail-photo-inner img {
+        display: block;
+        width: 100%;
+        height: clamp(290px, 34vw, 430px);
+        object-fit: cover;
+        transition: transform 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+      }
+      .eli-detail-photo-frame:hover .eli-detail-photo-inner img {
+        transform: scale(1.04);
+      }
+      .eli-detail-photo-badge {
+        position: absolute;
+        left: 14px;
+        bottom: 14px;
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        padding: 8px 14px;
+        border-radius: 999px;
+        background: rgba(24, 8, 49, 0.78);
+        backdrop-filter: blur(10px);
+        -webkit-backdrop-filter: blur(10px);
+        border: 1px solid rgba(250, 204, 21, 0.45);
+        color: #ffffff;
+        font-size: 12px;
+        font-weight: 800;
+        box-shadow: 0 8px 20px rgba(0, 0, 0, 0.25);
+      }
+      .eli-detail-photo-badge span {
+        color: #facc15;
+      }
+
+      /* Dark Mode Support */
+      html[data-theme="dark"] .eli-detail-showcase,
+      html.dark .eli-detail-showcase {
+        background: linear-gradient(155deg, #1b0b36 0%, #140729 100%) !important;
+        border-color: rgba(250, 204, 21, 0.22) !important;
+        box-shadow: 0 24px 56px rgba(0, 0, 0, 0.48) !important;
+      }
+      html[data-theme="dark"] .eli-detail-backlink,
+      html.dark .eli-detail-backlink {
+        background: rgba(250, 204, 21, 0.12);
+        border-color: rgba(250, 204, 21, 0.28);
+        color: #facc15;
+      }
+      html[data-theme="dark"] .eli-detail-format-pill,
+      html.dark .eli-detail-format-pill {
+        background: rgba(255, 255, 255, 0.08);
+        border-color: rgba(255, 255, 255, 0.18);
+        color: #f3ecff;
+      }
+      html[data-theme="dark"] .eli-detail-copy h1,
+      html.dark .eli-detail-copy h1,
+      html[data-theme="dark"] .eli-detail-points li,
+      html.dark .eli-detail-points li {
+        color: #ffffff !important;
+      }
+      html[data-theme="dark"] .eli-detail-desc,
+      html.dark .eli-detail-desc,
+      html[data-theme="dark"] .eli-method-box p,
+      html.dark .eli-method-box p {
+        color: rgba(241, 236, 255, 0.82) !important;
+      }
+      html[data-theme="dark"] .eli-detail-points li .check-icon,
+      html.dark .eli-detail-points li .check-icon {
+        background: rgba(250, 204, 21, 0.16);
+        border-color: rgba(250, 204, 21, 0.45);
+        color: #facc15;
+      }
+      html[data-theme="dark"] .eli-method-box,
+      html.dark .eli-method-box {
+        background: rgba(255, 255, 255, 0.05);
+        border-color: rgba(250, 204, 21, 0.20);
+        border-inline-start-color: #facc15;
+      }
+      html[data-theme="dark"] .eli-method-box strong,
+      html.dark .eli-method-box strong {
+        color: #facc15;
+      }
+      html[data-theme="dark"] .eli-detail-cta-secondary,
+      html.dark .eli-detail-cta-secondary {
+        color: #facc15 !important;
+        border-color: rgba(250, 204, 21, 0.42);
+      }
+      html[data-theme="dark"] .eli-detail-cta-secondary:hover,
+      html.dark .eli-detail-cta-secondary:hover {
+        background: rgba(250, 204, 21, 0.16);
+        color: #ffffff !important;
+      }
+      html[data-theme="dark"] .eli-detail-photo-frame,
+      html.dark .eli-detail-photo-frame {
+        background: rgba(39, 17, 77, 0.85);
+        border-color: rgba(250, 204, 21, 0.25);
+      }
+
+      @media (max-width: 860px) {
+        .eli-detail-grid { grid-template-columns: 1fr; }
+        .eli-detail-photo-frame { order: -1; }
+      }
     </style>
-    <section class="eli-detail-showcase">
-      <div class="eli-detail-grid">
-        <div class="eli-detail-copy">
-          <span class="eli-detail-tag">{{ card.subtitle or 'ELI Program' }}</span>
-          <h1>{{ card.title }}</h1>
-          <p class="eli-detail-desc">{{ card.description }}</p>
-          <ul class="eli-detail-points">
-            {% for pt in points %}
-            <li><span class="check-icon">✓</span><span>{{ pt }}</span></li>
-            {% endfor %}
-          </ul>
-          <div class="eli-method-box">
-            <strong>Our Teaching Method</strong>
-            <p>{{ teaching_method }}</p>
-          </div>
-          <div style="display:flex;gap:14px;flex-wrap:wrap;align-items:center">
-            <a class="btn btn-yellow" href="{{ url_for('start_learning_choice', card_id=card.id) }}">Start Now →</a>
-            <a class="contact-link" href="{{ url_for('courses') }}">← Back to Courses</a>
-          </div>
-        </div>
-        <div class="eli-detail-photo-frame">
-          {% if card.image_path %}
-            <img src="{{ url_for('static', filename=card.image_path) }}" alt="{{ card.title }}">
-          {% else %}
-            <img src="{{ url_for('static', filename='big-ben.jpg') }}" alt="{{ card.title }}">
-          {% endif %}
-        </div>
+    <div class="eli-detail-wrap">
+      <div class="eli-detail-backbar">
+        <a class="eli-detail-backlink" href="{{ url_for('courses') }}">← Back to Courses</a>
       </div>
-    </section>
+      <section class="eli-detail-showcase">
+        <div class="eli-detail-grid">
+          <div class="eli-detail-copy">
+            <div class="eli-detail-badges">
+              <span class="eli-detail-tag">{{ card.subtitle or 'ELI Program' }}</span>
+              <span class="eli-detail-format-pill">In-Class · Live · Online</span>
+            </div>
+            <h1>{{ card.title }}</h1>
+            <p class="eli-detail-desc">{{ card.description }}</p>
+            <ul class="eli-detail-points">
+              {% for pt in points %}
+              <li><span class="check-icon">✓</span><span>{{ pt }}</span></li>
+              {% endfor %}
+            </ul>
+            <div class="eli-method-box">
+              <strong>Our Teaching Method</strong>
+              <p>{{ teaching_method }}</p>
+            </div>
+            <div class="eli-detail-actions">
+              <a class="eli-detail-cta-primary" href="{{ url_for('start_learning_choice', card_id=card.id) }}">Start Now →</a>
+              <a class="eli-detail-cta-secondary" href="{{ url_for('placement_test_page') }}">Take Placement Test</a>
+            </div>
+          </div>
+          <div class="eli-detail-photo-frame">
+            <div class="eli-detail-photo-inner">
+              {% if card.image_path %}
+                <img src="{{ url_for('static', filename=card.image_path) }}" alt="{{ card.title }}">
+              {% else %}
+                <img src="{{ url_for('static', filename='big-ben.jpg') }}" alt="{{ card.title }}">
+              {% endif %}
+              <div class="eli-detail-photo-badge"><span>★</span> CEFR A0–C1 · Certified Teachers</div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </div>
 
     <!-- Course Star Ratings & Student Reviews Section (Protected Against Robots) -->
     <section class="eli-detail-showcase eli-reviews-showcase" id="course-reviews">
