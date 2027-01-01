@@ -12393,6 +12393,13 @@ body.dark [class*="eyebrow"], body.dark [class*="kicker"], body.dark [class*="ta
 
 <!-- ELI_UNIFORM_DARK_BTN_START -->
 <style id="eliUniformDarkBtnCSS">
+  /* === 1) توحيد حجم زر Dark وحركة شقلبة الهلال في كل الصفحات === */
+  @keyframes eliMoonFlipClick {
+    0% { transform: rotate(0deg) scale(1); }
+    50% { transform: rotate(200deg) scale(1.22); }
+    100% { transform: rotate(360deg) scale(1); }
+  }
+
   button.eli-uniform-dark-btn,
   a.eli-uniform-dark-btn {
     position: fixed !important;
@@ -12401,24 +12408,26 @@ body.dark [class*="eyebrow"], body.dark [class*="kicker"], body.dark [class*="ta
     left: auto !important;
     top: auto !important;
     width: auto !important;
-    min-width: 96px !important;
-    height: 42px !important;
-    min-height: 42px !important;
-    max-height: 42px !important;
-    padding: 0 16px !important;
+    min-width: 86px !important;
+    max-width: 132px !important;
+    height: 38px !important;
+    min-height: 38px !important;
+    max-height: 38px !important;
+    padding: 0 14px !important;
     margin: 0 !important;
     border-radius: 999px !important;
     border: 1.5px solid rgba(109, 40, 217, 0.28) !important;
-    background: rgba(255, 255, 255, 0.94) !important;
+    background: rgba(255, 255, 255, 0.95) !important;
     color: #2e1065 !important;
-    font-size: 13.5px !important;
+    font-size: 13px !important;
     font-weight: 800 !important;
+    letter-spacing: 0.2px !important;
     line-height: 1 !important;
     display: inline-flex !important;
     align-items: center !important;
     justify-content: center !important;
-    gap: 8px !important;
-    box-shadow: 0 8px 22px rgba(46, 16, 101, 0.16) !important;
+    gap: 7px !important;
+    box-shadow: 0 8px 20px rgba(46, 16, 101, 0.16) !important;
     backdrop-filter: blur(10px) !important;
     cursor: pointer !important;
     z-index: 9994 !important;
@@ -12429,24 +12438,39 @@ body.dark [class*="eyebrow"], body.dark [class*="kicker"], body.dark [class*="ta
   }
   button.eli-uniform-dark-btn:hover,
   a.eli-uniform-dark-btn:hover {
-    transform: translateY(-3px) scale(1.04) !important;
+    transform: translateY(-2px) scale(1.03) !important;
     border-color: #facc15 !important;
-    box-shadow: 0 12px 28px rgba(76, 29, 149, 0.28), 0 0 0 3px rgba(250, 204, 21, 0.22) !important;
+    box-shadow: 0 12px 26px rgba(76, 29, 149, 0.26), 0 0 0 3px rgba(250, 204, 21, 0.20) !important;
   }
   button.eli-uniform-dark-btn:active,
   a.eli-uniform-dark-btn:active {
     transform: scale(0.96) !important;
   }
+  /* حركة شقلبة الهلال عند التمرير والنقر */
   button.eli-uniform-dark-btn svg,
-  a.eli-uniform-dark-btn svg {
-    width: 17px !important;
-    height: 17px !important;
+  a.eli-uniform-dark-btn svg,
+  button.eli-uniform-dark-btn .eli-moon-glyph,
+  a.eli-uniform-dark-btn .eli-moon-glyph {
+    width: 16px !important;
+    height: 16px !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
     flex-shrink: 0 !important;
-    transition: transform 0.38s cubic-bezier(0.22, 1, 0.36, 1) !important;
+    transform-origin: center center !important;
+    transition: transform 0.55s cubic-bezier(0.34, 1.56, 0.64, 1) !important;
   }
   button.eli-uniform-dark-btn:hover svg,
-  a.eli-uniform-dark-btn:hover svg {
-    transform: rotate(-20deg) scale(1.12) !important;
+  a.eli-uniform-dark-btn:hover svg,
+  button.eli-uniform-dark-btn:hover .eli-moon-glyph,
+  a.eli-uniform-dark-btn:hover .eli-moon-glyph {
+    transform: rotate(360deg) scale(1.14) !important;
+  }
+  button.eli-uniform-dark-btn.eli-moon-flipping svg,
+  a.eli-uniform-dark-btn.eli-moon-flipping svg,
+  button.eli-uniform-dark-btn.eli-moon-flipping .eli-moon-glyph,
+  a.eli-uniform-dark-btn.eli-moon-flipping .eli-moon-glyph {
+    animation: eliMoonFlipClick 0.55s cubic-bezier(0.34, 1.56, 0.64, 1) !important;
   }
   html[data-theme="dark"] button.eli-uniform-dark-btn,
   html.dark button.eli-uniform-dark-btn,
@@ -12455,25 +12479,126 @@ body.dark [class*="eyebrow"], body.dark [class*="kicker"], body.dark [class*="ta
     background: linear-gradient(135deg, #2e1065 0%, #4c1d95 100%) !important;
     color: #facc15 !important;
     border-color: rgba(250, 204, 21, 0.55) !important;
-    box-shadow: 0 10px 26px rgba(0, 0, 0, 0.45) !important;
+    box-shadow: 0 10px 24px rgba(0, 0, 0, 0.45) !important;
   }
   @media (max-width: 640px) {
     button.eli-uniform-dark-btn,
     a.eli-uniform-dark-btn {
       right: 14px !important;
       bottom: 18px !important;
-      height: 38px !important;
-      min-height: 38px !important;
-      max-height: 38px !important;
-      padding: 0 13px !important;
+      height: 36px !important;
+      min-height: 36px !important;
+      max-height: 36px !important;
+      padding: 0 12px !important;
       font-size: 12.5px !important;
     }
+  }
+
+  /* === 2) توحيد طول وعرض الهيرو في كل الصفحات (باستثناء الرئيسية و Events) === */
+  body.eli-unified-inner-hero :is(section.hero, .hero, .page-intro, .eli-hero, .tinfo-hero, .eli-pt-clean-hero) {
+    width: 100% !important;
+    max-width: 1180px !important;
+    min-height: 190px !important;
+    max-height: 280px !important;
+    margin: 14px auto 24px !important;
+    padding: 32px 30px !important;
+    border-radius: 24px !important;
+    box-sizing: border-box !important;
+    display: flex !important;
+    flex-direction: column !important;
+    justify-content: center !important;
+  }
+  body.eli-unified-inner-hero :is(section.hero, .hero, .page-intro, .eli-hero, .tinfo-hero, .eli-pt-clean-hero) h1 {
+    font-size: clamp(1.65rem, 2.8vw, 2.35rem) !important;
+    line-height: 1.18 !important;
+    margin: 6px 0 8px !important;
+  }
+  body.eli-unified-inner-hero :is(section.hero, .hero, .page-intro, .eli-hero, .tinfo-hero, .eli-pt-clean-hero) p {
+    font-size: clamp(0.92rem, 1.25vw, 1.04rem) !important;
+    line-height: 1.5 !important;
+    margin: 0 auto !important;
+    max-width: 680px !important;
+  }
+  @media (max-width: 640px) {
+    body.eli-unified-inner-hero :is(section.hero, .hero, .page-intro, .eli-hero, .tinfo-hero, .eli-pt-clean-hero) {
+      min-height: 160px !important;
+      max-height: none !important;
+      padding: 24px 18px !important;
+      border-radius: 20px !important;
+    }
+  }
+
+  /* === 3) لمسة فخامة إضافية لصفحة الاختبار وبطاقات الصور الأصلية === */
+  body.eli-pt-clean .eli-pt-anim-card {
+    border-radius: 22px !important;
+    border: 1.5px solid rgba(109, 40, 217, 0.14) !important;
+    box-shadow: 0 10px 28px rgba(46, 16, 101, 0.07) !important;
+    overflow: hidden !important;
+    background: #ffffff !important;
+    transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1),
+                box-shadow 0.3s ease,
+                border-color 0.3s ease !important;
+  }
+  body.eli-pt-clean .eli-pt-anim-card:hover {
+    border-color: rgba(250, 204, 21, 0.9) !important;
+    box-shadow: 0 22px 48px rgba(46, 16, 101, 0.15), 0 0 0 3px rgba(250, 204, 21, 0.18) !important;
+  }
+  body.eli-pt-clean .eli-pt-anim-card:has(input:checked),
+  body.eli-pt-clean .eli-pt-anim-card.selected,
+  body.eli-pt-clean .eli-pt-anim-card.active {
+    border-color: #facc15 !important;
+    box-shadow: 0 20px 44px rgba(76, 29, 149, 0.22), 0 0 0 3px rgba(250, 204, 21, 0.42) !important;
+  }
+  html[data-theme="dark"] body.eli-pt-clean .eli-pt-anim-card,
+  html.dark body.eli-pt-clean .eli-pt-anim-card {
+    background: rgba(34, 14, 68, 0.92) !important;
+    border-color: rgba(250, 204, 21, 0.22) !important;
+  }
+  body.eli-pt-clean .eli-pt-anim-card img {
+    border-radius: 14px !important;
+  }
+  /* زر بدء الاختبار الرئيسي بلمسة ملكية */
+  body.eli-pt-clean button[type="submit"],
+  body.eli-pt-clean .eli-pt-start-btn {
+    border-radius: 16px !important;
+    min-height: 50px !important;
+    padding: 12px 30px !important;
+    font-weight: 900 !important;
+    letter-spacing: 0.2px !important;
+    border: 1.5px solid rgba(250, 204, 21, 0.6) !important;
+    background: linear-gradient(135deg, #3b0764 0%, #5b21b6 55%, #7c3aed 100%) !important;
+    color: #facc15 !important;
+    box-shadow: 0 12px 28px rgba(59, 7, 100, 0.28) !important;
+    transition: transform 0.22s ease, box-shadow 0.22s ease, filter 0.22s ease !important;
+  }
+  body.eli-pt-clean button[type="submit"]:hover,
+  body.eli-pt-clean .eli-pt-start-btn:hover {
+    transform: translateY(-2px) !important;
+    box-shadow: 0 16px 34px rgba(59, 7, 100, 0.40), 0 0 0 3px rgba(250, 204, 21, 0.22) !important;
+    filter: brightness(1.06);
   }
 </style>
 <script>
 (function(){
-  if (window.__ELI_UNIFORM_DARK_V1) return;
-  window.__ELI_UNIFORM_DARK_V1 = true;
+  if (window.__ELI_UNIFORM_DARK_V2) return;
+  window.__ELI_UNIFORM_DARK_V2 = true;
+
+  var p = (window.location.pathname || '/').toLowerCase().replace(/\/+$/, '') || '/';
+  var isHome = (p === '/' || p === '/home');
+  var isEvents = (p === '/events' || p.indexOf('/events/') === 0);
+  var isAdmin = (p.indexOf('/admin') === 0 || p.indexOf('/superadmin') === 0);
+
+  if (!isHome && !isEvents && !isAdmin) {
+    document.body.classList.add('eli-unified-inner-hero');
+  }
+
+  function wrapMoonIfText(el) {
+    if (el.querySelector('svg, .eli-moon-glyph')) return;
+    var html = el.innerHTML;
+    if (/[☾☽🌙☀☀️]/.test(html)) {
+      el.innerHTML = html.replace(/([☾☽🌙☀☀️])/, '<span class="eli-moon-glyph">$1</span>');
+    }
+  }
 
   function lockDarkBtn() {
     var btns = Array.prototype.slice.call(document.querySelectorAll('button, a'));
@@ -12482,12 +12607,22 @@ body.dark [class*="eyebrow"], body.dark [class*="kicker"], body.dark [class*="ta
       var txt = (el.textContent || '').trim().toLowerCase();
       var idCls = ((el.id || '') + ' ' + (el.className || '')).toLowerCase();
       var isThemeId = /theme|darkmode|dark-toggle|mode-toggle/.test(idCls);
-      var isThemeTxt = /^(dark|light|داكن|فاتح|ليلي|نهاري)$/.test(txt);
+      var isThemeTxt = /^[☾☽🌙☀☀️\s]*(dark|light|داكن|فاتح|ليلي|نهاري)$/.test(txt);
       if (!isThemeId && !isThemeTxt) return;
 
       var st = window.getComputedStyle(el);
       if (st.position === 'fixed' || isThemeId) {
         el.classList.add('eli-uniform-dark-btn');
+        wrapMoonIfText(el);
+        if (!el.__eliFlipWired) {
+          el.__eliFlipWired = true;
+          el.addEventListener('click', function() {
+            el.classList.remove('eli-moon-flipping');
+            void el.offsetWidth;
+            el.classList.add('eli-moon-flipping');
+            setTimeout(function(){ el.classList.remove('eli-moon-flipping'); }, 600);
+          });
+        }
       }
     });
   }
