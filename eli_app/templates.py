@@ -4253,6 +4253,7 @@ body.dark [class*="eyebrow"], body.dark [class*="kicker"], body.dark [class*="ta
     "🎙️ Interactive Speaking Prompt": "🎙️ تقييم المحادثة التفاعلي",
     "⚡ Instant Level A0–C1 Result": "⚡ نتيجة فورية للمستوى (A0–C1)",
     "✦ STEP 1 · SELECT YOUR AGE GROUP": "✦ الخطوة 1 · اختر فئتك العمرية",
+    "Start at the right level from day one. Pick your age group and find out where you stand in minutes.": "ابدأ من المستوى الصحيح من أول يوم. اختر فئتك العمرية واكتشف مستواك الحقيقي في دقائق.",
     "Who Is Taking the Placement Test?": "من سيجتاز اختبار تحديد المستوى؟",
     "Start My Placement Test →": "ابدأ اختبار تحديد المستوى الآن ←",
     "✦ HOW IT WORKS": "✦ كيف يعمل الاختبار",
@@ -12086,207 +12087,18 @@ body.dark [class*="eyebrow"], body.dark [class*="kicker"], body.dark [class*="ta
 
 <!-- ELI_PT_UX_V2_START -->
 <style id="eliPtUxV2CSS">
-  @keyframes eliUxUp {
-    from { opacity: 0; transform: translateY(14px); }
-    to { opacity: 1; transform: translateY(0); }
-  }
-
-  /* خلفية هادئة وفخمة لصفحة الاختبار فقط */
-  body.eli-pt-ux-v2 {
-    background:
-      radial-gradient(circle at 12% 8%, rgba(124, 58, 237, 0.10) 0%, transparent 38%),
-      radial-gradient(circle at 88% 16%, rgba(250, 204, 21, 0.12) 0%, transparent 36%),
-      linear-gradient(180deg, #faf8ff 0%, #ffffff 48%, #f8f5ff 100%) !important;
-  }
-  html[data-theme="dark"] body.eli-pt-ux-v2,
-  html.dark body.eli-pt-ux-v2 {
-    background:
-      radial-gradient(circle at 14% 10%, rgba(124, 58, 237, 0.24) 0%, transparent 40%),
-      radial-gradient(circle at 86% 18%, rgba(250, 204, 21, 0.10) 0%, transparent 36%),
-      linear-gradient(180deg, #0e041f 0%, #180831 52%, #110524 100%) !important;
-  }
-
-  /* === 1) هيرو نظيف وبسيط بدون ازدحام === */
-  body.eli-pt-ux-v2 .eli-pt-clean-hero {
-    padding-top: 34px !important;
-    padding-bottom: 34px !important;
-    text-align: center !important;
-  }
-  body.eli-pt-ux-v2 .eli-pt-clean-hero h1 {
-    margin-bottom: 8px !important;
-    letter-spacing: -0.025em !important;
-  }
-  .eli-pt-hidden-clutter {
+  /* إخفاء أي شارات متبقية داخل هيرو صفحة الاختبار وتقليل ارتفاعه لتظهر البطاقات الأصلية فوراً */
+  body.eli-pt-clean .eli-pt-hero-pills-hide {
     display: none !important;
   }
-
-  /* شارات سريعة مختصرة تحت العنوان */
-  .eli-pt-meta-pills {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    gap: 10px;
-    flex-wrap: wrap;
-    margin: 16px auto 28px;
-    animation: eliUxUp 0.35s ease-out both;
-  }
-  .eli-pt-meta-pill {
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-    padding: 6px 14px;
-    border-radius: 999px;
-    background: rgba(255, 255, 255, 0.92);
-    border: 1px solid rgba(109, 40, 217, 0.16);
-    color: #3b0764;
-    font-size: 12.5px;
-    font-weight: 800;
-    box-shadow: 0 4px 12px rgba(46, 16, 101, 0.06);
-  }
-  html[data-theme="dark"] .eli-pt-meta-pill,
-  html.dark .eli-pt-meta-pill {
-    background: rgba(36, 15, 72, 0.85);
-    border-color: rgba(250, 204, 21, 0.28);
-    color: #facc15;
-  }
-  .eli-pt-meta-dot {
-    width: 7px;
-    height: 7px;
-    border-radius: 999px;
-    background: #facc15;
-    box-shadow: 0 0 0 2px rgba(109, 40, 217, 0.25);
+  body.eli-pt-clean .eli-pt-clean-hero {
+    min-height: 0 !important;
+    padding-top: 26px !important;
+    padding-bottom: 26px !important;
+    margin-bottom: 14px !important;
   }
 
-  /* === 2) بطاقات الفئات الثلاث الفخمة (Kids / Teens / Adults) === */
-  .eli-ux-cat-grid {
-    display: grid !important;
-    grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
-    gap: 24px !important;
-    align-items: stretch !important;
-    margin: 10px auto 40px !important;
-  }
-  @media (max-width: 900px) {
-    .eli-ux-cat-grid { grid-template-columns: 1fr !important; gap: 18px !important; }
-  }
-
-  .eli-ux-cat-card {
-    position: relative !important;
-    overflow: hidden !important;
-    display: flex !important;
-    flex-direction: column !important;
-    justify-content: space-between !important;
-    background: linear-gradient(165deg, #ffffff 0%, #fcfaff 65%, #f6f0ff 100%) !important;
-    border: 1.5px solid rgba(109, 40, 217, 0.15) !important;
-    border-radius: 26px !important;
-    padding: 30px 24px 24px !important;
-    box-shadow:
-      0 14px 34px rgba(46, 16, 101, 0.08),
-      inset 0 1px 0 rgba(255, 255, 255, 0.95) !important;
-    transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1),
-                box-shadow 0.28s ease,
-                border-color 0.28s ease !important;
-    animation: eliUxUp 0.45s cubic-bezier(0.22, 1, 0.36, 1) both;
-    cursor: pointer;
-  }
-  .eli-ux-cat-card:nth-child(2) { animation-delay: 0.08s; }
-  .eli-ux-cat-card:nth-child(3) { animation-delay: 0.16s; }
-  .eli-ux-cat-card::before {
-    content: "";
-    position: absolute;
-    top: 0; left: 0; right: 0;
-    height: 5px;
-    background: linear-gradient(90deg, #3b0764 0%, #7c3aed 52%, #facc15 100%);
-    pointer-events: none;
-  }
-  .eli-ux-cat-card::after {
-    content: "";
-    position: absolute;
-    top: -54px;
-    inset-inline-end: -54px;
-    width: 140px;
-    height: 140px;
-    border-radius: 999px;
-    background: radial-gradient(circle, rgba(250, 204, 21, 0.20) 0%, rgba(124, 58, 237, 0.06) 55%, transparent 72%);
-    pointer-events: none;
-    transition: transform 0.35s ease, opacity 0.35s ease;
-  }
-  .eli-ux-cat-card:hover {
-    transform: translateY(-9px) !important;
-    border-color: #facc15 !important;
-    box-shadow:
-      0 24px 54px rgba(46, 16, 101, 0.16),
-      0 0 0 3px rgba(250, 204, 21, 0.22) !important;
-  }
-  .eli-ux-cat-card:hover::after {
-    transform: scale(1.18);
-  }
-  .eli-ux-cat-card:has(input:checked),
-  .eli-ux-cat-card.selected,
-  .eli-ux-cat-card.active {
-    border-color: #facc15 !important;
-    box-shadow:
-      0 20px 46px rgba(76, 29, 149, 0.22),
-      0 0 0 3px rgba(250, 204, 21, 0.40) !important;
-  }
-  html[data-theme="dark"] .eli-ux-cat-card,
-  html.dark .eli-ux-cat-card {
-    background: linear-gradient(165deg, rgba(38, 16, 76, 0.94) 0%, rgba(24, 9, 49, 0.96) 100%) !important;
-    border-color: rgba(250, 204, 21, 0.22) !important;
-    box-shadow: 0 18px 42px rgba(0, 0, 0, 0.46) !important;
-  }
-  html[data-theme="dark"] .eli-ux-cat-card:hover,
-  html.dark .eli-ux-cat-card:hover {
-    border-color: #facc15 !important;
-    box-shadow: 0 24px 56px rgba(0, 0, 0, 0.62), 0 0 0 3px rgba(250, 204, 21, 0.24) !important;
-  }
-
-  /* أيقونة الفئة الفخمة أعلى البطاقة */
-  .eli-ux-cat-badge {
-    width: 54px;
-    height: 54px;
-    border-radius: 17px;
-    background: linear-gradient(145deg, #3b0764 0%, #6d28d9 100%);
-    border: 2px solid #facc15;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    margin-bottom: 16px;
-    box-shadow: 0 10px 24px rgba(59, 7, 100, 0.24), 0 0 0 4px rgba(250, 204, 21, 0.14);
-    flex-shrink: 0;
-  }
-  .eli-ux-cat-badge svg {
-    width: 26px !important;
-    height: 26px !important;
-    stroke: #facc15 !important;
-    fill: none !important;
-    display: block !important;
-  }
-
-  .eli-ux-cat-card h2,
-  .eli-ux-cat-card h3 {
-    color: #2e1065 !important;
-    font-weight: 900 !important;
-    font-size: 1.38rem !important;
-    letter-spacing: -0.02em;
-    margin: 0 0 8px !important;
-  }
-  html[data-theme="dark"] .eli-ux-cat-card h2,
-  html[data-theme="dark"] .eli-ux-cat-card h3,
-  html.dark .eli-ux-cat-card h2,
-  html.dark .eli-ux-cat-card h3 { color: #ffffff !important; }
-  .eli-ux-cat-card p {
-    font-size: 13.5px !important;
-    line-height: 1.55 !important;
-    color: #5b4b73 !important;
-    display: -webkit-box;
-    -webkit-line-clamp: 2;
-    -webkit-box-orient: vertical;
-    overflow: hidden;
-  }
-  html[data-theme="dark"] .eli-ux-cat-card p,
-  html.dark .eli-ux-cat-card p { color: rgba(241, 236, 255, 0.80) !important; }
-
-  /* === 3) قسم 4 Simple Steps كمسار بصري أفقي نظيف === */
+  /* الإبقاء على تصميم 4 Simple Steps النظيف فقط (بدون المساس ببطاقات الفئات الأصلية) */
   .eli-test-steps-section {
     position: relative !important;
     margin: 42px auto 28px !important;
@@ -12323,7 +12135,6 @@ body.dark [class*="eyebrow"], body.dark [class*="kicker"], body.dark [class*="ta
   }
   html[data-theme="dark"] .eli-test-steps-section .eli-section-heading p,
   html.dark .eli-test-steps-section .eli-section-heading p { color: rgba(241, 236, 255, 0.78) !important; }
-
   .eli-test-steps-grid {
     position: relative !important;
     display: grid !important;
@@ -12349,7 +12160,6 @@ body.dark [class*="eyebrow"], body.dark [class*="kicker"], body.dark [class*="ta
   @media (max-width: 560px) {
     .eli-test-steps-grid { grid-template-columns: 1fr !important; }
   }
-
   .eli-test-step-card {
     position: relative !important;
     z-index: 1 !important;
@@ -12380,7 +12190,6 @@ body.dark [class*="eyebrow"], body.dark [class*="kicker"], body.dark [class*="ta
     inset-inline-end: 14px !important;
     font-size: 11px !important;
     font-weight: 900 !important;
-    letter-spacing: 0.6px !important;
     padding: 3px 9px !important;
     border-radius: 999px !important;
     background: rgba(109, 40, 217, 0.09) !important;
@@ -12415,7 +12224,6 @@ body.dark [class*="eyebrow"], body.dark [class*="kicker"], body.dark [class*="ta
     font-weight: 900 !important;
     color: #2e1065 !important;
     margin: 0 0 6px !important;
-    line-height: 1.3 !important;
   }
   html[data-theme="dark"] .eli-test-step-card h3,
   html.dark .eli-test-step-card h3 { color: #ffffff !important; }
@@ -12431,176 +12239,33 @@ body.dark [class*="eyebrow"], body.dark [class*="kicker"], body.dark [class*="ta
   }
   html[data-theme="dark"] .eli-test-step-card p,
   html.dark .eli-test-step-card p { color: rgba(241, 236, 255, 0.78) !important; }
-
-  /* === إظهار الهيرو والبطاقات الثلاث معاً في أول شاشة بدون تمرير === */
-  body.eli-pt-ux-v2 main {
-    padding-top: 12px !important;
-  }
-  body.eli-pt-ux-v2 .eli-pt-clean-hero {
-    min-height: 0 !important;
-    height: auto !important;
-    padding: 18px 24px 16px !important;
-    margin-top: 4px !important;
-    margin-bottom: 10px !important;
-    border-radius: 20px !important;
-  }
-  body.eli-pt-ux-v2 .eli-pt-clean-hero h1 {
-    font-size: clamp(1.45rem, 2.3vw, 2rem) !important;
-    line-height: 1.2 !important;
-    margin: 0 !important;
-  }
-  body.eli-pt-ux-v2 .eli-pt-clean-hero .kicker,
-  body.eli-pt-ux-v2 .eli-pt-clean-hero .eli-eyebrow {
-    margin-bottom: 6px !important;
-    font-size: 11px !important;
-  }
-  body.eli-pt-ux-v2 .eli-pt-meta-pills {
-    margin: 8px auto 14px !important;
-    gap: 8px !important;
-  }
-  body.eli-pt-ux-v2 .eli-pt-meta-pill {
-    padding: 4px 12px !important;
-    font-size: 12px !important;
-  }
-  body.eli-pt-ux-v2 .eli-ux-cat-grid {
-    margin: 6px auto 26px !important;
-    gap: 18px !important;
-  }
-  body.eli-pt-ux-v2 .eli-ux-cat-card {
-    padding: 20px 20px 18px !important;
-    border-radius: 22px !important;
-  }
-  body.eli-pt-ux-v2 .eli-ux-cat-badge {
-    width: 44px !important;
-    height: 44px !important;
-    border-radius: 14px !important;
-    margin-bottom: 10px !important;
-  }
-  body.eli-pt-ux-v2 .eli-ux-cat-badge svg {
-    width: 22px !important;
-    height: 22px !important;
-  }
-  body.eli-pt-ux-v2 .eli-ux-cat-card h2,
-  body.eli-pt-ux-v2 .eli-ux-cat-card h3 {
-    font-size: 1.2rem !important;
-    margin: 0 0 6px !important;
-  }
-  body.eli-pt-ux-v2 .eli-ux-cat-card p {
-    margin-bottom: 12px !important;
-    font-size: 13px !important;
-  }
-
 </style>
 <script>
 (function(){
-  if (window.__ELI_PT_UX_V3) return;
-  window.__ELI_PT_UX_V3 = true;
-
   var p = (window.location.pathname || '/').toLowerCase().replace(/\/+$/, '') || '/';
   if (p !== '/placement-test' && p !== '/test') return;
 
-  var CAT_ICONS = {
-    kids: '<svg viewBox="0 0 24 24" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>',
-    teens: '<svg viewBox="0 0 24 24" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 10L12 5 2 10l10 5 10-5z"/><path d="M6 12.5V17c0 1.4 2.7 2.5 6 2.5s6-1.1 6-2.5v-4.5"/></svg>',
-    adults: '<svg viewBox="0 0 24 24" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>'
-  };
-
-  function isAr() {
-    var l = (document.documentElement.getAttribute('lang') || '').toLowerCase();
-    var d = (document.documentElement.getAttribute('dir') || document.body.getAttribute('dir') || '').toLowerCase();
-    return l.indexOf('ar') === 0 || d === 'rtl';
-  }
-
-  function cleanHeroClutter() {
+  function cleanHero() {
+    document.body.classList.add('eli-pt-clean');
     var h1 = document.querySelector('main h1, .hero h1, section h1');
     if (!h1) return;
     var hero = h1.closest('section, .hero, .eli-hero, header, div');
     if (!hero || hero === document.body) return;
     hero.classList.add('eli-pt-clean-hero');
 
-    // إخفاء أي فقرة أو شارات تحتوي على reading / grammar / vocabulary / audio داخل الهيرو فقط
-    var clutterRe = /(reading|grammar|vocabulary|audio|listening|القراءة|القواعد|المفردات|الاستماع|الصوت)/i;
-    hero.querySelectorAll('p, ul, .pills, .badges, .tags, .chips, .hero-meta, .meta, div > span').forEach(function(el) {
-      if (el.contains(h1) || el === h1) return;
-      if (el.closest('form, .eli-ux-cat-grid')) return;
+    var hideRe = /(interactive speaking|instant level|reading|grammar|vocabulary|audio|listening|تحدث تفاعلي|نتيجة فورية)/i;
+    hero.querySelectorAll('span, div, li, p').forEach(function(el) {
+      if (el === h1 || el.contains(h1)) return;
+      if (el.tagName === 'P') return;
       var txt = (el.textContent || '').trim();
-      if (txt && clutterRe.test(txt)) {
-        el.classList.add('eli-pt-hidden-clutter');
+      if (txt && txt.length < 90 && hideRe.test(txt)) {
+        el.classList.add('eli-pt-hero-pills-hide');
       }
     });
   }
 
-  function syncPills() {
-    var wrap = document.getElementById('eliPtMetaPills');
-    if (!wrap) return;
-    var ar = isAr();
-    var texts = ar
-      ? ['مجاني 100%', '10–15 دقيقة', 'نتيجة فورية (A0–C2)']
-      : ['100% Free', '10–15 Mins', 'Instant CEFR Level (A0–C2)'];
-    wrap.querySelectorAll('.eli-pt-meta-txt').forEach(function(el, i){
-      if (texts[i]) el.textContent = texts[i];
-    });
-  }
-
-  function enhance() {
-    document.body.classList.add('eli-pt-ux-v2');
-    cleanHeroClutter();
-
-    var allEls = Array.prototype.slice.call(
-      document.querySelectorAll('main article, main .card, main label, section article, section .card, section label, form label')
-    );
-    var groups = new Map();
-    allEls.forEach(function(el) {
-      if (el.closest('header, nav, footer, .eli-test-steps-section')) return;
-      var txt = (el.textContent || '').toLowerCase();
-      if (!/(kids|teens|adults|أطفال|مراهق|كبار)/.test(txt)) return;
-      var par = el.parentElement;
-      if (!par) return;
-      if (!groups.has(par)) groups.set(par, []);
-      groups.get(par).push(el);
-    });
-
-    var grid = null;
-    groups.forEach(function(arr, par) {
-      if (arr.length === 3 && !grid) {
-        grid = par;
-        par.classList.add('eli-ux-cat-grid');
-        arr.forEach(function(card) {
-          card.classList.add('eli-ux-cat-card');
-          if (!card.querySelector('.eli-ux-cat-badge')) {
-            var low = (card.textContent || '').toLowerCase();
-            var svg = /(kids|أطفال)/.test(low) ? CAT_ICONS.kids : /(teens|مراهق)/.test(low) ? CAT_ICONS.teens : CAT_ICONS.adults;
-            var badge = document.createElement('div');
-            badge.className = 'eli-ux-cat-badge';
-            badge.setAttribute('aria-hidden', 'true');
-            badge.innerHTML = svg;
-            card.insertBefore(badge, card.firstChild);
-          }
-        });
-      }
-    });
-
-    if (grid && !document.getElementById('eliPtMetaPills')) {
-      var pills = document.createElement('div');
-      pills.id = 'eliPtMetaPills';
-      pills.className = 'eli-pt-meta-pills';
-      pills.innerHTML =
-        '<span class="eli-pt-meta-pill"><span class="eli-pt-meta-dot"></span><span class="eli-pt-meta-txt">100% Free</span></span>' +
-        '<span class="eli-pt-meta-pill"><span class="eli-pt-meta-dot"></span><span class="eli-pt-meta-txt">10–15 Mins</span></span>' +
-        '<span class="eli-pt-meta-pill"><span class="eli-pt-meta-dot"></span><span class="eli-pt-meta-txt">Instant CEFR Level (A0–C2)</span></span>';
-      grid.parentNode.insertBefore(pills, grid);
-    }
-    syncPills();
-  }
-
-  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', enhance);
-  else enhance();
-
-  var tmr = null;
-  new MutationObserver(function(){
-    clearTimeout(tmr);
-    tmr = setTimeout(function(){ cleanHeroClutter(); syncPills(); }, 80);
-  }).observe(document.documentElement, { attributes: true, attributeFilter: ['lang', 'dir'] });
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', cleanHero);
+  else cleanHero();
 })();
 </script>
 <!-- ELI_PT_UX_V2_END -->

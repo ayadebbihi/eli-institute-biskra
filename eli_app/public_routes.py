@@ -240,12 +240,12 @@ def placement_test_page():
       <div class="eli-test-hero-orb orb-2" aria-hidden="true"></div>
       <span class="eli-test-hero-pill">✦ ELI INSTITUTE · ENGLISH LEVEL ASSESSMENT</span>
       <h1>Discover Your Exact English Level</h1>
-      <p>Select your age group below to start our interactive placement assessment immediately — no registration form required before the test.</p>
+      <p>Start at the right level from day one. Pick your age group and find out where you stand in minutes.</p>
       <div class="eli-test-hero-badges">
         <span>📖 Reading, Grammar &amp; Vocabulary</span>
         <span>🎧 Audio Listening Check</span>
-        <span>🎙️ Interactive Speaking Prompt</span>
-        <span>⚡ Instant Level A0–C1 Result</span>
+        
+        
       </div>
     </section>
 
