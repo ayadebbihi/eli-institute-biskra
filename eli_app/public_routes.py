@@ -731,121 +731,150 @@ def contact():
         <p>{{ cfg.hero_subtitle }}</p>
         {% if admin_logged_in %}
         <div class="eli-contact-hero-actions">
-          <a class="btn btn-yellow" href="{{ url_for('admin_contact_settings') }}">✏️ Manage Contact Us Page →</a>
+          <a class="btn btn-yellow" href="{{ url_for('admin_contact_settings') }}">Manage Contact Us Page →</a>
         </div>
         {% endif %}
       </div>
     </section>
 
-    <!-- Unified Minimalist Contact Hub -->
-    <section class="eli-c2-hub" id="contact-inquiry-card">
-      <!-- Left: Royal Purple Direct Info Panel -->
-      <aside class="eli-c2-info">
-        <div class="eli-c2-info-head">
-          <span class="eli-c2-kicker">ELI INSTITUTE · BISKRA</span>
-          <h2>Direct Contact</h2>
-          <p>Reach our reception directly or visit us at the campus.</p>
-        </div>
+    <!-- Main UX Contact Card -->
+    <section class="eli-cx-shell" id="contact-inquiry-card">
+      <div class="eli-cx-card">
+        <!-- Left: Direct Contact Info -->
+        <aside class="eli-cx-sidebar">
+          <div class="eli-cx-side-top">
+            <div class="eli-cx-status">
+              <span class="eli-cx-dot"></span>
+              <span>ELI Institute · Biskra</span>
+            </div>
+            <h2>Get in Touch</h2>
+            <p class="eli-cx-lead">Have a question about levels, schedules, or registration? Our team is here to help.</p>
+          </div>
 
-        <div class="eli-c2-list">
-          <div class="eli-c2-item">
-            <span class="eli-c2-ico">📍</span>
-            <div>
-              <strong>Campus Address</strong>
-              <p>
-                {% if cfg.address_line1 %}{{ cfg.address_line1 }}<br>{% endif %}
-                {% if cfg.address_line2 %}{{ cfg.address_line2 }}<br>{% endif %}
-                {{ cfg.city_country }}
-              </p>
-              <a class="eli-c2-link" href="{{ cfg.maps_url or 'https://www.google.com/maps/search/?api=1&query=Elibiskra' }}" target="_blank" rel="noopener noreferrer">Open in Google Maps ↗</a>
+          <div class="eli-cx-channels">
+            <a class="eli-cx-channel" href="{{ cfg.maps_url or 'https://www.google.com/maps/search/?api=1&query=Elibiskra' }}" target="_blank" rel="noopener noreferrer">
+              <span class="eli-cx-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
+              </span>
+              <span class="eli-cx-ch-body">
+                <strong>Campus Location</strong>
+                <span>{% if cfg.address_line1 %}{{ cfg.address_line1 }}{% endif %}{% if cfg.address_line2 %}, {{ cfg.address_line2 }}{% endif %} · {{ cfg.city_country }}</span>
+                <em class="eli-cx-action">Open in Google Maps ↗</em>
+              </span>
+            </a>
+
+            <div class="eli-cx-channel">
+              <span class="eli-cx-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
+              </span>
+              <span class="eli-cx-ch-body">
+                <strong>Phone &amp; Email</strong>
+                <div class="eli-cx-links">
+                  {% if cfg.phone1 %}<a href="tel:{{ cfg.phone1|replace(' ', '') }}">{{ cfg.phone1 }}</a>{% endif %}
+                  {% if cfg.phone2 %}<a href="tel:{{ cfg.phone2|replace(' ', '') }}">{{ cfg.phone2 }}</a>{% endif %}
+                  {% if cfg.contact_email %}<a class="eli-cx-mail" href="mailto:{{ cfg.contact_email }}">{{ cfg.contact_email }}</a>{% endif %}
+                </div>
+              </span>
+            </div>
+
+            <div class="eli-cx-channel">
+              <span class="eli-cx-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+              </span>
+              <span class="eli-cx-ch-body">
+                <strong>Reception Hours</strong>
+                <span>{{ cfg.hours_days }} · {{ cfg.hours_time }}</span>
+                {% if cfg.hours_note %}<em class="eli-cx-note">{{ cfg.hours_note }}</em>{% endif %}
+              </span>
             </div>
           </div>
 
-          <div class="eli-c2-item">
-            <span class="eli-c2-ico">☎️</span>
-            <div>
-              <strong>Phone &amp; Email</strong>
-              <div class="eli-c2-phones">
-                {% if cfg.phone1 %}<a href="tel:{{ cfg.phone1|replace(' ', '') }}">{{ cfg.phone1 }}</a>{% endif %}
-                {% if cfg.phone2 %}<a href="tel:{{ cfg.phone2|replace(' ', '') }}">{{ cfg.phone2 }}</a>{% endif %}
-                {% if cfg.contact_email %}<a class="eli-c2-mail" href="mailto:{{ cfg.contact_email }}">{{ cfg.contact_email }}</a>{% endif %}
+          <div class="eli-cx-socials">
+            <a href="{{ cfg.instagram_url or 'https://www.instagram.com/elibiskra/' }}" target="_blank" rel="noopener noreferrer" aria-label="Instagram">
+              <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="2" width="20" height="20" rx="5" ry="5"/><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"/><line x1="17.5" y1="6.5" x2="17.51" y2="6.5"/></svg>
+              <span>Instagram</span>
+            </a>
+            <a href="{{ cfg.facebook_url or 'https://www.facebook.com/elibiskra' }}" target="_blank" rel="noopener noreferrer" aria-label="Facebook">
+              <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z"/></svg>
+              <span>Facebook</span>
+            </a>
+          </div>
+        </aside>
+
+        <!-- Right: Clean Inquiry Form -->
+        <div class="eli-cx-form-panel">
+          <div class="eli-cx-form-head">
+            <span class="eli-cx-kicker">SEND AN INQUIRY</span>
+            <h2>Write Us a Message</h2>
+            <p>Fill in your details below and we will get back to you shortly.</p>
+          </div>
+
+          <form id="eli-quick-contact-form" method="post" action="{{ url_for('contact') }}">
+            <input type="hidden" name="_csrf_token" value="{{ csrf_token_value }}">
+
+            <div class="eli-cx-grid-2">
+              <div class="eli-cx-field">
+                <label for="contact-name">Full Name <span>*</span></label>
+                <input id="contact-name" name="full_name" type="text" maxlength="120" required placeholder="e.g. Aya Rahman">
+              </div>
+              <div class="eli-cx-field">
+                <label for="contact-phone">Phone Number <span>*</span></label>
+                <input id="contact-phone" name="phone" type="tel" maxlength="40" required placeholder="06 XX XX XX XX">
               </div>
             </div>
-          </div>
 
-          <div class="eli-c2-item">
-            <span class="eli-c2-ico">🕒</span>
-            <div>
-              <strong>Opening Hours</strong>
-              <p>{{ cfg.hours_days }} · {{ cfg.hours_time }}{% if cfg.hours_note %}<br><span style="opacity:.8">{{ cfg.hours_note }}</span>{% endif %}</p>
+            <div class="eli-cx-grid-2">
+              <div class="eli-cx-field">
+                <label for="contact-email">Email <small>(optional)</small></label>
+                <input id="contact-email" name="email" type="email" maxlength="160" placeholder="name@example.com">
+              </div>
+              <div class="eli-cx-field">
+                <label for="contact-program">Program</label>
+                <select id="contact-program" name="program">
+                  {% for ck, cv in all_cats.items() %}
+                  <option value="{{ cv.name }}">{{ cv.name }} ({{ cv.age }})</option>
+                  {% endfor %}
+                  <option value="Placement">Placement Test</option>
+                </select>
+              </div>
             </div>
-          </div>
-        </div>
 
-        <div class="eli-c2-socials">
-          <a href="{{ cfg.instagram_url or 'https://www.instagram.com/elibiskra/' }}" target="_blank" rel="noopener noreferrer">Instagram ↗</a>
-          <a href="{{ cfg.facebook_url or 'https://www.facebook.com/elibiskra' }}" target="_blank" rel="noopener noreferrer">Facebook ↗</a>
-        </div>
-      </aside>
-
-      <!-- Right: Clean Inquiry Form -->
-      <div class="eli-c2-form-wrap">
-        <span class="eli-c2-form-kicker">✦ SEND A MESSAGE</span>
-        <h2>How Can We Help You?</h2>
-        <form id="eli-quick-contact-form" method="post" action="{{ url_for('contact') }}">
-          <input type="hidden" name="_csrf_token" value="{{ csrf_token_value }}">
-          <div class="eli-c2-row">
-            <div class="eli-c2-field">
-              <label for="contact-name">Full Name *</label>
-              <input id="contact-name" name="full_name" type="text" maxlength="120" required placeholder="Your full name">
-            </div>
-            <div class="eli-c2-field">
-              <label for="contact-phone">Phone Number *</label>
-              <input id="contact-phone" name="phone" type="tel" maxlength="40" required placeholder="06 XX XX XX XX">
-            </div>
-          </div>
-          <div class="eli-c2-row">
-            <div class="eli-c2-field">
-              <label for="contact-email">Email (optional)</label>
-              <input id="contact-email" name="email" type="email" maxlength="160" placeholder="name@example.com">
-            </div>
-            <div class="eli-c2-field">
-              <label for="contact-program">Program</label>
-              <select id="contact-program" name="program">
-                {% for ck, cv in all_cats.items() %}
-                <option value="{{ cv.name }}">{{ cv.name }} ({{ cv.age }})</option>
-                {% endfor %}
-                <option value="Placement">Placement Test</option>
+            <div class="eli-cx-field">
+              <label for="contact-format">Preferred Study Format</label>
+              <select id="contact-format" name="study_format">
+                <option value="In-Class">In-Class at ELI Biskra</option>
+                <option value="Online">Self-Paced Online Course</option>
+                <option value="Live">Live Interactive Online Class</option>
               </select>
             </div>
-          </div>
-          <div class="eli-c2-field">
-            <label for="contact-format">Study Format</label>
-            <select id="contact-format" name="study_format">
-              <option value="In-Class">In-Class at ELI Biskra</option>
-              <option value="Online">Self-Paced Online Course</option>
-              <option value="Live">Live Interactive Online Class</option>
-            </select>
-          </div>
-          <div class="eli-c2-field">
-            <label for="contact-message">Message *</label>
-            <textarea id="contact-message" name="message" rows="4" maxlength="2000" required placeholder="Write your question about schedules, fees, or levels..."></textarea>
-          </div>
-          <button type="submit" class="eli-c2-submit">Send Message →</button>
-        </form>
+
+            <div class="eli-cx-field">
+              <label for="contact-message">Message <span>*</span></label>
+              <textarea id="contact-message" name="message" rows="4" maxlength="2000" required placeholder="Ask about schedules, fees, levels, or group vs. individual classes..."></textarea>
+            </div>
+
+            <button type="submit" class="eli-cx-submit">
+              <span>Send Message</span>
+              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
+            </button>
+          </form>
+        </div>
       </div>
     </section>
 
     {% if faqs %}
-    <section class="eli-c2-faq">
-      <div class="eli-c2-faq-head">
-        <span class="eli-c2-form-kicker">✦ FAQ</span>
-        <h2>Quick Answers</h2>
+    <section class="eli-cx-faq">
+      <div class="eli-cx-faq-head">
+        <span class="eli-cx-kicker">FAQ</span>
+        <h2>Frequently Asked Questions</h2>
       </div>
-      <div class="eli-c2-faq-list">
+      <div class="eli-cx-faq-list">
         {% for f in faqs %}
-        <details class="eli-c2-faq-item">
-          <summary>{{ f.question }}</summary>
+        <details class="eli-cx-faq-item">
+          <summary>
+            <span>{{ f.question }}</span>
+            <span class="eli-cx-plus" aria-hidden="true"></span>
+          </summary>
           <p>{{ f.answer }}</p>
         </details>
         {% endfor %}
@@ -859,327 +888,383 @@ def contact():
           linear-gradient(125deg, rgba(35, 14, 67, 0.93), rgba(78, 39, 127, 0.86) 58%, rgba(113, 77, 158, 0.78)),
           url("{{ url_for('static', filename='big-ben.jpg') }}") center 45% / cover;
       }
-      .eli-contact-hero-inner {
-        max-width: 720px;
-        margin: 0 auto;
-        text-align: center;
-      }
-      .eli-contact-hero-actions {
-        margin-top: 12px;
-        display: flex;
-        justify-content: center;
-      }
+      .eli-contact-hero-inner { max-width: 720px; margin: 0 auto; text-align: center; }
+      .eli-contact-hero-actions { margin-top: 12px; display: flex; justify-content: center; }
 
-      /* Unified 2-Column Contact Hub */
-      .eli-c2-hub {
-        max-width: 1120px;
-        margin: 22px auto 44px;
+      /* Main UX Contact Container */
+      .eli-cx-shell {
+        max-width: 1080px;
+        margin: 28px auto 52px;
+        padding: 0 12px;
+      }
+      .eli-cx-card {
         display: grid;
-        grid-template-columns: minmax(300px, 0.92fr) minmax(0, 1.28fr);
+        grid-template-columns: minmax(310px, 0.88fr) minmax(0, 1.18fr);
         border-radius: 26px;
         overflow: hidden;
         background: #ffffff;
-        border: 1.5px solid rgba(109, 40, 217, 0.14);
-        box-shadow: 0 20px 50px rgba(46, 16, 101, 0.10);
+        border: 1px solid rgba(109, 40, 217, 0.12);
+        box-shadow: 0 24px 60px rgba(46, 16, 101, 0.09);
       }
 
-      /* Left Panel: Royal Purple */
-      .eli-c2-info {
-        background: linear-gradient(155deg, #2b0a57 0%, #4c1d95 62%, #5b21b6 100%);
+      /* Left Sidebar: Luxury Royal Purple */
+      .eli-cx-sidebar {
+        position: relative;
+        background: linear-gradient(160deg, #24084a 0%, #3f147c 58%, #541fa1 100%);
         color: #ffffff;
-        padding: 36px 30px;
+        padding: 40px 34px;
         display: flex;
         flex-direction: column;
         justify-content: space-between;
-        gap: 26px;
+        gap: 28px;
       }
-      .eli-c2-kicker {
-        display: inline-block;
+      .eli-cx-status {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        padding: 5px 12px;
+        border-radius: 999px;
+        background: rgba(255, 255, 255, 0.10);
+        border: 1px solid rgba(250, 204, 21, 0.35);
         font-size: 11px;
-        font-weight: 900;
-        letter-spacing: 1.4px;
+        font-weight: 800;
+        letter-spacing: 0.7px;
         color: #facc15;
-        margin-bottom: 8px;
+        margin-bottom: 14px;
       }
-      .eli-c2-info-head h2 {
+      .eli-cx-dot {
+        width: 7px;
+        height: 7px;
+        border-radius: 50%;
+        background: #4ade80;
+        box-shadow: 0 0 0 3px rgba(74, 222, 128, 0.25);
+      }
+      .eli-cx-side-top h2 {
         margin: 0 0 8px;
-        font-size: 26px;
+        font-size: 28px;
         font-weight: 900;
+        letter-spacing: -0.02em;
         color: #ffffff;
       }
-      .eli-c2-info-head p {
+      .eli-cx-lead {
         margin: 0;
         font-size: 14px;
-        line-height: 1.6;
-        color: rgba(243, 236, 255, 0.85);
+        line-height: 1.65;
+        color: rgba(243, 236, 255, 0.82);
       }
-      .eli-c2-list {
+
+      .eli-cx-channels {
         display: flex;
         flex-direction: column;
-        gap: 20px;
+        gap: 14px;
       }
-      .eli-c2-item {
+      .eli-cx-channel {
         display: flex;
         align-items: flex-start;
         gap: 14px;
+        padding: 14px;
+        border-radius: 16px;
+        background: rgba(255, 255, 255, 0.06);
+        border: 1px solid rgba(255, 255, 255, 0.10);
+        color: inherit;
+        text-decoration: none;
+        transition: background 0.22s ease, border-color 0.22s ease, transform 0.22s ease;
       }
-      .eli-c2-ico {
-        width: 40px;
-        height: 40px;
-        border-radius: 12px;
-        background: rgba(255, 255, 255, 0.12);
-        border: 1px solid rgba(250, 204, 21, 0.35);
+      a.eli-cx-channel:hover {
+        background: rgba(255, 255, 255, 0.11);
+        border-color: rgba(250, 204, 21, 0.45);
+        transform: translateY(-2px);
+      }
+      .eli-cx-icon {
+        width: 38px;
+        height: 38px;
+        border-radius: 11px;
+        background: rgba(250, 204, 21, 0.14);
+        border: 1px solid rgba(250, 204, 21, 0.38);
+        color: #facc15;
         display: grid;
         place-items: center;
-        font-size: 18px;
         flex-shrink: 0;
       }
-      .eli-c2-item strong {
-        display: block;
-        font-size: 13.5px;
-        font-weight: 850;
-        color: #facc15;
-        margin-bottom: 4px;
-      }
-      .eli-c2-item p {
-        margin: 0;
-        font-size: 13.8px;
-        line-height: 1.6;
-        color: rgba(255, 255, 255, 0.90);
-      }
-      .eli-c2-phones {
+      .eli-cx-ch-body {
         display: flex;
         flex-direction: column;
-        gap: 4px;
-      }
-      .eli-c2-phones a {
-        color: #ffffff;
-        font-size: 15px;
-        font-weight: 800;
-        text-decoration: none;
-      }
-      .eli-c2-phones a.eli-c2-mail {
+        gap: 3px;
         font-size: 13.5px;
-        font-weight: 600;
-        color: rgba(243, 236, 255, 0.88);
+        line-height: 1.55;
+        color: rgba(255, 255, 255, 0.88);
       }
-      .eli-c2-phones a:hover,
-      .eli-c2-link:hover {
+      .eli-cx-ch-body strong {
+        font-size: 12.5px;
+        font-weight: 850;
+        letter-spacing: 0.3px;
         color: #facc15;
-        text-decoration: underline;
       }
-      .eli-c2-link {
-        display: inline-block;
-        margin-top: 6px;
-        font-size: 13px;
+      .eli-cx-action {
+        font-style: normal;
+        font-size: 12.5px;
         font-weight: 800;
-        color: #facc15;
+        color: #fde047;
+        margin-top: 2px;
+      }
+      .eli-cx-note {
+        font-style: normal;
+        font-size: 12px;
+        color: rgba(243, 236, 255, 0.72);
+      }
+      .eli-cx-links {
+        display: flex;
+        flex-direction: column;
+        gap: 2px;
+      }
+      .eli-cx-links a {
+        color: #ffffff;
+        font-weight: 800;
+        font-size: 14.5px;
         text-decoration: none;
       }
-      .eli-c2-socials {
+      .eli-cx-links a.eli-cx-mail {
+        font-size: 13px;
+        font-weight: 500;
+        color: rgba(243, 236, 255, 0.84);
+      }
+      .eli-cx-links a:hover { color: #facc15; text-decoration: underline; }
+
+      .eli-cx-socials {
         display: flex;
         gap: 10px;
         flex-wrap: wrap;
-        padding-top: 14px;
-        border-top: 1px solid rgba(255, 255, 255, 0.14);
+        padding-top: 16px;
+        border-top: 1px solid rgba(255, 255, 255, 0.12);
       }
-      .eli-c2-socials a {
-        padding: 8px 16px;
+      .eli-cx-socials a {
+        display: inline-flex;
+        align-items: center;
+        gap: 7px;
+        padding: 8px 15px;
         border-radius: 999px;
-        background: rgba(255, 255, 255, 0.12);
-        border: 1px solid rgba(255, 255, 255, 0.22);
+        background: rgba(255, 255, 255, 0.10);
+        border: 1px solid rgba(255, 255, 255, 0.18);
         color: #ffffff;
         font-size: 12.5px;
-        font-weight: 800;
+        font-weight: 750;
         text-decoration: none;
         transition: all 0.2s ease;
       }
-      .eli-c2-socials a:hover {
+      .eli-cx-socials a:hover {
         background: #facc15;
-        color: #2e1065;
+        color: #24084a;
         border-color: #facc15;
       }
 
-      /* Right Panel: Form */
-      .eli-c2-form-wrap {
-        padding: 36px 34px;
+      /* Right Form Panel */
+      .eli-cx-form-panel {
+        padding: 40px 42px;
       }
-      .eli-c2-form-kicker {
+      .eli-cx-kicker {
         display: inline-block;
         font-size: 11px;
         font-weight: 900;
-        letter-spacing: 1.4px;
+        letter-spacing: 1.5px;
         color: #6d28d9;
         margin-bottom: 6px;
       }
-      .eli-c2-form-wrap h2 {
-        margin: 0 0 22px;
+      .eli-cx-form-head h2 {
+        margin: 0 0 6px;
         font-size: 26px;
         font-weight: 900;
-        color: #2e1065;
+        letter-spacing: -0.02em;
+        color: #24084a;
       }
-      .eli-c2-row {
+      .eli-cx-form-head p {
+        margin: 0 0 24px;
+        font-size: 14px;
+        color: #64537c;
+      }
+      .eli-cx-grid-2 {
         display: grid;
         grid-template-columns: repeat(2, minmax(0, 1fr));
-        gap: 14px;
+        gap: 16px;
       }
-      .eli-c2-field {
-        margin-bottom: 14px;
+      .eli-cx-field {
+        margin-bottom: 16px;
       }
-      .eli-c2-field label {
+      .eli-cx-field label {
         display: block;
         font-size: 12.8px;
         font-weight: 800;
-        color: #3b0764;
+        color: #2e1065;
         margin-bottom: 6px;
       }
-      .eli-c2-field input,
-      .eli-c2-field select,
-      .eli-c2-field textarea {
+      .eli-cx-field label span { color: #e11d48; }
+      .eli-cx-field label small { font-weight: 500; color: #7c6b94; }
+      .eli-cx-field input,
+      .eli-cx-field select,
+      .eli-cx-field textarea {
         width: 100%;
         padding: 12px 14px;
         border-radius: 12px;
-        border: 1.5px solid rgba(109, 40, 217, 0.16);
+        border: 1.5px solid rgba(109, 40, 217, 0.15);
         background: #faf8ff;
         font-size: 14px;
         color: #1f1135;
         box-sizing: border-box;
         transition: border-color 0.2s ease, box-shadow 0.2s ease, background 0.2s ease;
       }
-      .eli-c2-field input:focus,
-      .eli-c2-field select:focus,
-      .eli-c2-field textarea:focus {
+      .eli-cx-field input:focus,
+      .eli-cx-field select:focus,
+      .eli-cx-field textarea:focus {
         outline: none;
-        border-color: #7c3aed;
+        border-color: #6d28d9;
         background: #ffffff;
-        box-shadow: 0 0 0 3px rgba(124, 58, 237, 0.14);
+        box-shadow: 0 0 0 4px rgba(109, 40, 217, 0.11);
       }
-      .eli-c2-submit {
+      .eli-cx-submit {
         width: 100%;
-        min-height: 48px;
+        min-height: 50px;
+        margin-top: 4px;
         border: 1.5px solid rgba(250, 204, 21, 0.65);
         border-radius: 14px;
-        background: linear-gradient(135deg, #3b0764 0%, #6d28d9 100%);
+        background: linear-gradient(135deg, #2e1065 0%, #5b21b6 60%, #6d28d9 100%);
         color: #facc15;
         font-size: 15px;
-        font-weight: 900;
+        font-weight: 850;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 10px;
         cursor: pointer;
-        box-shadow: 0 10px 24px rgba(59, 7, 100, 0.22);
-        transition: transform 0.2s ease, box-shadow 0.2s ease, filter 0.2s ease;
+        box-shadow: 0 12px 26px rgba(46, 16, 101, 0.22);
+        transition: transform 0.22s ease, box-shadow 0.22s ease, filter 0.22s ease;
       }
-      .eli-c2-submit:hover {
+      .eli-cx-submit:hover {
         transform: translateY(-2px);
-        box-shadow: 0 14px 30px rgba(59, 7, 100, 0.34);
+        box-shadow: 0 16px 32px rgba(46, 16, 101, 0.34);
         filter: brightness(1.06);
       }
 
-      /* Compact FAQ */
-      .eli-c2-faq {
-        max-width: 860px;
-        margin: 0 auto 40px;
+      /* Minimal Editorial FAQ */
+      .eli-cx-faq {
+        max-width: 820px;
+        margin: 0 auto 56px;
+        padding: 0 14px;
       }
-      .eli-c2-faq-head {
+      .eli-cx-faq-head {
         text-align: center;
-        margin-bottom: 18px;
+        margin-bottom: 24px;
       }
-      .eli-c2-faq-head h2 {
+      .eli-cx-faq-head h2 {
         margin: 0;
         font-size: 24px;
         font-weight: 900;
-        color: #2e1065;
+        color: #24084a;
       }
-      .eli-c2-faq-list {
-        display: grid;
-        gap: 10px;
+      .eli-cx-faq-list {
+        border-top: 1px solid rgba(109, 40, 217, 0.14);
       }
-      .eli-c2-faq-item {
-        background: #ffffff;
-        border: 1.5px solid rgba(109, 40, 217, 0.13);
-        border-radius: 16px;
-        padding: 16px 20px;
+      .eli-cx-faq-item {
+        border-bottom: 1px solid rgba(109, 40, 217, 0.14);
+        padding: 18px 4px;
       }
-      .eli-c2-faq-item summary {
-        font-weight: 850;
-        font-size: 14.8px;
-        color: #2e1065;
+      .eli-cx-faq-item summary {
+        font-weight: 800;
+        font-size: 15px;
+        color: #24084a;
         cursor: pointer;
         list-style: none;
         display: flex;
         align-items: center;
         justify-content: space-between;
-        gap: 12px;
+        gap: 16px;
       }
-      .eli-c2-faq-item summary::-webkit-details-marker { display: none; }
-      .eli-c2-faq-item summary::after {
-        content: "+";
-        width: 26px;
-        height: 26px;
+      .eli-cx-faq-item summary::-webkit-details-marker { display: none; }
+      .eli-cx-plus {
+        position: relative;
+        width: 24px;
+        height: 24px;
         border-radius: 50%;
-        background: #f3ecff;
-        color: #5b21b6;
-        display: grid;
-        place-items: center;
-        font-weight: 900;
+        background: rgba(109, 40, 217, 0.08);
         flex-shrink: 0;
+        transition: background 0.2s ease, transform 0.25s ease;
       }
-      .eli-c2-faq-item[open] summary::after {
-        content: "−";
-        background: #facc15;
-        color: #2e1065;
+      .eli-cx-plus::before,
+      .eli-cx-plus::after {
+        content: "";
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        width: 10px;
+        height: 2px;
+        background: #5b21b6;
+        transform: translate(-50%, -50%);
+        transition: transform 0.25s ease, opacity 0.2s ease;
       }
-      .eli-c2-faq-item p {
-        margin: 10px 0 0;
-        font-size: 13.8px;
-        line-height: 1.65;
+      .eli-cx-plus::after { transform: translate(-50%, -50%) rotate(90deg); }
+      .eli-cx-faq-item[open] .eli-cx-plus { background: #facc15; }
+      .eli-cx-faq-item[open] .eli-cx-plus::before { background: #24084a; }
+      .eli-cx-faq-item[open] .eli-cx-plus::after { opacity: 0; }
+      .eli-cx-faq-item p {
+        margin: 12px 0 2px;
+        font-size: 14px;
+        line-height: 1.7;
         color: #5b4b73;
+        padding-inline-end: 32px;
       }
 
       /* Dark Mode */
-      html[data-theme="dark"] .eli-c2-hub,
-      html.dark .eli-c2-hub {
-        background: #1a0b33;
-        border-color: rgba(250, 204, 21, 0.24);
-      }
-      html[data-theme="dark"] .eli-c2-form-wrap h2,
-      html.dark .eli-c2-form-wrap h2,
-      html[data-theme="dark"] .eli-c2-field label,
-      html.dark .eli-c2-field label,
-      html[data-theme="dark"] .eli-c2-faq-head h2,
-      html.dark .eli-c2-faq-head h2,
-      html[data-theme="dark"] .eli-c2-faq-item summary,
-      html.dark .eli-c2-faq-item summary {
-        color: #ffffff;
-      }
-      html[data-theme="dark"] .eli-c2-form-kicker,
-      html.dark .eli-c2-form-kicker {
-        color: #facc15;
-      }
-      html[data-theme="dark"] .eli-c2-field input,
-      html.dark .eli-c2-field input,
-      html[data-theme="dark"] .eli-c2-field select,
-      html.dark .eli-c2-field select,
-      html[data-theme="dark"] .eli-c2-field textarea,
-      html.dark .eli-c2-field textarea {
-        background: rgba(13, 5, 28, 0.85);
-        border-color: rgba(250, 204, 21, 0.24);
-        color: #ffffff;
-      }
-      html[data-theme="dark"] .eli-c2-faq-item,
-      html.dark .eli-c2-faq-item {
-        background: rgba(31, 13, 62, 0.90);
+      html[data-theme="dark"] .eli-cx-card,
+      html.dark .eli-cx-card {
+        background: #180a2e;
         border-color: rgba(250, 204, 21, 0.22);
+        box-shadow: 0 24px 60px rgba(0, 0, 0, 0.45);
       }
-      html[data-theme="dark"] .eli-c2-faq-item p,
-      html.dark .eli-c2-faq-item p {
-        color: rgba(241, 236, 255, 0.82);
+      html[data-theme="dark"] .eli-cx-form-head h2,
+      html.dark .eli-cx-form-head h2,
+      html[data-theme="dark"] .eli-cx-field label,
+      html.dark .eli-cx-field label,
+      html[data-theme="dark"] .eli-cx-faq-head h2,
+      html.dark .eli-cx-faq-head h2,
+      html[data-theme="dark"] .eli-cx-faq-item summary,
+      html.dark .eli-cx-faq-item summary {
+        color: #ffffff;
       }
+      html[data-theme="dark"] .eli-cx-form-head p,
+      html.dark .eli-cx-form-head p,
+      html[data-theme="dark"] .eli-cx-faq-item p,
+      html.dark .eli-cx-faq-item p {
+        color: rgba(241, 236, 255, 0.78);
+      }
+      html[data-theme="dark"] .eli-cx-kicker,
+      html.dark .eli-cx-kicker { color: #facc15; }
+      html[data-theme="dark"] .eli-cx-field input,
+      html.dark .eli-cx-field input,
+      html[data-theme="dark"] .eli-cx-field select,
+      html.dark .eli-cx-field select,
+      html[data-theme="dark"] .eli-cx-field textarea,
+      html.dark .eli-cx-field textarea {
+        background: rgba(12, 5, 25, 0.85);
+        border-color: rgba(250, 204, 21, 0.24);
+        color: #ffffff;
+      }
+      html[data-theme="dark"] .eli-cx-faq-list,
+      html.dark .eli-cx-faq-list,
+      html[data-theme="dark"] .eli-cx-faq-item,
+      html.dark .eli-cx-faq-item {
+        border-color: rgba(250, 204, 21, 0.18);
+      }
+      html[data-theme="dark"] .eli-cx-plus,
+      html.dark .eli-cx-plus { background: rgba(250, 204, 21, 0.16); }
+      html[data-theme="dark"] .eli-cx-plus::before,
+      html.dark .eli-cx-plus::before,
+      html[data-theme="dark"] .eli-cx-plus::after,
+      html.dark .eli-cx-plus::after { background: #facc15; }
 
-      @media (max-width: 860px) {
-        .eli-c2-hub { grid-template-columns: 1fr; }
-        .eli-c2-info, .eli-c2-form-wrap { padding: 26px 20px; }
+      @media (max-width: 880px) {
+        .eli-cx-card { grid-template-columns: 1fr; }
+        .eli-cx-sidebar, .eli-cx-form-panel { padding: 30px 22px; }
       }
       @media (max-width: 560px) {
-        .eli-c2-row { grid-template-columns: 1fr; }
+        .eli-cx-grid-2 { grid-template-columns: 1fr; gap: 0; }
       }
     </style>
     """, cfg=cfg, faqs=faqs, all_cats=get_all_categories(), admin_logged_in=bool(session.get("admin_logged_in")), csrf_token_value=get_csrf_token())
