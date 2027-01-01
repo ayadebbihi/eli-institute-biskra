@@ -4154,6 +4154,14 @@ body.dark [class*="eyebrow"], body.dark [class*="kicker"], body.dark [class*="ta
 
     // Course Details & Journey Flow
     "Our Teaching Method": "طريقتنا في التدريس",
+    "Strengthen school English & exam readiness": "تقوية اللغة الإنجليزية المدرسية والاستعداد للامتحانات",
+    "Build vocabulary, grammar & confident speaking skills": "تطوير المفردات والقواعد ومهارات التحدث بثقة",
+    "Engaging group projects and interactive discussions": "مشاريع جماعية شيّقة ونقاشات تفاعلية",
+    "Dynamic, supportive classroom activities designed to motivate teens through collaborative projects and practical communication.": "أنشطة صفية حيوية وداعمة مصمّمة لتحفيز المراهقين عبر المشاريع الجماعية والتواصل العملي.",
+    "Learn through stories, songs, games & visual activities": "التعلّم عبر القصص والأغاني والألعاب والأنشطة البصرية",
+    "Build natural pronunciation & early reading confidence": "بناء النطق السليم والثقة المبكرة في القراءة",
+    "Small, caring groups tailored for young learners": "أفواج صغيرة ومهتمة مصمّمة خصيصاً للمتعلمين الصغار",
+    "Play-based, immersive learning method that makes English natural, joyful, and easy to remember for children.": "منهج تعلّم تفاعلي قائم على اللعب يجعل الإنجليزية طبيعية وممتعة وسهلة التذكّر للأطفال.",
     "Speak confidently in real-life & workplace situations": "تحدث بثقة في مواقف الحياة اليومية وبيئة العمل",
     "Develop listening, reading, writing & grammar step by step": "طوّر مهارات الاستماع والقراءة والكتابة والقواعد خطوة بخطوة",
     "Flexible schedules for university students & professionals": "مواعيد مرنة تناسب طلبة الجامعات والمهنيين",
