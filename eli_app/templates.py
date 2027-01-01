@@ -12546,6 +12546,23 @@ body.dark [class*="eyebrow"], body.dark [class*="kicker"], body.dark [class*="ta
       border-radius: 0 !important;
     }
   }
+  /* === 2b) إبعاد الشارات والأيقونات أسفل نص الهيرو في Events و Contact Us لمنع التداخل === */
+  :is(section.hero, .hero, .page-intro, .eli-hero, .events-hero, .contact-hero) {
+    max-height: none !important;
+  }
+  :is(section.hero, .hero, .page-intro, .eli-hero, .events-hero, .contact-hero) p {
+    line-height: 1.6 !important;
+    margin-bottom: 10px !important;
+  }
+  :is(section.hero, .hero, .page-intro, .eli-hero, .events-hero, .contact-hero) p + :is(div, ul) {
+    margin-top: 14px !important;
+    position: relative !important;
+    z-index: 2 !important;
+    display: flex !important;
+    flex-wrap: wrap !important;
+    justify-content: center !important;
+    gap: 10px !important;
+  }
 
   /* === 3) لمسة فخامة إضافية لصفحة الاختبار وبطاقات الصور الأصلية === */
   body.eli-pt-clean .eli-pt-anim-card {
