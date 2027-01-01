@@ -4154,6 +4154,14 @@ body.dark [class*="eyebrow"], body.dark [class*="kicker"], body.dark [class*="ta
 
     // Course Details & Journey Flow
     "Our Teaching Method": "طريقتنا في التدريس",
+    "Speak confidently in real-life & workplace situations": "تحدث بثقة في مواقف الحياة اليومية وبيئة العمل",
+    "Develop listening, reading, writing & grammar step by step": "طوّر مهارات الاستماع والقراءة والكتابة والقواعد خطوة بخطوة",
+    "Flexible schedules for university students & professionals": "مواعيد مرنة تناسب طلبة الجامعات والمهنيين",
+    "Interactive communicative approach combining real-world speaking practice, guided feedback, and structured CEFR level progression.": "منهج تواصلي تفاعلي يجمع بين الممارسة العملية للمحادثة، والتوجيه المستمر، والتدرّج المنهجي وفق مستويات CEFR.",
+    "Build practical speaking, listening, reading, and writing skills": "بناء مهارات عملية في المحادثة والاستماع والقراءة والكتابة",
+    "Structured ELI levels from A0 beginner to C1 advanced": "مستويات ELI منهجية من المبتدئ A0 إلى المتقدم C1",
+    "Supportive teachers and interactive lessons tailored to your goals": "أساتذة داعمون ودروس تفاعلية مصمّمة خصيصاً لأهدافك",
+    "Communicative, student-centered lessons with practical speaking activities and continuous teacher guidance.": "دروس تواصلية تركز على الطالب مع أنشطة محادثة عملية وتوجيه مستمر من الأستاذ.",
     "ELI Program": "برنامج معهد ELI",
     "In-Class · Live · Online": "حضوري · بث مباشر · أونلاين",
     "CEFR A0–C1": "مستويات CEFR (A0–C1)",
