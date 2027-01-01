@@ -302,25 +302,25 @@ def placement_test_page():
       <div class="eli-test-steps-grid">
         <article class="eli-test-step-card">
           <span class="step-num">01</span>
-          <div class="step-icon">📖</div>
+          <div class="step-icon"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg></div>
           <h3>Reading &amp; Grammar</h3>
           <p>Answer multiple-choice questions covering essential vocabulary, grammar structures, and short reading passages.</p>
         </article>
         <article class="eli-test-step-card">
           <span class="step-num">02</span>
-          <div class="step-icon">🎧</div>
+          <div class="step-icon"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 18v-6a9 9 0 0 1 18 0v6"/><path d="M21 19a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3zM3 19a2 2 0 0 0 2 2h1a2 2 0 0 0 2-2v-3a2 2 0 0 0-2-2H3z"/></svg></div>
           <h3>Listening Comprehension</h3>
           <p>Listen to short audio recordings at your own pace and select the correct answer for each clip.</p>
         </article>
         <article class="eli-test-step-card">
           <span class="step-num">03</span>
-          <div class="step-icon">🎙️</div>
+          <div class="step-icon"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="7"/><polyline points="8.21 13.89 7 23 12 20 17 23 15.79 13.88"/></svg></div>
           <h3>Speaking Check</h3>
           <p>Use your microphone (or type your response) on the final question to complete your communication check.</p>
         </article>
         <article class="eli-test-step-card">
           <span class="step-num">04</span>
-          <div class="step-icon">🎓</div>
+          <div class="step-icon"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg></div>
           <h3>Instant Level &amp; Schedules</h3>
           <p>Get your recommended ELI level (A0–C1) immediately and browse matching Online, Live, or In-Class schedules.</p>
         </article>

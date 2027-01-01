@@ -12084,224 +12084,293 @@ body.dark [class*="eyebrow"], body.dark [class*="kicker"], body.dark [class*="ta
 </script>
 <!-- ELI_ADMIN_CB_NAV_END -->
 
-<!-- ELI_PT_LUXURY_START -->
-<style id="eliPtLuxuryCSS">
-  @keyframes eliPtFadeUp {
-    from { opacity: 0; transform: translateY(16px); }
+<!-- ELI_PT_UX_V2_START -->
+<style id="eliPtUxV2CSS">
+  @keyframes eliUxUp {
+    from { opacity: 0; transform: translateY(14px); }
     to { opacity: 1; transform: translateY(0); }
   }
 
-  body.eli-pt-luxury {
+  /* خلفية هادئة وفخمة لصفحة الاختبار فقط */
+  body.eli-pt-ux-v2 {
     background:
-      radial-gradient(circle at 12% 10%, rgba(124, 58, 237, 0.11) 0%, transparent 40%),
-      radial-gradient(circle at 88% 18%, rgba(250, 204, 21, 0.13) 0%, transparent 38%),
-      linear-gradient(180deg, #faf7ff 0%, #ffffff 55%, #f8f5ff 100%) !important;
+      radial-gradient(circle at 12% 8%, rgba(124, 58, 237, 0.10) 0%, transparent 38%),
+      radial-gradient(circle at 88% 16%, rgba(250, 204, 21, 0.12) 0%, transparent 36%),
+      linear-gradient(180deg, #faf8ff 0%, #ffffff 48%, #f8f5ff 100%) !important;
   }
-  html[data-theme="dark"] body.eli-pt-luxury,
-  html.dark body.eli-pt-luxury {
+  html[data-theme="dark"] body.eli-pt-ux-v2,
+  html.dark body.eli-pt-ux-v2 {
     background:
-      radial-gradient(circle at 14% 12%, rgba(124, 58, 237, 0.24) 0%, transparent 42%),
-      radial-gradient(circle at 86% 20%, rgba(250, 204, 21, 0.11) 0%, transparent 38%),
-      linear-gradient(180deg, #100522 0%, #190833 55%, #120626 100%) !important;
+      radial-gradient(circle at 14% 10%, rgba(124, 58, 237, 0.24) 0%, transparent 40%),
+      radial-gradient(circle at 86% 18%, rgba(250, 204, 21, 0.10) 0%, transparent 36%),
+      linear-gradient(180deg, #0e041f 0%, #180831 52%, #110524 100%) !important;
   }
 
-  /* شريط الخطوات الأكاديمي أعلى الفئات الثلاث */
-  .eli-pt-steps-bar {
+  /* شارات سريعة مختصرة تحت العنوان */
+  .eli-pt-meta-pills {
     display: flex;
     align-items: center;
     justify-content: center;
-    gap: 12px;
+    gap: 10px;
     flex-wrap: wrap;
-    margin: 18px auto 28px;
-    max-width: 820px;
-    padding: 12px 18px;
-    border-radius: 18px;
-    background: rgba(255, 255, 255, 0.86);
-    border: 1.5px solid rgba(109, 40, 217, 0.15);
-    box-shadow: 0 10px 28px rgba(46, 16, 101, 0.07);
-    backdrop-filter: blur(10px);
-    animation: eliPtFadeUp 0.4s ease-out both;
+    margin: 14px auto 26px;
+    animation: eliUxUp 0.35s ease-out both;
   }
-  html[data-theme="dark"] .eli-pt-steps-bar,
-  html.dark .eli-pt-steps-bar {
-    background: rgba(31, 13, 62, 0.82);
-    border-color: rgba(250, 204, 21, 0.24);
-    box-shadow: 0 12px 30px rgba(0, 0, 0, 0.35);
-  }
-  .eli-pt-step-item {
+  .eli-pt-meta-pill {
     display: inline-flex;
     align-items: center;
-    gap: 8px;
-    font-size: 13px;
-    font-weight: 800;
-    color: #3b0764;
-  }
-  html[data-theme="dark"] .eli-pt-step-item,
-  html.dark .eli-pt-step-item {
-    color: #f3e8ff;
-  }
-  .eli-pt-step-num {
-    width: 24px;
-    height: 24px;
+    gap: 6px;
+    padding: 6px 14px;
     border-radius: 999px;
-    background: linear-gradient(135deg, #4c1d95, #7c3aed);
-    color: #facc15;
-    border: 1.5px solid rgba(250, 204, 21, 0.65);
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    font-size: 12px;
-    font-weight: 900;
-    flex-shrink: 0;
+    background: rgba(255, 255, 255, 0.9);
+    border: 1px solid rgba(109, 40, 217, 0.18);
+    color: #3b0764;
+    font-size: 12.5px;
+    font-weight: 800;
+    box-shadow: 0 4px 12px rgba(46, 16, 101, 0.06);
   }
-  .eli-pt-step-sep {
-    color: #a855f7;
-    font-weight: 900;
-    opacity: 0.55;
+  html[data-theme="dark"] .eli-pt-meta-pill,
+  html.dark .eli-pt-meta-pill {
+    background: rgba(36, 15, 72, 0.85);
+    border-color: rgba(250, 204, 21, 0.28);
+    color: #facc15;
+  }
+  .eli-pt-meta-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 999px;
+    background: #facc15;
+    box-shadow: 0 0 0 2px rgba(109, 40, 217, 0.25);
   }
 
-  /* شبكة البطاقات الثلاث */
-  .eli-pt-lux-grid {
+  /* === 1) بطاقات الفئات الثلاث (Kids / Teens / Adults) === */
+  .eli-ux-cat-grid {
     display: grid !important;
     grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
-    gap: 24px !important;
+    gap: 22px !important;
     align-items: stretch !important;
-    margin-top: 10px !important;
+    margin: 10px auto 38px !important;
   }
-  @media (max-width: 920px) {
-    .eli-pt-lux-grid {
-      grid-template-columns: 1fr !important;
-      gap: 18px !important;
-    }
+  @media (max-width: 900px) {
+    .eli-ux-cat-grid { grid-template-columns: 1fr !important; gap: 16px !important; }
   }
 
-  /* تصميم كل بطاقة فئة عمرية */
-  .eli-pt-lux-card {
+  .eli-ux-cat-card {
     position: relative !important;
     overflow: hidden !important;
     display: flex !important;
     flex-direction: column !important;
     justify-content: space-between !important;
     background: rgba(255, 255, 255, 0.96) !important;
-    border: 1.5px solid rgba(109, 40, 217, 0.16) !important;
+    border: 1.5px solid rgba(109, 40, 217, 0.14) !important;
     border-radius: 24px !important;
-    padding: 28px 24px 24px !important;
-    box-shadow:
-      0 14px 36px rgba(46, 16, 101, 0.08),
-      0 2px 8px rgba(76, 29, 149, 0.04) !important;
-    transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1),
-                box-shadow 0.28s ease,
-                border-color 0.28s ease !important;
-    animation: eliPtFadeUp 0.5s cubic-bezier(0.22, 1, 0.36, 1) both;
+    padding: 26px 22px 22px !important;
+    box-shadow: 0 12px 32px rgba(46, 16, 101, 0.07) !important;
+    transition: transform 0.26s cubic-bezier(0.22, 1, 0.36, 1),
+                box-shadow 0.26s ease,
+                border-color 0.26s ease !important;
+    animation: eliUxUp 0.45s cubic-bezier(0.22, 1, 0.36, 1) both;
   }
-  .eli-pt-lux-card:nth-child(2) { animation-delay: 0.08s; }
-  .eli-pt-lux-card:nth-child(3) { animation-delay: 0.16s; }
-  .eli-pt-lux-card::before {
+  .eli-ux-cat-card:nth-child(2) { animation-delay: 0.07s; }
+  .eli-ux-cat-card:nth-child(3) { animation-delay: 0.14s; }
+  .eli-ux-cat-card::before {
     content: "";
     position: absolute;
-    top: 0;
-    left: 0;
-    right: 0;
-    height: 5px;
-    background: linear-gradient(90deg, #3b0764 0%, #7c3aed 50%, #facc15 100%);
-    pointer-events: none;
+    top: 0; left: 0; right: 0;
+    height: 4px;
+    background: linear-gradient(90deg, #3b0764 0%, #7c3aed 52%, #facc15 100%);
   }
-  .eli-pt-lux-card::after {
-    content: "";
-    position: absolute;
-    top: -64px;
-    right: -64px;
-    width: 150px;
-    height: 150px;
-    border-radius: 999px;
-    background: radial-gradient(circle, rgba(250, 204, 21, 0.16) 0%, rgba(124, 58, 237, 0.06) 55%, transparent 72%);
-    pointer-events: none;
-  }
-  .eli-pt-lux-card:hover {
-    transform: translateY(-8px) !important;
-    border-color: rgba(250, 204, 21, 0.85) !important;
-    box-shadow:
-      0 24px 52px rgba(46, 16, 101, 0.16),
-      0 0 0 3px rgba(250, 204, 21, 0.18) !important;
-  }
-  html[data-theme="dark"] .eli-pt-lux-card,
-  html.dark .eli-pt-lux-card {
-    background: rgba(31, 13, 62, 0.90) !important;
-    border-color: rgba(250, 204, 21, 0.24) !important;
-    box-shadow: 0 18px 42px rgba(0, 0, 0, 0.45) !important;
-  }
-  html[data-theme="dark"] .eli-pt-lux-card:hover,
-  html.dark .eli-pt-lux-card:hover {
+  .eli-ux-cat-card:hover {
+    transform: translateY(-7px) !important;
     border-color: #facc15 !important;
-    box-shadow: 0 24px 56px rgba(0, 0, 0, 0.6), 0 0 0 3px rgba(250, 204, 21, 0.20) !important;
+    box-shadow: 0 22px 48px rgba(46, 16, 101, 0.15), 0 0 0 3px rgba(250, 204, 21, 0.18) !important;
   }
-
-  /* عناوين ونصوص البطاقة */
-  .eli-pt-lux-card h2,
-  .eli-pt-lux-card h3 {
+  html[data-theme="dark"] .eli-ux-cat-card,
+  html.dark .eli-ux-cat-card {
+    background: rgba(31, 13, 62, 0.90) !important;
+    border-color: rgba(250, 204, 21, 0.22) !important;
+    box-shadow: 0 16px 38px rgba(0, 0, 0, 0.44) !important;
+  }
+  .eli-ux-cat-card h2,
+  .eli-ux-cat-card h3 {
     color: #2e1065 !important;
     font-weight: 900 !important;
-    font-size: 1.35rem !important;
-    margin-bottom: 8px !important;
-    text-shadow: 0 4px 16px rgba(109, 40, 217, 0.12);
+    letter-spacing: -0.02em;
+    margin-bottom: 6px !important;
   }
-  html[data-theme="dark"] .eli-pt-lux-card h2,
-  html[data-theme="dark"] .eli-pt-lux-card h3,
-  html.dark .eli-pt-lux-card h2,
-  html.dark .eli-pt-lux-card h3 {
-    color: #ffffff !important;
+  html[data-theme="dark"] .eli-ux-cat-card h2,
+  html[data-theme="dark"] .eli-ux-cat-card h3,
+  html.dark .eli-ux-cat-card h2,
+  html.dark .eli-ux-cat-card h3 { color: #ffffff !important; }
+  .eli-ux-cat-card p {
+    font-size: 13.5px !important;
+    line-height: 1.55 !important;
+    color: #5b4b73 !important;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
   }
-  .eli-pt-lux-card p {
-    color: #5b4b73;
-    line-height: 1.65;
+  html[data-theme="dark"] .eli-ux-cat-card p,
+  html.dark .eli-ux-cat-card p { color: rgba(241, 236, 255, 0.80) !important; }
+
+  /* === 2) قسم 4 Simple Steps كمسار بصري أفقي نظيف (Timeline Stepper) === */
+  .eli-test-steps-section {
+    position: relative !important;
+    margin: 42px auto 28px !important;
+    padding: 36px 26px !important;
+    border-radius: 28px !important;
+    background: linear-gradient(155deg, rgba(255,255,255,0.94) 0%, rgba(247,242,255,0.92) 100%) !important;
+    border: 1.5px solid rgba(109, 40, 217, 0.14) !important;
+    box-shadow: 0 18px 46px rgba(46, 16, 101, 0.08) !important;
   }
-  html[data-theme="dark"] .eli-pt-lux-card p,
-  html.dark .eli-pt-lux-card p {
-    color: rgba(241, 236, 255, 0.85);
+  html[data-theme="dark"] .eli-test-steps-section,
+  html.dark .eli-test-steps-section {
+    background: linear-gradient(155deg, rgba(28,11,56,0.92) 0%, rgba(19,7,39,0.94) 100%) !important;
+    border-color: rgba(250, 204, 21, 0.22) !important;
+    box-shadow: 0 20px 50px rgba(0, 0, 0, 0.45) !important;
+  }
+  .eli-test-steps-section .eli-section-heading {
+    text-align: center !important;
+    margin-bottom: 28px !important;
+  }
+  .eli-test-steps-section .eli-section-heading h2 {
+    font-size: clamp(1.45rem, 2.5vw, 2rem) !important;
+    font-weight: 900 !important;
+    letter-spacing: -0.02em !important;
+    color: #2e1065 !important;
+    margin: 10px 0 6px !important;
+  }
+  html[data-theme="dark"] .eli-test-steps-section .eli-section-heading h2,
+  html.dark .eli-test-steps-section .eli-section-heading h2 { color: #ffffff !important; }
+  .eli-test-steps-section .eli-section-heading p {
+    max-width: 520px !important;
+    margin: 0 auto !important;
+    font-size: 13.5px !important;
+    color: #64537c !important;
+  }
+  html[data-theme="dark"] .eli-test-steps-section .eli-section-heading p,
+  html.dark .eli-test-steps-section .eli-section-heading p { color: rgba(241, 236, 255, 0.78) !important; }
+
+  .eli-test-steps-grid {
+    position: relative !important;
+    display: grid !important;
+    grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
+    gap: 18px !important;
+  }
+  /* الخط الأفقي الرابط بين الخطوات الأربع على الشاشات الكبيرة */
+  @media (min-width: 961px) {
+    .eli-test-steps-grid::before {
+      content: "";
+      position: absolute;
+      top: 42px;
+      left: 10%;
+      right: 10%;
+      height: 2px;
+      background: linear-gradient(90deg, rgba(109,40,217,0.25), rgba(250,204,21,0.85), rgba(109,40,217,0.25));
+      z-index: 0;
+      pointer-events: none;
+    }
+  }
+  @media (max-width: 960px) {
+    .eli-test-steps-grid { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; }
+  }
+  @media (max-width: 560px) {
+    .eli-test-steps-grid { grid-template-columns: 1fr !important; }
   }
 
-  /* زر البدء داخل كل بطاقة */
-  .eli-pt-lux-card a.btn,
-  .eli-pt-lux-card button[type="submit"],
-  .eli-pt-lux-card .eli-pt-cta-btn {
-    margin-top: auto !important;
-    width: 100% !important;
-    min-height: 46px !important;
-    border-radius: 14px !important;
-    border: 1.5px solid rgba(250, 204, 21, 0.55) !important;
-    background: linear-gradient(135deg, #3b0764 0%, #5b21b6 55%, #7c3aed 100%) !important;
-    color: #facc15 !important;
+  .eli-test-step-card {
+    position: relative !important;
+    z-index: 1 !important;
+    background: #ffffff !important;
+    border: 1.5px solid rgba(109, 40, 217, 0.13) !important;
+    border-radius: 20px !important;
+    padding: 22px 18px 20px !important;
+    text-align: center !important;
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: center !important;
+    box-shadow: 0 8px 22px rgba(46, 16, 101, 0.05) !important;
+    transition: transform 0.24s ease, border-color 0.24s ease, box-shadow 0.24s ease !important;
+  }
+  .eli-test-step-card:hover {
+    transform: translateY(-5px) !important;
+    border-color: rgba(250, 204, 21, 0.9) !important;
+    box-shadow: 0 16px 34px rgba(46, 16, 101, 0.12) !important;
+  }
+  html[data-theme="dark"] .eli-test-step-card,
+  html.dark .eli-test-step-card {
+    background: rgba(39, 17, 77, 0.92) !important;
+    border-color: rgba(250, 204, 21, 0.20) !important;
+  }
+
+  .eli-test-step-card .step-num {
+    position: absolute !important;
+    top: 12px !important;
+    inset-inline-end: 14px !important;
+    font-size: 11px !important;
     font-weight: 900 !important;
-    font-size: 14.5px !important;
-    display: inline-flex !important;
+    letter-spacing: 0.6px !important;
+    padding: 3px 9px !important;
+    border-radius: 999px !important;
+    background: rgba(109, 40, 217, 0.09) !important;
+    color: #5b21b6 !important;
+  }
+  html[data-theme="dark"] .eli-test-step-card .step-num,
+  html.dark .eli-test-step-card .step-num {
+    background: rgba(250, 204, 21, 0.14) !important;
+    color: #facc15 !important;
+  }
+
+  .eli-test-step-card .step-icon {
+    width: 48px !important;
+    height: 48px !important;
+    border-radius: 15px !important;
+    background: linear-gradient(145deg, #3b0764 0%, #6d28d9 100%) !important;
+    border: 2px solid #facc15 !important;
+    color: #facc15 !important;
+    display: flex !important;
     align-items: center !important;
     justify-content: center !important;
-    gap: 8px !important;
-    text-decoration: none !important;
-    box-shadow: 0 10px 24px rgba(59, 7, 100, 0.24) !important;
-    transition: transform 0.2s ease, box-shadow 0.2s ease, filter 0.2s ease !important;
+    margin: 0 auto 14px !important;
+    box-shadow: 0 10px 22px rgba(59, 7, 100, 0.24) !important;
+    font-size: 20px !important;
   }
-  .eli-pt-lux-card a.btn:hover,
-  .eli-pt-lux-card button[type="submit"]:hover,
-  .eli-pt-lux-card .eli-pt-cta-btn:hover {
-    transform: translateY(-2px) !important;
-    box-shadow: 0 14px 30px rgba(59, 7, 100, 0.36) !important;
-    filter: brightness(1.06);
+  .eli-test-step-card .step-icon svg {
+    width: 22px !important;
+    height: 22px !important;
+    stroke: #facc15 !important;
+    fill: none !important;
   }
-  html[data-theme="dark"] .eli-pt-lux-card a.btn,
-  html[data-theme="dark"] .eli-pt-lux-card button[type="submit"],
-  html.dark .eli-pt-lux-card a.btn,
-  html.dark .eli-pt-lux-card button[type="submit"] {
-    background: linear-gradient(135deg, #facc15 0%, #eab308 100%) !important;
+
+  .eli-test-step-card h3 {
+    font-size: 15px !important;
+    font-weight: 900 !important;
     color: #2e1065 !important;
-    border-color: #fde047 !important;
+    margin: 0 0 6px !important;
+    line-height: 1.3 !important;
   }
+  html[data-theme="dark"] .eli-test-step-card h3,
+  html.dark .eli-test-step-card h3 { color: #ffffff !important; }
+
+  /* تقليص النص إلى سطرين أنيقين فقط ليبقى التصميم نظيفاً وسريع القراءة */
+  .eli-test-step-card p {
+    margin: 0 !important;
+    font-size: 12.5px !important;
+    line-height: 1.5 !important;
+    color: #6b5b82 !important;
+    display: -webkit-box !important;
+    -webkit-line-clamp: 2 !important;
+    -webkit-box-orient: vertical !important;
+    overflow: hidden !important;
+  }
+  html[data-theme="dark"] .eli-test-step-card p,
+  html.dark .eli-test-step-card p { color: rgba(241, 236, 255, 0.78) !important; }
 </style>
 <script>
-/* ELI: Placement Test 3-Category Luxury Enhancer */
 (function(){
-  if (window.__ELI_PT_LUX_V1) return;
-  window.__ELI_PT_LUX_V1 = true;
+  if (window.__ELI_PT_UX_V2) return;
+  window.__ELI_PT_UX_V2 = true;
 
   var p = (window.location.pathname || '/').toLowerCase().replace(/\/+$/, '') || '/';
   if (p !== '/placement-test' && p !== '/test') return;
@@ -12312,87 +12381,70 @@ body.dark [class*="eyebrow"], body.dark [class*="kicker"], body.dark [class*="ta
     return l.indexOf('ar') === 0 || d === 'rtl';
   }
 
-  function findCategoryCards() {
-    var direct = Array.prototype.slice.call(document.querySelectorAll('.eli-pt-card'));
-    if (direct.length === 3) return direct;
-
-    var candidates = Array.prototype.slice.call(
-      document.querySelectorAll('main .card, main article, section .card, section article, .grid > div, .cards > div')
-    );
-    var byParent = new Map();
-    candidates.forEach(function(el) {
-      if (el.closest('header, nav, footer')) return;
-      var txt = (el.textContent || '').toLowerCase();
-      var isCat = /(kids|teens|adults|أطفال|مراهق|كبار)/.test(txt);
-      if (!isCat) return;
-      var par = el.parentElement;
-      if (!par) return;
-      if (!byParent.has(par)) byParent.set(par, []);
-      byParent.get(par).push(el);
-    });
-    var best = [];
-    byParent.forEach(function(arr) {
-      if (arr.length === 3 && !best.length) best = arr;
-    });
-    return best;
-  }
-
-  function syncStepsText() {
-    var bar = document.getElementById('eliPtStepsBar');
-    if (!bar) return;
+  function syncPills() {
+    var wrap = document.getElementById('eliPtMetaPills');
+    if (!wrap) return;
     var ar = isAr();
-    bar.setAttribute('dir', ar ? 'rtl' : 'ltr');
-    var labels = ar
-      ? ['اختر الفئة العمرية', 'أجب عن الأسئلة', 'احصل على مستواك فوراً (A0–C2)']
-      : ['Choose Age Group', 'Answer Questions', 'Instant CEFR Level (A0–C2)'];
-    var spans = bar.querySelectorAll('.eli-pt-step-txt');
-    spans.forEach(function(sp, i) { if (labels[i]) sp.textContent = labels[i]; });
+    var texts = ar
+      ? ['مجاني 100%', '10–15 دقيقة', 'نتيجة فورية (A0–C2)']
+      : ['100% Free', '10–15 Mins', 'Instant CEFR Level (A0–C2)'];
+    wrap.querySelectorAll('.eli-pt-meta-txt').forEach(function(el, i){
+      if (texts[i]) el.textContent = texts[i];
+    });
   }
 
   function enhance() {
-    var cards = findCategoryCards();
-    if (cards.length !== 3) return;
+    document.body.classList.add('eli-pt-ux-v2');
 
-    document.body.classList.add('eli-pt-luxury');
-    var grid = cards[0].parentElement;
-    if (grid) {
-      grid.classList.add('eli-pt-lux-grid');
-      if (!document.getElementById('eliPtStepsBar')) {
-        var bar = document.createElement('div');
-        bar.id = 'eliPtStepsBar';
-        bar.className = 'eli-pt-steps-bar';
-        bar.innerHTML =
-          '<span class="eli-pt-step-item"><span class="eli-pt-step-num">1</span><span class="eli-pt-step-txt">Choose Age Group</span></span>' +
-          '<span class="eli-pt-step-sep">›</span>' +
-          '<span class="eli-pt-step-item"><span class="eli-pt-step-num">2</span><span class="eli-pt-step-txt">Answer Questions</span></span>' +
-          '<span class="eli-pt-step-sep">›</span>' +
-          '<span class="eli-pt-step-item"><span class="eli-pt-step-num">3</span><span class="eli-pt-step-txt">Instant CEFR Level (A0–C2)</span></span>';
-        grid.parentNode.insertBefore(bar, grid);
-      }
-    }
+    // البحث عن حاوية الفئات الثلاث (Kids / Teens / Adults) وتطبيق الشبكة الأنيقة عليها
+    var allEls = Array.prototype.slice.call(
+      document.querySelectorAll('main article, main .card, main label, section article, section .card, section label, form label')
+    );
+    var groups = new Map();
+    allEls.forEach(function(el) {
+      if (el.closest('header, nav, footer, .eli-test-steps-section')) return;
+      var txt = (el.textContent || '').toLowerCase();
+      if (!/(kids|teens|adults|أطفال|مراهق|كبار)/.test(txt)) return;
+      var par = el.parentElement;
+      if (!par) return;
+      if (!groups.has(par)) groups.set(par, []);
+      groups.get(par).push(el);
+    });
 
-    cards.forEach(function(c) {
-      c.classList.add('eli-pt-lux-card');
-      var link = c.querySelector('a[href], button[type="submit"]');
-      if (link && !link.classList.contains('btn')) {
-        link.classList.add('eli-pt-cta-btn');
+    var grid = null;
+    groups.forEach(function(arr, par) {
+      if (arr.length === 3 && !grid) {
+        grid = par;
+        par.classList.add('eli-ux-cat-grid');
+        arr.forEach(function(card) { card.classList.add('eli-ux-cat-card'); });
       }
     });
 
-    syncStepsText();
+    // إضافة الشارات الثلاث السريعة أعلى البطاقات
+    if (grid && !document.getElementById('eliPtMetaPills')) {
+      var pills = document.createElement('div');
+      pills.id = 'eliPtMetaPills';
+      pills.className = 'eli-pt-meta-pills';
+      pills.innerHTML =
+        '<span class="eli-pt-meta-pill"><span class="eli-pt-meta-dot"></span><span class="eli-pt-meta-txt">100% Free</span></span>' +
+        '<span class="eli-pt-meta-pill"><span class="eli-pt-meta-dot"></span><span class="eli-pt-meta-txt">10–15 Mins</span></span>' +
+        '<span class="eli-pt-meta-pill"><span class="eli-pt-meta-dot"></span><span class="eli-pt-meta-txt">Instant CEFR Level (A0–C2)</span></span>';
+      grid.parentNode.insertBefore(pills, grid);
+    }
+    syncPills();
   }
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', enhance);
   else enhance();
 
   var tmr = null;
-  new MutationObserver(function() {
+  new MutationObserver(function(){
     clearTimeout(tmr);
-    tmr = setTimeout(syncStepsText, 80);
+    tmr = setTimeout(syncPills, 80);
   }).observe(document.documentElement, { attributes: true, attributeFilter: ['lang', 'dir'] });
 })();
 </script>
-<!-- ELI_PT_LUXURY_END -->
+<!-- ELI_PT_UX_V2_END -->
 </body>
 </html>
 
