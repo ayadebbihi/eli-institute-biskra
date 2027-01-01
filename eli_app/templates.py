@@ -12239,6 +12239,85 @@ body.dark [class*="eyebrow"], body.dark [class*="kicker"], body.dark [class*="ta
   }
   html[data-theme="dark"] .eli-test-step-card p,
   html.dark .eli-test-step-card p { color: rgba(241, 236, 255, 0.78) !important; }
+
+  /* === ELI Placement Test Smooth Animations === */
+  @keyframes eliPtHeroIn {
+    from { opacity: 0; transform: translateY(-10px) scale(0.99); }
+    to { opacity: 1; transform: translateY(0) scale(1); }
+  }
+  @keyframes eliPtCardRise {
+    from { opacity: 0; transform: translateY(22px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  @keyframes eliPtShimmer {
+    0% { transform: translateX(-140%) skewX(-20deg); }
+    100% { transform: translateX(260%) skewX(-20deg); }
+  }
+
+  body.eli-pt-clean .eli-pt-clean-hero {
+    animation: eliPtHeroIn 0.6s cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+  body.eli-pt-clean .eli-pt-clean-hero .eli-eyebrow,
+  body.eli-pt-clean .eli-pt-clean-hero .kicker {
+    position: relative;
+    overflow: hidden;
+  }
+  body.eli-pt-clean .eli-pt-clean-hero .eli-eyebrow::after,
+  body.eli-pt-clean .eli-pt-clean-hero .kicker::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    width: 45%;
+    background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.45), transparent);
+    animation: eliPtShimmer 3.6s ease-in-out infinite;
+    pointer-events: none;
+  }
+
+  /* حركة دخول متتالية + Hover ناعم لبطاقات الصور الأصلية */
+  body.eli-pt-clean .eli-pt-anim-card {
+    animation: eliPtCardRise 0.58s cubic-bezier(0.22, 1, 0.36, 1) both;
+    transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1),
+                box-shadow 0.28s ease !important;
+  }
+  body.eli-pt-clean .eli-pt-anim-card:nth-child(1) { animation-delay: 0.08s; }
+  body.eli-pt-clean .eli-pt-anim-card:nth-child(2) { animation-delay: 0.20s; }
+  body.eli-pt-clean .eli-pt-anim-card:nth-child(3) { animation-delay: 0.32s; }
+  body.eli-pt-clean .eli-pt-anim-card:hover {
+    transform: translateY(-6px) !important;
+    box-shadow: 0 20px 42px rgba(46, 16, 101, 0.14) !important;
+  }
+  body.eli-pt-clean .eli-pt-anim-card img {
+    transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1) !important;
+  }
+  body.eli-pt-clean .eli-pt-anim-card:hover img {
+    transform: scale(1.04) !important;
+  }
+
+  /* ظهور متدرّج للخطوات الأربع عند التمرير */
+  body.eli-pt-clean .eli-test-step-card.eli-step-wait {
+    opacity: 0;
+    transform: translateY(20px);
+  }
+  body.eli-pt-clean .eli-test-step-card.eli-step-in {
+    opacity: 1;
+    transform: translateY(0);
+    transition: opacity 0.5s cubic-bezier(0.22, 1, 0.36, 1),
+                transform 0.5s cubic-bezier(0.22, 1, 0.36, 1),
+                border-color 0.24s ease,
+                box-shadow 0.24s ease !important;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    body.eli-pt-clean .eli-pt-clean-hero,
+    body.eli-pt-clean .eli-pt-anim-card,
+    body.eli-pt-clean .eli-test-step-card {
+      animation: none !important;
+      transition: none !important;
+      opacity: 1 !important;
+      transform: none !important;
+    }
+  }
+
 </style>
 <script>
 (function(){
@@ -12264,8 +12343,50 @@ body.dark [class*="eyebrow"], body.dark [class*="kicker"], body.dark [class*="ta
     });
   }
 
-  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', cleanHero);
-  else cleanHero();
+
+  function initPtAnimations() {
+    // 1) تطبيق حركة الدخول المتتالي والـ Hover على البطاقات الثلاث الأصلية
+    var els = Array.prototype.slice.call(
+      document.querySelectorAll('main article, main .card, main label, section article, section .card, form label')
+    );
+    var groups = new Map();
+    els.forEach(function(el) {
+      if (el.closest('header, nav, footer, .eli-test-steps-section')) return;
+      var txt = (el.textContent || '').toLowerCase();
+      if (!/(kids|teens|adults|أطفال|مراهق|كبار)/.test(txt)) return;
+      var par = el.parentElement;
+      if (!par) return;
+      if (!groups.has(par)) groups.set(par, []);
+      groups.get(par).push(el);
+    });
+    groups.forEach(function(arr) {
+      if (arr.length === 3) {
+        arr.forEach(function(card) { card.classList.add('eli-pt-anim-card'); });
+      }
+    });
+
+    // 2) ظهور متدرّج للخطوات الأربع عند التمرير
+    var steps = Array.prototype.slice.call(document.querySelectorAll('.eli-test-step-card'));
+    if (!steps.length || typeof IntersectionObserver === 'undefined') return;
+    steps.forEach(function(st) { st.classList.add('eli-step-wait'); });
+
+    var io = new IntersectionObserver(function(entries) {
+      entries.forEach(function(en) {
+        if (!en.isIntersecting) return;
+        var idx = steps.indexOf(en.target);
+        setTimeout(function() {
+          en.target.classList.remove('eli-step-wait');
+          en.target.classList.add('eli-step-in');
+        }, Math.max(0, idx) * 90);
+        io.unobserve(en.target);
+      });
+    }, { threshold: 0.15 });
+    steps.forEach(function(st) { io.observe(st); });
+  }
+
+  function startPt(){ cleanHero(); initPtAnimations(); }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', startPt);
+  else startPt();
 })();
 </script>
 <!-- ELI_PT_UX_V2_END -->
