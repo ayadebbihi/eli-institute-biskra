@@ -4071,9 +4071,9 @@ body.dark [class*="eyebrow"], body.dark [class*="kicker"], body.dark [class*="ta
     "English for Adults": "اللغة الإنجليزية للكبار (Adults)",
     "English for Teens": "اللغة الإنجليزية للمراهقين (Teens)",
     "English for Kids": "اللغة الإنجليزية للأطفال (Kids)",
-    "Courses for Adults": "دورات الكبار (Adults)",
-    "Courses for Teens": "دورات المراهقين (Teens)",
-    "Courses for Kids": "دورات الأطفال (Kids)",
+    "English for Adults": "دورات الكبار (Adults)",
+    "English for Teens": "دورات المراهقين (Teens)",
+    "English for Kids": "دورات الأطفال (Kids)",
     "15+ years": "15 سنة فما فوق",
     "10–14 years": "10 إلى 14 سنة",
     "5–9 years": "5 إلى 9 سنوات",
@@ -9431,9 +9431,9 @@ body.dark [class*="eyebrow"], body.dark [class*="kicker"], body.dark [class*="ta
     ['English for Teens', 'اللغة الإنجليزية للمراهقين'],
     ['English for Kids', 'اللغة الإنجليزية للأطفال'],
     ['Online English', 'اللغة الإنجليزية أونلاين'],
-    ['Courses for Adults', 'دورات الكبار'],
-    ['Courses for Teens', 'دورات المراهقين'],
-    ['Courses for Kids', 'دورات الأطفال'],
+    ['English for Adults', 'دورات الكبار'],
+    ['English for Teens', 'دورات المراهقين'],
+    ['English for Kids', 'دورات الأطفال'],
     ['Online Courses', 'الدورات الأونلاين'],
     ['Build confidence for work, study, travel, and everyday communication.', 'ابنِ ثقتك للعمل والدراسة والسفر والتواصل اليومي.'],
     ['Develop stronger English skills for school and beyond.', 'طوّر مهاراتك في الإنجليزية للدراسة والمستقبل.'],
@@ -9496,9 +9496,9 @@ body.dark [class*="eyebrow"], body.dark [class*="kicker"], body.dark [class*="ta
     ['اللغة الإنجليزية للمراهقين (Teens)', 'English for Teens'],
     ['اللغة الإنجليزية للأطفال (Kids)', 'English for Kids'],
     ['اللغة الإنجليزية أونلاين (Online)', 'Online English'],
-    ['دورات الكبار (Adults)', 'Courses for Adults'],
-    ['دورات المراهقين (Teens)', 'Courses for Teens'],
-    ['دورات الأطفال (Kids)', 'Courses for Kids'],
+    ['دورات الكبار (Adults)', 'English for Adults'],
+    ['دورات المراهقين (Teens)', 'English for Teens'],
+    ['دورات الأطفال (Kids)', 'English for Kids'],
     ['دورات أونلاين (Online)', 'Online Courses'],
     ['مرحبا بكم في معهد إيلي', 'Welcome to ELI Institute.'],
     ['مرحباً بكم في معهد إيلي', 'Welcome to ELI Institute.'],
@@ -9593,9 +9593,9 @@ body.dark [class*="eyebrow"], body.dark [class*="kicker"], body.dark [class*="ta
       m = body.match(/^(\d+)\s*[-–]\s*(\d+)\s*سن[ةه]$/);
       if (m) return lead + prefix + m[1] + '–' + m[2] + ' YEARS' + trail;
 
-      if (/دورات الكبار/i.test(body)) return lead + prefix + 'Courses for Adults' + trail;
-      if (/دورات المراهقين/i.test(body)) return lead + prefix + 'Courses for Teens' + trail;
-      if (/دورات ال[أا]طفال/i.test(body)) return lead + prefix + 'Courses for Kids' + trail;
+      if (/دورات الكبار/i.test(body)) return lead + prefix + 'English for Adults' + trail;
+      if (/دورات المراهقين/i.test(body)) return lead + prefix + 'English for Teens' + trail;
+      if (/دورات ال[أا]طفال/i.test(body)) return lead + prefix + 'English for Kids' + trail;
       if (/دورات.*[أا]ونلاين/i.test(body)) return lead + prefix + 'Online Courses' + trail;
       if (/ال[إا]نجليزي[ةه]\s*للكبار/i.test(body)) return lead + prefix + 'English for Adults' + trail;
       if (/ال[إا]نجليزي[ةه]\s*للمراهقين/i.test(body)) return lead + prefix + 'English for Teens' + trail;

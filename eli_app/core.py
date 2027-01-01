@@ -1937,9 +1937,9 @@ def init_db():
             if column not in resource_columns:
                 conn.execute(f"ALTER TABLE course_category_resources ADD COLUMN {column} {definition}")
         default_course_cards = [
-            ('adults','Courses for Adults','15+ years','Build confidence for work, study, travel, and everyday communication.','student-man.jpg','/courses/adults',1,1,0,1,1),
-            ('teens','Courses for Teens','10–14 years','Develop stronger English skills for school and beyond.','hero-banner-art.png','/courses/teens',1,1,0,1,2),
-            ('kids','Courses for Kids','5–9 years','Discover English through engaging, age-appropriate learning.','eli-skills.png','/courses/kids',1,1,0,1,3),
+            ('adults','English for Adults','15+ years','Build confidence for work, study, travel, and everyday communication.','student-man.jpg','/courses/adults',1,1,0,1,1),
+            ('teens','English for Teens','10–14 years','Develop stronger English skills for school and beyond.','hero-banner-art.png','/courses/teens',1,1,0,1,2),
+            ('kids','English for Kids','5–9 years','Discover English through engaging, age-appropriate learning.','eli-skills.png','/courses/kids',1,1,0,1,3),
         ]
         for card in default_course_cards:
             conn.execute("""INSERT OR IGNORE INTO course_page_cards
@@ -2283,9 +2283,9 @@ def init_db():
             if existing_reviews_count == 0:
                 now_seed = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
                 default_reviews = [
-                    ("category", 1, "Courses for Adults", "Amine B.", 5, "The speaking sessions at ELI Biskra completely changed my confidence in English interviews. Highly recommended!", 1, now_seed),
-                    ("category", 2, "Courses for Teens", "Lina M.", 5, "Interactive lessons, supportive teachers, and a great atmosphere. The placement test put me in the exact right level.", 1, now_seed),
-                    ("category", 3, "Courses for Kids", "Yasmine K.", 5, "My son loves his Saturday English group at ELI Institute! He learned phonics and speaking so quickly.", 1, now_seed),
+                    ("category", 1, "English for Adults", "Amine B.", 5, "The speaking sessions at ELI Biskra completely changed my confidence in English interviews. Highly recommended!", 1, now_seed),
+                    ("category", 2, "English for Teens", "Lina M.", 5, "Interactive lessons, supportive teachers, and a great atmosphere. The placement test put me in the exact right level.", 1, now_seed),
+                    ("category", 3, "English for Kids", "Yasmine K.", 5, "My son loves his Saturday English group at ELI Institute! He learned phonics and speaking so quickly.", 1, now_seed),
                 ]
                 conn.executemany(
                     """INSERT INTO course_reviews
