@@ -12431,6 +12431,65 @@ body.dark [class*="eyebrow"], body.dark [class*="kicker"], body.dark [class*="ta
   }
   html[data-theme="dark"] .eli-test-step-card p,
   html.dark .eli-test-step-card p { color: rgba(241, 236, 255, 0.78) !important; }
+
+  /* === إظهار الهيرو والبطاقات الثلاث معاً في أول شاشة بدون تمرير === */
+  body.eli-pt-ux-v2 main {
+    padding-top: 12px !important;
+  }
+  body.eli-pt-ux-v2 .eli-pt-clean-hero {
+    min-height: 0 !important;
+    height: auto !important;
+    padding: 18px 24px 16px !important;
+    margin-top: 4px !important;
+    margin-bottom: 10px !important;
+    border-radius: 20px !important;
+  }
+  body.eli-pt-ux-v2 .eli-pt-clean-hero h1 {
+    font-size: clamp(1.45rem, 2.3vw, 2rem) !important;
+    line-height: 1.2 !important;
+    margin: 0 !important;
+  }
+  body.eli-pt-ux-v2 .eli-pt-clean-hero .kicker,
+  body.eli-pt-ux-v2 .eli-pt-clean-hero .eli-eyebrow {
+    margin-bottom: 6px !important;
+    font-size: 11px !important;
+  }
+  body.eli-pt-ux-v2 .eli-pt-meta-pills {
+    margin: 8px auto 14px !important;
+    gap: 8px !important;
+  }
+  body.eli-pt-ux-v2 .eli-pt-meta-pill {
+    padding: 4px 12px !important;
+    font-size: 12px !important;
+  }
+  body.eli-pt-ux-v2 .eli-ux-cat-grid {
+    margin: 6px auto 26px !important;
+    gap: 18px !important;
+  }
+  body.eli-pt-ux-v2 .eli-ux-cat-card {
+    padding: 20px 20px 18px !important;
+    border-radius: 22px !important;
+  }
+  body.eli-pt-ux-v2 .eli-ux-cat-badge {
+    width: 44px !important;
+    height: 44px !important;
+    border-radius: 14px !important;
+    margin-bottom: 10px !important;
+  }
+  body.eli-pt-ux-v2 .eli-ux-cat-badge svg {
+    width: 22px !important;
+    height: 22px !important;
+  }
+  body.eli-pt-ux-v2 .eli-ux-cat-card h2,
+  body.eli-pt-ux-v2 .eli-ux-cat-card h3 {
+    font-size: 1.2rem !important;
+    margin: 0 0 6px !important;
+  }
+  body.eli-pt-ux-v2 .eli-ux-cat-card p {
+    margin-bottom: 12px !important;
+    font-size: 13px !important;
+  }
+
 </style>
 <script>
 (function(){
